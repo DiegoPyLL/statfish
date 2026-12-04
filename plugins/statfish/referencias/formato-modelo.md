@@ -1,8 +1,9 @@
 # Formato de `modelo.toml`
 
 Un archivo por corrida. Lo lee `statfish validar` y lo calcula `statfish correr`. Las expresiones y
-plantillas siguen [expresiones.md](expresiones.md). El ejemplo completo está en `ejemplos/volutus/modelo.toml`
-del repo del plugin.
+plantillas siguen [expresiones.md](expresiones.md). En el repo del plugin hay dos ejemplos completos:
+`ejemplos/volutus/modelo.toml`, sin personas, y `ejemplos/demo/corrida/modelo.toml`, con personas, coherencia,
+objetivos y render.
 
 **El orden importa.** El orden de los parámetros y de las distribuciones fija el orden de los sorteos de la
 incertidumbre. El de las variables es el orden de evaluación de la red: cada variable solo puede usar las
@@ -127,6 +128,87 @@ evidencia = [{ cita = "CLAUDE.md:124", extracto = "…" }]
 `validar` las revisa sobre usuarios sorteados con p50, con la red aplanada y con parámetros sorteados.
 `correr` las revisa sobre todos los usuarios con traza.
 
+## Personas
+
+`[personas]` dice qué variable de la red cumple cada dimensión base. Las nueve son obligatorias; `extras` suma
+otras variables a la ficha y a los CSV.
+
+```toml
+[personas]
+genero = "genero"
+edad = "edad"
+nivel_socioeconomico = "nse"         # los grupos del país: en Chile, los GSE de AIM o los quintiles de CASEN
+nivel_tecnologico = "nivel_tec"
+ubicacion = "zona"
+objetivo = "objetivo"                # lo que viene a lograr: sus valores son los de [cadena.cumple]
+necesidad = "necesidad"
+dispositivo = "dispositivo"
+pantalla = "pantalla"                # valores «ANCHOxALTO» en px CSS
+extras = ["cliente"]
+
+[personas.depende]                   # de qué depende cada dimensión (o variable)
+objetivo = ["nivel_socioeconomico", "cliente"]
+necesidad = ["objetivo"]
+nivel_tecnologico = ["edad", "nivel_socioeconomico"]
+dispositivo = ["nivel_socioeconomico"]
+pantalla = ["dispositivo", "nivel_socioeconomico"]
+ubicacion = ["nivel_socioeconomico"]
+```
+
+- **Sin `[personas]`** el modelo corre igual que antes, pero sin ficha, sin planillas (`perfiles.csv` y
+  `usuarios.csv`) y sin coherencia. `validar` lo avisa.
+- **Dependencias.** `validar` revisa que los casos de cada dimensión lean, directa o indirectamente, cada
+  dependencia declarada. Si `objetivo` no lee `nse`, es un error: sin eso, una persona de NSE bajo puede salir con
+  el objetivo de una de NSE alto, con la frecuencia del producto de las marginales. Cada distribución condicional
+  («objetivo dado NSE D o E») se ancla o se elicita por separado.
+- **`pantalla`.** Sus valores son «ANCHOxALTO», por ejemplo `"360x800"`. El motor deriva `ancho` y `alto` como
+  variables numéricas, así que las expresiones pueden usar `ancho < 768`. No las declares.
+- **`genero`** debería ser de relato (`relato = true`). Si toca el flujo, `validar` avisa: solo lo hace con un
+  efecto declarado con fuente.
+- **Perfiles.** Con `[personas]`, cada perfil lleva `texto` (ver [Perfiles](#perfiles)).
+
+**El nivel tecnológico** es una convención, no una clave. Un nivel bajo baja las probabilidades de encontrar y de
+resolver con un multiplicador, que es un `[[parametros]]` con p10 y p90, así que entra en la incertidumbre y en
+Morris:
+
+```toml
+[estados.locales]
+tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
+q = "min(1, p.encuentra_cta * tec)"  # la rama complementaria es 1 - q
+```
+
+**La ficha** de un perfil es la moda secuencial: en el orden de la red, el valor más común de cada dimensión entre
+quienes ya tienen los valores elegidos antes. Siempre es una persona que existe en la población. La moda de cada
+dimensión por separado no sirve, porque puede juntar pedazos de subgrupos distintos y describir a alguien que nadie
+es. Las cinco combinaciones completas más comunes y las marginales van aparte, como apoyo.
+
+### Coherencia: lo improbable
+
+Lo imposible va en `[[restricciones]]`, que lo dejan en P = 0. Lo improbable va en `[[coherencia]]`, una cota
+sobre P(expr | dado):
+
+```toml
+[[coherencia]]
+id = "C1"
+texto = "Con NSE D o E, casi nadie busca el plan premium de $189.000"
+expr = "objetivo == 'plan_premium'"
+dado = "nse in ('D', 'E')"           # opcional
+maximo = 0.06                        # maximo, minimo o los dos
+fuente = "prior:elicitacion"         # opcional: ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
+evidencia = [{ cita = "index.html:37", extracto = "<p class=\"precio\">$189.000 al año</p>" }]
+nota = "…"
+```
+
+- `expr` y `dado` solo usan variables del usuario, sin `p.` ni `d.`.
+- Se viola si la muestra se pasa de la cota en más de 3 desviaciones estándar de la cota (F18), así que una muestra
+  chica no da falsas alarmas.
+- `validar` la revisa con 1.500 usuarios en p50 y falla si se viola. `correr` la revisa sobre la población grande y
+  la deja en `resultados.json` (`coherencia`) y en el informe.
+- En `usuarios.csv`, la columna `coherencia` vale `ok` o los ids de las cotas en cuyo conjunto improbable cae el
+  usuario: rozarla no es un error, pero conviene mirarlo.
+- Las marcas de los revisores y lo que se hizo con cada una quedan en `descubrimientos/coherencia.toml`. `validar`
+  avisa las marcas sin decisión.
+
 ## Reglas
 
 ```toml
@@ -157,6 +239,27 @@ contacto = "Contacto sin fricción"
 contacto_con_friccion = "Contacto después de una fricción"
 abandono_por_friccion = "Se va por una fricción del código"
 ```
+
+Con `[personas]`, `[cadena.cumple]` dice qué objetivo cumple cada desenlace y por qué ruta:
+
+```toml
+[cadena.cumple]                    # desenlace = { objetivo, ruta }
+solicitud_basica = { objetivo = "agendar_basica", ruta = "prevista" }
+whatsapp_basica = { objetivo = "agendar_basica", ruta = "otra" }
+solicitud_premium = { objetivo = "plan_premium", ruta = "prevista" }
+```
+
+Cada usuario se clasifica según su propio `objetivo`:
+
+| Categoría | Cuándo |
+|---|---|
+| `logra` | El desenlace cumple su objetivo por la ruta prevista |
+| `otra_ruta` | Cumple su objetivo por otra ruta (`ruta = "otra"`) |
+| `otro_objetivo` | Cumple un objetivo que no es el suyo |
+| `omite` | El desenlace no está en `[cadena.cumple]`: no logra nada |
+
+`validar` revisa que cada desenlace exista y que cada objetivo sea un valor de la variable `objetivo`. Las cuatro
+categorías se calculan en total, por perfil, por objetivo y en cada sorteo de la incertidumbre.
 
 Un estado puede tener argumentos (`args`), con `por_defecto` opcional, y locales (`locales`), que se evalúan
 en orden. Sus ramas van directas (`[[estados.ramas]]`) o por casos (`[[estados.casos]]`): se aplica el
@@ -201,6 +304,42 @@ Las reglas de cada estado:
 - Un destino `$siguiente` toma el estado de un argumento. Los argumentos que el destino no recibe salen de
   su `por_defecto`.
 
+### Evidencia visual: `v.<pantalla>.<elemento>`
+
+Si la corrida tiene render (`render/<pantalla>/<ancho>x<alto>.json`), las expresiones de la cadena pueden usar
+`v.<pantalla>.<elemento>`: la probabilidad de que el usuario encuentre ese elemento en su ventana (F16).
+
+```toml
+[estados.locales]
+q = "min(1, v.inicio.cta_portada * tec)"
+```
+
+- **La ventana** de cada usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint
+  más cercano a su `pantalla`. Queda en la columna `ventana` de `usuarios.csv`.
+- **Dónde se usa.** Solo en la cadena: estados, casos y ramas, con sus locales y plantillas. En la red, las
+  métricas o los perfiles es un error.
+- **Qué revisa `validar`.** Que la pantalla y el elemento estén en el guion. Un elemento que el selector no
+  encuentra en algún tamaño da P = 0 ahí, con un aviso.
+- **Los cuatro parámetros de F16** son obligatorios con render. Son `[[parametros]]` comunes, con p10 a p90, así
+  que la incertidumbre y Morris los incluyen. No pueden ser interruptores.
+- **Un arreglo visual se mide, no se supone.** En `render/guion.json`, una variante es la misma `ruta` con otro `id` y
+  un `estilo`: el CSS del arreglo, que el render agrega antes de medir. La cadena la lee con el interruptor del
+  arreglo:
+
+  ```toml
+  locales = { q = "min(1, (v.inicio_r4.cta_premium if p.arreglo_r4 else v.inicio.cta_premium) * tec)" }
+  ```
+
+  Si con el arreglo el usuario igual no encuentra el elemento, esa rama ya no es una fricción del código: va a
+  `FIN:abandono` y sin regla.
+
+| Parámetro | Qué es | Símbolo |
+|---|---|---|
+| `visual_retencion` | La atención que queda después de cada pantalla de scroll | r |
+| `visual_izquierda` | El sesgo de la mirada hacia la izquierda | β |
+| `visual_area` | Cuánto pesa el área del elemento | γ |
+| `visual_persistencia` | La probabilidad de seguir buscando después de mirar otra cosa | ρ |
+
 ## Métricas
 
 ```toml
@@ -217,9 +356,11 @@ expr = "abandono_por_friccion + perdida_silenciosa"   # suma de desenlaces, en e
 id = "S6"
 nombre = "Cliente con el link del brief"
 si = "relacion == 'cliente_brief'"
+texto = "Recibió el link del brief y viene a completarlo."   # obligatorio con [personas]
 ```
 
-El informe los lista por id, en orden natural: S1, S2, …, S10.
+El informe los lista por id, en orden natural: S1, S2, …, S10. Con `[personas]`, `texto` dice en una frase quién es
+y a qué viene; va en la ficha, en el HTML y en `perfiles.csv`.
 
 ## Cobertura
 
@@ -283,22 +424,41 @@ declarada = "d.sistema_movil.ios"
 
 ```toml
 [nombres.listas]
-persona = ["Camila", "Matías"]
+mujer = ["Camila", "Javiera"]
+hombre = ["Matías", "Diego"]
+otro = ["Alex", "Ariel"]
 apellido = ["González", "Muñoz"]
+empresa = ["Reparto Rápido SpA"]
 
 [[nombres.casos]]     # se aplica el primero que calza; sorteos en orden, el último gana
-si = "nombre_tipo == 'empresa_signos'"
-sorteos = ["nombre:persona", "apellido:apellido", "empresa:empresa"]
-plantilla = "{empresa}"
+si = "cliente == 'empresa'"
+sorteos = ["e:empresa"]
+plantilla = "{e}"
+
+[[nombres.casos]]
+si = "genero == 'mujer'"
+sorteos = ["n:mujer", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+sorteos = ["n:otro", "a:apellido"]
+plantilla = "{n} {a}"
 ```
 
-Los nombres no son de personas reales. Si uno se repite, se sortea de nuevo.
+Los nombres no son de personas reales. Si uno se repite, se sortea de nuevo. Con `[personas]`, el nombre tiene que
+calzar con el género: separa las listas por género y elige la lista con el `si` de cada caso. Si ningún caso lee
+la variable de `genero`, `validar` avisa.
 
 ## Los otros archivos de la corrida
 
 | Archivo | Quién lo escribe | Qué guarda |
 |---|---|---|
 | `contexto.toml` | `statfish contexto` | Pregunta, país, público, fecha, repo y su ruta relativa, commit, stack |
+| `descubrimientos/inventario.json` | `statfish contexto` o `statfish inventario` | Archivos con líneas, bytes, tokens (F17) y tipo; la clase del repo y los lotes de lectura |
+| `descubrimientos/lotes/<lote>.json` | Los agentes `explorador` | Lo que encontró cada lote, con evidencia, tal cual |
+| `descubrimientos/*.toml` | `statfish descubrimientos` y el agente | `producto`, `marca`, `objetivos`, `pantallas`, `reglas`, `entorno`, `audiencia` y `datos`, unidos y con cita; `lotes.toml` es la bitácora de lo leído |
+| `descubrimientos/revision/` | `statfish revision` y los agentes `revisor` | `muestra.json`, las marcas `k*.json` y `consenso.json` |
+| `descubrimientos/coherencia.toml` | El agente | Qué se hizo con cada marca: restricción, cota, dependencia o descartada |
 | `recorrido.toml` | El agente | Bitácora, mapa del código, checklist de patrones, hipótesis descartadas |
 | `anclas/` | `statfish anclas --copiar` o el agente | Copias de las anclas que usa la corrida |
 | `elicitacion/k*.json` | El agente `elicitador` | Las K respuestas, tal cual |
@@ -306,4 +466,14 @@ Los nombres no son de personas reales. Si uno se repite, se sortea de nuevo.
 | `relatos.toml` | El agente | Una línea por usuario, con su `huella` |
 | `hallazgos.toml`, `lectura.md` | El agente | Con marcadores (ver [informe.md](informe.md)) |
 | `conteos.toml`, `calibracion.toml` | El agente y `statfish calibrar` | Conteos reales y parámetros posteriores |
-| `salida/`, `informe.md`, `manifiesto.json` | `statfish correr` | Lo calculado; no se edita a mano |
+| `render/pantallas.json` | `statfish pantallas` | Los tamaños que se renderizan, por qué se eligió cada uno, su masa y qué parte de cada perfil queda cubierta |
+| `render/guion.json` | `statfish pantallas` (desde `pantallas.toml`) y el agente | Por pantalla: ruta, pasos (`click`, `llenar`, `esperar`, `tecla`), elementos `{id: selector}` y, en una variante, `estilo`: el CSS de un arreglo |
+| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render` (Playwright) | La captura de la página completa y la medida de cada elemento: caja, si se ve, si algo lo tapa y su contraste. Un enlace partido en dos líneas trae `fragmentos`, una caja por línea |
+| `salida/`, `informe.md`, `informe.html`, `manifiesto.json` | `statfish correr` | Lo calculado; no se edita a mano |
+
+Lo nuevo en `salida/`, junto a `resultados.json` y los demás:
+
+- `perfiles.csv` y `usuarios.csv`: UTF-8, coma como separador y punto decimal (ver [informe.md](informe.md)).
+- `visual/<pantalla>/<ancho>x<alto>.json`: el campo de atención en p50 y el mapa de calor de cada render.
+- `visual/<pantalla>/<ancho>x<alto>.png`: el mismo campo como imagen, para mirarlo (ver [informe.md](informe.md)).
+  También lo escribe `statfish visual`.

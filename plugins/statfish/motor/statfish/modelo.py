@@ -10,6 +10,8 @@ import os
 import tomllib
 
 from . import expresiones as ex
+from . import personas as P
+from . import visual as VIS
 
 VERSION_MOTOR = '0.1.0'
 
@@ -20,7 +22,7 @@ CW_VALIDAS = ('sí', 'no', 'en parte')
 CLAVES = {
     'raiz': {'modelo', 'corrida', 'parametros', 'distribuciones', 'variables', 'restricciones', 'reglas',
              'cadena', 'estados', 'metricas', 'perfiles', 'factores', 'superficies', 'hipotesis',
-             'fidelidad', 'cobertura', 'sensibilidad', 'nombres', 'informe'},
+             'fidelidad', 'cobertura', 'sensibilidad', 'nombres', 'informe', 'personas', 'coherencia'},
     'modelo': {'nombre', 'descripcion', 'nota'},
     'corrida': {'semilla', 'uniformes', 'poblacion', 'representativos', 'sorteos_parametros',
                 'usuarios_incertidumbre', 'usuarios_hipotesis'},
@@ -30,7 +32,7 @@ CLAVES = {
     'caso_variable': {'si', 'valor', 'prob', 'dist', 'inclinacion', 'transformar'},
     'restriccion': {'expr', 'texto', 'evidencia'},
     'regla': {'id', 'texto', 'friccion', 'patron', 'evidencia', 'cw', 'nota_cw'},
-    'cadena': {'inicio', 'profundidad_maxima', 'atribuibles', 'perdida', 'con_friccion', 'desenlaces'},
+    'cadena': {'inicio', 'profundidad_maxima', 'atribuibles', 'perdida', 'con_friccion', 'desenlaces', 'cumple'},
     'estado': {'id', 'args', 'por_defecto', 'nombre', 'superficies', 'locales', 'ramas', 'casos', 'texto'},
     'caso_estado': {'si', 'locales', 'ramas'},
     'rama': {'si', 'prob', 'va', 'con', 'accion', 'arco', 'regla', 'superficies'},
@@ -40,6 +42,8 @@ CLAVES = {
     'superficie': {'id', 'clase', 'usuario', 'texto', 'evidencia'},
     'hipotesis': {'id', 'texto', 'cambios'},
     'fidelidad': {'texto', 'expr', 'dado', 'declarada'},
+    'personas': set(P.DIMENSIONES) | {'extras', 'depende'},
+    'coherencia': {'id', 'texto', 'expr', 'dado', 'maximo', 'minimo', 'fuente', 'evidencia', 'nota'},
     'cobertura': {'candidatos_universo', 'candidatos_por_vuelta', 'universo_arcos', 'aplanada'},
     'aplanada': {'parametros', 'distribuciones'},
     'sensibilidad': {'parametros', 'metricas', 'ordenar_por', 'trayectorias', 'niveles', 'usuarios'},
@@ -72,6 +76,10 @@ class Registro:
     def __init__(self):
         self.errores = []
         self.avisos = []
+        # `v.<pantalla>.<elemento>` solo vale en la cadena: mientras se lee, en_cadena es True y cada uso queda en
+        # visuales ({(pantalla, elemento): dónde}) para revisarlo contra el render.
+        self.en_cadena = False
+        self.visuales = {}
 
     def error(self, donde, msg):
         self.errores.append(f'{donde}: {msg}')
@@ -89,20 +97,34 @@ class Registro:
         return True
 
 
+def _visuales(reg, donde, pares):
+    if not pares:
+        return
+    if not reg.en_cadena:
+        reg.error(donde, 'v.<pantalla>.<elemento> solo se usa en la cadena (estados, casos y ramas)')
+        return
+    for par in pares:
+        reg.visuales.setdefault(par, donde)
+
+
 def _expr(reg, donde, texto):
     try:
-        return ex.analizar(texto)
+        a = ex.analizar(texto)
     except ex.ErrorExpresion as e:
         reg.error(donde, str(e))
         return None
+    _visuales(reg, donde, a.visuales)
+    return a
 
 
 def _plantilla(reg, donde, texto):
     try:
-        return ex.analizar_plantilla(texto)
+        r = ex.analizar_plantilla(texto)
     except ex.ErrorExpresion as e:
         reg.error(donde, str(e))
         return None
+    _visuales(reg, donde, {par for tipo, a in r[0] if tipo == 'expr' for par in a.visuales})
+    return r
 
 
 def parsear_cita(cita):
@@ -232,6 +254,10 @@ class Modelo:
         self.sensibilidad = dict(SENSIBILIDAD_POR_DEFECTO)
         self.nombres = None
         self.informe = {}
+        self.personas = None
+        self.visual = None
+        self.coherencia = []
+        self.cumple = {}
         self.avisos = []
 
     # Anclas que la corrida usa: como fuente o como información de un prior.
@@ -272,12 +298,20 @@ def cargar_modelo(ruta, calibracion=None):
     _leer_distribuciones(reg, m, crudo.get('distribuciones', []))
     if calibracion:
         aplicar_calibracion(m, calibracion)
-    _leer_variables(reg, m, crudo.get('variables', []))
+    personas = crudo.get('personas')
+    pantalla = personas.get('pantalla') if isinstance(personas, dict) else None
+    _leer_variables(reg, m, crudo.get('variables', []), pantalla)
     _leer_restricciones(reg, m, crudo.get('restricciones', []))
     _leer_reglas(reg, m, crudo.get('reglas', []))
+    reg.en_cadena = True
     _leer_cadena(reg, m, crudo.get('cadena', {}), crudo.get('estados', []))
+    reg.en_cadena = False
     _leer_metricas(reg, m, crudo.get('metricas', []))
     _leer_perfiles(reg, m, crudo.get('perfiles', []))
+    P.leer_personas(reg, m, personas)
+    P.revisar_dependencias(reg, m)
+    P.leer_coherencia(reg, m, crudo.get('coherencia', []))
+    P.leer_cumple(reg, m, crudo.get('cadena', {}).get('cumple'))
     _leer_factores(reg, m, crudo.get('factores', []))
     _leer_superficies(reg, m, crudo.get('superficies', []))
     _leer_hipotesis(reg, m, crudo.get('hipotesis', []))
@@ -285,6 +319,8 @@ def cargar_modelo(ruta, calibracion=None):
     _leer_cobertura(reg, m, crudo.get('cobertura', {}))
     _leer_sensibilidad(reg, m, crudo.get('sensibilidad', {}))
     _leer_nombres(reg, m, crudo.get('nombres'))
+    P.revisar_nombres(reg, m)
+    VIS.leer(reg, m, reg.visuales)
     inf = crudo.get('informe', {})
     reg.claves('[informe]', inf, 'informe')
     m.informe = inf
@@ -379,7 +415,7 @@ def _leer_distribuciones(reg, m, lista):
         m.dist[did] = x
 
 
-def _leer_variables(reg, m, lista):
+def _leer_variables(reg, m, lista, pantalla=None):
     vistos = set()
     definidos = set()
     for i, t in enumerate(lista):
@@ -455,6 +491,13 @@ def _leer_variables(reg, m, lista):
         definidos.add(vid)
         m.variables.append(v)
         m.var[vid] = v
+        if vid == pantalla:
+            # `ancho` y `alto` se derivan de la pantalla, justo después, para que las variables siguientes y la
+            # cadena puedan usar, por ejemplo, ancho < 768.
+            for d in P.derivar_pantalla(reg, v, vistos):
+                definidos.add(d.id)
+                m.variables.append(d)
+                m.var[d.id] = d
     # Uniformes: los explícitos se respetan; los demás toman el siguiente libre.
     usados = {}
     for v in m.variables:
@@ -1017,13 +1060,13 @@ class Corrida:
     def archivos_entrada(self):
         """Todas las entradas de la corrida, para el manifiesto (rutas relativas, en orden)."""
         salida = [n for n in ENTRADAS if self.existe(n)]
-        for sub in ('anclas', 'elicitacion'):
+        for sub in ('anclas', 'elicitacion', 'descubrimientos', 'render'):
             base = self.ruta(sub)
             for dirpath, _, archivos in sorted(os.walk(base)):
                 for a in sorted(archivos):
                     if a.startswith('.'):
                         continue
-                    salida.append(os.path.relpath(os.path.join(dirpath, a), self.raiz))
+                    salida.append(os.path.relpath(os.path.join(dirpath, a), self.raiz).replace(os.sep, '/'))
         return salida
 
 

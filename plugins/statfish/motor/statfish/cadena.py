@@ -25,6 +25,10 @@ def _pl(pl_texto, locales):
     return ex.plantilla_a_python(pl_texto, locales=locales, prefijo='l_')
 
 
+def _sin_visual(P, u, pantalla, elemento):
+    raise ErrorCadena(f'v.{pantalla}.{elemento}: la corrida no tiene render')
+
+
 def generar_cadena(modelo, textos):
     """Código de una función por estado. `textos` da el texto crudo de cada plantilla."""
     L = []
@@ -125,10 +129,14 @@ class Cadena:
         self.fricciones = frozenset(modelo.fricciones)
         self.con_friccion = dict(modelo.cadena['con_friccion'])
         self.atribuibles = frozenset(modelo.cadena['atribuibles'])
+        # Sin fricción en el camino no hay a quién atribuir (F8). Solo la pérdida sin regla queda a la vista,
+        # como «sin_regla», porque delata una pérdida que ninguna regla explica.
+        self.perdida = frozenset(modelo.cadena['perdida'])
         self.profundidad = modelo.cadena['profundidad_maxima']
         self.codigo, nombres = generar_cadena(modelo, textos_de(modelo))
         entorno = dict(ex.ENTORNO)
-        entorno.update({'_s': str, '_dest': self._dest, 'SinCaso': SinCaso})
+        # `v.<pantalla>.<elemento>` se compila como _v(P, u, pantalla, elemento): F16 en la ventana del usuario.
+        entorno.update({'_s': str, '_dest': self._dest, 'SinCaso': SinCaso, '_v': modelo.visual or _sin_visual})
         exec(compile(self.codigo, f'<cadena: {modelo.nombre or "modelo"}>', 'exec'), entorno)
         self.funcs = {sid: entorno[f] for sid, f in nombres.items()}
         self.nombres = {sid: entorno[f + '_nombre'] for sid, f in nombres.items()}
@@ -172,6 +180,7 @@ class Cadena:
         por_regla = {}
         cache = {}
         fr, conf, atrib, maxp = self.fricciones, self.con_friccion, self.atribuibles, self.profundidad
+        perd = self.perdida
 
         def rec(s, prob, causa, prof):
             if prof > maxp:
@@ -189,7 +198,7 @@ class Cadena:
                     if c2 and d in conf:
                         d = conf[d]
                     acum[d] = acum.get(d, 0.0) + prob * p
-                    if d in atrib:
+                    if d in atrib and (c2 or d in perd):
                         k = (c2, d)
                         por_regla[k] = por_regla.get(k, 0.0) + prob * p
                 else:
@@ -200,7 +209,7 @@ class Cadena:
 
     def _absorcion_lineal(self, u, theta):
         """B = (I − Q)⁻¹R sobre estados aumentados con la última fricción (F7, F8)."""
-        fr, conf, atrib = self.fricciones, self.con_friccion, self.atribuibles
+        fr, conf, atrib, perd = self.fricciones, self.con_friccion, self.atribuibles, self.perdida
         cache = {}
         inicio = (self.inicio, None)
         indice = {inicio: 0}
@@ -245,7 +254,7 @@ class Cadena:
             for (d, c2), p in fila_r.items():
                 v = x[fi] * p
                 acum[d] = acum.get(d, 0.0) + v
-                if d in atrib:
+                if d in atrib and (c2 or d in perd):
                     por_regla[(c2, d)] = por_regla.get((c2, d), 0.0) + v
         return acum, por_regla
 

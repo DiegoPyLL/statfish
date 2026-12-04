@@ -1,6 +1,9 @@
 """statfish: el motor determinista de Statfish (sin LLM y sin red).
 
     statfish contexto <repo> --slug <slug> --pregunta "…" [--pais CL] [--publico "…"]
+    statfish inventario <repo> [--corrida <corrida>] [--presupuesto N] [--max-lotes N] [--json]
+    statfish descubrimientos <corrida>
+    statfish revision <corrida> muestra|consenso [--raros N] [--minimo N]
     statfish patrones <corrida> [--buscar] [--json]
     statfish anclas [--pais CL] [--corrida <corrida> [--copiar]] [--hoy AAAA-MM-DD]
     statfish evidencia <corrida> [--repo <ruta>]
@@ -24,13 +27,20 @@ from . import cadena as C
 from . import calibracion as CAL
 from . import contexto as CTX
 from . import corrida as CR
+from . import descubrimientos as DES
 from . import evidencia as EV
 from . import incertidumbre as I
 from . import informe as INF
+from . import informe_html as HTML
+from . import inventario as INV
 from . import modelo as M
 from . import muestreo as MU
+from . import personas as PER
 from . import red as R
+from . import revision as REV
+from . import tablas as TAB
 from . import util
+from . import visual as VIS
 
 PLANTILLAS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'plantillas')
 
@@ -79,6 +89,8 @@ def cmd_contexto(a):
         if os.path.exists(origen) and not os.path.exists(os.path.join(destino, nombre)):
             shutil.copy(origen, os.path.join(destino, nombre))
             copiadas.append(nombre)
+    inv = INV.inventario(repo)
+    CR.escribir(os.path.join(destino, 'descubrimientos', 'inventario.json'), M.json_estable(inv))
     print(f'corrida: {destino}')
     print(f'repo: {ctx["repo"]["nombre"]} @ {ctx["repo"]["commit_corto"]}'
           + (' (con cambios locales)' if ctx['repo']['cambios_locales'] else ''))
@@ -87,7 +99,206 @@ def cmd_contexto(a):
     print(f'formularios: {st["formularios"]} · páginas: {st["paginas"]} · archivos: {st["archivos"]}')
     if copiadas:
         print(f'plantillas copiadas: {", ".join(copiadas)}')
+    print('inventario (descubrimientos/inventario.json):')
+    print(INV.resumen_texto(inv))
     return 0
+
+
+# --------------------------------------------------------------------------------------------
+# inventario
+# --------------------------------------------------------------------------------------------
+def cmd_inventario(a):
+    repo = os.path.abspath(a.repo)
+    if not os.path.isdir(repo):
+        _err(f'no existe el repo {repo}')
+        return 1
+    inv = INV.inventario(repo, presupuesto=a.presupuesto, max_lotes=a.max_lotes)
+    if a.corrida:
+        CR.escribir(os.path.join(os.path.abspath(a.corrida), 'descubrimientos', 'inventario.json'), M.json_estable(inv))
+    if a.json:
+        print(M.json_estable({k: v for k, v in inv.items() if k != 'archivos'}), end='')
+    else:
+        print(INV.resumen_texto(inv))
+        if a.corrida:
+            print('escrito: descubrimientos/inventario.json')
+    return 0
+
+
+# --------------------------------------------------------------------------------------------
+# revision (coherencia por jueces)
+# --------------------------------------------------------------------------------------------
+def cmd_revision(a):
+    corrida = M.Corrida(a.corrida)
+    base = corrida.ruta('descubrimientos', 'revision')
+    if a.paso == 'muestra':
+        if not corrida.existe(os.path.join('salida', 'resultados.json')):
+            _err('falta salida/resultados.json: corre antes `statfish correr <corrida> --rapido`')
+            return 1
+        res = M.leer_json(corrida.ruta('salida', 'resultados.json'))
+        if 'personas' not in res:
+            _err('el modelo no declara [personas]: no hay nada que revisar')
+            return 1
+        us = M.leer_json(corrida.ruta('salida', 'usuarios.json'))
+        mu = REV.muestra(res, us, res['personas'], DES.leer(corrida), raros=a.raros)
+        CR.escribir(os.path.join(base, 'muestra.json'), M.json_estable(mu))
+        print(f'muestra: {len(mu["items"])} personas para revisar · escrito: descubrimientos/revision/muestra.json')
+        print('lanza 3 agentes statfish:revisor con ese archivo; cada uno deja revision/k<n>.json')
+        return 0
+    # consenso
+    if not os.path.exists(os.path.join(base, 'muestra.json')):
+        _err('falta descubrimientos/revision/muestra.json: corre antes `statfish revision <corrida> muestra`')
+        return 1
+    mu = M.leer_json(os.path.join(base, 'muestra.json'))
+    try:
+        revs = REV.leer_revisiones(base)
+    except ValueError as e:
+        _err(str(e))
+        return 1
+    if not revs:
+        _err('no hay revisiones: cada revisor deja descubrimientos/revision/k<n>.json')
+        return 1
+    con, avisos = REV.consenso(revs, {x['id'] for x in mu['items']}, minimo=a.minimo)
+    CR.escribir(os.path.join(base, 'consenso.json'), M.json_estable(con))
+    items = {x['id']: x for x in mu['items']}
+    print(f'{con["jueces"]} jueces · consenso con al menos {con["minimo"]}: {len(con["marcas"])} marcas')
+    for m in con['marcas']:
+        print(f'  {m["id"]} [{m["tipo"]}] {items[m["id"]]["origen"]} · {", ".join(m["dimensiones"]) or "—"}')
+        for r in m['razones'][:3]:
+            print(f'      {r}')
+    for x in avisos:
+        print(f'  ⚠ {x}')
+    falta = REV.sin_decision(con, corrida.toml(os.path.join('descubrimientos', 'coherencia.toml')))
+    if falta:
+        print(f'sin decisión en descubrimientos/coherencia.toml: {", ".join(falta)}')
+    print('escrito: descubrimientos/revision/consenso.json')
+    return 0
+
+
+# --------------------------------------------------------------------------------------------
+# descubrimientos
+# --------------------------------------------------------------------------------------------
+def cmd_descubrimientos(a):
+    corrida = M.Corrida(a.corrida)
+    try:
+        lotes = DES.leer_lotes(corrida.ruta('descubrimientos', 'lotes'))
+    except ValueError as e:
+        _err(str(e))
+        return 1
+    if not lotes:
+        _err('no hay lotes: cada explorador deja descubrimientos/lotes/<lote>.json')
+        return 1
+    cats, bitacora, descartados, avisos = DES.unir(lotes)
+    inv = M.leer_json(corrida.ruta('descubrimientos', 'inventario.json')) \
+        if corrida.existe(os.path.join('descubrimientos', 'inventario.json')) else None
+    cob = DES.cobertura_lectura(inv, bitacora)
+    escritas = DES.escribir(corrida, cats, bitacora, CR.escribir)
+    print(DES.resumen_texto(cats, bitacora, descartados, avisos, cob))
+    print(f'escrito: {", ".join(escritas)}')
+    return 0
+
+
+# --------------------------------------------------------------------------------------------
+# pantallas y visual (evidencia visual, F16)
+# --------------------------------------------------------------------------------------------
+def cmd_pantallas(a):
+    """Elige los tamaños que se renderizan y escribe render/pantallas.json (y el guion, si falta)."""
+    corrida = M.Corrida(a.corrida)
+    m = _cargar(corrida)
+    if not m.personas or 'dispositivo' not in m.personas['dims'] or 'ancho' not in m.var:
+        _err('statfish pantallas necesita dispositivo y pantalla en [personas]')
+        return 1
+    try:
+        cortes = sorted({int(x) for x in a.breakpoints.split(',')}) if a.breakpoints \
+            else VIS.breakpoints(corrida.raiz)
+    except ValueError:
+        _err('--breakpoints es una lista de anchos en px, por ejemplo 576,768,992')
+        return 1
+    tactiles = {x.strip() for x in a.tactil.split(',') if x.strip()} if a.tactil else None
+    rng = random.Random(m.corrida['semilla'] + CR.SEMILLA_PANTALLAS)
+    datos, avisos = VIS.elegir_tamanos(m, R.Red(m), M.theta_p50(m), rng, a.n, a.cobertura, cortes, tactiles)
+    CR.escribir(corrida.ruta('render', 'pantallas.json'), M.json_estable(datos))
+    escritos = ['render/pantallas.json']
+    ruta_guion = corrida.ruta('render', 'guion.json')
+    if not os.path.exists(ruta_guion):
+        guion = VIS.guion_desde(corrida.raiz)
+        if guion is not None:
+            CR.escribir(ruta_guion, M.json_estable(guion))
+            escritos.append('render/guion.json')
+    print(f'{len(datos["tamanos"])} tamaños cubren {util.pct(datos["cobertura"])} de la población '
+          f'(pedido: {util.pct(a.cobertura)}; breakpoints: {", ".join(map(str, cortes)) or "ninguno"})')
+    for t in datos['tamanos']:
+        print(f'  {t["ventana"]:>10}  {t["dispositivo"]}{" (táctil)" if t["tactil"] else ""}, clase {t["clase"]}: '
+              f'{util.pct(t["masa"])} de los usuarios ({", ".join(t["motivos"])})')
+    for g in datos['sin_cubrir']:
+        print(f'  sin render: {g["dispositivo"]}, clase {g["clase"]} ({util.pct(g["masa"])})')
+    bajos = [f'{s} ({util.pct(p["cubierta"])})' for s, p in datos['perfiles'].items() if p['cubierta'] < a.cobertura]
+    if bajos:
+        print(f'  ⚠ perfiles bajo la cobertura pedida: {", ".join(bajos)}')
+    for x in avisos:
+        print(f'  ⚠ {x}')
+    if os.path.exists(ruta_guion):
+        for x in VIS.revisar_guion(M.leer_json(ruta_guion)):
+            print(f'  ✗ {x}')
+    else:
+        print('  ✗ falta render/guion.json: escríbelo desde descubrimientos/pantallas.toml')
+    print(f'escrito: {", ".join(escritos)}')
+    print('siguiente: bin/statfish-render <corrida> --url <servidor del producto>, y luego statfish visual <corrida>')
+    return 0
+
+
+def cmd_visual(a):
+    """Revisa el render y resume F16 en p50: P(encuentra) de cada elemento del guion y quién le compite."""
+    corrida = M.Corrida(a.corrida)
+    m = _cargar(corrida)
+    if m.visual is None:
+        _err('la corrida no tiene render: corre statfish pantallas y bin/statfish-render')
+        return 1
+    ruta_guion = corrida.ruta('render', 'guion.json')
+    errores = VIS.revisar_guion(M.leer_json(ruta_guion)) if os.path.exists(ruta_guion) \
+        else ['falta render/guion.json']
+    vals = VIS.valores(M.theta_p50(m).P)
+    print('F16 en p50: r = {:.2f}, β = {:.2f}, γ = {:.2f}, ρ = {:.2f}'.format(*vals))
+    for p in sorted(m.visual.render):
+        print(p)
+        for vid in sorted(m.visual.render[p], key=VIS.ancho_alto):
+            render = m.visual.render[p][vid]
+            at = VIS.atenciones(render, *vals[:3])
+            total = sum(at)
+            med = VIS.medir(render, vals)
+            print(f'  {vid} ({render["ventana"].get("dispositivo")}): {sum(1 for x in at if x > 0)} elementos '
+                  f'interactivos a la vista; la página mide {render["pagina"]["alto"]} px de alto')
+            for e in render['elementos']:
+                if not e.get('id'):
+                    continue
+                x = med[e['id']]
+                estado = ('el selector no encuentra nada' if e.get('encontrado') is False else
+                          'no se ve' if not e.get('visible') else 'algo lo tapa' if e.get('tapado') else '')
+                print(f'    {e["id"]:<24} encuentra {util.pct(x["encuentra"]):>7}  (primera mirada '
+                      f'{util.pct(x["cuota"])}){"  · " + estado if estado else ""}')
+            otros = sorted(((ai / total, i) for i, (ai, e) in enumerate(zip(at, render['elementos']))
+                            if ai > 0 and not e.get('id')), key=lambda t: (-t[0], t[1]))[:3]
+            if otros:
+                print('    compiten: ' + '; '.join(
+                    f'«{render["elementos"][i].get("texto") or render["elementos"][i].get("selector")}» '
+                    f'{util.pct(s)}' for s, i in otros))
+    # Los campos en JSON y en imagen, los mismos que deja `statfish correr`, para mirarlos antes de correr todo.
+    t50 = M.theta_p50(m)
+    campos = VIS.salidas(m, t50)
+    dir_visual = corrida.ruta('salida', 'visual')
+    if os.path.isdir(dir_visual):
+        shutil.rmtree(dir_visual)
+    for r, datos in sorted(campos.items()):
+        CR.escribir(corrida.ruta(*r.split('/')), M.json_estable(datos))
+    imagenes = VIS.imagenes(m, campos, corrida.raiz)
+    for r, datos in sorted(imagenes.items()):
+        CR.escribir_bytes(corrida.ruta(*r.split('/')), datos)
+    print(f'imágenes: {", ".join(sorted(imagenes))}')
+    for x in errores:
+        print(f'  ✗ {x}')
+    for x in m.avisos:
+        if 'render' in x or x.startswith('v.'):
+            print(f'  ⚠ {x}')
+    return 1 if errores else 0
 
 
 # --------------------------------------------------------------------------------------------
@@ -221,6 +432,7 @@ def validar(corrida, m, n=4000, sorteos=8):
     valores = {v.id: set(map(_clave, v.valores)) for v in m.variables}
     vistos = set()
     negativos = 0
+    coherencia = PER.Coherencia(m) if m.coherencia else None
 
     def anotar(lista, msg):
         if msg not in vistos:
@@ -242,6 +454,8 @@ def validar(corrida, m, n=4000, sorteos=8):
                     anotar(errores, f'variable {var}: el valor «{val}» no está en valores')
             for i in red.restricciones(u):
                 anotar(errores, f'restricción violada ({nombre}): {m.restricciones[i]["texto"]}')
+            if coherencia is not None and nombre == 'p50':
+                coherencia.anotar(u)
             if red.perfil(u) is None:
                 anotar(errores, 'un usuario no calzó con ningún perfil: el último debería ser si = "True"')
             try:
@@ -281,6 +495,16 @@ def validar(corrida, m, n=4000, sorteos=8):
     if negativos:
         avisos.append(f'con parámetros sorteados aparecen {negativos} probabilidades fuera de [0, 1]: '
                       'revisa las expresiones del tipo 1 − a − b')
+    # Coherencia de las personas (F18), con los usuarios en p50.
+    if coherencia is not None:
+        for c in coherencia.resultado():
+            cota = ' y '.join(x for x in (f'≤ {util.pct(c["maximo"], 1)}' if c['maximo'] is not None else '',
+                                          f'≥ {util.pct(c["minimo"], 1)}' if c['minimo'] is not None else '') if x)
+            if c['dentro'] is None:
+                avisos.append(f'coherencia {c["id"]}: ningún usuario en p50 cumple «dado», no se puede revisar')
+            elif not c['dentro']:
+                errores.append(f'coherencia {c["id"]}: {c["texto"]}: la red da {util.pct(c["muestra"], 1)} '
+                               f'(n = {c["n"]}) y la cota es {cota} (F18). Condiciona la variable para respetarla')
     # Anclas: copiadas en la corrida y vigentes a la fecha de la corrida.
     propias = corrida.anclas()
     ctx = corrida.contexto()
@@ -301,6 +525,15 @@ def validar(corrida, m, n=4000, sorteos=8):
                     if val in an['valores'] and abs(p - an['valores'][val] / 100) > 0.01:
                         avisos.append(f'distribución {did}: «{val}» = {p} se aparta más de 1 pp del ancla '
                                       f'({an["valores"][val]} %)')
+    # Revisión de coherencia: cada marca del consenso necesita una decisión.
+    ruta_consenso = os.path.join('descubrimientos', 'revision', 'consenso.json')
+    if corrida.existe(ruta_consenso):
+        decisiones = corrida.toml(os.path.join('descubrimientos', 'coherencia.toml'))
+        errores += REV.revisar_decisiones(decisiones)
+        falta = REV.sin_decision(M.leer_json(corrida.ruta(ruta_consenso)), decisiones)
+        if falta:
+            avisos.append(f'revisión de coherencia: {len(falta)} marcas sin decisión en '
+                          f'descubrimientos/coherencia.toml ({", ".join(falta)})')
     # Patrones citados por las reglas.
     ids_patrones = {p['id'] for p in CTX.leer_patrones()}
     for r in m.reglas.values():
@@ -437,15 +670,43 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
         elic = M.leer_json(corrida.ruta('elicitacion', 'combinada.json'))
     texto, err = INF.generar(m, res, ctx, lectura, ev, hallazgos, relatos, anclas, elic, out['usuarios'], out['trazas'])
     borradores, err2 = INF.issues(res, ctx, hallazgos)
-    err += err2
+    inv = M.leer_json(corrida.ruta('descubrimientos', 'inventario.json')) \
+        if corrida.existe(os.path.join('descubrimientos', 'inventario.json')) else None
+    mapas = {(d['pantalla'], d['ventana_id']): d for d in out['visual'].values()}
+    capturas = {f'render/{p}/{v}.png' for p, v in mapas if corrida.existe(f'render/{p}/{v}.png')}
+    texto_html, err3 = HTML.generar(m, res, ctx, lectura, ev, hallazgos, out['usuarios'], out['trazas'],
+                                    descubrimientos=DES.leer(corrida), inventario=inv, mapas=mapas,
+                                    capturas=capturas)
+    err = list(dict.fromkeys(err + err2 + err3))
     if err:
         _err('hay marcadores que no se resuelven:')
         for x in err:
             print(f'  ✗ {x}', file=sys.stderr)
         return 1
     CR.escribir(corrida.ruta('informe.md'), texto)
+    CR.escribir(corrida.ruta('informe.html'), texto_html)
     salidas = ['salida/usuarios.json', 'salida/trazas.json', 'salida/resultados.json', 'salida/evidencia.json',
-               'informe.md']
+               'informe.md', 'informe.html']
+    # Las planillas de personas: solo con [personas] (sin eso no hay dimensiones que poner en columnas).
+    for nombre in ('perfiles.csv', 'usuarios.csv'):
+        if os.path.exists(corrida.ruta('salida', nombre)):
+            os.remove(corrida.ruta('salida', nombre))
+    if m.personas:
+        CR.escribir(corrida.ruta('salida', 'perfiles.csv'), TAB.perfiles(res))
+        CR.escribir(corrida.ruta('salida', 'usuarios.csv'), TAB.usuarios(m, res, out['usuarios'], out['trazas']))
+        salidas += ['salida/perfiles.csv', 'salida/usuarios.csv']
+    # Mapas de calor (F16 en p50): solo con render en la corrida.
+    dir_visual = corrida.ruta('salida', 'visual')
+    if os.path.isdir(dir_visual):
+        shutil.rmtree(dir_visual)
+    for r, datos in sorted(out['visual'].items()):
+        CR.escribir(corrida.ruta(*r.split('/')), M.json_estable(datos))
+        salidas.append(r)
+    # Los mismos campos en imagen, para mirarlos: la captura con la atención encima (ver visual.imagen).
+    if out['visual']:
+        for r, datos in sorted(VIS.imagenes(m, out['visual'], corrida.raiz).items()):
+            CR.escribir_bytes(corrida.ruta(*r.split('/')), datos)
+            salidas.append(r)
     dir_issues = corrida.ruta('salida', 'issues')
     if os.path.isdir(dir_issues):
         shutil.rmtree(dir_issues)
@@ -462,7 +723,10 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
         cp, ca = res['cobertura']['pares'], res['cobertura']['arcos']
         print(f'cobertura: {cp["cubiertos"]}/{cp["universo"]} pares, {ca["cubiertos_total"]}/{ca["universo"]} arcos')
         print(f'evidencia: {ev["resumen"].get("vigente", 0)} vigentes de {ev["resumen"]["citas"]} citas')
-        print(f'escrito: informe.md, manifiesto.json, {", ".join(s for s in salidas if s.startswith("salida/"))}')
+        visuales = [s for s in salidas if s.startswith('salida/visual/')]
+        otras = [s for s in salidas if s.startswith('salida/') and s not in visuales]
+        print('escrito: informe.md, informe.html, manifiesto.json, ' + ', '.join(otras)
+              + (f'; salida/visual/: {len(visuales) // 2} campos, en JSON y en PNG' if visuales else ''))
     return 0
 
 
@@ -490,7 +754,8 @@ def cmd_reproducir(a):
     informe['entradas_cambiadas'] += [f'{r} (nueva)' for r in nuevas]
     with tempfile.TemporaryDirectory(prefix='statfish-') as tmp:
         copia = os.path.join(tmp, 'corrida')
-        shutil.copytree(corrida.raiz, copia, ignore=shutil.ignore_patterns('informe.md', 'manifiesto.json'))
+        shutil.copytree(corrida.raiz, copia, ignore=shutil.ignore_patterns('informe.md', 'informe.html',
+                                                                          'manifiesto.json'))
         for x in os.listdir(os.path.join(copia, 'salida')) if os.path.isdir(os.path.join(copia, 'salida')) else []:
             if x != 'evidencia.json':
                 p = os.path.join(copia, 'salida', x)
@@ -504,7 +769,8 @@ def cmd_reproducir(a):
             if r == 'salida/evidencia.json':
                 continue
             nuevo = os.path.join(copia, r)
-            ok = os.path.exists(nuevo) and corrida.existe(r) and CR.sha256(nuevo) == CR.sha256(corrida.ruta(r))
+            ok = (os.path.exists(nuevo) and corrida.existe(r)
+                  and CR.huella_salida(nuevo) == CR.huella_salida(corrida.ruta(r)))
             informe['salidas'][r] = 'idéntico' if ok else 'distinto'
             iguales &= ok
     # Evidencia contra el commit actual.
@@ -532,7 +798,9 @@ def cmd_reproducir(a):
         print(f'  · {c["cita"]}: {c["antes"]} → {c["ahora"]}' + (f' ({c["nueva_cita"]})' if c.get('nueva_cita') else ''))
     for h in informe['hallazgos']:
         print(f'  ⚠ hallazgo {h["id"]}: {h["aviso"]} ({", ".join(h["citas_vencidas"])})')
-    print('reproducible: los mismos bytes' if iguales else 'NO reproducible: hay salidas distintas')
+    imagenes = any(r.endswith('.png') for r in man['salidas'])
+    print(('reproducible: los mismos bytes' + (' (en las imágenes, los mismos píxeles)' if imagenes else ''))
+          if iguales else 'NO reproducible: hay salidas distintas')
     return 0 if iguales else 1
 
 
@@ -639,7 +907,18 @@ def cmd_calibrar(a):
 
 
 # --------------------------------------------------------------------------------------------
+def _salida_utf8():
+    """En Windows la consola suele ser cp1252 y no imprime «✓»: se fuerza UTF-8 en stdout y stderr."""
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, 'reconfigure') and (flujo.encoding or '').lower().replace('-', '') != 'utf8':
+            try:
+                flujo.reconfigure(encoding='utf-8', errors='replace')
+            except (ValueError, OSError):
+                pass
+
+
 def main(argv=None):
+    _salida_utf8()
     p = argparse.ArgumentParser(prog='statfish', description='Motor determinista de Statfish (sin LLM, sin red).')
     sub = p.add_subparsers(dest='comando', required=True)
 
@@ -652,6 +931,37 @@ def main(argv=None):
     s.add_argument('--publico', default='')
     s.add_argument('--fecha', help='AAAA-MM-DD (por defecto hoy)')
     s.set_defaults(f=cmd_contexto)
+
+    s = sub.add_parser('inventario', help='mide el repo (líneas, bytes, tokens) y reparte la lectura en lotes')
+    s.add_argument('repo')
+    s.add_argument('--corrida', help='escribe descubrimientos/inventario.json en esa corrida')
+    s.add_argument('--presupuesto', type=int, default=INV.PRESUPUESTO_LOTE, help='tokens por lote (explorador)')
+    s.add_argument('--max-lotes', type=int, default=INV.MAX_LOTES)
+    s.add_argument('--json', action='store_true', help='imprime el inventario sin la lista de archivos')
+    s.set_defaults(f=cmd_inventario)
+
+    s = sub.add_parser('descubrimientos', help='une los lotes de los exploradores en descubrimientos/*.toml')
+    s.add_argument('corrida')
+    s.set_defaults(f=cmd_descubrimientos)
+
+    s = sub.add_parser('revision', help='coherencia por jueces: la muestra para los revisores y su consenso')
+    s.add_argument('corrida')
+    s.add_argument('paso', choices=['muestra', 'consenso'])
+    s.add_argument('--raros', type=int, default=10, help='usuarios de cobertura más raros que entran a la muestra')
+    s.add_argument('--minimo', type=int, help='jueces que deben coincidir (por defecto, la mayoría)')
+    s.set_defaults(f=cmd_revision)
+
+    s = sub.add_parser('pantallas', help='elige los tamaños de pantalla a renderizar (render/pantallas.json)')
+    s.add_argument('corrida')
+    s.add_argument('--cobertura', type=float, default=0.9, help='parte de la población que deben cubrir')
+    s.add_argument('--n', type=int, default=4000, help='usuarios sorteados en p50 para medir la cobertura')
+    s.add_argument('--breakpoints', help='anchos de corte, por ejemplo 576,768,992 (por omisión, de entorno.toml)')
+    s.add_argument('--tactil', help='dispositivos que se emulan táctiles, por ejemplo movil,tablet')
+    s.set_defaults(f=cmd_pantallas)
+
+    s = sub.add_parser('visual', help='revisa el render y resume F16: P(encuentra) de cada elemento')
+    s.add_argument('corrida')
+    s.set_defaults(f=cmd_visual)
 
     s = sub.add_parser('patrones', help='patrones del catálogo que aplican al contexto')
     s.add_argument('corrida')

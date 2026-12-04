@@ -2,6 +2,7 @@
 import math
 
 from . import expresiones as ex
+from . import personas as P
 
 
 def compilar_metricas(modelo):
@@ -17,7 +18,11 @@ def metricas(fs, desenlaces):
 
 
 def poblacion(red, cadena, modelo, theta, US, registro=None):
-    """Desenlaces exactos de cada usuario, promediados. `registro` junta marginales y fidelidad."""
+    """Desenlaces exactos de cada usuario, promediados. `registro` junta marginales, fidelidad, fichas y coherencia.
+
+    Con [cadena.cumple], además clasifica a cada usuario según su propio objetivo: logra, otra ruta, otro objetivo
+    u omite.
+    """
     desenlaces = list(modelo.cadena['desenlaces'])
     perfiles = [p['id'] for p in modelo.perfiles]
     tot = {}
@@ -25,6 +30,9 @@ def poblacion(red, cadena, modelo, theta, US, registro=None):
     seg_des = {}
     regla = {}
     seg_regla = {}
+    clas = P.Clasificador(modelo)
+    obj_tot, seg_obj, por_obj = dict.fromkeys(P.CATEGORIAS, 0.0), {}, {}
+    fichas = registro.fichas if registro is not None else None
     muestrear = red.muestrear_con_registro if registro is not None else red.muestrear
     for U in US:
         r = muestrear(U, theta)
@@ -33,6 +41,8 @@ def poblacion(red, cadena, modelo, theta, US, registro=None):
             registro.anotar(u, r[2])
         s = red.perfil(u)
         seg_masa[s] = seg_masa.get(s, 0) + 1
+        if fichas:
+            fichas.anotar(s, u)
         acum, pr = cadena.evaluar(u, theta)
         sd = seg_des.setdefault(s, {})
         for d, p in acum.items():
@@ -42,8 +52,28 @@ def poblacion(red, cadena, modelo, theta, US, registro=None):
         for k, p in pr.items():
             regla[k] = regla.get(k, 0.0) + p
             sr[k] = sr.get(k, 0.0) + p
+        if clas:
+            c = clas.categorias(u, acum)
+            so = seg_obj.setdefault(s, dict.fromkeys(P.CATEGORIAS, 0.0))
+            po = por_obj.setdefault(u[clas.var], [0, dict.fromkeys(P.CATEGORIAS, 0.0)])
+            po[0] += 1
+            for k, v in c.items():
+                obj_tot[k] += v
+                so[k] += v
+                po[1][k] += v
     n = len(US)
+    extra = {}
+    if clas:
+        orden = list(modelo.var[clas.var].valores)
+        extra = {
+            'objetivos': {k: v / n for k, v in obj_tot.items()},
+            'por_perfil_objetivos': {s: {k: seg_obj.get(s, {}).get(k, 0.0) / max(seg_masa.get(s, 0), 1e-9)
+                                         for k in P.CATEGORIAS} for s in perfiles},
+            'por_objetivo': {o: {'masa': por_obj[o][0] / n, **{k: v / por_obj[o][0] for k, v in por_obj[o][1].items()}}
+                             for o in orden if o in por_obj},
+        }
     return {
+        **extra,
         'desenlaces': {d: tot.get(d, 0.0) / n for d in desenlaces},
         'masa': {s: seg_masa.get(s, 0) / n for s in perfiles},
         'n_perfil': {s: seg_masa.get(s, 0) for s in perfiles},
@@ -64,6 +94,8 @@ class RegistroFidelidad:
         self.n = 0
         self.marginal = {v.id: {} for v in modelo.variables}
         self.casos = {}     # (variable, caso) → [n, {valor: suma declarada}, {valor: observados}]
+        self.fichas = P.Fichas(modelo) if modelo.personas else None
+        self.coherencia = P.Coherencia(modelo) if modelo.coherencia else None
         self.declaradas = []
         for f in modelo.fidelidad:
             self.declaradas.append({
@@ -76,6 +108,8 @@ class RegistroFidelidad:
 
     def anotar(self, u, reg):
         self.n += 1
+        if self.coherencia is not None:
+            self.coherencia.anotar(u)
         for k, v in u.items():
             m = self.marginal.setdefault(k, {})
             m[v] = m.get(v, 0) + 1

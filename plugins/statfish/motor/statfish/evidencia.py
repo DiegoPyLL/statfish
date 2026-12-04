@@ -39,6 +39,14 @@ def recoger_citas(corrida):
         datos = corrida.toml(nombre)
         if datos:
             rec(datos, nombre)
+    base = corrida.ruta('descubrimientos')
+    if os.path.isdir(base):
+        for archivo in sorted(os.listdir(base)):
+            if archivo.endswith('.toml') and archivo != 'lotes.toml':
+                nombre = f'descubrimientos/{archivo}'
+                datos = corrida.toml(os.path.join('descubrimientos', archivo))
+                if datos:
+                    rec(datos, nombre)
     return citas
 
 

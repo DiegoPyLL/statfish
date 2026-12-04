@@ -12,6 +12,8 @@ enteros, num para decimales y el texto tal cual.
 """
 import re
 
+from . import personas as P
+from . import visual as VIS
 from . import util
 
 MARCADOR = re.compile(r'\{\{(.+?)\}\}', re.S)
@@ -170,6 +172,26 @@ def _citas(evidencia, n=2):
     return ', '.join(f'`{e["cita"]}`' for e in evidencia[:n]) + (' …' if len(evidencia) > n else '')
 
 
+def _iv(c, d=1):
+    """«58,9 % (44,2–72,1 %)»: el valor y su p5–p95, si lo hay."""
+    if c.get('p5') is None:
+        return util.pct(c['valor'], d)
+    return f'{util.pct(c["valor"], d)} ({util.pp(c["p5"], d)}–{util.pct(c["p95"], d)})'
+
+
+def _cota(c):
+    partes = []
+    if c.get('maximo') is not None:
+        partes.append(f'≤ {util.pct(c["maximo"])}')
+    if c.get('minimo') is not None:
+        partes.append(f'≥ {util.pct(c["minimo"])}')
+    return ' y '.join(partes)
+
+
+def _dentro(c):
+    return {True: 'sí', False: '**no**'}.get(c['dentro'], 'sin datos')
+
+
 def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, elicitacion, usuarios, trazas):
     """El texto completo de informe.md. Devuelve (texto, errores de marcadores)."""
     espacio = dict(res)
@@ -242,6 +264,62 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
     w(_tabla(['Perfil', 'Quién', 'P(perfil)', 'p5–p95'] + [tm[k] for k in principales] +
              ['Regla que más pesa (por cada 1.000 del perfil)'], filas))
 
+    # Personas: la ficha de cada perfil (solo con [personas]).
+    if res.get('personas'):
+        dims = [d for d in P.DIMENSIONES if d in res['personas']['dimensiones']]
+        w('')
+        w('## Personas: la ficha de cada perfil')
+        w('')
+        w('La ficha es la moda secuencial: en el orden de la red, el valor más común de cada dimensión entre quienes '
+          'ya tienen los valores anteriores. Siempre es una persona que existe en la población. «Peso» es la parte '
+          'del perfil con exactamente esa combinación.')
+        w('')
+        filas = []
+        for s, p in res['perfiles'].items():
+            f = (p.get('ficha') or {}).get('ficha')
+            if not f:
+                filas.append([s, p['nombre']] + ['—'] * (len(dims) + 1))
+                continue
+            filas.append([s, p['nombre']] + [str(f['combinacion'].get(d, '—')) for d in dims] + [util.pct(f['masa'])])
+        w(_tabla(['Perfil', 'Quién'] + [P.TEXTOS_DIMENSIONES[d] for d in dims] + ['Peso'], filas))
+
+    # Objetivos: las cuatro categorías (solo con [cadena.cumple]).
+    if res.get('objetivos'):
+        ob = res['objetivos']
+        cats = list(ob['categorias'])
+        w('')
+        w('## Objetivos: logra, otra ruta, otro objetivo u omite')
+        w('')
+        w('Cada persona se clasifica según su propio objetivo (`[cadena.cumple]`): **logra** si llega por la ruta '
+          'prevista, **otra ruta** si llega por otro camino, **otro objetivo** si termina en el desenlace de otro '
+          'objetivo y **omite** si no logra nada. Entre paréntesis, p5–p95 de los sorteos.')
+        w('')
+        filas = [['Todas las llegadas'] + [_iv(ob['categorias'][k]) for k in cats]]
+        for s, p in res['perfiles'].items():
+            if p.get('objetivos'):
+                filas.append([f'{s} · {p["nombre"]}'] + [_iv(p['objetivos'][k]) for k in cats])
+        w(_tabla(['Perfil'] + [ob['textos'][k] for k in cats], filas))
+        w('')
+        w(_tabla(['Objetivo', 'De cada 100 llegadas'] + [ob['textos'][k] for k in cats],
+                 [[o, util.pp(x['masa'])] + [util.pct(x[k]) for k in cats] for o, x in ob['por_objetivo'].items()]))
+
+    if res.get('visual'):
+        vis = res['visual']
+        w('')
+        w('## Dónde se mira: la probabilidad de encontrar cada elemento')
+        w('')
+        w(VIS.nota(vis))
+        w('')
+        cab, filas = VIS.tabla(vis, util.pct)
+        w(_tabla(cab, filas))
+        w('')
+        fv = VIS.fichas_por_ventana(vis)
+        fichas = '; '.join(f'{", ".join(ss)} en {v}' for v, ss in fv.items())
+        w((f'La ficha de cada perfil cae en: {fichas}. ' if fichas else '') +
+          'Cada campo está en `salida/visual/<pantalla>/<ventana>`: en JSON y en una imagen PNG con la captura, la '
+          'primera mirada encima, P(encuentra) de cada elemento del guion y una línea por cada pantalla de scroll. '
+          'En `informe.html` están sobre cada captura, con un tooltip por elemento.')
+
     # Reglas
     w('')
     w('## Reglas')
@@ -301,8 +379,10 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
         w('')
         w(f'Cada arreglo sobre la misma población de {util.entero(res["tamanos"]["usuarios_hipotesis"])} usuarios.')
         w('')
-        w(_tabla(['Escenario'] + [tm[k] for k in principales],
-                 [[h['texto']] + [util.pct(h[k], 2) for k in principales] for h in res['hipotesis'].values()]))
+        con_obj = bool(res.get('objetivos'))
+        w(_tabla(['Escenario'] + [tm[k] for k in principales] + (['Logra su objetivo'] if con_obj else []),
+                 [[h['texto']] + [util.pct(h[k], 2) for k in principales] +
+                  ([util.pct(h['objetivos']['logra'], 2)] if con_obj else []) for h in res['hipotesis'].values()]))
 
     # Cobertura
     cob = res['cobertura']
@@ -350,6 +430,18 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
     w('')
     w(f'Restricciones duras: {viol["revisadas"]} revisadas sobre los {res["usuarios"]["total"]} usuarios, '
       f'{len(viol["violaciones"])} violaciones.')
+
+    # Coherencia de las personas (solo con [[coherencia]]).
+    if res.get('coherencia'):
+        w('')
+        w('## Coherencia de las personas')
+        w('')
+        w('Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la muestra pasa la cota por más '
+          'de 3·√(p(1−p)/n).')
+        w('')
+        w(_tabla(['Id', 'Qué dice', 'Cota', 'En la población', 'n', 'Dentro'],
+                 [[c['id'], c['texto'], _cota(c), '—' if c['muestra'] is None else util.pct(c['muestra']),
+                   util.entero(c['n']), _dentro(c)] for c in res['coherencia']]))
 
     # Evidencia
     if evidencia:

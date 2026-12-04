@@ -1,0 +1,8 @@
+# Lo del entorno que el código distingue: breakpoints, @media, preferencias.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[entorno]]
+id = "breakpoint_md"
+texto = "Bajo 768 px el menú se colapsa y los planes van en una columna"
+valores = ["<768", ">=768"]
+evidencia = [{ cita = "styles.css:38", extracto = "@media (max-width: 767px) {" }]

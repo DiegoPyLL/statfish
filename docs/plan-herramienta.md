@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Estado | Implementado: fases 0 a 6. La fase 7 espera permiso para escribir en dos repos ([estado](#estado-de-la-implementación)) |
+| Estado | Implementado: fases 0 a 6 y 8. La fase 7 espera permiso para escribir en dos repos ([estado](#estado-de-la-implementación)) |
 | Fecha | 2026-11-21 |
 | Antecede | [Análisis de viabilidad](viabilidad.md) y [caso Volutus](caso-volutus/recorrido.md) |
 
@@ -51,15 +51,20 @@ statfish/
 ├── plugins/statfish/
 │   ├── .claude-plugin/plugin.json           # name, version, description, author, repository, license
 │   ├── skills/
-│   │   ├── simular/SKILL.md                 # el flujo completo (etapas 0–8); Claude puede invocarlo solo
+│   │   ├── simular/SKILL.md                 # el flujo completo (etapas 0–7); Claude puede invocarlo solo
 │   │   ├── reproducir/SKILL.md              # disable-model-invocation: true
 │   │   ├── calibrar/SKILL.md                # disable-model-invocation: true
 │   │   └── patron/SKILL.md                  # promueve un hallazgo al catálogo; disable-model-invocation: true
 │   ├── agents/elicitador.md                 # subagente con contexto limpio: devuelve p10/p50/p90 en JSON
+│   ├── agents/explorador.md                 # lee un lote del inventario y devuelve lo descubierto en JSON
+│   ├── agents/revisor.md                    # juez de coherencia: marca personas imposibles o improbables
 │   ├── bin/statfish                         # lanzador Python: queda en el PATH mientras el plugin está activo
+│   ├── bin/statfish-render                  # lanzador Node del render (Playwright)
+│   ├── render/render.mjs                    # captura y mide cada pantalla a cada tamaño
 │   ├── motor/statfish/                      # Python ≥ 3.11, sin dependencias (tomllib, json, random, ast)
 │   │   ├── cli.py  modelo.py  expresiones.py  red.py  cadena.py  muestreo.py  cobertura.py
 │   │   ├── incertidumbre.py  sensibilidad.py  calibracion.py  evidencia.py  contexto.py  informe.py
+│   │   ├── inventario.py  descubrimientos.py  personas.py  revision.py  visual.py  tablas.py  informe_html.py
 │   │   ├── corrida.py  util.py              # orquestación de `correr`; TOML y números en español
 │   ├── referencias/                         # carga progresiva desde los SKILL.md
 │   │   ├── metodo.md  formulas.md  formato-modelo.md  expresiones.md  fuentes.md  informe.md
@@ -69,6 +74,7 @@ statfish/
 │   ├── plantillas/                          # modelo.toml, hallazgos.toml, lectura.md
 │   └── evals/                               # casos de `claude plugin eval`
 ├── ejemplos/volutus/                        # el caso migrado al formato nuevo, con sus salidas esperadas
+├── ejemplos/demo/                           # sitio estático chico y una corrida completa con personas y render
 ├── tests/                                   # python3 -m unittest (no viajan con el plugin)
 └── docs/                                    # viabilidad.md, caso-volutus/ (histórico) y este plan
 ```
@@ -89,7 +95,7 @@ claude plugin install statfish@statfish
 
 | Skill | Quién lo invoca | Qué hace |
 |---|---|---|
-| `simular` | Usuario o Claude | Recorre las etapas 0–8 y deja la carpeta de corrida con su informe |
+| `simular` | Usuario o Claude | Recorre las etapas 0–7 y deja la carpeta de corrida con su informe |
 | `reproducir` | Usuario | Verifica la evidencia contra el commit actual, recalcula y compara con lo guardado |
 | `calibrar` | Usuario | Recibe conteos reales y actualiza los parámetros en forma conjugada |
 | `patron` | Usuario | Convierte un hallazgo confirmado en una entrada del catálogo y prepara el cambio para revisión |
@@ -103,29 +109,44 @@ evidencia, y devuelve p10, p50 y p90 en JSON. No ve las respuestas anteriores, a
 independientes. Eso resuelve el límite que tenía el caso Volutus, donde un solo agente no podía repetir la pregunta sin
 recordar su respuesta.
 
+**`statfish:explorador`** se lanza una vez por lote del inventario, en paralelo. Lee solo su lote con Read, Grep y Glob
+y devuelve JSON compacto, con evidencia en cada ítem. Así el agente principal no carga el código en su contexto.
+
+**`statfish:revisor`** se lanza tres veces, con contexto limpio, sobre una muestra de personas. Marca las combinaciones
+sin sentido como imposibles o improbables, y solo cuenta lo que marcan al menos dos. No cambia números.
+
 ### Etapas de `simular`
+
+Desde la fase 8 las etapas son estas; el detalle está en `skills/simular/SKILL.md`.
 
 | Etapa | Qué hace el agente | Qué deja | Qué comando la cierra |
 |---|---|---|---|
-| 0. Pregunta y contexto | Declara la pregunta, el país y el público; detecta el stack | `contexto.toml` | `statfish contexto` |
-| 1. Recorrido | Lee primero el índice y después lo dirigido. Revisa cada patrón aplicable del catálogo y anota evidencia con extracto. | `recorrido.toml` | `statfish patrones`, `statfish evidencia` |
-| 2. Variables | Declara el soporte y las restricciones a partir del código | `modelo.toml` | `statfish validar` |
-| 3. Probabilidades | Usa anclas vigentes. Sin ancla, lanza K elicitaciones independientes. | `anclas/`, `elicitacion/` | `statfish anclas`, `statfish elicitar combinar` |
-| 4–6. Perfiles, usuarios y flujos | Declara perfiles, factores, superficies, cadena e hipótesis | `modelo.toml` | `statfish correr` |
-| 7. Lectura | Interpreta los resultados con marcadores, sin escribir cifras | `lectura.md`, `hallazgos.toml` | `statfish correr`, que genera `informe.md` |
-| 8. Calibración | Recibe conteos reales | `conteos.toml` | `statfish calibrar` |
+| 0. Pregunta, contexto e inventario | Declara la pregunta, el país y el público; el motor detecta el stack, mide el repo y reparte la lectura en lotes | `contexto.toml`, `descubrimientos/inventario.json` | `statfish contexto` |
+| 1. Exploración por lotes | Lanza un `explorador` por lote, en paralelo | `descubrimientos/lotes/<lote>.json` | — |
+| 2. Descubrimientos y recorrido | Revisa lo unido y cada patrón aplicable del catálogo | `descubrimientos/*.toml`, `recorrido.toml` | `statfish descubrimientos`, `statfish patrones`, `statfish evidencia` |
+| 3. Personas y modelo | Declara variables, `[personas]`, dependencias, restricciones y cotas; usa anclas y, sin ancla, K elicitaciones | `modelo.toml`, `anclas/`, `elicitacion/` | `statfish validar` |
+| 3b. Revisión de coherencia | Lanza tres `revisor` y decide qué hacer con cada marca | `descubrimientos/revision/`, `descubrimientos/coherencia.toml` | `statfish revision`, `statfish validar` |
+| 4. Render y campos | Con confirmación, renderiza con Playwright los tamaños elegidos | `render/` | `statfish pantallas`, `statfish visual` |
+| 5. Cadena y objetivos | Declara perfiles, factores, superficies, cadena, `[cadena.cumple]` e hipótesis | `modelo.toml` | `statfish correr --rapido` |
+| 6. Lectura y resultados | Interpreta los resultados con marcadores, sin escribir cifras | `lectura.md`, `hallazgos.toml` | `statfish correr`, `statfish reproducir` |
+| 7. Calibración | Recibe conteos reales | `conteos.toml` | `statfish calibrar` |
 
 ## Comandos del motor
 
 | Comando | Qué hace |
 |---|---|
-| `statfish contexto <repo>` | Detecta el stack de forma determinista (package.json, wrangler, Turnstile, frameworks) y escribe `contexto.toml` |
+| `statfish contexto <repo>` | Detecta el stack de forma determinista (package.json, wrangler, Turnstile, frameworks), escribe `contexto.toml` y corre el inventario |
+| `statfish inventario <repo>` | Mide cada archivo (líneas, bytes, tokens por F17), clasifica el repo por tamaño y arma los lotes de lectura |
+| `statfish descubrimientos <corrida>` | Une los lotes de los exploradores en `descubrimientos/*.toml` e imprime un resumen corto |
+| `statfish revision <corrida> muestra\|consenso` | Arma la muestra de personas para los revisores y junta sus marcas |
+| `statfish pantallas <corrida>` | Elige los tamaños que cubren al menos el 90 % de la población y escribe `render/pantallas.json` y `render/guion.json` |
+| `statfish visual <corrida>` | Revisa el render y resume F16: P(encuentra) de cada elemento y quién le compite la atención |
 | `statfish patrones <corrida>` | Lista los patrones del catálogo que aplican a ese contexto, como checklist del recorrido |
 | `statfish anclas --pais CL` | Lista las anclas del registro y avisa las vencidas |
 | `statfish evidencia <corrida>` | Verifica cada cita: que el archivo exista, que el rango sea válido y que el extracto esté; la marca vigente, desplazada o vencida |
 | `statfish validar <corrida>` | Revisa el esquema, que las distribuciones sumen 1, las restricciones, que las ramas de cada estado sumen 1 y que los nombres existan |
 | `statfish elicitar combinar <corrida>` | Junta las K respuestas en una mezcla y mide la divergencia de Jensen-Shannon entre ellas |
-| `statfish correr <corrida> [--semilla N]` | Calcula usuarios, trazas, resultados y manifiesto, y genera `informe.md` |
+| `statfish correr <corrida> [--semilla N]` | Calcula usuarios, trazas, resultados y manifiesto, y genera `informe.md`, `informe.html` y, con personas, las dos planillas |
 | `statfish reproducir <corrida>` | Recalcula y compara byte a byte con lo guardado |
 | `statfish comparar <a> <b>` | Diferencias entre dos corridas: métricas y hallazgos que aparecen o desaparecen |
 | `statfish calibrar <corrida> --conteos conteos.toml` | Actualiza los parámetros con conteos reales |
@@ -246,18 +267,23 @@ plantillas con expresiones entre llaves.
 ```
 statfish/<AAAA-MM-DD>-<slug>/
   contexto.toml          # pregunta, país, público, stack detectado, commit
+  descubrimientos/       # inventario.json, lotes/, producto, marca, objetivos, pantallas, reglas, entorno,
+                         # audiencia y datos (.toml), revision/ y coherencia.toml
   recorrido.toml         # superficies, entradas, reglas con evidencia, hipótesis descartadas, bitácora de lectura
   modelo.toml            # variables, restricciones, parámetros, cadena, perfiles, factores, hipótesis
   anclas/                # copia de las anclas usadas
   elicitacion/           # k1.json … k5.json y combinada.json
   relatos.toml           # una línea por usuario, con la huella de sus atributos
-  salida/                # usuarios.json, trazas.json, resultados.json, evidencia.json, issues/<id>.md
+  render/                # pantallas.json, guion.json y <pantalla>/<ancho>x<alto>.png y .json
+  salida/                # usuarios.json, trazas.json, resultados.json, evidencia.json, issues/<id>.md,
+                         # perfiles.csv y usuarios.csv (con personas), visual/ (con render: JSON y PNG)
                          # y, si se usaron, reproduccion.json y calibracion.json
   hallazgos.toml         # descubrimientos de esta corrida
   lectura.md             # interpretación, con marcadores
   conteos.toml           # opcional: conteos reales para calibrar
   calibracion.toml       # opcional: parámetros posteriores (los escribe `statfish calibrar`)
   informe.md             # generado: tablas fijas y lectura resuelta
+  informe.html           # generado: lo mismo, con gráficos, fichas y mapas de calor
   manifiesto.json        # semilla, versiones, commit, fecha y sha256 de cada entrada y salida
 ```
 
@@ -282,6 +308,9 @@ Cada una vive en `referencias/formulas.md` y tiene un test con valores conocidos
 | F13 | Divergencia de Jensen-Shannon en base 2, para la estabilidad entre elicitaciones y entre corridas (umbral 0,05) |
 | F14 | Calibración: Beta(α+s, β+f) y Dirichlet(α+n) |
 | F15 | Arco forzado: el camino de máxima probabilidad que contiene el arco |
+| F16 | Campo de atención: a = saliencia · profundidad · posición; primera mirada s = a/Σa (Luce); P(encuentra) = s/(1 − ρ(1 − s)) |
+| F17 | Tokens estimados: ⌈bytes/3,5⌉ por archivo; lotes de a lo más 50.000 tokens y 8 en total |
+| F18 | Cota de coherencia: se viola si la muestra se aleja de la cota en más de 3·√(c(1−c)/n) |
 
 ## Fuentes según el contexto
 
@@ -371,6 +400,7 @@ quien corre la herramienta.
 | 5 | Registros: anclas de Chile, fuentes y patrones iniciales, más `contexto`, `patrones` y `anclas` | `statfish patrones` sobre Volutus devuelve los 7 patrones |
 | 6 | Skills completos, agente `elicitador` y evals | `claude plugin eval` pasa los casos de activación, de artefactos y de comandos |
 | 7 | Aceptación en dos repos | Ver abajo |
+| 8 | El flujo completo del issue #2: inventario y exploradores, descubrimientos, personas con dependencias y coherencia, revisores, render y F16, objetivos en cuatro categorías, planillas y `informe.html` | El demo corre de punta a punta y se reproduce byte a byte; Volutus no cambia sus cifras; F16 a F18 pasan sus tests de valores conocidos |
 
 **Aceptación de la fase 7.** Correr de punta a punta en Volutus, con permiso para escribir `statfish/` ahí, y en un
 segundo repo. Se miden los [criterios del PoC](viabilidad.md#criterios-para-un-poc):
@@ -395,6 +425,7 @@ Al 2026-11-21, con el motor 0.1.0. Todo está en el repo, sin commit.
 | 5 | Hecha | `statfish patrones ejemplos/volutus` devuelve los 7 patrones, más las 3 hipótesis descartadas. Hay 7 anclas en el registro (StatCounter ×4, SII, INE y WebMCP). |
 | 6 | Hecha | `claude plugin eval` pasa los cuatro casos: `activa-simular`, `no-activa`, `validar-modelo-roto` y `correr-artefactos`. Fue 1 corrida por caso, sin la rama de comparación sin plugin, y costó USD 0,73. En la primera pasada, `no-activa` falló por un error del grader (`max: 0` sin `min: 0`), no del plugin. |
 | 7 | Pendiente | Necesita permiso para escribir `statfish/` en Volutus y en un segundo repo |
+| 8 | Hecha | Ver [docs/perfil.md](perfil.md). El demo (`ejemplos/demo/`) se renderizó con Playwright (`playwright-core` 1.63.0 en la caché de Statfish, con el Chromium que ya estaba) en cinco tamaños, más las variantes de R3 y R4; corre de punta a punta y `reproducir` da los mismos bytes y, en las imágenes, los mismos píxeles. Volutus sigue dando exacto `contacto_total` y `perdida_por_codigo`. |
 
 `tests/`: 44 tests en unos 4 s, más uno lento de unos 47 s que compara la corrida completa con el script.
 
@@ -432,7 +463,9 @@ Lo que la implementación cambió o agregó, y por qué:
 
 - No muestrea usuarios ni decide acciones con un LLM.
 - El motor no accede a la red: las anclas las consulta el agente y quedan guardadas.
-- No escribe fuera de la carpeta de la corrida.
+- No escribe fuera de la carpeta de la corrida. La excepción es Playwright, que se instala en la caché de Statfish y
+  solo con confirmación.
+- El motor no corre Node ni Playwright: solo lee los JSON del render, así que `reproducir` sigue sin red.
 - No crea issues ni commits sin confirmación.
 
 ## Riesgos y pendientes
@@ -447,5 +480,6 @@ Lo que la implementación cambió o agregó, y por qué:
 - **Sin commit ni push:** hasta subirlo, `claude plugin marketplace add DiegoPyLL/statfish` no encuentra el plugin.
   Mientras tanto se instala desde un clon local.
 - **Licencia por decidir:** `plugin.json` dice `UNLICENSED` (todos los derechos reservados) como marcador.
-- **Fase dinámica:** Playwright, para lo que solo existe en ejecución como la carrera de Turnstile, sigue fuera de
-  este plan.
+- **Fase dinámica, en parte resuelta:** desde la fase 8, Playwright renderiza cada pantalla y mide dónde queda cada
+  elemento, si se ve y si algo lo tapa (F16). Lo que solo existe en ejecución, como la carrera de Turnstile, sigue
+  modelado como prior.

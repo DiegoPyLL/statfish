@@ -12,6 +12,7 @@ lista es un error de `validar`, no una ejecución.
 | Argumentos y locales del estado | `intento`, `q` |
 | Parámetros | `p.movil_si_redes` |
 | Valor de una distribución | `d.sistema_movil.ios` |
+| P(encuentra) de un elemento, con render (F16) | `v.portada.cta_agendar` |
 | Números, textos y `True`/`False` | `0.01`, `'redes'` |
 | Comparaciones | `==`, `!=`, `<`, `<=`, `>`, `>=` |
 | Pertenencia | `in`, `not in`, con tuplas o listas literales: `sistema in ('ios', 'ipados')` |
@@ -21,7 +22,14 @@ lista es un error de `validar`, no una ejecución.
 | Funciones | `min(a, b, …)` y `max(a, b, …)` |
 
 No se permite nada más: ni llamadas a otras funciones, ni subíndices, ni `**`, ni comprensiones, ni
-f-strings, ni lambdas, ni atributos fuera de `p.` y `d.`. Tampoco se permiten nombres que empiecen con `_`.
+f-strings, ni lambdas, ni atributos fuera de `p.`, `d.` y `v.`. Tampoco se permiten nombres que empiecen con `_`.
+`p`, `d`, `v`, `min`, `max`, `True`, `False` y `None` no pueden ser ids de variables, argumentos ni locales.
+
+**`v.<pantalla>.<elemento>`** vale la probabilidad de que el usuario encuentre ese elemento del guion en su ventana:
+el tamaño renderizado de su dispositivo y su clase de breakpoint más cercano a su `pantalla`. `validar` revisa que la
+pantalla y el elemento existan en `render/`. Se recalcula con los parámetros `visual_*` de cada sorteo, así que la
+incertidumbre lo incluye. La pantalla puede ser una variante del guion, la misma ruta con el CSS de un arreglo
+(`v.inicio_r4.cta_premium`): así una hipótesis visual lee su propio render.
 
 ## Qué puede usar cada expresión
 
@@ -29,13 +37,16 @@ f-strings, ni lambdas, ni atributos fuera de `p.` y `d.`. Tampoco se permiten no
 |---|---|
 | Casos de una variable (`si`, `valor`, `prob`, `dist`) | Las variables declaradas **antes**; `p.` y `d.` |
 | `transformar` | `x`, el valor sorteado, más lo anterior |
-| Estados (`si`, `prob`, `con`, `locales`) | Todas las variables, los `args` del estado y sus `locales` (en orden) |
+| Estados (`si`, `prob`, `con`, `locales`) | Todas las variables, los `args` del estado y sus `locales` (en orden); `v.` si hay render |
 | Perfiles, factores, restricciones, superficies (`usuario`) | Todas las variables |
+| `[[coherencia]]` (`expr`, `dado`) | Solo las variables del usuario: sin `p.`, `d.` ni `v.` |
 | Métricas | Los ids de los desenlaces |
 | `fidelidad.declarada` | Solo `p.`, `d.` y números |
 | `aplica_si` de un patrón | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` y `pais` |
 
-Las variables con `relato = true` no se pueden usar en la cadena.
+Las variables con `relato = true` no se pueden usar en la cadena. Con una dimensión `pantalla` en `[personas]`, el
+motor agrega `ancho` y `alto` (números, en px CSS), que se usan como cualquier variable: `ancho < 768`. `v.` solo
+vale en la cadena: en la red, las métricas o los perfiles es un error.
 
 **Sumas y orden.** La aritmética es la de Python, de izquierda a derecha: `1 - a - b` es `(1 - a) - b`. Si
 una probabilidad se escribe distinto, por ejemplo `1 - (a + b)`, el resultado puede cambiar en el último

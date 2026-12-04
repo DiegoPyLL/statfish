@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+// Lanzador del render de Statfish: corre render/render.mjs (Node 18 o más, con Playwright).
+'use strict';
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const mayor = Number(process.versions.node.split('.')[0]);
+if (mayor < 18) {
+  console.error(`statfish-render necesita Node 18 o más; este es ${process.versions.node}`);
+  process.exit(1);
+}
+import(pathToFileURL(path.join(__dirname, '..', 'render', 'render.mjs')).href)
+  .then((m) => m.main(process.argv.slice(2)))
+  .then((codigo) => process.exit(codigo || 0))
+  .catch((e) => {
+    console.error(`statfish-render: ${e && e.message ? e.message : e}`);
+    process.exit(1);
+  });

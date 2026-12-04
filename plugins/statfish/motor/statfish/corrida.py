@@ -13,11 +13,14 @@ import time
 
 from . import cadena as C
 from . import cobertura as CO
+from . import imagen as IMG
 from . import incertidumbre as I
 from . import modelo as M
 from . import muestreo as MU
+from . import personas as P
 from . import red as R
 from . import sensibilidad as S
+from . import visual as VIS
 
 # Desplazamientos de semilla por etapa (los del caso Volutus; fijos para siempre).
 SEMILLA_REPRESENTATIVOS = 0
@@ -28,6 +31,7 @@ SEMILLA_INCERTIDUMBRE_USUARIOS = 4
 SEMILLA_INCERTIDUMBRE_PARAMETROS = 5
 SEMILLA_MORRIS = 6
 SEMILLA_HIPOTESIS = 7
+SEMILLA_PANTALLAS = 8   # statfish pantallas: la muestra con que se eligen los tamaños a renderizar
 # La traza sorteada del usuario i (1, 2, …) usa la semilla × 100 + i.
 
 ESCALA_RAPIDA = {'poblacion': 10, 'sorteos_parametros': 4, 'usuarios_incertidumbre': 3, 'usuarios_hipotesis': 4,
@@ -93,6 +97,9 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     reg = MU.RegistroFidelidad(m)
     pob = MU.poblacion(red, cad, m, t50, US, registro=reg)
     fidelidad = reg.resultado(t50)
+    fichas = reg.fichas.resultado() if reg.fichas else None
+    coherencia = reg.coherencia.resultado() if reg.coherencia else None
+    clas = P.Clasificador(m)
     del US
 
     # 2. Representativos.
@@ -122,6 +129,10 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
             x['perfil'] = red.perfil(x['u'])
             acum, _ = cad.evaluar(x['u'], t50)
             x['esperado'] = {d: round(acum.get(d, 0), 4) for d in m.cadena['desenlaces']}
+            if clas:
+                x['objetivo'] = {k: round(v, 4) for k, v in clas.categorias(x['u'], acum).items()}
+            if reg.coherencia:
+                x['coherencia'] = reg.coherencia.rozadas(x['u'])
             pasos, d, pc = cad.trazar(x['u'], t50, random.Random(semilla * 100 + i))
             trazas.append({'id': x['id'], 'forzada': False, 'pasos': pasos, 'desenlace': d, 'prob_camino': pc})
             arcos_cubiertos.update(tuple(p['arco']) for p in pasos)
@@ -172,6 +183,10 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
         r = MU.poblacion(red, cad, m, tt, US_i)
         fila = MU.metricas(fs, r['desenlaces'])
         fila.update({'masa_' + s: v for s, v in r['masa'].items()})
+        if clas:
+            fila.update({'objetivo_' + k: v for k, v in r['objetivos'].items()})
+            for s, cs in r['por_perfil_objetivos'].items():
+                fila.update({f'objetivo_{k}_{s}': v for k, v in cs.items()})
         corridas.append(fila)
         perd, fric = {}, {}
         for (regla, d), v in r['por_regla'].items():
@@ -203,12 +218,18 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     # 8. Hipótesis: qué cambia si se arregla, con la misma población.
     log(f'hipótesis: {len(m.hipotesis)} sobre {tam["usuarios_hipotesis"]:,} usuarios'.replace(',', '.'))
     US_h = red.uniformes(random.Random(semilla + SEMILLA_HIPOTESIS), tam['usuarios_hipotesis'])
-    hipotesis = {'base': {'texto': 'Hoy (modelo)', 'cambios': {},
-                          **MU.metricas(fs, MU.poblacion(red, cad, m, t50, US_h)['desenlaces'])}}
+
+    def con_objetivos(r):
+        return {'objetivos': r['objetivos']} if clas else {}
+
+    r = MU.poblacion(red, cad, m, t50, US_h)
+    hipotesis = {'base': {'texto': 'Hoy (modelo)', 'cambios': {}, **MU.metricas(fs, r['desenlaces']),
+                          **con_objetivos(r)}}
     for h in m.hipotesis:
         th = t50.con(h['cambios'])
-        hipotesis[h['id']] = {'texto': h['texto'], 'cambios': h['cambios'],
-                              **MU.metricas(fs, MU.poblacion(red, cad, m, th, US_h)['desenlaces'])}
+        r = MU.poblacion(red, cad, m, th, US_h)
+        hipotesis[h['id']] = {'texto': h['texto'], 'cambios': h['cambios'], **MU.metricas(fs, r['desenlaces']),
+                              **con_objetivos(r)}
     del US_h
 
     # Restricciones sobre los usuarios creados.
@@ -219,21 +240,34 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
 
     resultados = armar_resultados(m, semilla, tam, rapido, fs, pob, fidelidad, intervalos, robustez, morris,
                                   hipotesis, cobertura_pares, cobertura_arcos, cobertura_superficies,
-                                  violaciones, usuarios, trazas)
+                                  violaciones, usuarios, trazas, fichas=fichas, coherencia=coherencia)
+    # Evidencia visual (F16 en p50): P(encuentra) de cada elemento del guion y la ventana de cada ficha.
+    visual = VIS.resumen(m, t50, fichas)
+    if visual is not None:
+        resultados['visual'] = visual
     salida_usuarios = []
     for x in usuarios:
-        salida_usuarios.append({
+        fila = {
             'id': x['id'], 'tipo': x['tipo'], 'peso': x['peso'], 'perfil': x['perfil'], 'nombre': x['nombre'],
             'nuevos_pares': x.get('nuevos_pares'), 'logp': x['logp'], 'huella': huella(x['u']),
             'atributos': x['u'], 'factores': {k: v for k, v in red.factores(x['u']).items()},
             'esperado': x['esperado'],
-        })
+        }
+        if 'objetivo' in x:
+            fila['objetivo'] = x['objetivo']
+        if 'coherencia' in x:
+            fila['coherencia'] = x['coherencia']
+        if m.visual is not None:
+            fila['ventana'] = m.visual.ventana(x['u'])
+        salida_usuarios.append(fila)
     log('listo')
-    return {'usuarios': salida_usuarios, 'trazas': trazas + forzadas, 'resultados': resultados}
+    return {'usuarios': salida_usuarios, 'trazas': trazas + forzadas, 'resultados': resultados,
+            'visual': VIS.salidas(m, t50)}
 
 
 def armar_resultados(m, semilla, tam, rapido, fs, pob, fidelidad, intervalos, robustez, morris, hipotesis,
-                     cobertura_pares, cobertura_arcos, cobertura_superficies, violaciones, usuarios, trazas):
+                     cobertura_pares, cobertura_arcos, cobertura_superficies, violaciones, usuarios, trazas,
+                     fichas=None, coherencia=None):
     perdida = set(m.cadena['perdida'])
     met = MU.metricas(fs, pob['desenlaces'])
     reglas = {}
@@ -263,8 +297,32 @@ def armar_resultados(m, semilla, tam, rapido, fs, pob, fidelidad, intervalos, ro
         perfiles[s] = {'nombre': p['nombre'], 'masa': pob['masa'][s], 'n': pob['n_perfil'][s],
                        'masa_p5': iv.get('p5'), 'masa_p95': iv.get('p95'),
                        'desenlaces': des, 'metricas': mt, 'reglas': por_regla}
+        if m.personas:
+            perfiles[s]['texto'] = p['texto']
+            perfiles[s]['ficha'] = (fichas or {}).get(s)
+        if 'por_perfil_objetivos' in pob:
+            perfiles[s]['objetivos'] = {
+                k: {'valor': v, 'p5': intervalos.get(f'objetivo_{k}_{s}', {}).get('p5'),
+                    'p95': intervalos.get(f'objetivo_{k}_{s}', {}).get('p95')}
+                for k, v in pob['por_perfil_objetivos'][s].items()}
     desenlace_traza = {t['id']: t['desenlace'] for t in trazas}
+    extra = {}
+    if m.personas:
+        extra['personas'] = {'dimensiones': m.personas['dims'], 'extras': m.personas['extras'],
+                             'depende': m.personas['depende']}
+    if 'objetivos' in pob:
+        extra['objetivos'] = {
+            'categorias': {k: {'valor': v, 'p5': intervalos.get('objetivo_' + k, {}).get('p5'),
+                               'p95': intervalos.get('objetivo_' + k, {}).get('p95')}
+                           for k, v in pob['objetivos'].items()},
+            'textos': dict(P.TEXTOS_CATEGORIAS),
+            'por_objetivo': pob['por_objetivo'],
+            'cumple': m.cumple,
+        }
+    if coherencia is not None:
+        extra['coherencia'] = coherencia
     return {
+        **extra,
         'motor': M.VERSION_MOTOR,
         'modelo': m.nombre,
         'semilla': semilla,
@@ -323,6 +381,24 @@ def escribir(ruta, texto):
         f.write(texto)
 
 
+def escribir_bytes(ruta, datos):
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta, 'wb') as f:
+        f.write(datos)
+
+
+def huella_salida(ruta):
+    """La huella de una salida: el sha256 del archivo y, en un PNG, el de sus píxeles sin comprimir.
+
+    Los bytes comprimidos de un PNG dependen de la versión de zlib (Python 3.14 en Windows trae zlib-ng); los píxeles
+    no. Así `reproducir` compara lo que importa también entre máquinas distintas.
+    """
+    if ruta.lower().endswith('.png'):
+        with open(ruta, 'rb') as f:
+            return IMG.huella_png(f.read())
+    return sha256(ruta)
+
+
 def manifiesto(corrida, semilla, rapido, salidas):
     ctx = corrida.contexto()
     entradas = {r: sha256(corrida.ruta(r)) for r in corrida.archivos_entrada() if r != 'manifiesto.json'}
@@ -335,5 +411,5 @@ def manifiesto(corrida, semilla, rapido, salidas):
         'repo': ctx.get('repo', {}).get('nombre', ''),
         'commit': ctx.get('repo', {}).get('commit', ''),
         'entradas': entradas,
-        'salidas': {r: sha256(corrida.ruta(r)) for r in salidas},
+        'salidas': {r: huella_salida(corrida.ruta(r)) for r in salidas},
     }

@@ -1,0 +1,873 @@
+# Modelo del caso demo: Taller Brisa (ejemplos/demo/sitio). Es un caso de prueba del flujo completo: personas,
+# coherencia, objetivos, render y campos de probabilidad. Los priors son del demo, no anclas de un mercado real.
+[modelo]
+nombre = "Taller Brisa: quién no logra agendar o contratar su plan"
+descripcion = "Sitio estático con tres objetivos de distinto costo: mantención básica, plan premium y plan empresa."
+nota = "Caso demo: los priors son ilustrativos. En una corrida real, NSE, edad, zona y pantalla salen de anclas (AIM, INE, StatCounter)."
+
+[corrida]
+semilla = 20261203
+poblacion = 40000
+representativos = 10
+sorteos_parametros = 100
+usuarios_incertidumbre = 1500
+usuarios_hipotesis = 8000
+
+[informe]
+titulo = "Taller Brisa: quién no logra agendar o contratar su plan"
+metricas_principales = ["solicitudes", "perdida"]
+
+# ------------------------------------------------------------------------------------------------
+# Parámetros
+# ------------------------------------------------------------------------------------------------
+[[parametros]]
+id = "p_empresa"
+texto = "La visita viene de una empresa con flota"
+p50 = 0.08
+p10 = 0.04
+p90 = 0.14
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "nombre_signos"
+texto = "El nombre lleva guion, punto o apóstrofo"
+p50 = 0.06
+p10 = 0.03
+p90 = 0.10
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "mult_tec_bajo"
+texto = "Factor sobre encontrar y resolver, con nivel tecnológico bajo"
+p50 = 0.75
+p10 = 0.60
+p90 = 0.90
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "mult_tec_medio"
+texto = "Factor sobre encontrar y resolver, con nivel tecnológico medio"
+p50 = 0.92
+p10 = 0.85
+p90 = 0.98
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "se_conforma_basica"
+texto = "Si no encuentra su plan, agenda la mantención básica (otro objetivo)"
+p50 = 0.30
+p10 = 0.15
+p90 = 0.45
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_whatsapp"
+texto = "Si no encuentra el botón, escribe por WhatsApp"
+p50 = 0.25
+p10 = 0.12
+p90 = 0.40
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_whatsapp_urgencia"
+texto = "Si no encuentra el botón y tiene urgencia, escribe por WhatsApp"
+p50 = 0.50
+p10 = 0.30
+p90 = 0.70
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "resuelve_nombre"
+texto = "Tras «Revisa tu nombre», lo escribe sin signos y envía"
+p50 = 0.55
+p10 = 0.35
+p90 = 0.75
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "completa_formulario"
+texto = "Completa y envía el formulario una vez que llega"
+p50 = 0.90
+p10 = 0.80
+p90 = 0.96
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "arreglo_r1"
+texto = "Arreglo de R1: el nombre admite guion, punto y apóstrofo"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r3"
+texto = "Arreglo de R3: el botón «Agendar mantención» queda a la vista en la cabecera bajo 768 px"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r4"
+texto = "Arreglo de R4: los botones de los planes con buen contraste"
+interruptor = true
+
+# Los cuatro parámetros del campo de atención (F16): hacen falta porque la corrida tiene render.
+[[parametros]]
+id = "visual_retencion"
+texto = "La atención que queda después de cada pantalla de scroll (r)"
+p50 = 0.45
+p10 = 0.30
+p90 = 0.60
+fuente = "prior:elicitacion"
+nota = "Orientado por los estudios de scroll de NN/g: la mayor parte del tiempo de lectura queda en la primera pantalla y cae con cada pantalla."
+
+[[parametros]]
+id = "visual_izquierda"
+texto = "El sesgo de la mirada hacia la izquierda (β)"
+p50 = 0.50
+p10 = 0.20
+p90 = 0.80
+fuente = "prior:elicitacion"
+nota = "Orientado por los estudios de mirada de NN/g: en escritorio la mirada se carga a la mitad izquierda."
+
+[[parametros]]
+id = "visual_area"
+texto = "Cuánto pesa el área del elemento (γ)"
+p50 = 0.50
+p10 = 0.30
+p90 = 0.80
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_persistencia"
+texto = "La probabilidad de seguir buscando después de mirar otra cosa (ρ)"
+p50 = 0.85
+p10 = 0.70
+p90 = 0.95
+fuente = "prior:elicitacion"
+
+# ------------------------------------------------------------------------------------------------
+# Distribuciones
+# ------------------------------------------------------------------------------------------------
+[[distribuciones]]
+id = "nse"
+texto = "Grupo socioeconómico de quien visita (GSE de AIM)"
+valores = { ABC1 = 0.12, C2 = 0.18, C3 = 0.25, D = 0.33, E = 0.12 }
+fuente = "prior:elicitacion"
+nota = "Demo: en una corrida real, ancla de AIM para la región."
+
+[[distribuciones]]
+id = "nse_empresa"
+texto = "Grupo socioeconómico de quien decide en una empresa con flota de reparto"
+valores = { ABC1 = 0.25, C2 = 0.35, C3 = 0.28, D = 0.12 }
+fuente = "prior:elicitacion"
+nota = "Se agregó al revisar la ficha de P1: sin esto, la empresa con flota heredaba el NSE de las personas (NSE D, nivel tecnológico bajo)."
+
+[[distribuciones]]
+id = "zona_alta"
+valores = { oriente = 0.70, centro = 0.20, sur = 0.04, poniente = 0.03, norte = 0.03 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "zona_media"
+valores = { oriente = 0.20, centro = 0.30, sur = 0.20, poniente = 0.18, norte = 0.12 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "zona_baja"
+valores = { oriente = 0.04, centro = 0.16, sur = 0.32, poniente = 0.28, norte = 0.20 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "edad"
+valores = { "18-29" = 0.34, "30-44" = 0.38, "45-59" = 0.20, "60+" = 0.08 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "genero"
+valores = { mujer = 0.40, hombre = 0.58, otro = 0.02 }
+fuente = "prior:elicitacion"
+nota = "De relato: no toca el flujo."
+
+[[distribuciones]]
+id = "tec_mayores"
+texto = "Nivel tecnológico, 60 años o más"
+valores = { bajo = 0.45, medio = 0.40, alto = 0.15 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_nse_bajo"
+texto = "Nivel tecnológico, NSE D o E"
+valores = { bajo = 0.32, medio = 0.48, alto = 0.20 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_base"
+texto = "Nivel tecnológico, el resto"
+valores = { bajo = 0.10, medio = 0.48, alto = 0.42 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "disp_nse_bajo"
+valores = { movil = 0.76, escritorio = 0.23, tablet = 0.01 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "disp_base"
+valores = { escritorio = 0.5005, movil = 0.4912, tablet = 0.0083 }
+fuente = "ancla:statcounter-CL-plataforma-2026-10"
+nota = "Tablet ajustada a 0,83 % para que la suma dé 1."
+
+[[distribuciones]]
+id = "pantalla_movil_nse_bajo"
+valores = { "360x640" = 0.22, "360x800" = 0.46, "393x873" = 0.20, "412x915" = 0.12 }
+fuente = "prior:elicitacion"
+nota = "Demo: en una corrida real, ancla statcounter-CL-pantalla-movil."
+
+[[distribuciones]]
+id = "pantalla_movil"
+valores = { "360x640" = 0.06, "360x800" = 0.34, "393x873" = 0.28, "412x915" = 0.32 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "pantalla_escritorio"
+valores = { "1366x768" = 0.36, "1536x864" = 0.24, "1920x1080" = 0.40 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "pantalla_tablet"
+valores = { "768x1024" = 0.60, "810x1080" = 0.40 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_empresa"
+valores = { plan_empresa = 0.85, plan_premium = 0.10, agendar_basica = 0.05 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_nse_bajo"
+texto = "Objetivo de una persona de NSE D o E: el plan premium cuesta $189.000"
+valores = { agendar_basica = 0.97, plan_premium = 0.03 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_nse_medio"
+valores = { agendar_basica = 0.84, plan_premium = 0.16 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_nse_alto"
+valores = { agendar_basica = 0.55, plan_premium = 0.45 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "necesidad_basica"
+valores = { urgencia = 0.60, mantencion_regular = 0.40 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "necesidad_premium"
+valores = { mantencion_regular = 0.90, urgencia = 0.10 }
+fuente = "prior:elicitacion"
+
+# ------------------------------------------------------------------------------------------------
+# Variables (la red): el orden es el de evaluación
+# ------------------------------------------------------------------------------------------------
+[[variables]]
+id = "cliente"
+texto = "Quién pide: una persona o una empresa con flota"
+valores = ["persona", "empresa"]
+soporte = [{ cita = "app.js:14", extracto = "const RUT_EMPRESA_MINIMO = 50000000;" }]
+  [[variables.casos]]
+  dist = { empresa = "p.p_empresa", persona = "1 - p.p_empresa" }
+
+[[variables]]
+id = "nse"
+texto = "Grupo socioeconómico de quien escribe (en una empresa, de quien decide)"
+valores = ["ABC1", "C2", "C3", "D", "E"]
+relato = true
+  [[variables.casos]]
+  si = "cliente == 'empresa'"
+  dist = "nse_empresa"
+  [[variables.casos]]
+  dist = "nse"
+
+[[variables]]
+id = "zona"
+texto = "Zona de Santiago"
+valores = ["oriente", "centro", "sur", "poniente", "norte"]
+relato = true
+  [[variables.casos]]
+  si = "nse in ('ABC1', 'C2')"
+  dist = "zona_alta"
+  [[variables.casos]]
+  si = "nse == 'C3'"
+  dist = "zona_media"
+  [[variables.casos]]
+  dist = "zona_baja"
+
+[[variables]]
+id = "edad"
+valores = ["18-29", "30-44", "45-59", "60+"]
+relato = true
+  [[variables.casos]]
+  dist = "edad"
+
+[[variables]]
+id = "genero"
+valores = ["mujer", "hombre", "otro"]
+relato = true
+  [[variables.casos]]
+  dist = "genero"
+
+[[variables]]
+id = "nivel_tec"
+texto = "Nivel tecnológico: qué tan cómodo se mueve en un sitio y en un formulario"
+valores = ["bajo", "medio", "alto"]
+  [[variables.casos]]
+  si = "edad == '60+'"
+  dist = "tec_mayores"
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "tec_nse_bajo"
+  [[variables.casos]]
+  dist = "tec_base"
+
+[[variables]]
+id = "dispositivo"
+valores = ["escritorio", "movil", "tablet"]
+soporte = [{ cita = "styles.css:38", extracto = "@media (max-width: 767px) {" }]
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "disp_nse_bajo"
+  [[variables.casos]]
+  dist = "disp_base"
+
+[[variables]]
+id = "pantalla"
+texto = "Pantalla en px CSS (ANCHOxALTO); el motor deriva ancho y alto"
+valores = ["360x640", "360x800", "393x873", "412x915", "768x1024", "810x1080", "1366x768", "1536x864", "1920x1080"]
+soporte = [{ cita = "styles.css:38", extracto = "@media (max-width: 767px) {" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil' and nse in ('D', 'E')"
+  dist = "pantalla_movil_nse_bajo"
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  dist = "pantalla_movil"
+  [[variables.casos]]
+  si = "dispositivo == 'tablet'"
+  dist = "pantalla_tablet"
+  [[variables.casos]]
+  dist = "pantalla_escritorio"
+
+[[variables]]
+id = "objetivo"
+texto = "Lo que viene a lograr"
+valores = ["agendar_basica", "plan_premium", "plan_empresa"]
+soporte = [
+  { cita = "index.html:33", extracto = "id=\"cta-basica\" href=\"contacto.html?plan=basica\"" },
+  { cita = "index.html:39", extracto = "id=\"cta-premium\" href=\"contacto.html?plan=premium\"" },
+  { cita = "index.html:45", extracto = "id=\"cta-empresa\" href=\"contacto.html?plan=empresa\"" },
+]
+  [[variables.casos]]
+  si = "cliente == 'empresa'"
+  dist = "objetivo_empresa"
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "objetivo_nse_bajo"
+  [[variables.casos]]
+  si = "nse == 'C3'"
+  dist = "objetivo_nse_medio"
+  [[variables.casos]]
+  dist = "objetivo_nse_alto"
+
+[[variables]]
+id = "necesidad"
+texto = "Por qué lo necesita"
+valores = ["urgencia", "mantencion_regular", "flota"]
+soporte = [{ cita = "index.html:23", extracto = "Mantención en el día en Santiago." }]
+  [[variables.casos]]
+  si = "objetivo == 'plan_empresa'"
+  valor = "'flota'"
+  [[variables.casos]]
+  si = "objetivo == 'plan_premium'"
+  dist = "necesidad_premium"
+  [[variables.casos]]
+  dist = "necesidad_basica"
+
+[[variables]]
+id = "nombre_con_signos"
+texto = "Su nombre lleva guion, punto o apóstrofo"
+valores = [true, false]
+soporte = [{ cita = "app.js:12", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" }]
+  [[variables.casos]]
+  prob = "p.nombre_signos"
+
+# ------------------------------------------------------------------------------------------------
+# Personas: las dimensiones base y de qué depende cada una
+# ------------------------------------------------------------------------------------------------
+[personas]
+genero = "genero"
+edad = "edad"
+nivel_socioeconomico = "nse"
+nivel_tecnologico = "nivel_tec"
+ubicacion = "zona"
+objetivo = "objetivo"
+necesidad = "necesidad"
+dispositivo = "dispositivo"
+pantalla = "pantalla"
+extras = ["cliente"]
+
+[personas.depende]
+nivel_socioeconomico = ["cliente"]
+objetivo = ["nivel_socioeconomico", "cliente"]
+necesidad = ["objetivo"]
+nivel_tecnologico = ["edad", "nivel_socioeconomico"]
+dispositivo = ["nivel_socioeconomico"]
+pantalla = ["dispositivo", "nivel_socioeconomico"]
+ubicacion = ["nivel_socioeconomico"]
+
+# Lo imposible: el código exige RUT de empresa para el plan empresa.
+[[restricciones]]
+texto = "El plan empresa exige RUT de empresa"
+expr = "objetivo != 'plan_empresa' or cliente == 'empresa'"
+evidencia = [{ cita = "app.js:38", extracto = "if (plan.value === 'empresa' && rutNumero(formulario.rut.value) < RUT_EMPRESA_MINIMO) {" }]
+
+# Lo improbable: cotas de coherencia (F18).
+[[coherencia]]
+id = "C1"
+texto = "Con NSE D o E, casi nadie busca el plan premium de $189.000"
+expr = "objetivo == 'plan_premium'"
+dado = "nse in ('D', 'E')"
+maximo = 0.06
+fuente = "prior:elicitacion"
+evidencia = [{ cita = "index.html:37", extracto = "<p class=\"precio\">$189.000 al año</p>" }]
+
+[[coherencia]]
+id = "C2"
+texto = "Quien cotiza el plan empresa lo hace por su flota"
+expr = "necesidad == 'flota'"
+dado = "objetivo == 'plan_empresa'"
+minimo = 0.95
+evidencia = [{ cita = "index.html:43", extracto = "Desde 10 bicicletas" }]
+
+[[coherencia]]
+id = "C3"
+texto = "Con NSE D o E, la mayoría navega desde el celular"
+expr = "dispositivo == 'movil'"
+dado = "nse in ('D', 'E')"
+minimo = 0.60
+fuente = "prior:elicitacion"
+
+# ------------------------------------------------------------------------------------------------
+# Reglas del código
+# ------------------------------------------------------------------------------------------------
+[[reglas]]
+id = "R1"
+texto = "El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo"
+friccion = true
+patron = "P-NOMBRE-SOLO-LETRAS"
+cw = ["sí", "sí", "en parte", "sí"]
+nota_cw = "El aviso «Revisa tu nombre» no dice qué carácter sobra."
+evidencia = [{ cita = "app.js:12", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" }]
+
+[[reglas]]
+id = "R3"
+texto = "Bajo 768 px el botón «Agendar mantención» de la cabecera queda dentro del menú colapsado"
+friccion = true
+cw = ["sí", "en parte", "sí", "sí"]
+nota_cw = "En el celular el botón de la cabecera no se ve hasta abrir «Menú»; queda el de la portada, debajo de la foto."
+evidencia = [{ cita = "styles.css:38-39", extracto = "@media (max-width: 767px) {\n  .menu { display: none;" }]
+
+[[reglas]]
+id = "R4"
+texto = "Los botones de los planes premium y empresa son gris claro sobre fondo claro: poco contraste"
+friccion = true
+cw = ["sí", "no", "sí", "sí"]
+nota_cw = "El botón del plan casi no se distingue del fondo: el usuario no nota que puede pedirlo ahí."
+evidencia = [{ cita = "styles.css:26", extracto = ".boton.secundario { background: #e9e6df; color: var(--suave);" }]
+
+# ------------------------------------------------------------------------------------------------
+# Cadena de uso
+# ------------------------------------------------------------------------------------------------
+[cadena]
+inicio = "portada"
+atribuibles = ["abandono_por_friccion", "solicitud_basica", "solicitud_premium", "solicitud_empresa", "whatsapp_basica",
+               "whatsapp_premium", "whatsapp_empresa"]
+perdida = ["abandono_por_friccion"]
+
+[cadena.desenlaces]
+solicitud_basica = "Envía la solicitud de mantención básica"
+solicitud_premium = "Envía la solicitud del plan premium"
+solicitud_empresa = "Envía la cotización del plan empresa"
+whatsapp_basica = "Escribe por WhatsApp por la mantención básica"
+whatsapp_premium = "Escribe por WhatsApp por el plan premium"
+whatsapp_empresa = "Escribe por WhatsApp por el plan empresa"
+abandono_por_friccion = "Se va por una fricción del código"
+abandono = "Se va sin intentarlo"
+
+[cadena.cumple]
+solicitud_basica = { objetivo = "agendar_basica", ruta = "prevista" }
+solicitud_premium = { objetivo = "plan_premium", ruta = "prevista" }
+solicitud_empresa = { objetivo = "plan_empresa", ruta = "prevista" }
+whatsapp_basica = { objetivo = "agendar_basica", ruta = "otra" }
+whatsapp_premium = { objetivo = "plan_premium", ruta = "otra" }
+whatsapp_empresa = { objetivo = "plan_empresa", ruta = "otra" }
+
+[[estados]]
+id = "portada"
+nombre = "Portada (/index.html)"
+superficies = ["/index.html"]
+
+[estados.locales]
+tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
+wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
+
+  [[estados.casos]]
+  si = "objetivo == 'agendar_basica'"
+  # Encuentra alguno de los dos botones de agendar, el de la cabecera o el de la portada, medidos en el render (F16).
+  # Bajo 768 px el de la cabecera está en el menú (R3): ahí v.inicio.cta_cabecera vale 0. Con el arreglo de R3 se mide
+  # la variante inicio_r3, con ese botón a la vista también en el celular.
+  locales = { vc = "v.inicio_r3.cta_cabecera if p.arreglo_r3 else v.inicio.cta_cabecera", vp = "v.inicio_r3.cta_portada if p.arreglo_r3 else v.inicio.cta_portada", q = "min(1, (1 - (1 - vc) * (1 - vp)) * tec)" }
+
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "formulario"
+    con = { plan = "'basica'" }
+    accion = "toca «Agendar mantención básica»"
+    arco = "encuentra el botón de la mantención básica"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * wa"
+    va = "FIN:whatsapp_basica"
+    accion = "no encuentra el botón y escribe por WhatsApp"
+    regla = "{'R3' if ancho < 768 and not p.arreglo_r3 else ''}"
+
+    [[estados.casos.ramas]]
+    si = "ancho < 768 and not p.arreglo_r3"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono_por_friccion"
+    accion = "no encuentra el botón (el de la cabecera está en el menú) y se va"
+    regla = "R3"
+
+    [[estados.casos.ramas]]
+    si = "ancho >= 768 or p.arreglo_r3"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono"
+    accion = "no encuentra el botón y se va"
+
+  [[estados.casos]]
+  si = "objetivo == 'plan_premium'"
+  # El botón gris de su plan (R4), medido en el render; con el arreglo, en la variante inicio_r4 de buen contraste.
+  locales = { q = "min(1, (v.inicio_r4.cta_premium if p.arreglo_r4 else v.inicio.cta_premium) * tec)" }
+
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "formulario"
+    con = { plan = "'premium'" }
+    accion = "toca «Suscribirme» en el plan premium"
+    arco = "encuentra el botón de su plan"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * p.se_conforma_basica"
+    va = "formulario"
+    con = { plan = "'basica'" }
+    accion = "no ve el botón de su plan y agenda la mantención básica"
+    arco = "se conforma con la mantención básica"
+    regla = "{'' if p.arreglo_r4 else 'R4'}"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * (1 - p.se_conforma_basica) * wa"
+    va = "FIN:whatsapp_premium"
+    accion = "no ve el botón de su plan y escribe por WhatsApp"
+    regla = "{'' if p.arreglo_r4 else 'R4'}"
+
+    # Con el arreglo de R4 el botón tiene buen contraste: si igual no lo encuentra, ya no es una fricción del código.
+    [[estados.casos.ramas]]
+    si = "not p.arreglo_r4"
+    prob = "(1 - q) * (1 - p.se_conforma_basica) * (1 - wa)"
+    va = "FIN:abandono_por_friccion"
+    accion = "no ve el botón gris de su plan y se va"
+    regla = "R4"
+
+    [[estados.casos.ramas]]
+    si = "p.arreglo_r4"
+    prob = "(1 - q) * (1 - p.se_conforma_basica) * (1 - wa)"
+    va = "FIN:abandono"
+    accion = "no encuentra el botón de su plan y se va"
+
+  [[estados.casos]]
+  locales = { q = "min(1, (v.inicio_r4.cta_empresa if p.arreglo_r4 else v.inicio.cta_empresa) * tec)" }
+
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "formulario"
+    con = { plan = "'empresa'" }
+    accion = "toca «Cotizar flota»"
+    arco = "encuentra el botón de su plan"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * wa"
+    va = "FIN:whatsapp_empresa"
+    accion = "no ve el botón de su plan y escribe por WhatsApp"
+    regla = "{'' if p.arreglo_r4 else 'R4'}"
+
+    [[estados.casos.ramas]]
+    si = "not p.arreglo_r4"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono_por_friccion"
+    accion = "no ve el botón gris de su plan y se va"
+    regla = "R4"
+
+    [[estados.casos.ramas]]
+    si = "p.arreglo_r4"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono"
+    accion = "no encuentra el botón de su plan y se va"
+
+[[estados]]
+id = "formulario"
+args = ["plan"]
+nombre = "Formulario (plan {plan})"
+superficies = ["/contacto.html"]
+
+[estados.locales]
+tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
+completa = "min(1, p.completa_formulario * tec)"
+rechaza = "1.0 if nombre_con_signos and not p.arreglo_r1 else 0.0"
+resuelve = "min(1, p.resuelve_nombre * tec)"
+
+  [[estados.casos]]
+  si = "plan == 'basica'"
+
+    [[estados.casos.ramas]]
+    prob = "completa * (1 - rechaza)"
+    va = "FIN:solicitud_basica"
+    accion = "envía la solicitud"
+
+    [[estados.casos.ramas]]
+    prob = "completa * rechaza * resuelve"
+    va = "FIN:solicitud_basica"
+    accion = "«Revisa tu nombre»: lo escribe sin signos y envía"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "completa * rechaza * (1 - resuelve)"
+    va = "FIN:abandono_por_friccion"
+    accion = "«Revisa tu nombre»: no entiende qué cambiar y se va"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "1 - completa"
+    va = "FIN:abandono"
+    accion = "deja el formulario a medias"
+
+  [[estados.casos]]
+  si = "plan == 'premium'"
+
+    [[estados.casos.ramas]]
+    prob = "completa * (1 - rechaza)"
+    va = "FIN:solicitud_premium"
+    accion = "envía la solicitud"
+
+    [[estados.casos.ramas]]
+    prob = "completa * rechaza * resuelve"
+    va = "FIN:solicitud_premium"
+    accion = "«Revisa tu nombre»: lo escribe sin signos y envía"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "completa * rechaza * (1 - resuelve)"
+    va = "FIN:abandono_por_friccion"
+    accion = "«Revisa tu nombre»: no entiende qué cambiar y se va"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "1 - completa"
+    va = "FIN:abandono"
+    accion = "deja el formulario a medias"
+
+  [[estados.casos]]
+
+    [[estados.casos.ramas]]
+    prob = "completa * (1 - rechaza)"
+    va = "FIN:solicitud_empresa"
+    accion = "envía la cotización"
+
+    [[estados.casos.ramas]]
+    prob = "completa * rechaza * resuelve"
+    va = "FIN:solicitud_empresa"
+    accion = "«Revisa tu nombre»: lo escribe sin signos y envía"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "completa * rechaza * (1 - resuelve)"
+    va = "FIN:abandono_por_friccion"
+    accion = "«Revisa tu nombre»: no entiende qué cambiar y se va"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "1 - completa"
+    va = "FIN:abandono"
+    accion = "deja el formulario a medias"
+
+# ------------------------------------------------------------------------------------------------
+# Métricas
+# ------------------------------------------------------------------------------------------------
+[[metricas]]
+id = "solicitudes"
+texto = "Envía una solicitud por el formulario"
+expr = "solicitud_basica + solicitud_premium + solicitud_empresa"
+
+[[metricas]]
+id = "whatsapp"
+texto = "Escribe por WhatsApp"
+expr = "whatsapp_basica + whatsapp_premium + whatsapp_empresa"
+
+[[metricas]]
+id = "perdida"
+texto = "Pérdida atribuible al código"
+expr = "abandono_por_friccion"
+
+# ------------------------------------------------------------------------------------------------
+# Perfiles: se aplica el primero que calza
+# ------------------------------------------------------------------------------------------------
+[[perfiles]]
+id = "P1"
+nombre = "Empresa con flota"
+texto = "Una empresa de reparto que quiere mantener su flota y busca cotizar el plan empresa."
+si = "cliente == 'empresa'"
+
+[[perfiles]]
+id = "P2"
+nombre = "Busca el plan premium"
+texto = "Una persona que pedalea a diario y quiere el plan anual con retiro a domicilio."
+si = "objetivo == 'plan_premium'"
+
+[[perfiles]]
+id = "P3"
+nombre = "Celular, nivel tecnológico bajo"
+texto = "Necesita una mantención básica, entra desde el celular y le cuesta moverse en sitios y formularios."
+si = "dispositivo != 'escritorio' and nivel_tec == 'bajo'"
+
+[[perfiles]]
+id = "P4"
+nombre = "Celular o tablet"
+texto = "Necesita una mantención básica y entra desde el celular o una tablet."
+si = "dispositivo != 'escritorio'"
+
+[[perfiles]]
+id = "P5"
+nombre = "Escritorio"
+texto = "Necesita una mantención básica y entra desde un computador."
+si = "True"
+
+# ------------------------------------------------------------------------------------------------
+# Cobertura
+# ------------------------------------------------------------------------------------------------
+[[factores]]
+id = "ventana"
+expr = "'<768' if ancho < 768 else '>=768'"
+
+[[factores]]
+id = "nivel_tec"
+expr = "nivel_tec"
+
+[[factores]]
+id = "objetivo"
+expr = "objetivo"
+
+[[factores]]
+id = "nombre_con_signos"
+expr = "nombre_con_signos"
+
+[[superficies]]
+id = "/index.html"
+clase = "portada"
+
+[[superficies]]
+id = "/contacto.html"
+clase = "formulario"
+
+[cobertura]
+candidatos_universo = 20000
+candidatos_por_vuelta = 1500
+universo_arcos = 8000
+
+[cobertura.aplanada.parametros]
+p_empresa = 0.3
+nombre_signos = 0.3
+
+[cobertura.aplanada.distribuciones]
+nse = "uniforme"
+edad = "uniforme"
+tec_base = "uniforme"
+objetivo_nse_alto = "uniforme"
+
+# ------------------------------------------------------------------------------------------------
+# Sensibilidad e hipótesis
+# ------------------------------------------------------------------------------------------------
+[sensibilidad]
+parametros = ["visual_persistencia", "visual_retencion", "visual_area", "visual_izquierda", "mult_tec_bajo",
+              "resuelve_nombre", "se_conforma_basica", "usa_whatsapp"]
+metricas = ["solicitudes", "perdida"]
+ordenar_por = "perdida"
+trayectorias = 6
+usuarios = 1000
+
+[[hipotesis]]
+id = "r1"
+texto = "R1: el nombre admite guion, punto y apóstrofo"
+cambios = { arreglo_r1 = true }
+
+[[hipotesis]]
+id = "r3"
+texto = "R3: el botón «Agendar mantención» a la vista en la cabecera del celular"
+cambios = { arreglo_r3 = true }
+
+[[hipotesis]]
+id = "r4"
+texto = "R4: los botones de los planes con buen contraste"
+cambios = { arreglo_r4 = true }
+
+# ------------------------------------------------------------------------------------------------
+# Nombres sintéticos (no son personas reales)
+# ------------------------------------------------------------------------------------------------
+[nombres.listas]
+mujer = ["Camila", "Javiera", "Francisca", "Constanza", "Valentina", "Daniela", "Paula", "Fernanda", "Catalina", "Rocío"]
+hombre = ["Matías", "Sebastián", "Diego", "Felipe", "Cristóbal", "Nicolás", "Rodrigo", "Gonzalo", "Andrés", "Tomás"]
+otro = ["Alex", "Ariel", "Dominique", "René", "Sasha", "Cris"]
+apellido = ["González", "Muñoz", "Rojas", "Díaz", "Pérez", "Soto", "Contreras", "Silva", "Martínez", "Sepúlveda", "Morales", "Fuentes", "Araya", "Tapia", "Reyes"]
+apellido_signos = ["O'Ryan", "D'Alessandro", "D'Etigny", "Ruiz-Tagle", "García-Huidobro", "Pérez-Cotapos"]
+empresa = ["Reparto Rápido SpA", "Delivery Sur Ltda.", "Bici Express SpA", "Cargo Urbano Ltda."]
+
+# El nombre calza con el género de la persona y, si nombre_con_signos, el apellido lleva apóstrofo o guion.
+[[nombres.casos]]
+si = "cliente == 'empresa'"
+sorteos = ["e:empresa"]
+plantilla = "{e}"
+
+[[nombres.casos]]
+si = "genero == 'mujer' and nombre_con_signos"
+sorteos = ["n:mujer", "a:apellido_signos"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'hombre' and nombre_con_signos"
+sorteos = ["n:hombre", "a:apellido_signos"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "nombre_con_signos"
+sorteos = ["n:otro", "a:apellido_signos"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'mujer'"
+sorteos = ["n:mujer", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'hombre'"
+sorteos = ["n:hombre", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+sorteos = ["n:otro", "a:apellido"]
+plantilla = "{n} {a}"

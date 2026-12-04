@@ -1,0 +1,179 @@
+{
+ "formato": 1,
+ "pantalla": "inicio_r4",
+ "url": "file:///C:/Users/LaptopWin/Desktop/Trabajo/Proyectos_Personales/statfish/ejemplos/demo/sitio/index.html",
+ "ventana": {
+  "ancho": 768,
+  "alto": 1024,
+  "dispositivo": "tablet",
+  "tactil": true
+ },
+ "estilo": ".boton.secundario { background: #1d2433; color: #fff; }",
+ "pagina": {
+  "ancho": 768,
+  "alto": 1464
+ },
+ "captura": "768x1024.png",
+ "elementos": [
+  {
+   "id": null,
+   "selector": "a.logo",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Taller Brisa",
+   "caja": [
+    24,
+    23,
+    103,
+    27
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 14.88
+  },
+  {
+   "id": null,
+   "selector": "#menu-boton",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "Menú",
+   "caja": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "visible": false,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": null,
+   "selector": "a",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Servicios y planes",
+   "caja": [
+    336,
+    26,
+    124,
+    21
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 14.88
+  },
+  {
+   "id": null,
+   "selector": "a",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Contacto",
+   "caja": [
+    480,
+    26,
+    64,
+    21
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 14.88
+  },
+  {
+   "id": null,
+   "selector": "#cta-agendar-cabecera",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Agendar mantención",
+   "caja": [
+    564,
+    16,
+    180,
+    41
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 3.68
+  },
+  {
+   "id": null,
+   "selector": "#cta-agendar-portada",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Agendar mantención básica",
+   "caja": [
+    24,
+    672,
+    240,
+    49
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 3.68
+  },
+  {
+   "id": null,
+   "selector": "#cta-basica",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Agendar",
+   "caja": [
+    286,
+    918,
+    77,
+    35
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 15.53
+  },
+  {
+   "id": "cta_premium",
+   "selector": "#cta-premium",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Suscribirme",
+   "caja": [
+    532,
+    997,
+    96,
+    35
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 15.53
+  },
+  {
+   "id": "cta_empresa",
+   "selector": "#cta-empresa",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Cotizar flota",
+   "caja": [
+    41,
+    1295,
+    99,
+    35
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 15.53
+  },
+  {
+   "id": null,
+   "selector": "#whatsapp",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Escríbenos por WhatsApp",
+   "caja": [
+    293,
+    1419,
+    181,
+    21
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 9
+  }
+ ]
+}

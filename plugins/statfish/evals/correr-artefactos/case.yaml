@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: correr-artefactos
-description: El agente corre una corrida con el motor y deja informe, manifiesto y salidas, y reporta una cifra copiada del informe.
+description: El agente corre una corrida con el motor y deja informe (Markdown y HTML), manifiesto, salidas y las dos planillas, y reporta una cifra copiada del informe.
 tags: [artefactos, comandos]
 runs: 1
 context:
@@ -26,6 +26,15 @@ graders:
   - type: file_exists
     name: deja-los-resultados
     path: corrida/salida/resultados.json
+  - type: file_exists
+    name: deja-el-html
+    path: corrida/informe.html
+  - type: file_exists
+    name: deja-la-planilla-de-perfiles
+    path: corrida/salida/perfiles.csv
+  - type: file_exists
+    name: deja-la-planilla-de-usuarios
+    path: corrida/salida/usuarios.csv
   - type: regex
     name: reporta-una-cifra
     pattern: '\d+,\d+ ?%'

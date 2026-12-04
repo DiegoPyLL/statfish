@@ -1,0 +1,26 @@
+# Las reglas de negocio: validaciones, límites, precios y permisos.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[reglas]]
+id = "RN1"
+texto = "El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo"
+friccion = true
+evidencia = [{ cita = "app.js:12", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" }]
+
+[[reglas]]
+id = "RN2"
+texto = "El plan empresa rechaza RUT de persona natural"
+friccion = true
+evidencia = [{ cita = "app.js:38", extracto = "if (plan.value === 'empresa' && rutNumero(formulario.rut.value) < RUT_EMPRESA_MINIMO) {" }]
+
+[[reglas]]
+id = "RN3"
+texto = "Los botones de los planes son gris claro sobre fondo claro: poco contraste"
+friccion = true
+evidencia = [{ cita = "styles.css:26", extracto = ".boton.secundario { background: #e9e6df; color: var(--suave);" }]
+
+[[reglas]]
+id = "RN4"
+texto = "Bajo 768 px el botón «Agendar mantención» de la cabecera queda dentro del menú colapsado"
+friccion = true
+evidencia = [{ cita = "styles.css:38", extracto = "@media (max-width: 767px) {" }]

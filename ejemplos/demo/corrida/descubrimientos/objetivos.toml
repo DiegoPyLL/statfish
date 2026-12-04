@@ -1,0 +1,29 @@
+# Los flujos objetivo: entrada, éxito, rutas alternativas y requisitos.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[objetivos]]
+id = "agendar_basica"
+texto = "Agendar una mantención básica de $15.000"
+entrada = "/"
+exito = "solicitud enviada"
+requisitos = [{ texto = "Pagar $15.000", evidencia = [{ cita = "index.html:32", extracto = "<p class=\"precio\">$15.000</p>" }] }]
+rutas = ["formulario", "whatsapp"]
+evidencia = [{ cita = "index.html:25", extracto = "id=\"cta-agendar-portada\" href=\"contacto.html?plan=basica\"" }]
+
+[[objetivos]]
+id = "plan_empresa"
+texto = "Cotizar la mantención de una flota de reparto"
+entrada = "/"
+exito = "solicitud enviada"
+requisitos = [{ texto = "RUT de empresa (persona natural no califica)", evidencia = [{ cita = "app.js:14", extracto = "const RUT_EMPRESA_MINIMO = 50000000;" }] }, { texto = "Una flota de al menos 10 bicicletas", evidencia = [{ cita = "index.html:43", extracto = "Desde 10 bicicletas" }] }]
+rutas = ["formulario", "whatsapp"]
+evidencia = [{ cita = "index.html:45", extracto = "id=\"cta-empresa\" href=\"contacto.html?plan=empresa\">Cotizar flota</a>" }]
+
+[[objetivos]]
+id = "plan_premium"
+texto = "Suscribirse al plan premium anual de $189.000"
+entrada = "/"
+exito = "solicitud enviada"
+requisitos = [{ texto = "Pagar $189.000 al año", evidencia = [{ cita = "index.html:37", extracto = "<p class=\"precio\">$189.000 al año</p>" }] }]
+rutas = ["formulario", "whatsapp"]
+evidencia = [{ cita = "index.html:39", extracto = "id=\"cta-premium\" href=\"contacto.html?plan=premium\">Suscribirme</a>" }]

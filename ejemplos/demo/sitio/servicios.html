@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicios y planes · Taller Brisa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="index.html">Taller Brisa</a>
+    <button class="menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="menu" id="menu">
+      <a href="servicios.html">Servicios y planes</a>
+      <a href="contacto.html">Contacto</a>
+      <a class="cta-cabecera" id="cta-agendar-cabecera" href="contacto.html?plan=basica">Agendar mantención</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Servicios y planes</h1>
+    <table class="tabla-planes">
+      <thead><tr><th>Servicio</th><th>Incluye</th><th>Precio</th></tr></thead>
+      <tbody>
+        <tr><td>Mantención básica</td><td>Ajuste de frenos y cambios, lubricación</td><td>$15.000</td></tr>
+        <tr><td>Plan premium anual</td><td>4 mantenciones, retiro a domicilio, 15 % en repuestos</td><td>$189.000</td></tr>
+        <tr><td>Plan empresa</td><td>Mantención de flotas desde 10 bicicletas; requiere RUT de empresa</td><td>A cotizar</td></tr>
+      </tbody>
+    </table>
+    <a class="boton" id="cta-servicios" href="contacto.html">Pedir mi plan</a>
+  </main>
+
+  <footer class="pie">
+    <a class="whatsapp" id="whatsapp" href="https://wa.me/56900000000">Escríbenos por WhatsApp</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+# Hallazgos del caso demo (etapa 7). Las cifras van con marcadores: `statfish correr` las resuelve desde
+# salida/resultados.json y redacta salida/issues/<id>.md. El sitio es de ejemplo: no hay issues que crear.
+
+[[hallazgos]]
+id = "H-R3"
+regla = "R3"
+titulo = "En el celular, «Agendar mantención» de la cabecera queda dentro del menú"
+estado = "nuevo"
+perfiles = ["P3", "P4"]
+commit = "3c25c82"
+evidencia = [{ cita = "styles.css:38-39", extracto = "@media (max-width: 767px) {\n  .menu { display: none;" }]
+resumen = "La primera causa de pérdida en el {{robustez.top1_perdida.R3|pct}} de los sorteos: {{reglas.R3.perdida|mil:1}} de cada 1.000 llegadas se van y {{reglas.R3.friccion|mil:1}} terminan en WhatsApp."
+cuerpo = '''
+Hallado en el caso demo de Statfish: recorrido del sitio @ `{{contexto.repo.commit_corto|texto}}`, {{contexto.corrida.fecha|texto}}, sin cambiar nada.
+
+## Qué pasa
+
+Bajo 768 px el menú se colapsa (`styles.css:38-39`) y el botón «Agendar mantención» de la cabecera queda dentro (`index.html:16`). Sin abrir «Menú», el único botón de la mantención básica es el de la portada, debajo de la foto (`index.html:24-25`).
+
+## Impacto (cifras del modelo, no del mercado)
+
+- {{perfiles.P3.reglas.R3.perdida|mil:0}} de cada 1.000 personas que entran desde el celular con nivel tecnológico bajo se van sin agendar.
+- {{perfiles.P4.reglas.R3.perdida|mil:0}} de cada 1.000 del resto de quienes entran desde el celular o una tablet.
+- Medido en el render (F16): en el celular el botón de la cabecera no se ve y el de la portada lo encuentra el {{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}. Con el botón de la cabecera a la vista (la variante `inicio_r3`), ese botón lo encuentra el {{visual.pantallas.inicio_r3.360x800.cta_cabecera.encuentra|pct:0}}. Las imágenes: `salida/visual/inicio/360x800.png` y `salida/visual/inicio_r3/360x800.png`.
+- Con el botón a la vista, la pérdida por código baja de {{hipotesis.base.perdida|pct}} a {{hipotesis.r3.perdida|pct}} y
+  quienes logran su objetivo suben de {{hipotesis.base.objetivos.logra|pct}} a {{hipotesis.r3.objetivos.logra|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+- [ ] Dejar el botón de agendar fuera del menú colapsado, visible en la cabecera.
+'''
+
+[[hallazgos]]
+id = "H-R4"
+regla = "R4"
+titulo = "Los botones de los planes premium y empresa casi no se distinguen del fondo"
+estado = "nuevo"
+perfiles = ["P1", "P2"]
+commit = "3c25c82"
+evidencia = [{ cita = "styles.css:26", extracto = ".boton.secundario { background: #e9e6df; color: var(--suave);" }]
+resumen = "La primera causa de pérdida en el {{robustez.top1_perdida.R4|pct}} de los sorteos; arreglarlo sube a quienes logran su objetivo de {{hipotesis.base.objetivos.logra|pct}} a {{hipotesis.r4.objetivos.logra|pct}}."
+cuerpo = '''
+Hallado en el caso demo de Statfish: recorrido del sitio @ `{{contexto.repo.commit_corto|texto}}`, {{contexto.corrida.fecha|texto}}, sin cambiar nada.
+
+## Qué pasa
+
+Los botones «Suscribirme» y «Cotizar flota» usan `.boton.secundario`: gris claro sobre fondo claro y letra chica (`styles.css:26`). Quien busca el plan premium o el plan empresa no nota que puede pedirlo ahí.
+
+## Impacto (cifras del modelo, no del mercado)
+
+- De quienes buscan el plan premium, {{objetivos.por_objetivo.plan_premium.otro_objetivo|pct}} terminan pidiendo otra cosa (la mantención básica) y {{objetivos.por_objetivo.plan_premium.omite|pct}} no logran nada.
+- {{perfiles.P1.reglas.R4.perdida|mil:0}} de cada 1.000 empresas con flota se van sin cotizar.
+- Medido en el render (F16): «Suscribirme» lo encuentra el {{visual.pantallas.inicio.360x800.cta_premium.encuentra|pct:0}} en el celular y el {{visual.pantallas.inicio.1366x768.cta_premium.encuentra|pct:0}} en un notebook. Con buen contraste (la variante `inicio_r4`), el {{visual.pantallas.inicio_r4.360x800.cta_premium.encuentra|pct:0}} y el {{visual.pantallas.inicio_r4.1366x768.cta_premium.encuentra|pct:0}}. Las imágenes: `salida/visual/inicio/` y `salida/visual/inicio_r4/`.
+
+## Propuesta (para discutir, no implementada)
+
+- [ ] Dar a los botones de los planes el mismo contraste que el botón principal.
+'''
+
+[[hallazgos]]
+id = "H-R1"
+regla = "R1"
+patron = "P-NOMBRE-SOLO-LETRAS"
+titulo = "El nombre rechaza guion, punto y apóstrofo con «Revisa tu nombre.»"
+estado = "nuevo"
+perfiles = ["P1", "P2", "P3", "P4", "P5"]
+commit = "3c25c82"
+evidencia = [
+  { cita = "app.js:12", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" },
+  { cita = "app.js:33-35", extracto = "if (!NOMBRE_VALIDO.test(nombre)) {" },
+]
+resumen = "{{reglas.R1.perdida|mil:1}} de cada 1.000 llegadas se van en el formulario y {{reglas.R1.friccion|mil:1}} envían después de quitar el signo."

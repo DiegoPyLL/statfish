@@ -4,6 +4,8 @@ Se acepta solo esto (referencias/expresiones.md):
 
 - nombres de atributos del usuario, argumentos del estado y locales;
 - `p.<parámetro>` y `d.<distribución>.<valor>`;
+- `v.<pantalla>.<elemento>`: la probabilidad de encontrar un elemento en la ventana del usuario (F16; solo en la
+  cadena);
 - números, textos y True/False;
 - comparaciones, `in` y `not in`;
 - `and`, `or` y `not`;
@@ -14,7 +16,8 @@ Se acepta solo esto (referencias/expresiones.md):
 
 Cualquier otra cosa es un error de validación. Una expresión válida se traduce a código Python que
 solo indexa diccionarios conocidos (`u`, `P`, `D`) o variables locales con prefijo; por eso se puede
-compilar sin abrir nada más que `min` y `max`.
+compilar sin abrir nada más que `min` y `max`. La única llamada extra es `_v(P, u, pantalla, elemento)`, que
+la cadena trae en su entorno para `v.`.
 """
 import ast
 import copy
@@ -27,7 +30,7 @@ _NODOS = (
     ast.Attribute, ast.Call, ast.Tuple, ast.List,
 )
 FUNCIONES = ('min', 'max')
-RESERVADOS = ('p', 'd', 'min', 'max', 'True', 'False', 'None')
+RESERVADOS = ('p', 'd', 'v', 'min', 'max', 'True', 'False', 'None')
 _ID = re.compile(r'^[A-Za-z][A-Za-z0-9_]*$')
 
 
@@ -38,14 +41,15 @@ class ErrorExpresion(ValueError):
 class Analisis:
     """Resultado de validar una expresión: el árbol y los nombres que usa."""
 
-    __slots__ = ('texto', 'arbol', 'nombres', 'parametros', 'distribuciones')
+    __slots__ = ('texto', 'arbol', 'nombres', 'parametros', 'distribuciones', 'visuales')
 
-    def __init__(self, texto, arbol, nombres, parametros, distribuciones):
+    def __init__(self, texto, arbol, nombres, parametros, distribuciones, visuales=frozenset()):
         self.texto = texto
         self.arbol = arbol
         self.nombres = nombres
         self.parametros = parametros
         self.distribuciones = distribuciones
+        self.visuales = visuales
 
 
 def analizar(texto):
@@ -60,7 +64,7 @@ def analizar(texto):
         arbol = ast.parse(texto.strip(), mode='eval')
     except SyntaxError as e:
         raise ErrorExpresion(f'sintaxis no válida en «{texto}»: {e.msg}') from None
-    nombres, parametros, distribuciones = set(), set(), set()
+    nombres, parametros, distribuciones, visuales = set(), set(), set(), set()
     for nodo in ast.walk(arbol):
         if not isinstance(nodo, _NODOS):
             raise ErrorExpresion(f'«{texto}» usa {type(nodo).__name__}, que no está permitido')
@@ -73,22 +77,23 @@ def analizar(texto):
             if nodo.keywords or len(nodo.args) < 2:
                 raise ErrorExpresion(f'«{texto}»: min y max llevan dos o más argumentos, sin nombres')
         elif isinstance(nodo, ast.Attribute):
-            _validar_atributo(nodo, texto, parametros, distribuciones)
+            _validar_atributo(nodo, texto, parametros, distribuciones, visuales)
         elif isinstance(nodo, ast.Name):
             pass
     # Los nombres sueltos: todo Name que no sea parte de p.x, d.x.v ni de una llamada.
     for nodo in _nombres_sueltos(arbol.body):
-        if nodo.id in ('p', 'd'):
-            raise ErrorExpresion(f'«{texto}»: «{nodo.id}» solo se usa como {nodo.id}.<nombre>')
+        if nodo.id in ('p', 'd', 'v'):
+            forma = {'p': 'p.<parámetro>', 'd': 'd.<distribución>.<valor>', 'v': 'v.<pantalla>.<elemento>'}
+            raise ErrorExpresion(f'«{texto}»: «{nodo.id}» solo se usa como {forma[nodo.id]}')
         if nodo.id in FUNCIONES:
             raise ErrorExpresion(f'«{texto}»: {nodo.id} solo se usa como llamada')
         if nodo.id.startswith('_') or not _ID.match(nodo.id):
             raise ErrorExpresion(f'«{texto}»: el nombre «{nodo.id}» no es válido')
         nombres.add(nodo.id)
-    return Analisis(texto, arbol, nombres, parametros, distribuciones)
+    return Analisis(texto, arbol, nombres, parametros, distribuciones, frozenset(visuales))
 
 
-def _validar_atributo(nodo, texto, parametros, distribuciones):
+def _validar_atributo(nodo, texto, parametros, distribuciones, visuales):
     base = nodo.value
     if isinstance(base, ast.Name) and base.id == 'p':
         parametros.add(nodo.attr)
@@ -96,9 +101,13 @@ def _validar_atributo(nodo, texto, parametros, distribuciones):
     if (isinstance(base, ast.Attribute) and isinstance(base.value, ast.Name) and base.value.id == 'd'):
         distribuciones.add((base.attr, nodo.attr))
         return
-    if isinstance(base, ast.Name) and base.id == 'd':
-        return  # d.x sin valor: lo rechaza el nivel de arriba si no hay .v
-    raise ErrorExpresion(f'«{texto}»: solo se permiten p.<parámetro> y d.<distribución>.<valor>')
+    if (isinstance(base, ast.Attribute) and isinstance(base.value, ast.Name) and base.value.id == 'v'):
+        visuales.add((base.attr, nodo.attr))
+        return
+    if isinstance(base, ast.Name) and base.id in ('d', 'v'):
+        return  # d.x o v.x sin el segundo nivel: lo rechaza _nombres_sueltos
+    raise ErrorExpresion(f'«{texto}»: solo se permiten p.<parámetro>, d.<distribución>.<valor> y '
+                         f'v.<pantalla>.<elemento>')
 
 
 def _nombres_sueltos(nodo):
@@ -111,10 +120,12 @@ def _nombres_sueltos(nodo):
             if isinstance(base, ast.Name) and base.id == 'p':
                 return
             if (isinstance(base, ast.Attribute) and isinstance(base.value, ast.Name)
-                    and base.value.id == 'd'):
+                    and base.value.id in ('d', 'v')):
                 return
             if isinstance(base, ast.Name) and base.id == 'd':
                 raise ErrorExpresion('d.<distribución> necesita también .<valor>')
+            if isinstance(base, ast.Name) and base.id == 'v':
+                raise ErrorExpresion('v.<pantalla> necesita también .<elemento>')
             rec(base)
             return
         if isinstance(n, ast.Call):
@@ -132,7 +143,8 @@ def _nombres_sueltos(nodo):
 
 
 class _Traductor(ast.NodeTransformer):
-    """Reescribe nombres: locales → variable con prefijo (o L['x']); el resto → u['x']; p.x → P['x']."""
+    """Reescribe nombres: locales → variable con prefijo (o L['x']); el resto → u['x']; p.x → P['x'];
+    v.pantalla.elemento → _v(P, u, 'pantalla', 'elemento')."""
 
     def __init__(self, locales, prefijo, atributos, contenedor_locales=None):
         self.locales = locales
@@ -162,6 +174,10 @@ class _Traductor(ast.NodeTransformer):
             dist = self._sub('D', base.attr, nodo)
             return ast.copy_location(ast.Subscript(value=dist, slice=ast.Constant(nodo.attr),
                                                    ctx=ast.Load()), nodo)
+        if isinstance(base, ast.Attribute) and isinstance(base.value, ast.Name) and base.value.id == 'v':
+            args = [ast.Name(id='P', ctx=ast.Load()), ast.Name(id=self.atributos, ctx=ast.Load()),
+                    ast.Constant(base.attr), ast.Constant(nodo.attr)]
+            return ast.copy_location(ast.Call(func=ast.Name(id='_v', ctx=ast.Load()), args=args, keywords=[]), nodo)
         return self.generic_visit(nodo)
 
 

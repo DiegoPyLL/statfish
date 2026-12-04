@@ -66,10 +66,10 @@ def nombre_repo(repo):
 
 
 def archivos_de(repo):
-    """Archivos de código versionados (git ls-files) o, sin git, los del árbol menos los ignorados."""
-    lista = _git(repo, 'ls-files')
+    """Archivos del repo según git (versionados y nuevos sin ignorar) o, sin git, los del árbol menos los ignorados."""
+    lista = _git(repo, 'ls-files', '--cached', '--others', '--exclude-standard')
     if lista is not None:
-        return sorted(x for x in lista.split('\n') if x and not any(p in IGNORAR for p in x.split('/')[:-1]))
+        return sorted({x for x in lista.split('\n') if x and not any(p in IGNORAR for p in x.split('/')[:-1])})
     salida = []
     for dirpath, dirs, archivos in os.walk(repo):
         dirs[:] = sorted(d for d in dirs if d not in IGNORAR)
@@ -162,7 +162,7 @@ def armar_contexto(repo, corrida_dir, pregunta, pais, publico, fecha):
     return {
         'corrida': {'pregunta': pregunta, 'pais': pais, 'publico': publico, 'fecha': fecha},
         'repo': {'nombre': nombre_repo(repo),
-                 'ruta': os.path.relpath(os.path.abspath(repo), os.path.abspath(corrida_dir)),
+                 'ruta': os.path.relpath(os.path.abspath(repo), os.path.abspath(corrida_dir)).replace(os.sep, '/'),
                  'commit': commit, 'commit_corto': commit[:7], 'cambios_locales': sucio},
         'stack': detectar(repo),
     }

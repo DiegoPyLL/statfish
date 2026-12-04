@@ -1,0 +1,169 @@
+{
+ "version": 1,
+ "constantes": {
+  "bytes_por_token": 3.5,
+  "presupuesto_lote": 50000,
+  "max_lotes": 8,
+  "umbral_chico": 60000,
+  "umbral_grande": 600000
+ },
+ "resumen": {
+  "archivos": 6,
+  "legibles": 6,
+  "lineas": 229,
+  "bytes": 9948,
+  "tokens": 2846,
+  "clase": "chico",
+  "modo": "directo",
+  "lotes": 0,
+  "tokens_en_lotes": 0,
+  "tokens_solo_indice": 0
+ },
+ "prioridades": {
+  "0": "páginas y rutas",
+  "1": "formularios",
+  "2": "servidor y datos",
+  "3": "estilos y configuración",
+  "4": "componentes y código",
+  "5": "contenido"
+ },
+ "por_tipo": {
+  "plantilla": {
+   "archivos": 3,
+   "lineas": 141,
+   "bytes": 5693,
+   "tokens": 1628
+  },
+  "estilo": {
+   "archivos": 1,
+   "lineas": 44,
+   "bytes": 2150,
+   "tokens": 615
+  },
+  "codigo": {
+   "archivos": 1,
+   "lineas": 43,
+   "bytes": 1681,
+   "tokens": 481
+  },
+  "contenido": {
+   "archivos": 1,
+   "lineas": 1,
+   "bytes": 424,
+   "tokens": 122
+  }
+ },
+ "por_carpeta": {
+  ".": {
+   "archivos": 6,
+   "lineas": 229,
+   "bytes": 9948,
+   "tokens": 2846
+  }
+ },
+ "mayores": [
+  {
+   "ruta": "index.html",
+   "tokens": 641,
+   "lineas": 55
+  },
+  {
+   "ruta": "styles.css",
+   "tokens": 615,
+   "lineas": 44
+  },
+  {
+   "ruta": "contacto.html",
+   "tokens": 546,
+   "lineas": 48
+  },
+  {
+   "ruta": "app.js",
+   "tokens": 481,
+   "lineas": 43
+  },
+  {
+   "ruta": "servicios.html",
+   "tokens": 441,
+   "lineas": 38
+  },
+  {
+   "ruta": "taller.svg",
+   "tokens": 122,
+   "lineas": 1
+  }
+ ],
+ "excluidos": {},
+ "directo": [
+  "index.html",
+  "servicios.html",
+  "contacto.html",
+  "styles.css",
+  "app.js",
+  "taller.svg"
+ ],
+ "lotes": [],
+ "solo_indice": [],
+ "archivos": [
+  {
+   "ruta": "app.js",
+   "tipo": "codigo",
+   "lineas": 43,
+   "bytes": 1681,
+   "tokens": 481,
+   "prioridad": 4,
+   "excluido": null,
+   "lote": "directo"
+  },
+  {
+   "ruta": "contacto.html",
+   "tipo": "plantilla",
+   "lineas": 48,
+   "bytes": 1909,
+   "tokens": 546,
+   "prioridad": 1,
+   "excluido": null,
+   "lote": "directo"
+  },
+  {
+   "ruta": "index.html",
+   "tipo": "plantilla",
+   "lineas": 55,
+   "bytes": 2243,
+   "tokens": 641,
+   "prioridad": 0,
+   "excluido": null,
+   "lote": "directo"
+  },
+  {
+   "ruta": "servicios.html",
+   "tipo": "plantilla",
+   "lineas": 38,
+   "bytes": 1541,
+   "tokens": 441,
+   "prioridad": 0,
+   "excluido": null,
+   "lote": "directo"
+  },
+  {
+   "ruta": "styles.css",
+   "tipo": "estilo",
+   "lineas": 44,
+   "bytes": 2150,
+   "tokens": 615,
+   "prioridad": 3,
+   "excluido": null,
+   "lote": "directo"
+  },
+  {
+   "ruta": "taller.svg",
+   "tipo": "contenido",
+   "lineas": 1,
+   "bytes": 424,
+   "tokens": 122,
+   "prioridad": 5,
+   "excluido": null,
+   "lote": "directo"
+  }
+ ]
+}
