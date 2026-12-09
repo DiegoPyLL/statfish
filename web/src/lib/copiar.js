@@ -11,6 +11,20 @@ export const DURACION = 2000
 
 const temporizadores = new WeakMap()
 
+// El rótulo cambia con un fundido y un desenfoque de 2 px: se lee como un solo
+// botón que cambia, no como dos palabras que se reemplazan. La curva es la de
+// --salida, que llega rápido a legible. Con movimiento reducido, solo el
+// fundido. Sin la API de animaciones, cambia de golpe.
+const FUNDIDO = [{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }]
+const FUNDIDO_QUIETO = [{ opacity: 0 }, { opacity: 1 }]
+const SALIDA = 'cubic-bezier(0.16, 1, 0.3, 1)'
+
+function rotular(texto, valor) {
+  texto.textContent = valor
+  const reducido = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  texto.animate?.(reducido ? FUNDIDO_QUIETO : FUNDIDO, { duration: 200, easing: SALIDA })
+}
+
 function seleccionar(codigo) {
   const documento = codigo.ownerDocument
   const rango = documento.createRange()
@@ -32,7 +46,7 @@ async function copiar(boton, portapapeles) {
   const texto = boton.querySelector('.copiar-texto')
   const aviso = boton.closest('.ficha').querySelector('[role="status"]')
   boton.dataset.estado = estado
-  texto.textContent = TEXTOS[estado]
+  rotular(texto, TEXTOS[estado])
   aviso.textContent = AVISOS[estado]
 
   clearTimeout(temporizadores.get(boton))
@@ -40,7 +54,7 @@ async function copiar(boton, portapapeles) {
     boton,
     setTimeout(() => {
       delete boton.dataset.estado
-      texto.textContent = TEXTOS.listo
+      rotular(texto, TEXTOS.listo)
       aviso.textContent = ''
     }, DURACION),
   )

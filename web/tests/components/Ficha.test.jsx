@@ -5,6 +5,7 @@ import Ficha, { COMANDOS, USO } from '../../src/components/Ficha.jsx'
 import { SITIO } from '../../src/lib/meta.js'
 
 const html = renderToStaticMarkup(<Ficha id="ficha-prueba" />)
+const comoAtributo = (texto) => texto.replaceAll('"', '&quot;')
 
 describe('Ficha', () => {
   it('instala con los dos comandos reales del marketplace, en orden', () => {
@@ -12,23 +13,32 @@ describe('Ficha', () => {
     expect(html.indexOf(COMANDOS[0])).toBeLessThan(html.indexOf(COMANDOS[1]))
   })
 
-  it('da a cada comando un botón que lo copia, con un nombre accesible distinto', () => {
-    COMANDOS.forEach((comando, i) => {
+  it('después de instalar, muestra el primer uso: una pregunta a /statfish:simular', () => {
+    expect(USO).toMatch(/^\/statfish:simular "¿[^"]+\?"$/)
+    expect(html.indexOf(COMANDOS[1])).toBeLessThan(html.indexOf(comoAtributo(USO)))
+  })
+
+  it('da a cada comando, también al de uso, un botón que lo copia con un nombre accesible distinto', () => {
+    ;[...COMANDOS, USO].forEach((comando, i) => {
       expect(html).toContain(
-        `<code>${comando}</code><button type="button" class="copiar" data-copiar="${comando}"><span class="copiar-texto">Copiar</span><span class="oculto"> el comando ${i + 1}</span></button>`,
+        `<code>${comoAtributo(comando)}</code><button type="button" class="copiar" data-copiar="${comoAtributo(comando)}"><span class="copiar-texto">Copiar</span><span class="oculto"> el comando ${i + 1}</span></button>`,
       )
     })
   })
 
-  it('se nombra por su título con el id recibido', () => {
-    expect(html).toContain('<div class="ficha" role="group" aria-labelledby="ficha-prueba">')
-    expect(html).toContain('<span id="ficha-prueba">Instalar en Claude Code</span>')
+  it('marca el renglón de uso, que se escribe en Claude Code y no en la terminal', () => {
+    expect(html.match(/<li class="uso">/g)).toHaveLength(1)
+    expect(html.match(/<li>/g)).toHaveLength(COMANDOS.length)
+    expect(html).toContain('Los dos primeros van en la terminal; el tercero, en Claude Code dentro de tu repo.')
   })
 
-  it('muestra la versión del plugin y el primer uso', () => {
+  it('lleva el id recibido, para que «Instalar» salte a ella, y se nombra por su título', () => {
+    expect(html).toContain('<div class="ficha" id="ficha-prueba" role="group" aria-labelledby="ficha-prueba-titulo">')
+    expect(html).toContain('<span id="ficha-prueba-titulo">Instalar y usar</span>')
+  })
+
+  it('muestra la versión del plugin', () => {
     expect(html).toContain(`<span>Versión ${SITIO.version}</span>`)
-    expect(USO.startsWith('/statfish:simular "')).toBe(true)
-    expect(html).toContain('/statfish:simular &quot;¿Quién no logra contactar, en qué paso y por qué?&quot;')
   })
 
   it('enlaza el repositorio y nombra el requisito de Python', () => {

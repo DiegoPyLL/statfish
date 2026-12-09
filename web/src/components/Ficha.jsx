@@ -4,20 +4,22 @@ export const COMANDOS = ['claude plugin marketplace add DiegoPyLL/statfish', 'cl
 export const USO = '/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"'
 
 /**
- * La ficha de catálogo con la instalación: los dos comandos, cada uno con su
- * botón de copiar (lo activa lib/copiar.js), y el primer uso. `id` nombra la
- * ficha y debe ser único en la página.
+ * La ficha con todo lo que hace falta para empezar: los dos comandos que
+ * instalan el plugin y el primero que se usa, cada uno con su botón de copiar
+ * (lo activa lib/copiar.js). El de uso va con su propio prompt, porque se
+ * escribe en Claude Code y no en la terminal. `id` es el de la ficha, el
+ * destino del botón «Instalar» de la cabecera; su título lleva `id-titulo`.
  */
 export default function Ficha({ id }) {
   return (
-    <div className="ficha" role="group" aria-labelledby={id}>
+    <div className="ficha" id={id} role="group" aria-labelledby={`${id}-titulo`}>
       <p className="ficha-cabeza">
-        <span id={id}>Instalar en Claude Code</span>
+        <span id={`${id}-titulo`}>Instalar y usar</span>
         <span>{`Versión ${SITIO.version}`}</span>
       </p>
       <ol className="ficha-pasos">
-        {COMANDOS.map((comando, i) => (
-          <li key={comando}>
+        {[...COMANDOS, USO].map((comando, i) => (
+          <li key={comando} className={comando === USO ? 'uso' : undefined}>
             <code>{comando}</code>
             <button type="button" className="copiar" data-copiar={comando}>
               <span className="copiar-texto">Copiar</span>
@@ -26,11 +28,9 @@ export default function Ficha({ id }) {
           </li>
         ))}
       </ol>
-      <p className="ficha-uso">
-        Después, en tu repo: <code>{USO}</code>
-      </p>
       <p className="ficha-pie">
-        Requiere Python 3.11 o más. <a href={SITIO.repositorio}>Ver el código en GitHub</a>
+        Los dos primeros van en la terminal; el tercero, en Claude Code dentro de tu repo. Requiere Python 3.11 o
+        más. <a href={SITIO.repositorio}>Ver el código en GitHub</a>
       </p>
       <p className="oculto" role="status" />
     </div>

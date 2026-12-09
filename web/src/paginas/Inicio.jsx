@@ -1,13 +1,7 @@
 import Ficha from '../components/Ficha.jsx'
 import Pagina from '../components/Pagina.jsx'
+import { VinetaCodigo, VinetaInforme, VinetaPoblacion, VinetaPregunta } from '../components/Vinetas.jsx'
 import { decimal, porcentaje } from '../lib/formato.js'
-
-/** La clave de la lámina: cada marcador, dónde va sobre la foto y qué dice. */
-export const CLAVE = [
-  { parte: 'Ojo', x: '83.6%', y: '35.2%', texto: 'Lee el código una vez. Cada fricción llega con su archivo:línea.' },
-  { parte: 'Jaspeado', x: '45.1%', y: '53%', texto: 'Sortea a toda la población en una tanda: 40.000 personas cuestan 0 tokens.' },
-  { parte: 'Aleta caudal', x: '16.2%', y: '53%', texto: 'Misma semilla, mismos bytes: statfish reproducir recalcula sin ningún LLM.' },
-]
 
 /** La comparación con un enjambre, según el análisis de viabilidad del proyecto. */
 export const COMPARACION = [
@@ -19,30 +13,27 @@ export const COMPARACION = [
   ['Interacción entre usuarios', 'Sí: opinión y contagio', 'No; queda fuera de alcance'],
 ]
 
-export const PASOS = [
-  {
-    titulo: 'Lee el código',
-    texto:
-      'Exploradores leen el repositorio por lotes y devuelven lo que encuentran con evidencia: pantallas, objetivos, reglas, breakpoints y contenido. Si el sitio corre, el render mide qué se ve en cada tamaño de pantalla.',
-  },
-  {
-    titulo: 'Arma y sortea',
-    texto:
-      'El motor arma una red bayesiana de perfiles, P(perfil), y una cadena de Markov de uso, P(flujo | perfil). Sortea la población con una semilla y calcula exacto el desenlace de cada persona, con su incertidumbre.',
-  },
-  {
-    titulo: 'Informa',
-    texto:
-      'Deja el informe en HTML y Markdown, dos planillas y un manifiesto: quién logra su objetivo, quién llega por otra ruta, quién termina en otro objetivo, quién se va y qué cambia si arreglas cada fricción.',
-  },
+/**
+ * Las tres cifras al pie de la portada. Cada una resume una frase que la página
+ * ya dice: el paso 3 (población a 0 tokens), la entrada de la comparación (un
+ * solo agente) y el paso 4 (misma semilla, mismos bytes).
+ */
+export const CIFRAS = [
+  ['40.000', 'personas cuestan 0 tokens'],
+  ['1 agente', 'lee el código; el motor sortea'],
+  ['Mismos bytes', 'con la misma semilla'],
 ]
 
-/** Desenlaces de la corrida de ejemplo, de cada 100 llegadas. Cifras ilustrativas. */
+/**
+ * Desenlaces de la corrida de ejemplo, de cada 100 llegadas. Cifras
+ * ilustrativas. `marca` es cómo se dibuja cada persona en la viñeta de la
+ * población.
+ */
 export const DESENLACES = [
-  { nombre: 'Logra por la ruta prevista', p50: 47.2, p10: 29.8, p90: 67.8 },
-  { nombre: 'Logra por otra ruta', p50: 12.8, p10: 6.1, p90: 21.4 },
-  { nombre: 'Termina en otro objetivo', p50: 3.2, p10: 1, p90: 7.5 },
-  { nombre: 'Se va sin nada', p50: 36.7, p10: 20.4, p90: 55.3 },
+  { nombre: 'Logra por la ruta prevista', marca: 'prevista', p50: 47.2, p10: 29.8, p90: 67.8 },
+  { nombre: 'Logra por otra ruta', marca: 'otra-ruta', p50: 12.8, p10: 6.1, p90: 21.4 },
+  { nombre: 'Termina en otro objetivo', marca: 'otro-objetivo', p50: 3.2, p10: 1, p90: 7.5 },
+  { nombre: 'Se va sin nada', marca: 'sin-nada', p50: 36.7, p10: 20.4, p90: 55.3 },
 ]
 export const PERDIDA = { nombre: 'Se pierde por el código', p50: 21.5, p10: 10, p90: 35.4 }
 
@@ -61,14 +52,76 @@ export const FRICCIONES = [
   },
 ]
 
-/** La ficha de una corrida de ejemplo: de la pregunta al informe reproducible. */
-export const CORRIDA = [
-  ['Pregunta', '/statfish:simular "¿Quién no logra agendar?"'],
-  ['Carpeta', 'statfish/2026-12-03-agendar/'],
-  ['Informe', 'informe.html, informe.md'],
-  ['Planillas', 'salida/perfiles.csv, salida/usuarios.csv'],
-  ['Manifiesto', 'manifiesto.json'],
-  ['Reproducir', 'statfish reproducir statfish/2026-12-03-agendar'],
+/** La corrida de ejemplo que recorren los pasos, de la pregunta al informe reproducible. */
+export const CORRIDA = {
+  pregunta: '/statfish:simular "¿Quién no logra agendar?"',
+  semilla: '20261203',
+  carpeta: 'statfish/2026-12-03-agendar/',
+  archivos: [
+    ['informe.html', 'el informe, para leer'],
+    ['informe.md', 'el mismo, en Markdown'],
+    ['salida/perfiles.csv', 'un perfil por fila'],
+    ['salida/usuarios.csv', 'una persona por fila'],
+    ['manifiesto.json', 'la huella de cada archivo'],
+  ],
+  reproducida: 'statfish reproducir: 31 de 31 archivos iguales byte a byte.',
+}
+
+/**
+ * Las líneas del archivo de la fricción R3 alrededor de su línea, como
+ * `[sangría, texto]`. Código ilustrativo del sitio de ejemplo.
+ */
+export const CODIGO = {
+  friccion: FRICCIONES.find(({ id }) => id === 'R3'),
+  desde: 15,
+  lineas: [
+    [0, '<nav class="menu">'],
+    [2, '<button>Menú</button>'],
+    [2, '<div class="colapsable">'],
+    [4, '<a href="/agendar">Agendar</a>'],
+    [2, '</div>'],
+  ],
+}
+
+/** Las mismas medianas de los desenlaces, en personas enteras de cada 100. */
+export const POBLACION = DESENLACES.map(({ nombre, marca, p50 }) => ({ nombre, marca, personas: Math.round(p50) }))
+
+/**
+ * Los cuatro pasos de una corrida, en orden y en palabras simples, cada uno con
+ * quién lo hace y su viñeta. `detalle` guarda lo técnico aparte, para quien
+ * quiera saber cómo funciona por dentro.
+ */
+export const PASOS = [
+  {
+    quien: 'Tú, en Claude Code',
+    titulo: 'Le haces una pregunta',
+    texto: 'Dentro de tu repositorio escribes lo que quieres saber. No necesitas datos de tus usuarios.',
+    vineta: <VinetaPregunta pregunta={CORRIDA.pregunta} />,
+  },
+  {
+    quien: 'Claude Code lee',
+    titulo: 'Lee tu código',
+    texto:
+      'Recorre el repositorio por lotes y anota pantallas, objetivos y reglas. Cada fricción llega con su archivo:línea.',
+    detalle: 'Si el sitio corre, el render mide qué se ve en cada tamaño de pantalla.',
+    vineta: <VinetaCodigo {...CODIGO} />,
+  },
+  {
+    quien: 'El motor sortea, sin LLM',
+    titulo: 'Simula a miles de personas',
+    texto:
+      'Un motor en Python arma perfiles y caminos y sortea la población con una semilla. 40.000 personas cuestan 0 tokens.',
+    detalle: 'Por dentro: una red bayesiana de perfiles, P(perfil), y una cadena de Markov de uso, P(flujo | perfil).',
+    vineta: <VinetaPoblacion semilla={CORRIDA.semilla} grupos={POBLACION} />,
+  },
+  {
+    quien: 'El motor escribe, sin red',
+    titulo: 'Te entrega el informe',
+    texto:
+      'Queda en tu repositorio, en HTML y Markdown, con dos planillas y un manifiesto. La misma semilla da los mismos bytes.',
+    detalle: 'statfish reproducir recalcula la corrida sin Claude Code ni ningún LLM.',
+    vineta: <VinetaInforme {...CORRIDA} />,
+  },
 ]
 
 export const PREGUNTAS = [
@@ -94,24 +147,25 @@ export const PREGUNTAS = [
   ],
 ]
 
+/**
+ * Una fila del gráfico. `--mediana` es la posición de la mediana dentro de la
+ * banda: desde ahí se abre la banda al entrar en pantalla (lib/revelar.js).
+ */
 function Desenlace({ nombre, p50, p10, p90, perdida = false }) {
+  const banda = {
+    left: porcentaje(p10),
+    width: porcentaje(p90 - p10),
+    '--mediana': porcentaje(((p50 - p10) / (p90 - p10)) * 100),
+  }
   return (
     <li className={perdida ? 'perdida' : undefined}>
       <span className="desenlace-nombre">{nombre}</span>
       <span className="desenlace-valor">{decimal(p50)}</span>
       <span className="regla" role="img" aria-label={`${decimal(p50)}, de ${decimal(p10)} a ${decimal(p90)}`}>
-        <span className="banda" style={{ left: porcentaje(p10), width: porcentaje(p90 - p10) }} />
+        <span className="banda" style={banda} />
         <span className="punto" style={{ left: porcentaje(p50) }} />
       </span>
     </li>
-  )
-}
-
-function Mas() {
-  return (
-    <svg className="mas" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <path d="M8 2v12M2 8h12" />
-    </svg>
   )
 }
 
@@ -121,10 +175,9 @@ export default function Inicio() {
       <section className="portada">
         <h1>Simula miles de usuarios desde tu código, en una tanda.</h1>
         <p className="bajada">
-          Óscar lee tu repositorio una vez y el motor sortea a toda la población: quién no logra qué, en qué paso y por
-          qué. Como MiroFish, pero con un solo agente y con cifras que se repiten byte a byte.
+          Un plugin de Claude Code que lee tu repositorio y simula a miles de personas usando tu producto: quién no
+          logra qué, en qué paso y por qué, con la línea de código que lo causa.
         </p>
-        <Ficha id="ficha-portada" />
         <figure className="lamina">
           <div className="lamina-foto">
             <img
@@ -134,105 +187,57 @@ export default function Inicio() {
               alt="Óscar, un pez óscar albino de cuerpo perla con jaspeado naranja y ojo rojo, fotografiado sobre fondo negro"
               fetchPriority="high"
             />
-            {CLAVE.map(({ parte, x, y }, i) => (
-              <span key={parte} className="marcador" style={{ left: x, top: y }} aria-hidden="true">
-                {i + 1}
-              </span>
-            ))}
+            <img className="velo" src="/oscar-lamina.webp" width="554" height="330" alt="" aria-hidden="true" />
           </div>
           <figcaption>
-            <p className="especie">
-              Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish
-            </p>
-            <ol className="clave">
-              {CLAVE.map(({ parte, texto }) => (
-                <li key={parte}>
-                  <span>
-                    <b>{parte}.</b> {texto}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish
           </figcaption>
         </figure>
-      </section>
-
-      <section className="seccion" id="enjambre" aria-labelledby="enjambre-titulo">
-        <h2 id="enjambre-titulo">Un enjambre paga por cada persona. Statfish, por leer el código.</h2>
-        <p className="entrada">
-          MiroFish y otros simuladores de enjambre le dan un agente de lenguaje a cada persona y lo hacen decidir en cada
-          ronda. Statfish usa un solo agente, que lee el código, y un motor determinista que sortea a la población
-          entera.
-        </p>
-        <table className="comparacion">
-          <thead>
-            <tr>
-              <th scope="col">Aspecto</th>
-              <th scope="col">Enjambre de agentes</th>
-              <th scope="col">Statfish</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COMPARACION.map(([aspecto, enjambre, statfish]) => (
-              <tr key={aspecto}>
-                <th scope="row">{aspecto}</th>
-                <td data-l="Enjambre de agentes">{enjambre}</td>
-                <td data-l="Statfish">{statfish}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="nota">
-          Con Claude Sonnet 5.5, el análisis de viabilidad del proyecto estima unos US$ 52 para un enjambre de 100
-          agentes durante 40 rondas, y unos US$ 2,8 para una corrida de Statfish sobre un repositorio mediano. Son
-          estimaciones, no mediciones.
-        </p>
+        <Ficha id="instalar" />
+        <ul className="cifras">
+          {CIFRAS.map(([cifra, texto]) => (
+            <li key={cifra}>
+              <strong>{cifra}</strong> {texto}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="seccion" id="metodo" aria-labelledby="metodo-titulo">
-        <h2 id="metodo-titulo">Cómo investiga Óscar</h2>
+        <h2 id="metodo-titulo">Cómo funciona</h2>
         <p className="entrada">
-          Una corrida recorre ocho etapas, de leer el repositorio a calibrar con datos reales. Caben en tres pasos.
+          Una corrida tiene ocho etapas; resumidas, son cuatro. El modelo de lenguaje solo lee el código: el sorteo y
+          las cifras son del motor.
         </p>
-        <div className="metodo">
-          <ol className="pasos">
-            {PASOS.map(({ titulo, texto }) => (
-              <li key={titulo}>
+        <ol className="pasos">
+          {PASOS.map(({ quien, titulo, texto, detalle, vineta }) => (
+            <li key={titulo}>
+              <div className="paso-texto">
+                <p className="paso-quien">{quien}</p>
                 <h3>{titulo}</h3>
                 <p>{texto}</p>
-              </li>
-            ))}
-          </ol>
-          <figure className="ficha corrida">
-            <figcaption className="ficha-cabeza">
-              <span>Corrida de ejemplo</span>
-              <span>semilla 20261203</span>
-            </figcaption>
-            <dl className="campos">
-              {CORRIDA.map(([campo, valor]) => (
-                <div key={campo}>
-                  <dt>{campo}</dt>
-                  <dd>
-                    <code>{valor}</code>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <p className="ficha-pie">Iguales byte a byte: 31 de 31 archivos.</p>
-          </figure>
-        </div>
+                {detalle && <p className="detalle">{detalle}</p>}
+              </div>
+              {vineta}
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="seccion" id="informe" aria-labelledby="informe-titulo">
         <h2 id="informe-titulo">Lo que trae el informe</h2>
         <p className="entrada">
-          Una corrida de ejemplo sobre Taller Brisa, un sitio de prueba. Las cifras son ilustrativas: muestran la forma
-          del resultado, no un caso real.
+          Una corrida de ejemplo sobre Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un
+          caso real. El informe dice cuántos logran su objetivo, cuántos se pierden por el código y qué fricción pesa
+          más.
         </p>
         <div className="informe">
           <figure className="grafico">
             <h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>
-            <p className="grafico-guia">De cada 100 llegadas. El punto es la mediana; la banda va de p10 a p90.</p>
+            <p className="grafico-guia">
+              De cada 100 personas que llegan. El punto es el valor más probable (la mediana); la banda, el rango
+              probable (de p10 a p90).
+            </p>
             <ol className="desenlaces">
               {DESENLACES.map((desenlace) => (
                 <Desenlace key={desenlace.nombre} {...desenlace} />
@@ -264,27 +269,47 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="seccion" id="preguntas" aria-labelledby="preguntas-titulo">
-        <h2 id="preguntas-titulo">Preguntas</h2>
-        <div className="preguntas">
-          {PREGUNTAS.map(([pregunta, respuesta]) => (
-            <details key={pregunta}>
-              <summary>
-                {pregunta}
-                <Mas />
-              </summary>
-              <p>{respuesta}</p>
-            </details>
-          ))}
-        </div>
+      <section className="seccion" id="enjambre" aria-labelledby="enjambre-titulo">
+        <h2 id="enjambre-titulo">¿Por qué no un enjambre de agentes?</h2>
+        <p className="entrada">
+          Simuladores como MiroFish le dan un agente de lenguaje a cada persona y lo hacen decidir en cada ronda.
+          Statfish usa un solo agente para leer el código y deja el sorteo a un motor determinista.
+        </p>
+        <table className="comparacion">
+          <thead>
+            <tr>
+              <th scope="col">Aspecto</th>
+              <th scope="col">Enjambre de agentes</th>
+              <th scope="col">Statfish</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARACION.map(([aspecto, enjambre, statfish]) => (
+              <tr key={aspecto}>
+                <th scope="row">{aspecto}</th>
+                <td data-l="Enjambre de agentes">{enjambre}</td>
+                <td data-l="Statfish">{statfish}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="nota">
+          Con Claude Sonnet 5.5, el análisis de viabilidad del proyecto estima unos US$ 52 para un enjambre de 100
+          agentes durante 40 rondas, y unos US$ 2,8 para una corrida de Statfish sobre un repositorio mediano. Son
+          estimaciones, no mediciones.
+        </p>
       </section>
 
-      <section className="seccion cierre" aria-labelledby="cierre-titulo">
-        <div className="cierre-texto">
-          <h2 id="cierre-titulo">Pon a Óscar a investigar tu repo</h2>
-          <p>Dos comandos y una pregunta. Óscar lee, el motor sortea y el informe queda en tu repositorio.</p>
-        </div>
-        <Ficha id="ficha-cierre" />
+      <section className="seccion" id="preguntas" aria-labelledby="preguntas-titulo">
+        <h2 id="preguntas-titulo">Preguntas</h2>
+        <dl className="preguntas">
+          {PREGUNTAS.map(([pregunta, respuesta]) => (
+            <div key={pregunta}>
+              <dt>{pregunta}</dt>
+              <dd>{respuesta}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
     </Pagina>
   )

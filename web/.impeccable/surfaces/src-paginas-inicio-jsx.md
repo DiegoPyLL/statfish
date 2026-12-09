@@ -12,19 +12,21 @@ related_targets: ["src/components/Pagina.jsx","src/styles/main.css"]
 - Acción: instalar con `claude plugin marketplace add DiegoPyLL/statfish` y `claude plugin install statfish@statfish`, copiables desde la ficha.
 - Prueba: la comparación con un enjambre (docs/viabilidad.md del repo statfish) y una corrida de ejemplo con cifras ilustrativas, rotuladas.
 - Restricciones: Óscar es la foto, sin redibujar; el logo es la lámina; sin «open source» ni clientes inventados.
-- Momento memorable: Óscar sobre negro con su clave numerada de hallazgos.
-- Sin resolver: dominio del sitio, origen y derechos de la foto, foto en alta resolución.
+- Momento memorable: el titular enorme sobre la noche y Óscar limpio debajo, enfocándose al cargar.
+- Sin resolver: dominio del sitio, origen y derechos de la foto, foto en alta resolución (hoy limita a Óscar a 554 px).
 
 ## Direction contract
 
-THESIS: La landing es una lámina de ictiología: Óscar catalogado como espécimen sobre negro, y su clave numerada explica el método. Rechaza el hero de herramienta para desarrolladores: terminal animada a la derecha y grilla de tarjetas iguales debajo.
+THESIS: La landing es la noche de estudio de Óscar: toda la página es el negro de su foto, con tipografía enorme, mucho aire y un solo acento naranja. Referencias de Awwwards: Inkfish (negro y claro, tipografía a pantalla completa), Evervault (herramienta para desarrolladores centrada en una idea) y Family of Fish (la fotografía como protagonista).
 
-OWN-WORLD: Negro de estudio puro donde vive la foto; fichas de catálogo perla con renglones finos y campos tabulados; marcadores numerados sobre el pez y su clave debajo; naranja del jaspeado para datos y acción; gris aleta para reglas; rojo del ojo solo para lo que se pierde. Archivo en títulos y texto, cursiva solo para el nombre en latín, JetBrains Mono solo para comandos y datos.
+OWN-WORLD: Un solo tema oscuro, igual en claro y en oscuro. Perla para el texto, naranja del jaspeado para acción y datos, aleta para la banda del gráfico, rojo del ojo solo para lo que se pierde. Tarjetas en una superficie apenas más clara con borde de 1px; el pie cierra con el llamado a instalar junto a un óscar en la esquina. Archivo 700 con tracking cerrado en los titulares, JetBrains Mono solo para comandos, datos e índices.
 
-STORY: Quien llega entiende que Statfish simula una población entera desde el código en una sola tanda, lo cree al ver la comparación con un enjambre y la corrida de ejemplo, e instala copiando dos comandos de la ficha.
+STORY: Quien llega entiende en el primer pantallazo qué es Statfish (un plugin de Claude Code) y qué hace (simula a miles de personas desde el código y dice quién no logra qué, dónde y por qué); bajo Óscar encuentra cómo empezar (tres comandos). Después ve cómo funciona en cuatro pasos simples y qué trae el informe; lo cree con la comparación con un enjambre; resuelve dudas en preguntas abiertas, e instala desde la portada, a la que llevan el botón «Instalar» de la cabecera fija y el llamado del pie.
 
-FIRST VIEWPORT: Banda negra a todo el ancho. Arriba a la izquierda, el título en dos o tres líneas y la bajada; debajo, la ficha perla con los dos comandos y sus botones de copiar, la acción principal. A la derecha, ocupando unos siete doceavos, Óscar con tres marcadores numerados (ojo, jaspeado, aleta caudal) y su clave bajo la foto.
+FIRST VIEWPORT: Todo centrado sobre la noche, bajo la cabecera fija con «Instalar» en naranja. El titular enorme en tres líneas, con presencia, la bajada que dice qué es Statfish en tres líneas y Óscar limpio debajo, a 554 px como máximo, visible apenas se llega. Bajo Óscar, la ficha «Instalar y usar» con los dos comandos de instalación y la primera pregunta, cada uno con su botón Copiar; al pie, tres cifras separadas por reglas.
 
-FORM: Lámina de ictiología, primero de mi lista ordenada (IMPECCABLE’S PICK); seed:975f69f0b1f9fe68. Interacción firma: copiar desde la ficha con confirmación en el mismo lugar. Movimiento: los marcadores aparecen uno a uno al cargar, con salida exponencial; nada más se anima.
+UX: Todo a la vista (ver DESIGN.md, «La Regla de Todo a la Vista»). Secciones en el orden en que se necesitan: Cómo funciona, Informe, Comparación, Preguntas e Instalar. Lo técnico como nota aparte, después de la explicación simple. Las respuestas, abiertas.
+
+FORM: Todo en noche, portada A2 (Óscar al centro, titular enorme), con los accesos al plugin bajo Óscar por decisión del usuario. Se probó B1 (centrada compacta, ficha antes de Óscar) y se volvió a A2 para que el titular tenga presencia. Interacción firma: copiar desde la ficha con confirmación en el mismo lugar. Movimiento: al cargar, solo Óscar se enfoca; al hacer scroll, los bloques suben con un fundido, solo con CSS (`animation-timeline: view()`) y detrás de `@supports`; además, lo que responde a algo (el botón al copiar) o explica un dato (las bandas del gráfico se abren desde su mediana).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

@@ -1,115 +1,10 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T18:20:41.177Z",
+  "generatedAt": "2026-12-09T22:43:11.456Z",
   "title": "Design System: Statfish",
   "extensions": {
     "colorMeta": {
-      "marca-naranja": {
-        "role": "primary",
-        "displayName": "Naranja del jaspeado",
-        "canonical": "oklch(64.3% 0.159 47.6)",
-        "tonalRamp": [
-          "#180500",
-          "#3e1904",
-          "#6c2d01",
-          "#9c4302",
-          "#ca5f19",
-          "#de8f66",
-          "#eebda5",
-          "#feeae0"
-        ]
-      },
-      "color-acento": {
-        "role": "primary",
-        "displayName": "Naranja de enlace (claro)",
-        "canonical": "oklch(52.4% 0.139 43.2)",
-        "tonalRamp": [
-          "#170602",
-          "#3b1b0c",
-          "#6b2d10",
-          "#9e4010",
-          "#c46338",
-          "#d99173",
-          "#eabeac",
-          "#feeae2"
-        ]
-      },
-      "color-acento-oscuro": {
-        "role": "primary",
-        "displayName": "Naranja de enlace (oscuro)",
-        "canonical": "oklch(72.8% 0.139 49.0)",
-        "tonalRamp": [
-          "#160601",
-          "#3b1b09",
-          "#692f06",
-          "#9a4503",
-          "#c2662d",
-          "#d7936e",
-          "#e9bfa9",
-          "#feeadf"
-        ]
-      },
-      "color-punto": {
-        "role": "primary",
-        "displayName": "Naranja de dato (claro)",
-        "canonical": "oklch(64.3% 0.159 47.6)",
-        "tonalRamp": [
-          "#180500",
-          "#3e1904",
-          "#6c2d01",
-          "#9c4302",
-          "#ca5f19",
-          "#de8f66",
-          "#eebda5",
-          "#feeae0"
-        ]
-      },
-      "color-punto-oscuro": {
-        "role": "primary",
-        "displayName": "Naranja de dato (oscuro)",
-        "canonical": "oklch(69.0% 0.153 48.7)",
-        "tonalRamp": [
-          "#170600",
-          "#3d1a05",
-          "#6b2e02",
-          "#9a4401",
-          "#c8611e",
-          "#db9068",
-          "#ecbea6",
-          "#feeadf"
-        ]
-      },
-      "color-perdida": {
-        "role": "secondary",
-        "displayName": "Rojo del ojo (claro)",
-        "canonical": "oklch(52.0% 0.159 32.0)",
-        "tonalRamp": [
-          "#190503",
-          "#3f170f",
-          "#712518",
-          "#a8321f",
-          "#cf5742",
-          "#e28a79",
-          "#f1baaf",
-          "#fee9e5"
-        ]
-      },
-      "color-perdida-oscuro": {
-        "role": "secondary",
-        "displayName": "Rojo del ojo (oscuro)",
-        "canonical": "oklch(67.8% 0.166 32.2)",
-        "tonalRamp": [
-          "#190402",
-          "#40160e",
-          "#732315",
-          "#aa2f1a",
-          "#d2543e",
-          "#e48976",
-          "#f2baae",
-          "#fee9e5"
-        ]
-      },
-      "marca-noche": {
+      "color-fondo": {
         "role": "neutral",
         "displayName": "Noche",
         "canonical": "oklch(0.0% 0.000 0)",
@@ -124,7 +19,52 @@
           "#eeeeee"
         ]
       },
-      "marca-perla": {
+      "color-superficie": {
+        "role": "neutral",
+        "displayName": "Superficie",
+        "canonical": "oklch(16.2% 0.006 300.9)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#424144",
+          "#626064",
+          "#838186",
+          "#a5a4a7",
+          "#c9c9ca",
+          "#eeeeef"
+        ]
+      },
+      "color-linea": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "oklch(35.6% 0.009 304.0)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#252526",
+          "#434145",
+          "#626065",
+          "#838187",
+          "#a6a4a8",
+          "#c9c8cb",
+          "#efeef0"
+        ]
+      },
+      "color-aleta": {
+        "role": "neutral",
+        "displayName": "Aleta",
+        "canonical": "oklch(57.3% 0.007 317.7)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262526",
+          "#434144",
+          "#636064",
+          "#848185",
+          "#a6a4a7",
+          "#cac8ca",
+          "#efeeef"
+        ]
+      },
+      "color-texto": {
         "role": "neutral",
         "displayName": "Perla",
         "canonical": "oklch(91.1% 0.032 89.1)",
@@ -139,7 +79,7 @@
           "#f0eee8"
         ]
       },
-      "marca-perla-2": {
+      "color-texto-secundario": {
         "role": "neutral",
         "displayName": "Perla apagada",
         "canonical": "oklch(71.7% 0.021 87.5)",
@@ -154,7 +94,37 @@
           "#f0eeeb"
         ]
       },
-      "marca-tinta": {
+      "color-acento": {
+        "role": "primary",
+        "displayName": "Naranja del jaspeado",
+        "canonical": "oklch(64.3% 0.159 47.6)",
+        "tonalRamp": [
+          "#180500",
+          "#3e1904",
+          "#6c2d01",
+          "#9c4302",
+          "#ca5f19",
+          "#de8f66",
+          "#eebda5",
+          "#feeae0"
+        ]
+      },
+      "color-perdida": {
+        "role": "secondary",
+        "displayName": "Rojo del ojo",
+        "canonical": "oklch(67.8% 0.166 32.2)",
+        "tonalRamp": [
+          "#190402",
+          "#40160e",
+          "#732315",
+          "#aa2f1a",
+          "#d2543e",
+          "#e48976",
+          "#f2baae",
+          "#fee9e5"
+        ]
+      },
+      "color-tinta": {
         "role": "neutral",
         "displayName": "Tinta",
         "canonical": "oklch(18.9% 0.006 301.0)",
@@ -169,7 +139,7 @@
           "#eeeeef"
         ]
       },
-      "marca-tinta-2": {
+      "color-tinta-2": {
         "role": "neutral",
         "displayName": "Tinta parda",
         "canonical": "oklch(43.5% 0.029 91.8)",
@@ -183,224 +153,44 @@
           "#ccc9c1",
           "#f0eee9"
         ]
-      },
-      "marca-aleta": {
-        "role": "neutral",
-        "displayName": "Gris aleta",
-        "canonical": "oklch(57.3% 0.007 317.7)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#262526",
-          "#434144",
-          "#636064",
-          "#848185",
-          "#a6a4a7",
-          "#cac8ca",
-          "#efeeef"
-        ]
-      },
-      "marca-regla-perla": {
-        "role": "neutral",
-        "displayName": "Regla perla",
-        "canonical": "oklch(80.6% 0.036 88.8)",
-        "tonalRamp": [
-          "#0d0b07",
-          "#28251d",
-          "#474133",
-          "#69604a",
-          "#8b826b",
-          "#aba594",
-          "#cdc9bf",
-          "#f1eee8"
-        ]
-      },
-      "color-fondo": {
-        "role": "neutral",
-        "displayName": "Fondo (claro)",
-        "canonical": "oklch(100.0% 0.000 0)",
-        "tonalRamp": [
-          "#0b0b0b",
-          "#252525",
-          "#424242",
-          "#616161",
-          "#828282",
-          "#a5a5a5",
-          "#c9c9c9",
-          "#eeeeee"
-        ]
-      },
-      "color-fondo-oscuro": {
-        "role": "neutral",
-        "displayName": "Fondo (oscuro)",
-        "canonical": "oklch(16.2% 0.006 300.9)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#252526",
-          "#424144",
-          "#626064",
-          "#838186",
-          "#a5a4a7",
-          "#c9c9ca",
-          "#eeeeef"
-        ]
-      },
-      "color-texto": {
-        "role": "neutral",
-        "displayName": "Texto (claro)",
-        "canonical": "oklch(18.9% 0.006 301.0)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#252526",
-          "#424144",
-          "#626064",
-          "#838185",
-          "#a5a4a7",
-          "#c9c9ca",
-          "#eeeeef"
-        ]
-      },
-      "color-texto-oscuro": {
-        "role": "neutral",
-        "displayName": "Texto (oscuro)",
-        "canonical": "oklch(91.1% 0.032 89.1)",
-        "tonalRamp": [
-          "#0c0b08",
-          "#28251e",
-          "#474235",
-          "#68614d",
-          "#8a826d",
-          "#aba596",
-          "#ccc9c0",
-          "#f0eee8"
-        ]
-      },
-      "color-texto-secundario": {
-        "role": "neutral",
-        "displayName": "Texto secundario (claro)",
-        "canonical": "oklch(44.4% 0.013 302.8)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#252427",
-          "#434146",
-          "#636068",
-          "#848189",
-          "#a6a4aa",
-          "#cac8cc",
-          "#efeef0"
-        ]
-      },
-      "color-texto-secundario-oscuro": {
-        "role": "neutral",
-        "displayName": "Texto secundario (oscuro)",
-        "canonical": "oklch(72.0% 0.020 86.2)",
-        "tonalRamp": [
-          "#0c0b09",
-          "#272521",
-          "#45423a",
-          "#666155",
-          "#878275",
-          "#a9a59c",
-          "#cbc9c3",
-          "#f0eeeb"
-        ]
-      },
-      "color-linea": {
-        "role": "neutral",
-        "displayName": "Línea (claro)",
-        "canonical": "oklch(83.6% 0.006 317.8)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#262526",
-          "#434143",
-          "#636064",
-          "#848185",
-          "#a6a4a7",
-          "#cac8ca",
-          "#efeeef"
-        ]
-      },
-      "color-linea-oscuro": {
-        "role": "neutral",
-        "displayName": "Línea (oscuro)",
-        "canonical": "oklch(35.6% 0.009 304.0)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#252526",
-          "#434145",
-          "#626065",
-          "#838187",
-          "#a6a4a8",
-          "#c9c8cb",
-          "#efeef0"
-        ]
-      },
-      "color-banda": {
-        "role": "neutral",
-        "displayName": "Banda (claro)",
-        "canonical": "oklch(62.7% 0.015 304.0)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#262428",
-          "#434147",
-          "#635f68",
-          "#84808a",
-          "#a6a3ab",
-          "#cac8cc",
-          "#efeef1"
-        ]
-      },
-      "color-banda-oscuro": {
-        "role": "neutral",
-        "displayName": "Banda (oscuro)",
-        "canonical": "oklch(57.3% 0.007 317.7)",
-        "tonalRamp": [
-          "#0b0b0c",
-          "#262526",
-          "#434144",
-          "#636064",
-          "#848185",
-          "#a6a4a7",
-          "#cac8ca",
-          "#efeeef"
-        ]
       }
     },
     "typographyMeta": {
       "portada": {
-        "displayName": "Display: título de portada",
-        "purpose": "El h1 sobre la placa negra; máximo 18ch, balanceado."
+        "displayName": "Portada",
+        "purpose": "El h1 centrado de la portada, hasta 6.5rem: lo más grande de la página, sin tapar a Óscar del primer pantallazo."
       },
       "t-h2": {
-        "displayName": "Headline: título de sección",
-        "purpose": "Títulos de sección; máximo 22ch, balanceados."
+        "displayName": "Título de sección",
+        "purpose": "Títulos de sección y del cierre."
       },
       "t-h3": {
-        "displayName": "Title",
+        "displayName": "Título",
         "purpose": "Pasos del método, título del gráfico y de las fricciones."
       },
-      "entrada": {
+      "cifra": {
+        "displayName": "Cifra",
+        "purpose": "Las tres cifras al pie de la portada."
+      },
+      "t-entrada": {
         "displayName": "Entrada",
-        "purpose": "Entrada de sección en texto secundario, máximo 62ch; las preguntas usan este tamaño en 600."
+        "purpose": "Bajada, entradas de sección y texto del cierre."
       },
       "t-cuerpo": {
-        "displayName": "Body",
-        "purpose": "Texto corrido, entre 60ch y 68ch."
+        "displayName": "Cuerpo",
+        "purpose": "Texto corrido y celdas de la comparación."
       },
       "t-nota": {
         "displayName": "Nota",
-        "purpose": "Navegación, clave, especie, tabla de comparación, notas y nombres de desenlace."
+        "purpose": "Navegación, notas, textos de las cifras y nombres de desenlace."
       },
       "t-mini": {
         "displayName": "Mini",
-        "purpose": "Rótulos de campo de la ficha, pie, uso y pie de ficha, pies de figura."
-      },
-      "etiqueta": {
-        "displayName": "Label",
-        "purpose": "Cabeza de ficha, botón Copiar y encabezados de tabla."
+        "purpose": "Cabeza de ficha, botón Copiar, encabezados, rótulos, epígrafe y pie."
       },
       "codigo": {
         "displayName": "Código",
-        "purpose": "Comandos de la ficha de instalación en JetBrains Mono, sin ligaduras; los valores de campo y la evidencia de una fricción bajan a 0.8125rem."
+        "purpose": "Comandos de la ficha, sin ligaduras."
       },
       "dato": {
         "displayName": "Dato",
@@ -408,7 +198,7 @@
       },
       "indice": {
         "displayName": "Índice",
-        "purpose": "Numerales de marcador, de clave y de paso, número de paso en la ficha, identificador de fricción."
+        "purpose": "Números de sección y de paso, identificadores de fricción."
       }
     },
     "shadows": [],
@@ -416,205 +206,204 @@
       {
         "name": "salida",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Salida exponencial (--salida) de todo movimiento y transición del sistema."
+        "purpose": "Curva de todos los cambios de estado y entradas."
       },
       {
-        "name": "marcar",
-        "value": "600ms salida; retrasos 150ms, 300ms, 450ms",
-        "purpose": "Entrada de los marcadores sobre la foto (escala 0.4 y opacidad 0 a reposo), solo con prefers-reduced-motion: no-preference. Única animación al cargar."
+        "name": "estado",
+        "value": "160ms",
+        "purpose": "Hover y presión de los botones y color de los enlaces."
       },
       {
-        "name": "estado-boton",
-        "value": "160ms salida",
-        "purpose": "Relleno de tinta del botón Copiar al pasar el cursor o al confirmar."
+        "name": "enfocar",
+        "value": "900ms",
+        "purpose": "Óscar se enfoca al cargar, sobre una copia decorativa."
       },
       {
-        "name": "estado-pregunta",
-        "value": "240ms salida",
-        "purpose": "Giro de 45° del signo más al abrir una pregunta."
+        "name": "subir",
+        "value": "animation-timeline: view(); entry 0% entry 60%",
+        "purpose": "Los bloques suben 1.5rem al entrar con el scroll, detrás de @supports. Con movimiento reducido, nada se mueve."
       },
       {
-        "name": "confirmacion",
-        "value": "2000ms",
-        "purpose": "Tiempo que el botón dice «Copiado» o «Selecciónalo» antes de volver a «Copiar»."
+        "name": "intervalos",
+        "value": "800ms",
+        "purpose": "Las bandas del gráfico se abren desde su mediana."
       }
     ],
     "breakpoints": [
       {
-        "name": "clave-tres-columnas",
+        "name": "cifras",
         "value": "40rem"
       },
       {
-        "name": "navegacion-compacta",
-        "value": "max-width: 47.99rem"
+        "name": "navegacion-github",
+        "value": "48rem"
       },
       {
-        "name": "portada-dos-columnas",
+        "name": "navegacion-anclas",
         "value": "64rem"
+      },
+      {
+        "name": "columnas",
+        "value": "64rem"
+      },
+      {
+        "name": "ficha (contenedor)",
+        "value": "28rem"
       }
     ]
   },
   "components": [
     {
-      "name": "Ficha de instalación",
-      "kind": "card",
-      "refersTo": "ficha",
-      "description": "La ficha de catálogo perla con los dos comandos, cada uno con su botón Copiar; la acción principal, igual en los dos temas.",
-      "html": "<div class=\"ds-ficha\" role=\"group\" aria-label=\"Instalar en Claude Code\"><p class=\"ds-ficha-cabeza\"><span>Instalar en Claude Code</span><span>Versión 0.1.0</span></p><ol class=\"ds-ficha-pasos\"><li><code>claude plugin marketplace add DiegoPyLL/statfish</code><button type=\"button\" class=\"ds-ficha-copiar\">Copiar</button></li><li><code>claude plugin install statfish@statfish</code><button type=\"button\" class=\"ds-ficha-copiar\" data-estado=\"hecho\">Copiado</button></li></ol><p class=\"ds-ficha-uso\">Después, en tu repo: <code>/statfish:simular \"¿Quién no logra contactar, en qué paso y por qué?\"</code></p><p class=\"ds-ficha-pie\">Requiere Python 3.11 o más. <a href=\"#\">Ver el código en GitHub</a></p></div>",
-      "css": ".ds-ficha { width: 100%; max-width: 36rem; border-radius: 3px; background: var(--marca-perla, #eae1ca); color: var(--marca-tinta, #141316); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); font-size: 1.0625rem; line-height: 1.6; } .ds-ficha code { font-family: var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); font-variant-ligatures: none; } .ds-ficha-cabeza { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--marca-regla-perla, #c9bfa6); font-size: 0.8125rem; font-weight: 600; } .ds-ficha-cabeza span + span { color: var(--marca-tinta-2, #57513f); font-family: var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); font-weight: 400; } .ds-ficha-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; } .ds-ficha-pasos li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--marca-regla-perla, #c9bfa6); counter-increment: paso; } .ds-ficha-pasos li::before { content: counter(paso); color: var(--marca-tinta-2, #57513f); font: 600 0.8125rem / 1 var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); } .ds-ficha-pasos code { font-size: 0.875rem; overflow-wrap: anywhere; user-select: all; } .ds-ficha-copiar { min-width: 8.5rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--marca-tinta, #141316); border-radius: 3px; background: var(--marca-naranja, #d86925); color: var(--marca-tinta, #141316); font: 600 0.8125rem / 1 var(--fuente-texto, Archivo, system-ui, sans-serif); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-ficha-copiar:hover, .ds-ficha-copiar[data-estado='hecho'] { background: var(--marca-tinta, #141316); color: var(--marca-perla, #eae1ca); } .ds-ficha-copiar:active { transform: translateY(1px); } .ds-ficha :focus-visible { outline: 3px solid var(--marca-tinta, #141316); outline-offset: 3px; } .ds-ficha-uso, .ds-ficha-pie { margin: 0; padding: 0.75rem 1.25rem; color: var(--marca-tinta-2, #57513f); font-size: 0.8125rem; } .ds-ficha-uso { border-bottom: 1px solid var(--marca-regla-perla, #c9bfa6); } .ds-ficha-uso code { color: var(--marca-tinta, #141316); overflow-wrap: anywhere; } .ds-ficha-pie a { color: var(--marca-tinta, #141316); text-decoration-thickness: 1px; text-underline-offset: 0.2em; } .ds-ficha-pie a:hover { text-decoration-thickness: 2px; }"
-    },
-    {
       "name": "Botón Copiar",
       "kind": "button",
       "refersTo": "boton-copiar",
-      "description": "El único botón y la acción principal: relleno naranja del jaspeado con borde y texto tinta, de ancho fijo, que confirma en el mismo lugar (Copiar, Copiado, Selecciónalo).",
-      "html": "<div class=\"ds-copiar-lienzo\"><button type=\"button\" class=\"ds-copiar\">Copiar</button><button type=\"button\" class=\"ds-copiar\" data-estado=\"hecho\">Copiado</button><button type=\"button\" class=\"ds-copiar\" data-estado=\"fallo\">Selecciónalo</button><button type=\"button\" class=\"ds-copiar\" disabled>Copiar</button></div>",
-      "css": ".ds-copiar-lienzo { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem 1.25rem; border-radius: 3px; background: var(--marca-perla, #eae1ca); } .ds-copiar { min-width: 8.5rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--marca-tinta, #141316); border-radius: 3px; background: var(--marca-naranja, #d86925); color: var(--marca-tinta, #141316); font: 600 0.8125rem / 1 var(--fuente-texto, Archivo, system-ui, sans-serif); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-copiar:hover, .ds-copiar[data-estado='hecho'] { background: var(--marca-tinta, #141316); color: var(--marca-perla, #eae1ca); } .ds-copiar:active { transform: translateY(1px); } .ds-copiar:focus-visible { outline: 3px solid var(--marca-tinta, #141316); outline-offset: 3px; } .ds-copiar[data-estado='fallo'] { border-style: dashed; } .ds-copiar:disabled { opacity: 0.5; cursor: not-allowed; }"
+      "description": "La acción principal: copia un comando y confirma en el mismo lugar.",
+      "html": "<button type=\"button\" class=\"ds-copiar\">Copiar</button>",
+      "css": ".ds-copiar { min-width: 8.5rem; min-height: 44px; padding: 0 1rem; border: 1px solid transparent; border-radius: var(--radio-boton); background: var(--color-acento); color: var(--color-tinta); font: 600 0.8125rem/1 var(--fuente-texto); cursor: pointer; transition: background-color 160ms var(--salida), transform 160ms var(--salida); } .ds-copiar:hover { background: var(--color-texto); } .ds-copiar:active { transform: scale(0.97); } .ds-copiar:focus-visible { outline: 3px solid var(--color-acento); outline-offset: 3px; }"
     },
     {
-      "name": "Cabecera y navegación",
+      "name": "Ficha «Instalar y usar»",
+      "kind": "card",
+      "refersTo": "ficha",
+      "description": "Todo lo que hace falta para empezar, como terminal: instalar y la primera pregunta, cada uno con su botón Copiar.",
+      "html": "<div class=\"ds-ficha\"><p class=\"ds-ficha-cabeza\"><span>Instalar y usar</span><span>Versión 0.1.0</span></p><p class=\"ds-ficha-linea\"><code>claude plugin install statfish@statfish</code><button type=\"button\" class=\"ds-ficha-copiar\">Copiar</button></p><p class=\"ds-ficha-linea ds-ficha-uso\"><code>/statfish:simular \"¿Quién no logra contactar?\"</code><button type=\"button\" class=\"ds-ficha-copiar\">Copiar</button></p></div>",
+      "css": ".ds-ficha-linea + .ds-ficha-linea { border-top: 1px solid var(--color-linea); } .ds-ficha-uso::before { content: '>'; color: var(--color-acento); } .ds-ficha { max-width: 40rem; border: 1px solid var(--color-linea); border-radius: var(--radio); background: var(--color-superficie); color: var(--color-texto); } .ds-ficha-cabeza { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--color-linea); font: 600 0.8125rem var(--fuente-texto); } .ds-ficha-cabeza span + span { color: var(--color-texto-secundario); font: 400 0.8125rem var(--fuente-codigo); } .ds-ficha-linea { display: flex; align-items: center; gap: 0.75rem; margin: 0; padding: 0.875rem 1.25rem; } .ds-ficha-linea::before { content: '$'; color: var(--color-aleta); font: 400 0.875rem var(--fuente-codigo); } .ds-ficha-linea code { flex: 1; font: 400 0.875rem var(--fuente-codigo); } .ds-ficha-copiar { min-width: 8.5rem; min-height: 44px; border: 0; border-radius: var(--radio-boton); background: var(--color-acento); color: var(--color-tinta); font: 600 0.8125rem var(--fuente-texto); cursor: pointer; } .ds-ficha-copiar:hover { background: var(--color-texto); }"
+    },
+    {
+      "name": "Navegación",
       "kind": "nav",
-      "refersTo": "cabecera",
-      "description": "La placa negra con la lámina de Óscar como logo (la foto, nunca un dibujo), el nombre en Archivo 800 y los enlaces en perla apagada.",
-      "html": "<header class=\"ds-cabecera\"><a class=\"ds-marca\" href=\"#\"><img src=\"/oscar-logo.webp\" width=\"128\" height=\"82\" alt=\"\">Statfish</a><nav class=\"ds-navegacion\" aria-label=\"Principal\"><a href=\"#\">Comparación</a><a href=\"#\">Cómo funciona</a><a href=\"#\">Preguntas</a><a href=\"#\">GitHub</a></nav></header>",
-      "css": ".ds-cabecera { display: flex; align-items: center; gap: 1rem 2rem; padding: 0.75rem clamp(1rem, 4vw, 2.5rem); background: var(--marca-noche, #000000); color: var(--marca-perla, #eae1ca); border-bottom: 1px solid var(--marca-aleta, #7a777b); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); } .ds-marca { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 44px; color: var(--marca-perla, #eae1ca); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; } .ds-marca img { display: block; width: 4.5rem; height: auto; } .ds-navegacion { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-left: auto; } .ds-navegacion a { display: inline-flex; align-items: center; min-height: 44px; color: var(--marca-perla-2, #a9a395); font-size: 0.9375rem; text-decoration: none; } .ds-navegacion a:hover { color: var(--marca-perla, #eae1ca); } .ds-cabecera :focus-visible { outline: 3px solid var(--marca-naranja, #d86925); outline-offset: 3px; }"
+      "refersTo": "navegacion-enlace",
+      "description": "Cabecera fija: anclas en perla apagada, GitHub contorneado e Instalar en naranja, siempre a la vista.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Cómo funciona</a><a href=\"#\">Informe</a><a href=\"#\">Comparación</a><a href=\"#\">Preguntas</a><a class=\"ds-externo\" href=\"#\">GitHub</a><a class=\"ds-instalar\" href=\"#\">Instalar</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--color-linea); background: var(--color-fondo); } .ds-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-texto-secundario); font: 400 0.9375rem var(--fuente-texto); text-decoration: none; transition: color 160ms var(--salida), border-color 160ms var(--salida), background-color 160ms var(--salida); } .ds-nav a:hover { color: var(--color-texto); } .ds-externo, .ds-instalar { padding: 0 1.125rem; border: 1px solid var(--color-linea); border-radius: 999px; } .ds-nav .ds-externo { color: var(--color-texto); } .ds-nav .ds-externo:hover { border-color: var(--color-texto); } .ds-nav .ds-instalar { border-color: var(--color-acento); background: var(--color-acento); color: var(--color-tinta); font-weight: 600; } .ds-nav .ds-instalar:hover { border-color: var(--color-texto); background: var(--color-texto); color: var(--color-tinta); } .ds-nav a:focus-visible { outline: 3px solid var(--color-acento); outline-offset: 3px; }"
     },
     {
-      "name": "Lámina con marcadores",
+      "name": "Cifras de la portada",
       "kind": "custom",
-      "refersTo": "marcador",
-      "description": "La firma: la foto de Óscar sobre negro con marcadores numerados (ojo, jaspeado, aleta caudal) que entran uno a uno, y su clave debajo.",
-      "html": "<figure class=\"ds-lamina\"><div class=\"ds-lamina-foto\"><img src=\"/oscar-lamina.webp\" width=\"554\" height=\"330\" alt=\"Óscar, un pez óscar albino de cuerpo perla con jaspeado naranja y ojo rojo, fotografiado sobre fondo negro\"><span class=\"ds-marcador\" style=\"left: 83.6%; top: 35.2%\" aria-hidden=\"true\">1</span><span class=\"ds-marcador\" style=\"left: 45.1%; top: 53%\" aria-hidden=\"true\">2</span><span class=\"ds-marcador\" style=\"left: 16.2%; top: 53%\" aria-hidden=\"true\">3</span></div><figcaption><p class=\"ds-especie\">Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish</p><ol class=\"ds-clave\"><li><span><b>Ojo.</b> Lee el código una vez. Cada fricción llega con su archivo:línea.</span></li><li><span><b>Jaspeado.</b> Sortea a toda la población en una tanda: 40.000 personas cuestan 0 tokens.</span></li><li><span><b>Aleta caudal.</b> Misma semilla, mismos bytes: statfish reproducir recalcula sin ningún LLM.</span></li></ol></figcaption></figure>",
-      "css": ".ds-lamina { margin: 0; padding: 1.5rem; background: var(--marca-noche, #000000); color: var(--marca-perla, #eae1ca); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); line-height: 1.6; } .ds-lamina-foto { position: relative; } .ds-lamina-foto img { display: block; width: 100%; height: auto; } .ds-marcador { position: absolute; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin: -0.875rem 0 0 -0.875rem; border: 1.5px solid var(--marca-perla, #eae1ca); border-radius: 50%; background: var(--marca-noche, #000000); color: var(--marca-perla, #eae1ca); font: 600 0.8125rem / 1 var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); } @media (prefers-reduced-motion: no-preference) { .ds-marcador { animation: ds-marcar 600ms cubic-bezier(0.16, 1, 0.3, 1) both; } .ds-marcador:nth-of-type(1) { animation-delay: 150ms; } .ds-marcador:nth-of-type(2) { animation-delay: 300ms; } .ds-marcador:nth-of-type(3) { animation-delay: 450ms; } } @keyframes ds-marcar { from { opacity: 0; transform: scale(0.4); } } .ds-lamina figcaption { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--marca-aleta, #7a777b); } .ds-especie { margin: 0 0 1rem; color: var(--marca-perla-2, #a9a395); font-size: 0.9375rem; } .ds-clave { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.875rem 1.75rem; margin: 0; padding: 0; list-style: none; counter-reset: clave; } .ds-clave li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: 0.75rem; color: var(--marca-perla-2, #a9a395); font-size: 0.9375rem; line-height: 1.5; counter-increment: clave; } .ds-clave li::before { content: counter(clave); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1.5px solid var(--marca-perla-2, #a9a395); border-radius: 50%; font: 600 0.8125rem / 1 var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); } .ds-clave b { color: var(--marca-perla, #eae1ca); font-weight: 600; }"
+      "refersTo": "cifra",
+      "description": "Tres cifras grandes separadas por reglas, al pie de la portada.",
+      "html": "<ul class=\"ds-cifras\"><li><strong>40.000</strong> personas cuestan 0 tokens</li><li><strong>1 agente</strong> lee el código; el motor sortea</li><li><strong>Mismos bytes</strong> con la misma semilla</li></ul>",
+      "css": ".ds-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border-top: 1px solid var(--color-linea); color: var(--color-texto-secundario); font: 400 0.9375rem var(--fuente-texto); list-style: none; } .ds-cifras li { padding: 1.75rem 1.5rem; } .ds-cifras li:first-child { padding-left: 0; } .ds-cifras li + li { border-left: 1px solid var(--color-linea); } .ds-cifras strong { display: block; margin-bottom: 0.25rem; color: var(--color-texto); font: 700 3rem/1 var(--fuente-texto); letter-spacing: -0.04em; }"
+    },
+    {
+      "name": "Paso del método",
+      "kind": "custom",
+      "refersTo": "paso-numeral",
+      "description": "Un renglón con el numeral en círculo, el título y el texto.",
+      "html": "<div class=\"ds-paso\"><span class=\"ds-paso-numero\">1</span><div><h3>Lee el código</h3><p>Exploradores leen el repositorio por lotes y devuelven lo que encuentran con evidencia.</p></div></div>",
+      "css": ".ds-paso { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; padding: 2rem 0; border-top: 1px solid var(--color-linea); } .ds-paso-numero { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--color-linea); border-radius: 50%; color: var(--color-acento); font: 600 0.8125rem/1 var(--fuente-codigo); } .ds-paso h3 { margin: 0 0 0.5rem; color: var(--color-texto); font: 600 1.75rem/1.25 var(--fuente-texto); letter-spacing: -0.02em; } .ds-paso p { margin: 0; color: var(--color-texto-secundario); font: 400 1.0625rem/1.6 var(--fuente-texto); }"
     },
     {
       "name": "Fila de desenlace",
       "kind": "custom",
-      "refersTo": "desenlace-punto",
-      "description": "El gráfico de intervalos: nombre, mediana en monoespaciada tabular, banda p10–p90 y punto de mediana; la fila de pérdida pasa al rojo del ojo.",
-      "html": "<ol class=\"ds-desenlaces\"><li><span class=\"ds-desenlace-nombre\">Logra por la ruta prevista</span><span class=\"ds-desenlace-valor\">47,2</span><span class=\"ds-regla\" role=\"img\" aria-label=\"47,2, de 29,8 a 67,8\"><span class=\"ds-banda\" style=\"left: 29.8%; width: 38%\"></span><span class=\"ds-punto\" style=\"left: 47.2%\"></span></span></li><li class=\"ds-perdida\"><span class=\"ds-desenlace-nombre\">Se pierde por el código</span><span class=\"ds-desenlace-valor\">21,5</span><span class=\"ds-regla\" role=\"img\" aria-label=\"21,5, de 10,0 a 35,4\"><span class=\"ds-banda\" style=\"left: 10%; width: 25.4%\"></span><span class=\"ds-punto\" style=\"left: 21.5%\"></span></span></li></ol>",
-      "css": ".ds-desenlaces { margin: 0; padding: 0; list-style: none; color: var(--color-texto, #141316); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); } .ds-desenlaces li { display: grid; grid-template-columns: minmax(0, 12rem) 3.5rem minmax(0, 1fr); align-items: center; gap: 0.5rem 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--color-linea, #cbc8cc); } .ds-desenlaces .ds-perdida { margin-top: 1.25rem; border-top: 1px solid var(--color-texto-secundario, #55525a); } .ds-desenlace-nombre { font-size: 0.9375rem; } .ds-desenlace-valor { font: 600 1.125rem / 1 var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); font-variant-numeric: tabular-nums; text-align: right; } .ds-perdida .ds-desenlace-valor { color: var(--color-perdida, #b23a26); } .ds-regla { position: relative; height: 1.25rem; } .ds-regla::before { content: ''; position: absolute; top: 50%; right: 0; left: 0; height: 1px; background: var(--color-linea, #cbc8cc); } .ds-banda { position: absolute; top: 50%; height: 0.5rem; margin-top: -0.25rem; border-radius: 4px; background: var(--color-banda, #8a8690); } .ds-punto { position: absolute; top: 50%; width: 0.75rem; height: 0.75rem; margin: -0.375rem 0 0 -0.375rem; border-radius: 50%; background: var(--color-punto, #d86925); box-shadow: 0 0 0 2px var(--color-fondo, #ffffff); } .ds-perdida .ds-punto { background: var(--color-perdida, #b23a26); }"
+      "refersTo": "desenlace-banda",
+      "description": "La mediana como punto naranja y p10–p90 como banda aleta, sobre la superficie.",
+      "html": "<div class=\"ds-desenlace\"><span>Logra por la ruta prevista</span><span class=\"ds-desenlace-valor\">47,2</span><span class=\"ds-regla\"><span class=\"ds-banda\" style=\"left:29.8%;width:38%\"></span><span class=\"ds-punto\" style=\"left:47.2%\"></span></span></div>",
+      "css": ".ds-desenlace { display: grid; grid-template-columns: 12rem 3.5rem minmax(0, 1fr); align-items: center; gap: 1rem; padding: 0.875rem 1.25rem; background: var(--color-superficie); color: var(--color-texto); font: 400 0.9375rem var(--fuente-texto); } .ds-desenlace-valor { text-align: right; font: 600 1.125rem/1 var(--fuente-codigo); } .ds-regla { position: relative; height: 1.25rem; } .ds-regla::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--color-linea); } .ds-banda { position: absolute; top: 50%; height: 0.5rem; margin-top: -0.25rem; border-radius: 4px; background: var(--color-aleta); } .ds-punto { position: absolute; top: 50%; width: 0.75rem; height: 0.75rem; margin: -0.375rem 0 0 -0.375rem; border-radius: 50%; background: var(--color-acento); box-shadow: 0 0 0 2px var(--color-superficie); }"
     },
     {
-      "name": "Ficha de corrida de ejemplo",
-      "kind": "card",
-      "refersTo": "ficha-campo-etiqueta",
-      "description": "Una corrida de ejemplo como ficha perla de catálogo: cabeza con la semilla, campos tabulados (rótulo en tinta parda, valor en monoespaciada) y pie con el resultado de reproducir.",
-      "html": "<figure class=\"ds-corrida\"><figcaption class=\"ds-corrida-cabeza\"><span>Corrida de ejemplo</span><span>semilla 20261203</span></figcaption><dl class=\"ds-campos\"><div><dt>Pregunta</dt><dd><code>/statfish:simular \"¿Quién no logra agendar?\"</code></dd></div><div><dt>Carpeta</dt><dd><code>statfish/2026-12-03-agendar/</code></dd></div><div><dt>Informe</dt><dd><code>informe.html, informe.md</code></dd></div><div><dt>Reproducir</dt><dd><code>statfish reproducir statfish/2026-12-03-agendar</code></dd></div></dl><p class=\"ds-corrida-pie\">Iguales byte a byte: 31 de 31 archivos.</p></figure>",
-      "css": ".ds-corrida { margin: 0; border-radius: 3px; background: var(--marca-perla, #eae1ca); color: var(--marca-tinta, #141316); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); font-size: 1.0625rem; line-height: 1.6; } .ds-corrida-cabeza { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--marca-regla-perla, #c9bfa6); font-size: 0.8125rem; font-weight: 600; } .ds-corrida-cabeza span + span { color: var(--marca-tinta-2, #57513f); font-family: var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); font-weight: 400; } .ds-campos { margin: 0; } .ds-campos div { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--marca-regla-perla, #c9bfa6); } .ds-campos dt { color: var(--marca-tinta-2, #57513f); font-size: 0.8125rem; } .ds-campos dd { margin: 0; } .ds-campos code { font-family: var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); font-variant-ligatures: none; font-size: 0.8125rem; overflow-wrap: anywhere; } .ds-corrida-pie { margin: 0; padding: 0.75rem 1.25rem; color: var(--marca-tinta-2, #57513f); font-size: 0.8125rem; }"
-    },
-    {
-      "name": "Pasos del método",
-      "kind": "custom",
-      "refersTo": "paso-numeral",
-      "description": "La clave de la lámina sobre el fondo del tema: cada paso con el mismo círculo de 1.75rem y numeral en monoespaciada, título y texto secundario.",
-      "html": "<ol class=\"ds-pasos\"><li><h3>Lee el código</h3><p>Exploradores leen el repositorio por lotes y devuelven lo que encuentran con evidencia.</p></li><li><h3>Arma y sortea</h3><p>El motor arma una red bayesiana de perfiles y una cadena de Markov de uso, y sortea la población con una semilla.</p></li><li><h3>Informa</h3><p>Deja el informe en HTML y Markdown, dos planillas y un manifiesto.</p></li></ol>",
-      "css": ".ds-pasos { margin: 0; padding: 0; list-style: none; counter-reset: paso; color: var(--color-texto, #141316); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); font-size: 1.0625rem; line-height: 1.6; } .ds-pasos li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.375rem 1rem; padding: 1.5rem 0; border-top: 1px solid var(--color-linea, #cbc8cc); counter-increment: paso; } .ds-pasos li::before { content: counter(paso); display: grid; place-items: center; grid-row: span 2; width: 1.75rem; height: 1.75rem; border: 1.5px solid var(--color-texto-secundario, #55525a); border-radius: 50%; color: var(--color-texto, #141316); font: 600 0.8125rem / 1 var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); } .ds-pasos h3 { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; } .ds-pasos p { max-width: 60ch; margin: 0; color: var(--color-texto-secundario, #55525a); }"
-    },
-    {
-      "name": "Pregunta",
+      "name": "Preguntas a la vista",
       "kind": "custom",
       "refersTo": "pregunta",
-      "description": "Un renglón desplegable entre reglas de 1px, con un signo más en SVG que gira 45° al abrir.",
-      "html": "<div class=\"ds-preguntas\"><details open><summary>¿Las cifras son un pronóstico?<svg class=\"ds-mas\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M8 2v12M2 8h12\"/></svg></summary><p>No. Son priors con intervalo, calculados desde el código. Sirven para ordenar las fricciones y comparar arreglos, no para predecir ventas.</p></details><details><summary>¿Qué no hace?<svg class=\"ds-mas\" viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M8 2v12M2 8h12\"/></svg></summary><p>No simula interacción entre usuarios, como opiniones o contagio.</p></details></div>",
-      "css": ".ds-preguntas { max-width: 52rem; color: var(--color-texto, #141316); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); font-size: 1.0625rem; line-height: 1.6; } .ds-preguntas details { border-top: 1px solid var(--color-linea, #cbc8cc); } .ds-preguntas details:last-child { border-bottom: 1px solid var(--color-linea, #cbc8cc); } .ds-preguntas summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; min-height: 44px; padding: 1.25rem 0; font-size: 1.125rem; font-weight: 600; list-style: none; cursor: pointer; } .ds-preguntas summary::-webkit-details-marker { display: none; } .ds-preguntas summary:hover { color: var(--color-acento, #a9491a); } .ds-preguntas summary:focus-visible { outline: 3px solid var(--color-acento, #a9491a); outline-offset: 3px; } .ds-mas { flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-preguntas details[open] .ds-mas { transform: rotate(45deg); } .ds-preguntas p { max-width: 64ch; margin: 0 0 1.5rem; color: var(--color-texto-secundario, #55525a); }"
+      "description": "Cada pregunta con su respuesta abierta, sin nada que desplegar.",
+      "html": "<dl class=\"ds-preguntas\"><div><dt>¿Necesito datos de mis usuarios?</dt><dd>No. Statfish parte de priors con rango y de anclas públicas.</dd></div><div><dt>¿Las cifras son un pronóstico?</dt><dd>No. Son priors con intervalo, calculados desde el código.</dd></div></dl>",
+      "css": ".ds-preguntas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; margin: 0; } .ds-preguntas div { padding: 1.5rem 0; border-top: 1px solid var(--color-linea); } .ds-preguntas dt { margin-bottom: 0.5rem; color: var(--color-texto); font: 600 1.125rem var(--fuente-texto); letter-spacing: -0.01em; } .ds-preguntas dd { margin: 0; color: var(--color-texto-secundario); font: 400 1.0625rem/1.6 var(--fuente-texto); }"
     },
     {
-      "name": "Fricción",
-      "kind": "custom",
-      "refersTo": "friccion-id",
-      "description": "Un hallazgo del informe: identificador en el rojo del ojo, el texto y la evidencia archivo:línea con su cifra e intervalo.",
-      "html": "<ul class=\"ds-fricciones\"><li><span class=\"ds-friccion-id\">R4</span><p>Los botones de los planes tienen poco contraste.</p><p class=\"ds-friccion-dato\"><code>src/planes.html:42</code> 105,6 de cada 1.000 llegadas se van (de 61,2 a 158,4)</p></li></ul>",
-      "css": ".ds-fricciones { margin: 0; padding: 0; list-style: none; color: var(--color-texto, #141316); font-family: var(--fuente-texto, Archivo, system-ui, sans-serif); font-size: 1.0625rem; line-height: 1.6; } .ds-fricciones li { display: grid; gap: 0.25rem; padding: 1rem 0; border-bottom: 1px solid var(--color-linea, #cbc8cc); } .ds-fricciones p { margin: 0; } .ds-friccion-id { color: var(--color-perdida, #b23a26); font: 600 0.8125rem / 1.4 var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); } .ds-friccion-dato { color: var(--color-texto-secundario, #55525a); font-size: 0.9375rem; } .ds-friccion-dato code { margin-right: 0.5rem; color: var(--color-texto, #141316); font-family: var(--fuente-codigo, 'JetBrains Mono', ui-monospace, monospace); font-variant-ligatures: none; font-size: 0.8125rem; }"
+      "name": "Panel del cierre",
+      "kind": "card",
+      "refersTo": "panel-cierre",
+      "description": "El único fondo perla: invierte la página para el llamado a instalar.",
+      "html": "<section class=\"ds-cierre\"><h2>Pon a Óscar a investigar tu repo</h2><p>Se instala con dos comandos.</p></section>",
+      "css": ".ds-cierre { padding: 3rem; border-radius: var(--radio-panel); background: var(--color-texto); color: var(--color-tinta); } .ds-cierre h2 { max-width: 12ch; margin: 0 0 1rem; font: 700 3rem/1 var(--fuente-texto); letter-spacing: -0.04em; } .ds-cierre p { margin: 0; color: var(--color-tinta-2); font: 400 1.25rem/1.5 var(--fuente-texto); }"
     }
   ],
   "narrative": {
-    "northStar": "La lámina de ictiología",
-    "overview": "Statfish se presenta como una lámina de un catálogo de ictiología. Óscar, un pez óscar albino fotografiado sobre negro de estudio, está catalogado como espécimen: marcadores numerados sobre el cuerpo y, debajo, una clave que explica el método. Todo lo demás se ordena como un catálogo impreso: fichas perla con renglones finos y campos tabulados, reglas de una línea, cifras en monoespaciada con su intervalo.\n\nConviven dos materiales. La placa negra (cabecera, portada, cierre y pie) es la lámina impresa y se ve igual en tema claro y oscuro; la ficha perla es la tarjeta de catálogo, sobre la placa o sobre el fondo del tema, y tampoco cambia con el tema. Entre placa y placa, las secciones de lectura usan el fondo del tema, con la tinta y la perla de la foto. La densidad es de documento de referencia: mucho aire entre secciones y renglones apretados dentro de cada tabla, lista o ficha.\n\nEl color sale de la foto: el naranja del jaspeado marca la acción, los datos y los enlaces; el gris de la aleta traza las reglas sobre negro; el rojo del ojo marca solo lo que se pierde; nada se ilumina por decoración. La dirección rechaza el hero de herramienta para desarrolladores: terminal animada a la derecha y grilla de tarjetas iguales debajo.",
+    "northStar": "La noche de estudio",
+    "overview": "Statfish vive en la misma noche donde fotografiaron a Óscar, un pez óscar albino sobre negro de estudio. Toda la página es ese negro, así que la foto se funde con la página sin un borde visible. Óscar va limpio, centrado bajo el titular, y lo que se lee se ordena alrededor de él con tipografía enorme, mucho aire y reglas finas.\n\nLa referencia es la de los sitios oscuros y editoriales premiados en Awwwards: Inkfish (solo negro y claro, tipografía a pantalla completa), Evervault (herramienta para desarrolladores que gira en torno a una sola idea) y Family of Fish (la fotografía como protagonista). De ahí salen titulares grandes y apretados, secciones numeradas, un solo acento y movimiento discreto al hacer scroll.\n\nEl color sale de la foto: el negro del fondo, la perla del cuerpo para el texto, el naranja del jaspeado para la acción y los datos, el gris de la aleta para la banda del gráfico y el rojo del ojo solo para lo que se pierde. Una sola superficie, apenas más clara que la noche, sostiene las tarjetas. Un único panel perla invierte la página al final, para el llamado a instalar.",
     "keyCharacteristics": [
-      "Placa negra idéntica en los dos temas; la foto de Óscar vive en ella sin borde ni máscara.",
-      "Fichas perla de catálogo con renglones de 1px y campos tabulados: la instalación y la corrida de ejemplo.",
-      "Marcadores numerados sobre la foto y su clave debajo; los pasos repiten el mismo círculo.",
-      "Paleta medida en la foto: noche, perla, naranja del jaspeado, gris aleta y rojo del ojo.",
+      "Un solo tema oscuro, igual en tema claro y oscuro: la noche de la foto es la página.",
+      "Todo a la vista: al entrar se lee qué es y qué hace; bajo Óscar, los tres comandos para empezar; la cabecera fija deja «Instalar» siempre a mano y las respuestas no se esconden.",
+      "Portada centrada y potente: titular enorme, bajada que dice qué es Statfish, Óscar a la vista apenas se llega (a 554 px como máximo), bajo él la ficha para instalar y usar, y una franja de tres cifras.",
+      "Secciones numeradas 01–04 con un contador CSS, título grande a la izquierda y entrada a la derecha.",
+      "Tarjetas en superficie con borde de 1px: la instalación como terminal, la corrida de ejemplo y el gráfico.",
       "Archivo en todo el texto; JetBrains Mono solo para comandos, rutas, cifras e índices.",
-      "Plano: sin sombras; la profundidad la dan la placa, la ficha y las reglas.",
-      "Un solo movimiento firma: los marcadores aparecen uno a uno al cargar."
+      "Plano: sin sombras ni degradados.",
+      "Movimiento discreto: Óscar se enfoca al cargar y los bloques suben al entrar con el scroll, solo con CSS. Con movimiento reducido, nada se mueve."
     ],
     "rules": [
       {
-        "name": "La Regla de la Lámina Impresa",
-        "body": "Los tokens `--marca-*` no cambian con el tema. La placa negra y la ficha perla se ven igual en claro y en oscuro, como un objeto impreso; solo las secciones de lectura usan `--color-*`.",
+        "name": "La Regla de la Noche Única",
+        "body": "Hay un solo tema. La página es la noche de la foto en tema claro y en oscuro, y declara `color-scheme: dark`. Es una decisión de marca: un fondo que cambiara con el tema dejaría ver el borde de la foto. Ningún bloque redefine los tokens.",
         "section": "colors"
       },
       {
         "name": "La Regla del Jaspeado",
-        "body": "El naranja es acción y dato: el relleno del botón Copiar, los enlaces, el foco y la mediana. Nunca es fondo de sección ni decoración.",
+        "body": "El naranja es acción y dato: el botón Copiar, los enlaces, los números, la mediana y el foco. Nunca es fondo de sección ni decoración.",
         "section": "colors"
       },
       {
         "name": "La Regla del Ojo Rojo",
-        "body": "`color-perdida` marca solo lo que se pierde. Nunca decora y nunca señala una acción.",
+        "body": "`color-perdida` marca solo lo que se pierde. Nunca decora ni señala una acción.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla de Todo a la Vista",
+        "body": "Quien llega no tiene que abrir, pasar el cursor ni adivinar para entender. El primer pantallazo dice qué es Statfish y qué hace, y muestra a Óscar; bajo Óscar está cómo empezar; las respuestas están abiertas; la acción de instalar nunca sale de la pantalla; lo técnico va después de la explicación simple, no en su lugar.",
         "section": "colors"
       },
       {
         "name": "La Regla del Foco por Material",
-        "body": "El anillo de foco (3px, separado 3px) toma el color de su material: `color-acento` sobre el fondo del tema, `marca-naranja` sobre la placa, `marca-tinta` dentro de la ficha.",
+        "body": "El anillo de foco (3px, separado 3px) es naranja sobre la noche y la superficie, y tinta sobre el panel perla.",
         "section": "colors"
       },
       {
         "name": "La Regla de la Monoespaciada Honesta",
-        "body": "JetBrains Mono solo para lo que se copia, se mide o se indexa: comandos, rutas `archivo:línea`, cifras, versiones, semillas, ejes e índices. Nunca para un título ni para dar aire técnico.",
+        "body": "JetBrains Mono solo para lo que se copia, se mide o se indexa: comandos, rutas `archivo:línea`, cifras de desenlace, versiones, semillas, ejes e índices. Las cifras de la portada van en Archivo: son titulares, no datos tabulados.",
         "section": "typography"
       },
       {
         "name": "La Regla de la Cursiva Latina",
-        "body": "La cursiva existe solo para el nombre científico, *Astronotus ocellatus*. Ningún otro texto va en cursiva.",
+        "body": "La cursiva existe solo para el nombre científico, *Astronotus ocellatus*.",
         "section": "typography"
       },
       {
-        "name": "La Regla de la Columna",
-        "body": "Lo que es material (placa, línea) va de borde a borde; lo que se lee nunca sale de la columna de 76rem ni de su margen mínimo `espacio`.",
+        "name": "La Regla de Óscar Nítido",
+        "body": "La foto mide 554 px de ancho y nunca se muestra más grande. Si llega una foto en mayor resolución, el límite sube con ella.",
         "section": "layout"
       },
       {
-        "name": "La Regla del Papel Plano",
-        "body": "Nada flota. Una ficha se distingue por su perla y sus renglones, no por elevarse.",
+        "name": "La Regla del Panel Perla",
+        "body": "La perla es fondo una sola vez: el cierre, que invierte la página para el llamado a instalar. Dentro del panel, la ficha sigue oscura.",
         "section": "elevation"
-      },
-      {
-        "name": "La Regla del Canto de Tarjeta",
-        "body": "Ningún rectángulo pasa de 3px de radio. Las únicas formas redondas son el círculo de índice o dato y los extremos de la banda.",
-        "section": "shapes"
-      },
-      {
-        "name": "La Regla del Índice Circular",
-        "body": "Fuera de la ficha, cada número de secuencia (marcador, clave, paso) es un círculo de 1.75rem con anillo de 1.5px y numeral `indice`. Dentro de la ficha, el número va suelto en tinta parda.",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "**Muestra** a Óscar siempre con la foto de referencia (`/oscar-lamina.webp`, recorte sin retoque) sobre la placa noche (#000000).",
-      "**Usa** la lámina, la foto completa de Óscar (`/oscar-logo.webp`), como logo junto al nombre en Archivo 800.",
-      "**Toma** cada color de `src/styles/main.css`: `--marca-*` para la placa y la ficha, `--color-*` para las secciones de lectura.",
-      "**Escribe** comandos, rutas `archivo:línea`, cifras, versiones, semillas e índices en JetBrains Mono, y todo lo demás en Archivo.",
-      "**Presenta** lo que tiene campos (una instalación, una corrida) como ficha perla con renglones tabulados.",
-      "**Rellena** la acción con el naranja del jaspeado y texto tinta, como el botón Copiar.",
-      "**Separa** con reglas de 1px (`color-linea` en el tema, `marca-aleta` en la placa, `marca-regla-perla` en la ficha), no con cajas.",
-      "**Confirma** una acción en el mismo lugar y sin mover nada, como el botón Copiar: ancho fijo, «Copiado» durante 2 s y aviso en `status`.",
+      "**Muestra** a Óscar siempre con la foto de referencia (`/oscar-lamina.webp`, recorte sin retoque) sobre la noche (#000000), a 554px como máximo.",
+      "**Usa** la foto completa de Óscar (`/oscar-logo.webp`) como logo junto al nombre.",
+      "**Toma** cada color de `src/styles/main.css`; una prueba impide escribir colores a mano.",
+      "**Escribe** comandos, rutas `archivo:línea`, cifras de desenlace, versiones, semillas e índices en JetBrains Mono, y todo lo demás en Archivo.",
+      "**Presenta** lo que tiene campos (una instalación, una corrida) como tarjeta en superficie con renglones de 1px.",
+      "**Rellena** la acción con naranja y texto tinta, como el botón Copiar.",
+      "**Separa** con reglas de 1px `linea`, no con cajas.",
+      "**Confirma** una acción en el mismo lugar y sin mover nada: ancho fijo, «Copiado» durante 2 s y aviso en `status`.",
       "**Muestra** cada cifra con su intervalo: la mediana como punto, p10–p90 como banda.",
       "**Mantén** 44px de alto mínimo en lo que se toca y el foco de 3px, separado 3px, en el color de su material.",
-      "**Respeta** `prefers-reduced-motion`: la entrada de los marcadores es la única animación al cargar."
+      "**Respeta** `prefers-reduced-motion`: con movimiento reducido, la página queda quieta y completa.",
+      "**Deja** todo a la vista: qué es en el primer pantallazo, cómo empezar bajo Óscar, las respuestas abiertas y «Instalar» siempre en la cabecera.",
+      "**Explica** primero en palabras simples y deja lo técnico como nota aparte."
     ],
     "donts": [
-      "**No** redibujes a Óscar en SVG, ilustración ni ícono, ni lo recortes con una máscara geométrica.",
-      "**No** uses `color-perdida` para nada que no sea lo que se pierde: ni botones, ni enlaces, ni decoración.",
-      "**No** hagas cambiar los `--marca-*` con el tema: la placa y la ficha son impresas.",
-      "**No** pongas sombras de elevación, desenfoques ni vidrio; la ficha no flota.",
-      "**No** redondees un rectángulo más de 3px ni hagas píldoras; la banda del gráfico es la única excepción.",
+      "**No** redibujes a Óscar en SVG, ilustración ni ícono, ni lo recortes con una máscara geométrica, ni lo pongas sobre otro fondo.",
+      "**No** muestres la foto a más de 554px ni le pongas encima marcadores, líneas o rótulos.",
+      "**No** agregues un tema claro ni bloques que redefinan los tokens.",
+      "**No** uses `color-perdida` para nada que no sea lo que se pierde.",
+      "**No** pongas sombras, vidrio, brillos ni degradados.",
+      "**No** uses la perla como fondo fuera del panel del cierre.",
       "**No** uses cursiva fuera del nombre en latín, ni JetBrains Mono en títulos o texto corrido.",
-      "**No** agregues colores que no salgan de la foto, ni degradados, ni texto con degradado.",
-      "**No** animes nada más al cargar; los cambios de estado duran entre 160ms y 240ms con `--salida`.",
-      "**No** pongas rótulos ni antetítulos sobre los títulos; el título habla solo."
+      "**No** animes la portada ni nada al cargar salvo el enfoque de Óscar; los cambios de estado duran 160ms con `--salida`.",
+      "**No** escondas contenido tras acordeones, pestañas o hover.",
+      "**No** hagas entrar nada desde escala 0 ni desenfoques más de 12px; nada se anima con `transition: all`."
     ]
   }
 }

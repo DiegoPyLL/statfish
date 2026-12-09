@@ -1,9 +1,9 @@
 /* Único punto de entrada de estilos, importado desde src/main.js. Se incrusta en
  * cada HTML prerenderizado, así que mantenerlo pequeño es parte del rendimiento.
  *
- * Dos familias de tokens: `--color-*` cambian con el tema; `--marca-*` son la
- * lámina (el negro de la foto, la ficha perla, el naranja del jaspeado) y se
- * ven igual en los dos temas, como un objeto impreso. */
+ * Un solo tema: toda la página es la noche de estudio donde vive la foto de
+ * Óscar, igual en tema claro y oscuro. Los colores salen de la foto: perla,
+ * naranja del jaspeado, gris aleta y rojo del ojo. */
 
 @font-face {
   font-family: 'Archivo';
@@ -30,59 +30,30 @@
 }
 
 :root {
-  --color-fondo: #ffffff;
-  --color-texto: #141316;
-  --color-texto-secundario: #55525a;
-  --color-acento: #a9491a;
-  --color-linea: #cbc8cc;
-  --color-banda: #8a8690;
-  --color-punto: #d86925;
-  --color-perdida: #b23a26;
-  --marca-noche: #000000;
-  --marca-perla: #eae1ca;
-  --marca-perla-2: #a9a395;
-  --marca-tinta: #141316;
-  --marca-tinta-2: #57513f;
-  --marca-naranja: #d86925;
-  --marca-aleta: #7a777b;
-  --marca-regla-perla: #c9bfa6;
+  --color-fondo: #000000;
+  --color-superficie: #0e0d10;
+  --color-linea: #3d3b40;
+  --color-aleta: #7a777b;
+  --color-texto: #eae1ca;
+  --color-texto-secundario: #a9a395;
+  --color-acento: #d86925;
+  --color-perdida: #ec6a52;
+  --color-tinta: #141316;
   --fuente-texto: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fuente-codigo: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --espacio: clamp(1rem, 4vw, 2.5rem);
-  --ancho: 76rem;
+  --espacio: clamp(1.25rem, 4vw, 2.5rem);
+  --ancho: 82rem;
   --margen: max(var(--espacio), calc((100% - var(--ancho)) / 2));
-  --t-h2: clamp(1.875rem, 1.35rem + 2vw, 3rem);
-  --t-h3: 1.25rem;
+  --seccion: clamp(4.5rem, 10vw, 9rem);
+  --radio: 0.75rem;
+  --radio-boton: 0.5rem;
+  --t-h2: clamp(2.25rem, 1.2rem + 4vw, 4.5rem);
+  --t-h3: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --t-entrada: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
   --t-cuerpo: 1.0625rem;
   --t-nota: 0.9375rem;
   --t-mini: 0.8125rem;
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-fondo: #0e0d10;
-    --color-texto: #eae1ca;
-    --color-texto-secundario: #aaa497;
-    --color-acento: #ec8a52;
-    --color-linea: #3d3b40;
-    --color-banda: #7a777b;
-    --color-punto: #e57a3a;
-    --color-perdida: #ec6a52;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme='dark'] {
-  --color-fondo: #0e0d10;
-  --color-texto: #eae1ca;
-  --color-texto-secundario: #aaa497;
-  --color-acento: #ec8a52;
-  --color-linea: #3d3b40;
-  --color-banda: #7a777b;
-  --color-punto: #e57a3a;
-  --color-perdida: #ec6a52;
   color-scheme: dark;
 }
 
@@ -94,7 +65,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--color-banda) var(--color-fondo);
+  scrollbar-color: var(--color-linea) var(--color-fondo);
   accent-color: var(--color-acento);
 }
 
@@ -109,8 +80,8 @@ body {
 }
 
 ::selection {
-  background: var(--marca-naranja);
-  color: var(--marca-noche);
+  background: var(--color-acento);
+  color: var(--color-tinta);
 }
 
 img {
@@ -125,10 +96,6 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
 code,
 pre {
   font-family: var(--fuente-codigo);
@@ -140,25 +107,15 @@ pre {
   outline-offset: 3px;
 }
 
-.cabecera :focus-visible,
-.portada :focus-visible,
-.cierre :focus-visible,
-.pie :focus-visible {
-  outline-color: var(--marca-naranja);
-}
-
-.ficha :focus-visible {
-  outline-color: var(--marca-tinta);
-}
-
 .salto {
   position: absolute;
   top: -100px;
   left: var(--espacio);
   z-index: 1;
   padding: 0.5rem 1rem;
-  background: var(--marca-perla);
-  color: var(--marca-tinta);
+  border-radius: var(--radio-boton);
+  background: var(--color-texto);
+  color: var(--color-tinta);
 }
 
 .salto:focus {
@@ -174,37 +131,48 @@ pre {
   white-space: nowrap;
 }
 
-/* Cabecera y pie: el negro de la lámina. */
+/* Cabecera y pie. La cabecera queda fija arriba: la navegación y la acción de
+ * instalar siempre están a la vista. */
 
 .cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: 1rem 2rem;
-  padding: 0.75rem var(--margen);
-  background: var(--marca-noche);
-  color: var(--marca-perla);
-  border-bottom: 1px solid var(--marca-aleta);
+  padding: 0.625rem var(--margen);
+  border-bottom: 1px solid var(--color-linea);
+  background: var(--color-fondo);
+}
+
+/* Al saltar a una sección o a la ficha, su comienzo no queda bajo la cabecera
+ * fija. */
+section[id],
+.ficha[id] {
+  scroll-margin-top: 5rem;
 }
 
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
   min-height: 44px;
-  color: var(--marca-perla);
-  font-size: 1.25rem;
-  font-weight: 800;
+  color: var(--color-texto);
+  font-size: 1.125rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-decoration: none;
 }
 
 .marca img {
-  width: 4.5rem;
+  width: 2.75rem;
 }
 
 .navegacion {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0 1.75rem;
   margin-left: auto;
 }
@@ -213,162 +181,189 @@ pre {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--marca-perla-2);
+  color: var(--color-texto-secundario);
   font-size: var(--t-nota);
   text-decoration: none;
+  transition:
+    color 160ms var(--salida),
+    border-color 160ms var(--salida);
 }
 
-.navegacion a:hover {
-  color: var(--marca-perla);
+/* GitHub sale del sitio: va contorneado. Instalar es la acción: va en naranja. */
+.navegacion .externo,
+.navegacion .instalar {
+  padding: 0 1.125rem;
+  border: 1px solid var(--color-linea);
+  border-radius: 999px;
+  color: var(--color-texto);
 }
 
+.navegacion .instalar {
+  border-color: var(--color-acento);
+  background: var(--color-acento);
+  color: var(--color-tinta);
+  font-weight: 600;
+  transition:
+    background-color 160ms var(--salida),
+    border-color 160ms var(--salida);
+}
+
+/* El pie: el llamado a instalar, el crédito de la foto, la fila con el año y
+ * el repositorio y, al final, un óscar. La foto corta al pez por la derecha y por abajo, así que va
+ * pegada a esos bordes de la página: el corte coincide con el borde y el pez
+ * entra desde fuera. Su fondo es el negro exacto de la página, así que se
+ * funden. */
 .pie {
+  margin-top: var(--seccion);
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+}
+
+.pie-texto {
+  padding: 0 var(--margen);
+}
+
+.pie h2 {
+  max-width: 12ch;
+  color: var(--color-texto);
+}
+
+.pie-invitacion {
+  max-width: 40ch;
+  margin: 0 0 2.5rem;
+  font-size: var(--t-entrada);
+  line-height: 1.5;
+}
+
+.pie-credito {
+  max-width: 48ch;
+  margin: 0;
+}
+
+.pie-fila {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 2rem;
-  padding: 1.5rem var(--margen);
-  background: var(--marca-noche);
-  color: var(--marca-perla-2);
-  border-top: 1px solid var(--marca-aleta);
-  font-size: var(--t-mini);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-linea);
+}
+
+.pie-foto {
+  width: 100%;
+  margin-top: 2rem;
 }
 
 .pie a {
-  color: var(--marca-perla-2);
+  color: var(--color-texto-secundario);
 }
 
-/* La portada: la lámina. */
+/* La portada: todo centrado sobre la noche. El titular enorme y la bajada dicen
+ * qué es; Óscar va debajo y se ve apenas se llega: el titular cabe en tres
+ * líneas y la bajada en tres, para que Óscar entre en el primer pantallazo.
+ * Bajo Óscar, la ficha para instalar y usar. Óscar nunca pasa de 554 px, el
+ * ancho de la foto, para verse nítido. */
 
-/* En teléfono y tableta, la foto va justo bajo el título y la ficha enseguida:
- * la lámina y la acción caben en la primera pantalla. La figura se abre con
- * display: contents para que la foto y su clave se ubiquen por separado. */
 .portada {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'titulo'
-    'foto'
-    'ficha'
-    'bajada'
-    'clave';
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 1.5rem;
-  padding: clamp(1.75rem, 4vw, 3.5rem) var(--margen) clamp(2.5rem, 6vw, 5rem);
-  background: var(--marca-noche);
-  color: var(--marca-perla);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--margen) 0;
+  text-align: center;
 }
 
 .portada h1 {
-  grid-area: titulo;
-  max-width: 18ch;
+  max-width: 20ch;
   margin: 0;
-  font-size: clamp(2.25rem, 1.6rem + 1.9vw, 2.875rem);
-  font-weight: 800;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  font-size: clamp(3rem, 1.2rem + 6vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
-.portada .ficha {
-  grid-area: ficha;
-}
-
 .bajada {
-  grid-area: bajada;
-  max-width: 46ch;
+  max-width: 50ch;
   margin: 0;
-  color: var(--marca-perla-2);
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  line-height: 1.55;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-entrada);
+  line-height: 1.5;
 }
 
 .bajada a {
-  color: var(--marca-perla);
+  color: var(--color-texto);
 }
 
 .lamina {
-  display: contents;
+  width: 100%;
+  max-width: 554px;
   margin: 0;
 }
 
 .lamina-foto {
   position: relative;
-  grid-area: foto;
 }
 
 .lamina-foto img {
   width: 100%;
 }
 
-.marcador {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: -0.875rem 0 0 -0.875rem;
-  border: 1.5px solid var(--marca-perla);
-  border-radius: 50%;
-  background: var(--marca-noche);
-  color: var(--marca-perla);
-  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+/* La copia que se enfoca al cargar, sobre la foto (ver el bloque de
+ * movimiento). Fuera de él no existe: la foto se ve tal cual. */
+.velo {
+  display: none;
 }
 
 .lamina figcaption {
-  grid-area: clave;
-  padding-top: 1rem;
-  border-top: 1px solid var(--marca-aleta);
+  margin-top: 0.75rem;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
 }
 
-.especie {
-  margin: 0 0 1rem;
-  color: var(--marca-perla-2);
-  font-size: var(--t-nota);
+.portada .ficha {
+  text-align: left;
 }
 
-.clave {
+.cifras {
   display: grid;
-  gap: 0.875rem 1.75rem;
-  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: stretch;
+  margin: clamp(1rem, 4vw, 3rem) 0 0;
   padding: 0;
-  list-style: none;
-  counter-reset: clave;
-}
-
-.clave li {
-  display: grid;
-  grid-template-columns: 1.75rem minmax(0, 1fr);
-  gap: 0.75rem;
-  color: var(--marca-perla-2);
+  border-top: 1px solid var(--color-linea);
+  color: var(--color-texto-secundario);
   font-size: var(--t-nota);
-  line-height: 1.5;
-  counter-increment: clave;
+  list-style: none;
+  text-align: left;
 }
 
-.clave li::before {
-  content: counter(clave);
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1.5px solid var(--marca-perla-2);
-  border-radius: 50%;
-  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+.cifras li {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--color-linea);
 }
 
-.clave b {
-  color: var(--marca-perla);
-  font-weight: 600;
+.cifras strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--color-texto);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
-/* La ficha de catálogo: la instalación. */
+/* La ficha: instalar y usar, como una terminal. */
 
 .ficha {
+  container-type: inline-size;
   width: 100%;
-  max-width: 36rem;
-  border-radius: 3px;
-  background: var(--marca-perla);
-  color: var(--marca-tinta);
+  max-width: 40rem;
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
 }
 
 .ficha-cabeza {
@@ -376,14 +371,14 @@ pre {
   justify-content: space-between;
   gap: 1rem;
   margin: 0;
-  padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--marca-regla-perla);
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--color-linea);
   font-size: var(--t-mini);
   font-weight: 600;
 }
 
-.ficha-cabeza span + span {
-  color: var(--marca-tinta-2);
+.ficha-cabeza > * + * {
+  color: var(--color-texto-secundario);
   font-family: var(--fuente-codigo);
   font-weight: 400;
 }
@@ -392,27 +387,39 @@ pre {
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: paso;
 }
 
 .ficha-pasos li {
   display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
+  grid-template-columns: 1rem minmax(0, 1fr);
   grid-template-areas:
     'numero comando'
     '. boton';
   align-items: center;
   gap: 0.5rem 0.75rem;
-  padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--marca-regla-perla);
-  counter-increment: paso;
+  padding: 0.625rem 1.25rem;
+  border-bottom: 1px solid var(--color-linea);
 }
 
+.ficha-pasos li:last-child {
+  border-bottom: 0;
+}
+
+/* El prompt es decorativo: el texto alternativo vacío lo calla en los lectores
+ * de pantalla; donde no se entiende, queda la primera declaración. `$` es la
+ * terminal; `>`, Claude Code. */
 .ficha-pasos li::before {
-  content: counter(paso);
+  content: '$';
+  content: '$' / '';
   grid-area: numero;
-  color: var(--marca-tinta-2);
-  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+  color: var(--color-aleta);
+  font: 400 0.875rem / 1 var(--fuente-codigo);
+}
+
+.ficha-pasos .uso::before {
+  content: '>';
+  content: '>' / '';
+  color: var(--color-acento);
 }
 
 .ficha-pasos code {
@@ -428,28 +435,32 @@ pre {
   min-width: 8.5rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--marca-tinta);
-  border-radius: 3px;
-  background: var(--marca-naranja);
-  color: var(--marca-tinta);
+  border: 1px solid transparent;
+  border-radius: var(--radio-boton);
+  background: var(--color-acento);
+  color: var(--color-tinta);
   font: 600 var(--t-mini) / 1 var(--fuente-texto);
   cursor: pointer;
   transition:
     background-color 160ms var(--salida),
-    color 160ms var(--salida);
+    transform 160ms var(--salida);
 }
 
-.copiar:hover,
 .copiar[data-estado='hecho'] {
-  background: var(--marca-tinta);
-  color: var(--marca-perla);
+  background: var(--color-texto);
 }
 
 .copiar:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
+}
+
+/* En bloque para que el fundido del rótulo (lib/copiar.js) pueda desenfocarlo. */
+.copiar-texto {
+  display: inline-block;
 }
 
 .copiar[data-estado='fallo'] {
+  border-color: var(--color-tinta);
   border-style: dashed;
 }
 
@@ -458,60 +469,73 @@ pre {
   cursor: not-allowed;
 }
 
-.ficha-uso,
 .ficha-pie {
   margin: 0;
-  padding: 0.75rem 1.25rem;
-  color: var(--marca-tinta-2);
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--color-linea);
+  color: var(--color-texto-secundario);
   font-size: var(--t-mini);
 }
 
-.ficha-uso {
-  border-bottom: 1px solid var(--marca-regla-perla);
-}
-
-.ficha-uso code {
-  color: var(--marca-tinta);
-  overflow-wrap: anywhere;
-}
-
 .ficha-pie a {
-  color: var(--marca-tinta);
+  color: var(--color-texto);
 }
 
-/* Secciones sobre el fondo del tema. */
+/* Secciones: cada una lleva su número, el título grande y su entrada. */
+
+main {
+  counter-reset: seccion;
+}
 
 .seccion {
-  padding: clamp(3.5rem, 8vw, 7rem) var(--margen);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  column-gap: 3rem;
+  padding: var(--seccion) var(--margen) 0;
+  counter-increment: seccion;
 }
 
-.seccion + .seccion {
+.seccion > * {
+  grid-column: 1 / -1;
+}
+
+.seccion::before {
+  content: counter(seccion, decimal-leading-zero);
+  content: counter(seccion, decimal-leading-zero) / '';
+  grid-column: 1 / -1;
+  margin-bottom: 2rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--color-linea);
+  color: var(--color-acento);
+  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
 }
 
-.seccion h2 {
-  max-width: 22ch;
-  margin: 0 0 1rem;
+.seccion h2,
+.pie h2 {
+  max-width: 16ch;
+  margin: 0 0 1.25rem;
   font-size: var(--t-h2);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
 .seccion h3 {
   margin: 0;
   font-size: var(--t-h3);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .entrada {
-  max-width: 62ch;
-  margin: 0 0 2.75rem;
+  max-width: 46ch;
+  margin: 0 0 3rem;
   color: var(--color-texto-secundario);
-  font-size: 1.125rem;
+  font-size: var(--t-entrada);
+  line-height: 1.5;
 }
 
 .nota {
@@ -524,21 +548,26 @@ pre {
 .comparacion {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--t-nota);
 }
 
 .comparacion th,
 .comparacion td {
-  padding: 1rem 1.5rem 1rem 0;
+  padding: 1.5rem 1.5rem 1.5rem 0;
   border-bottom: 1px solid var(--color-linea);
   text-align: left;
   vertical-align: top;
 }
 
 .comparacion thead th {
+  padding-top: 0;
+  padding-bottom: 1rem;
   color: var(--color-texto-secundario);
   font-size: var(--t-mini);
   font-weight: 600;
+}
+
+.comparacion thead th:last-child {
+  color: var(--color-acento);
 }
 
 .comparacion tbody th {
@@ -550,11 +579,6 @@ pre {
   color: var(--color-texto-secundario);
 }
 
-.comparacion td:last-of-type {
-  font-weight: 600;
-}
-
-.metodo,
 .informe {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -568,73 +592,237 @@ pre {
   counter-reset: paso;
 }
 
-.pasos li {
+/* Cada paso: el número y el texto y, debajo, su viñeta a todo el ancho. Desde
+ * 64rem, la viñeta pasa a la derecha. */
+.pasos > li {
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 0.375rem 1rem;
-  padding: 1.5rem 0;
+  gap: 1.5rem 1rem;
+  align-items: start;
+  padding: 2.5rem 0;
   border-top: 1px solid var(--color-linea);
   counter-increment: paso;
 }
 
-.pasos li::before {
+/* El número de paso va en un círculo, para no confundirse con el de sección. */
+.pasos > li::before {
   content: counter(paso);
+  content: counter(paso) / '';
   display: grid;
   place-items: center;
-  grid-row: span 2;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1.5px solid var(--color-texto-secundario);
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-linea);
   border-radius: 50%;
-  color: var(--color-texto);
+  color: var(--color-acento);
   font: 600 var(--t-mini) / 1 var(--fuente-codigo);
 }
 
-.pasos p {
-  max-width: 60ch;
-  margin: 0;
+.paso-texto p {
+  max-width: 52ch;
+  margin: 0.5rem 0 0;
   color: var(--color-texto-secundario);
 }
 
-.corrida {
-  margin: 0;
-  max-width: none;
-}
-
-.campos {
-  margin: 0;
-}
-
-.campos div {
-  display: grid;
-  grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
-  gap: 0.25rem 1rem;
-  padding: 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--marca-regla-perla);
-}
-
-.campos dt {
-  color: var(--marca-tinta-2);
+/* Quién hace el paso: tú, Claude Code o el motor. */
+.paso-texto .paso-quien {
+  margin: 0 0 0.375rem;
   font-size: var(--t-mini);
+  font-weight: 600;
 }
 
-.campos dd {
+/* Lo técnico va aparte y más bajo: primero se entiende, después se profundiza. */
+.paso-texto .detalle {
+  color: var(--color-aleta);
+  font-size: var(--t-nota);
+}
+
+/* La viñeta es una ficha que dibuja lo que pasa en el paso. */
+.pasos .vineta {
+  grid-column: 1 / -1;
   margin: 0;
 }
 
-.campos code {
-  font-size: 0.8125rem;
+.vineta-cuerpo {
+  padding: 1.25rem;
+}
+
+/* Lo que se escribe en Claude Code, con su prompt, como en la ficha. */
+.prompt {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.prompt::before {
+  content: '>';
+  content: '>' / '';
+  color: var(--color-acento);
+  font-family: var(--fuente-codigo);
+}
+
+.prompt code {
   overflow-wrap: anywhere;
 }
 
-.grafico-guia {
-  margin: 0.75rem 0 0;
+.vineta-sigue {
+  margin: 0.75rem 0 0 1.75rem;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+}
+
+.vineta-sigue code {
+  color: var(--color-texto);
+}
+
+/* Unas líneas de código numeradas. La de la fricción lleva el número y un
+ * subrayado ondulado en rojo, como el aviso de un editor. */
+.codigo {
+  margin: 0;
+  padding: 1rem 1.25rem 1rem 0;
+  list-style: none;
+  font: 400 0.8125rem / 1.8 var(--fuente-codigo);
+}
+
+.codigo li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+}
+
+.codigo-numero {
+  padding-right: 1rem;
+  color: var(--color-texto-secundario);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.codigo code {
+  color: var(--color-texto-secundario);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codigo .marcada .codigo-numero {
+  color: var(--color-perdida);
+  font-weight: 600;
+}
+
+/* Al pie, el identificador y su archivo:línea van en su renglón. */
+.vineta .friccion-id {
+  display: block;
+}
+
+.codigo .marcada code {
+  color: var(--color-texto);
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--color-perdida);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* La población: cien personas en diez filas y, al lado, la leyenda. El color
+ * dice si logra su objetivo (naranja) o no (aleta), y el relleno, por dónde:
+ * lleno es la ruta prevista u otro objetivo; el anillo, otra ruta o nada. */
+.poblacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+
+.personas {
+  display: grid;
+  grid-template-columns: repeat(10, 0.75rem);
+  gap: 0.3125rem;
+}
+
+/* Con contraste alto, los puntos guardan sus colores: son el dato. */
+.persona {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-acento);
+  border-radius: 50%;
+  forced-color-adjust: none;
+}
+
+.persona.prevista {
+  background: var(--color-acento);
+}
+
+.persona.otro-objetivo,
+.persona.sin-nada {
+  border-color: var(--color-aleta);
+}
+
+.persona.otro-objetivo {
+  background: var(--color-aleta);
+}
+
+.leyenda {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+  list-style: none;
+}
+
+.leyenda li {
+  display: grid;
+  grid-template-columns: 0.75rem 1.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.leyenda-cifra {
+  color: var(--color-texto);
+  font: 600 0.875rem / 1 var(--fuente-codigo);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Los archivos del informe: el nombre y, al lado, lo que trae. */
+.archivos {
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.archivos div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.375rem 1.25rem;
+}
+
+.archivos code {
+  font-size: 0.8125rem;
+}
+
+.archivos dd {
+  margin: 0;
   color: var(--color-texto-secundario);
   font-size: var(--t-mini);
 }
 
 .grafico {
   margin: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+}
+
+.grafico-guia {
+  margin: 0.75rem 0 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
 }
 
 .desenlaces {
@@ -697,7 +885,7 @@ pre {
   height: 0.5rem;
   margin-top: -0.25rem;
   border-radius: 4px;
-  background: var(--color-banda);
+  background: var(--color-aleta);
 }
 
 .punto {
@@ -707,8 +895,8 @@ pre {
   height: 0.75rem;
   margin: -0.375rem 0 0 -0.375rem;
   border-radius: 50%;
-  background: var(--color-punto);
-  box-shadow: 0 0 0 2px var(--color-fondo);
+  background: var(--color-acento);
+  box-shadow: 0 0 0 2px var(--color-superficie);
 }
 
 .perdida .punto {
@@ -738,7 +926,7 @@ pre {
 .fricciones li {
   display: grid;
   gap: 0.25rem;
-  padding: 1rem 0;
+  padding: 1.25rem 0;
   border-bottom: 1px solid var(--color-linea);
 }
 
@@ -762,85 +950,57 @@ pre {
   font-size: 0.8125rem;
 }
 
+/* Las preguntas, con su respuesta a la vista: nada que abrir para leer. */
 .preguntas {
-  max-width: 52rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 3rem;
+  margin: 0;
 }
 
-.preguntas details {
+.preguntas div {
+  padding: 1.5rem 0;
   border-top: 1px solid var(--color-linea);
 }
 
-.preguntas details:last-child {
-  border-bottom: 1px solid var(--color-linea);
-}
-
-.preguntas summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  min-height: 44px;
-  padding: 1.25rem 0;
+.preguntas dt {
+  margin-bottom: 0.5rem;
   font-size: 1.125rem;
   font-weight: 600;
-  list-style: none;
-  cursor: pointer;
+  letter-spacing: -0.01em;
 }
 
-.preguntas summary::-webkit-details-marker {
-  display: none;
-}
-
-.preguntas summary:hover {
-  color: var(--color-acento);
-}
-
-.mas {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  transition: transform 240ms var(--salida);
-}
-
-.preguntas details[open] .mas {
-  transform: rotate(45deg);
-}
-
-.preguntas p {
-  max-width: 64ch;
-  margin: 0 0 1.5rem;
+.preguntas dd {
+  max-width: 60ch;
+  margin: 0;
   color: var(--color-texto-secundario);
 }
 
-.cierre {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  background: var(--marca-noche);
-  color: var(--marca-perla);
-}
-
-.seccion.cierre {
-  border-top: 0;
-}
-
-.cierre-texto p {
-  max-width: 44ch;
-  margin: 0;
-  color: var(--marca-perla-2);
-  font-size: 1.125rem;
+/* El botón sube al renglón del comando cuando la ficha tiene ancho para los
+ * dos, mida lo que mida la pantalla. Sin consultas de contenedor, queda debajo. */
+@container (min-width: 28rem) {
+  .ficha-pasos li {
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    grid-template-areas: 'numero comando boton';
+  }
 }
 
 @media (min-width: 40rem) {
-  .clave {
+  .cifras {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .ficha-pasos li {
-    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
-    grid-template-areas: 'numero comando boton';
+  .cifras li {
+    padding: 1.75rem 1.5rem;
+    border-bottom: 0;
+  }
+
+  .cifras li:first-child {
+    padding-left: 0;
+  }
+
+  .cifras li + li {
+    border-left: 1px solid var(--color-linea);
   }
 
   .desenlaces li,
@@ -861,52 +1021,76 @@ pre {
   }
 }
 
+@media (min-width: 48rem) {
+  .preguntas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 64rem) {
-  .portada {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas:
-      'titulo lamina'
-      'bajada lamina'
-      'ficha lamina';
-    column-gap: clamp(2.5rem, 5vw, 5rem);
-  }
-
-  .portada .ficha {
-    align-self: start;
-  }
-
-  .lamina {
-    display: block;
-    grid-area: lamina;
-    align-self: center;
-  }
-
-  .lamina figcaption {
-    margin-top: 1.25rem;
-  }
-
-  .metodo {
+  /* El título a la izquierda y, a la derecha, la entrada alineada a su pie o
+   * las preguntas. */
+  .seccion {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
   }
 
-  .corrida {
-    position: sticky;
-    top: 2rem;
+  .seccion > h2 {
+    grid-column: 1;
+    margin-bottom: 3.5rem;
+  }
+
+  .seccion > .entrada {
+    grid-column: 2;
+  }
+
+  .entrada {
+    align-self: end;
+    margin-bottom: 3.5rem;
   }
 
   .informe {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
   }
 
-  .cierre {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Cada paso a lo ancho: el número, el texto y su viñeta, con 3rem entre el
+   * texto y la viñeta (1rem de cada hueco y una columna vacía de 1rem). */
+  .pasos > li {
+    grid-template-columns: 3rem minmax(0, 5fr) 1rem minmax(0, 6fr);
+  }
+
+  .pasos .vineta {
+    grid-column: 4;
+  }
+
+  /* El texto a la izquierda, al pie, y el óscar en la esquina, mirándolo. */
+  .pie {
+    display: grid;
+    grid-template-columns: var(--margen) minmax(24rem, 1fr) minmax(0, 48rem);
+    align-items: end;
+  }
+
+  .pie-texto {
+    grid-column: 2;
+    padding: 0 3rem 1.5rem 0;
+  }
+
+  .pie-foto {
+    grid-column: 3;
+    margin-top: 0;
+  }
+}
+
+/* La cabecera nunca se parte en dos filas: bajo 64rem las anclas no caben y
+ * quedan GitHub e Instalar; en el teléfono, solo Instalar. */
+@media (max-width: 63.99rem) {
+  .navegacion .ancla {
+    display: none;
   }
 }
 
 @media (max-width: 47.99rem) {
-  .navegacion .ancla {
+  .navegacion .externo {
     display: none;
   }
 
@@ -921,7 +1105,7 @@ pre {
   .comparacion tr {
     display: grid;
     gap: 0.5rem;
-    padding: 1rem 0;
+    padding: 1.25rem 0;
     border-bottom: 1px solid var(--color-linea);
   }
 
@@ -946,39 +1130,120 @@ pre {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* El hover solo donde hay un puntero que pasa por encima: en pantallas táctiles
+ * el toque lo dejaría pegado. */
+@media (hover: hover) {
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .navegacion a:hover {
+    color: var(--color-texto);
+  }
+
+  .navegacion .externo:hover {
+    border-color: var(--color-texto);
+  }
+
+  .navegacion .instalar:hover {
+    border-color: var(--color-texto);
+    background: var(--color-texto);
+    color: var(--color-tinta);
+  }
+
+  .copiar:hover {
+    background: var(--color-texto);
+  }
+}
+
+/* Todas las animaciones viven aquí. Al cargar, Óscar se enfoca. Lo demás
+ * responde a algo: los bloques entran al llegar con el scroll y el gráfico
+ * explica su intervalo al entrar en pantalla. Solo en pantalla y sin
+ * movimiento reducido: impreso o con movimiento reducido, todo sale quieto y
+ * completo. */
+@media screen and (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 
-  .marcador {
-    animation: marcar 600ms var(--salida) both;
+  /* La foto no se anima nunca: se pinta nítida desde el primer cuadro. Encima,
+   * una copia desenfocada se enfoca y se desvanece, así la nitidez llega de a
+   * poco y no de golpe cuando termina la animación. */
+  .velo {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    opacity: 0;
+    clip-path: inset(0);
+    pointer-events: none;
+    animation: enfocar 900ms var(--salida) backwards;
   }
 
-  .marcador:nth-of-type(1) {
-    animation-delay: 150ms;
+  /* Cada bloque sube y aparece al entrar con el scroll, sin JavaScript. Donde
+   * no hay líneas de tiempo de scroll (Safari 18, Firefox), queda quieto y
+   * visible. La portada no se anima: se lee de inmediato. */
+  @supports (animation-timeline: view()) {
+    .seccion > h2,
+    .entrada,
+    .comparacion tbody tr,
+    .pasos > li,
+    .grafico,
+    .fricciones li,
+    .preguntas div {
+      animation: subir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
   }
 
-  .marcador:nth-of-type(2) {
-    animation-delay: 300ms;
+  /* Las bandas esperan cerradas en su mediana hasta que el gráfico entra en
+   * pantalla (lib/revelar.js); entonces se abren hasta p10 y p90. */
+  [data-intervalos] .banda {
+    clip-path: inset(-1px round 4px);
+    transition: clip-path 800ms var(--salida);
   }
 
-  .marcador:nth-of-type(3) {
-    animation-delay: 450ms;
+  [data-intervalos='cerrados'] .banda {
+    clip-path: inset(-1px calc(100% - var(--mediana)) -1px var(--mediana) round 4px);
+  }
+
+  .desenlaces li:nth-child(2) .banda {
+    transition-delay: 70ms;
+  }
+
+  .desenlaces li:nth-child(3) .banda {
+    transition-delay: 130ms;
+  }
+
+  .desenlaces li:nth-child(4) .banda {
+    transition-delay: 180ms;
+  }
+
+  .desenlaces li:nth-child(5) .banda {
+    transition-delay: 220ms;
   }
 }
 
-@keyframes marcar {
+@keyframes enfocar {
+  0% {
+    opacity: 1;
+    filter: blur(12px);
+  }
+
+  60% {
+    opacity: 1;
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    opacity: 0;
+    filter: blur(0);
+  }
+}
+
+@keyframes subir {
   from {
     opacity: 0;
-    transform: scale(0.4);
-  }
-}
-
-@media (forced-colors: active) {
-  .ficha,
-  .marcador,
-  .clave li::before {
-    border: 1px solid CanvasText;
+    transform: translateY(1.5rem);
   }
 }

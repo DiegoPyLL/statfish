@@ -30,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllGlobals()
   document.body.innerHTML = ''
 })
 
@@ -65,6 +66,49 @@ describe('activarCopiado', () => {
     expect(texto.textContent).toBe(TEXTOS.listo)
     expect(boton.dataset.estado).toBeUndefined()
     expect(aviso.textContent).toBe('')
+  })
+
+  it('cambia el rótulo con un fundido desenfocado, al confirmar y al volver', async () => {
+    const { boton, texto } = montar()
+    texto.animate = vi.fn()
+    activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
+    await hacerClic(boton)
+    expect(texto.animate).toHaveBeenCalledOnce()
+    expect(texto.animate).toHaveBeenCalledWith(
+      [
+        { opacity: 0, filter: 'blur(2px)' },
+        { opacity: 1, filter: 'blur(0)' },
+      ],
+      { duration: 200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    )
+    await vi.advanceTimersByTimeAsync(DURACION)
+    expect(texto.animate).toHaveBeenCalledTimes(2)
+  })
+
+  it('con movimiento reducido el rótulo solo se funde, sin desenfoque', async () => {
+    vi.stubGlobal('matchMedia', (consulta) => ({ matches: consulta === '(prefers-reduced-motion: reduce)' }))
+    const { boton, texto } = montar()
+    texto.animate = vi.fn()
+    activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
+    await hacerClic(boton)
+    expect(texto.animate.mock.calls[0][0]).toEqual([{ opacity: 0 }, { opacity: 1 }])
+  })
+
+  it('sin movimiento reducido el rótulo lleva el desenfoque', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    const { boton, texto } = montar()
+    texto.animate = vi.fn()
+    activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
+    await hacerClic(boton)
+    expect(texto.animate.mock.calls[0][0][0]).toEqual({ opacity: 0, filter: 'blur(2px)' })
+  })
+
+  it('sin la API de animaciones, el rótulo cambia igual', async () => {
+    const { boton, texto } = montar()
+    expect(texto.animate).toBeUndefined()
+    activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
+    await hacerClic(boton)
+    expect(texto.textContent).toBe(TEXTOS.hecho)
   })
 
   it('un segundo clic reinicia la cuenta en vez de apagar antes de tiempo', async () => {

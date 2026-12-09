@@ -34,4 +34,21 @@ describe('main', () => {
     document.querySelector('button').click()
     expect(writeText).toHaveBeenCalledWith('x')
   })
+
+  it('en producción deja las bandas del gráfico esperando a entrar en pantalla', async () => {
+    vi.stubEnv('DEV', false)
+    const observar = vi.fn()
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = observar
+        disconnect() {}
+      },
+    )
+    document.body.innerHTML = '<figure class="grafico"></figure>'
+    await import('../src/main.js')
+    const grafico = document.querySelector('.grafico')
+    expect(grafico.dataset.intervalos).toBe('cerrados')
+    expect(observar).toHaveBeenCalledWith(grafico)
+  })
 })

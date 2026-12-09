@@ -1,55 +1,46 @@
 ---
 name: Statfish
-description: Una lámina de ictiología para un plugin de Claude Code que simula una población entera desde el código.
+description: La noche de estudio de Óscar, para un plugin de Claude Code que simula una población entera desde el código.
 colors:
-  marca-naranja: "#d86925"
-  color-acento: "#a9491a"
-  color-acento-oscuro: "#ec8a52"
-  color-punto: "#d86925"
-  color-punto-oscuro: "#e57a3a"
-  color-perdida: "#b23a26"
-  color-perdida-oscuro: "#ec6a52"
-  marca-noche: "#000000"
-  marca-perla: "#eae1ca"
-  marca-perla-2: "#a9a395"
-  marca-tinta: "#141316"
-  marca-tinta-2: "#57513f"
-  marca-aleta: "#7a777b"
-  marca-regla-perla: "#c9bfa6"
-  color-fondo: "#ffffff"
-  color-fondo-oscuro: "#0e0d10"
-  color-texto: "#141316"
-  color-texto-oscuro: "#eae1ca"
-  color-texto-secundario: "#55525a"
-  color-texto-secundario-oscuro: "#aaa497"
-  color-linea: "#cbc8cc"
-  color-linea-oscuro: "#3d3b40"
-  color-banda: "#8a8690"
-  color-banda-oscuro: "#7a777b"
+  color-fondo: "#000000"
+  color-superficie: "#0e0d10"
+  color-linea: "#3d3b40"
+  color-aleta: "#7a777b"
+  color-texto: "#eae1ca"
+  color-texto-secundario: "#a9a395"
+  color-acento: "#d86925"
+  color-perdida: "#ec6a52"
+  color-tinta: "#141316"
 typography:
   portada:
     fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "clamp(2.25rem, 1.6rem + 1.9vw, 2.875rem)"
-    fontWeight: 800
-    lineHeight: 1.04
-    letterSpacing: "-0.035em"
+    fontSize: "clamp(3rem, 1.2rem + 6vw, 6.5rem)"
+    fontWeight: 700
+    lineHeight: 0.95
+    letterSpacing: "-0.045em"
   t-h2:
     fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "clamp(1.875rem, 1.35rem + 2vw, 3rem)"
-    fontWeight: 800
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
+    fontSize: "clamp(2.25rem, 1.2rem + 4vw, 4.5rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.04em"
   t-h3:
     fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-0.01em"
-  entrada:
+    fontSize: "clamp(1.25rem, 1rem + 1vw, 1.75rem)"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  cifra:
     fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "1.125rem"
+    fontSize: "clamp(2rem, 1.4rem + 2.4vw, 3.5rem)"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+  t-entrada:
+    fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "clamp(1.125rem, 1rem + 0.4vw, 1.375rem)"
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.5
   t-cuerpo:
     fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
     fontSize: "1.0625rem"
@@ -65,11 +56,6 @@ typography:
     fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.6
-  etiqueta:
-    fontFamily: "Archivo, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 600
-    lineHeight: 1
   codigo:
     fontFamily: "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
     fontSize: "0.875rem"
@@ -87,83 +73,118 @@ typography:
     fontWeight: 600
     lineHeight: 1
 rounded:
-  ficha: "3px"
-  banda: "4px"
+  radio-boton: "0.5rem"
+  radio: "0.75rem"
+  pildora: "999px"
   circulo: "50%"
 spacing:
-  espacio: "clamp(1rem, 4vw, 2.5rem)"
-  seccion: "clamp(3.5rem, 8vw, 7rem)"
-  ancho: "76rem"
-  renglon: "0.75rem"
-  sangria: "1.25rem"
-  grupo: "1.5rem"
-  bloque: "3rem"
+  espacio: "clamp(1.25rem, 4vw, 2.5rem)"
+  seccion: "clamp(4.5rem, 10vw, 9rem)"
+  ancho: "82rem"
 components:
   ficha:
-    backgroundColor: "{colors.marca-perla}"
-    textColor: "{colors.marca-tinta}"
-    rounded: "{rounded.ficha}"
-    padding: "0.75rem 1.25rem"
-    width: "36rem"
-  ficha-campo-etiqueta:
-    textColor: "{colors.marca-tinta-2}"
-    typography: "{typography.t-mini}"
-    width: "6.5rem"
+    backgroundColor: "{colors.color-superficie}"
+    textColor: "{colors.color-texto}"
+    rounded: "{rounded.radio}"
+    padding: "0.625rem 1.25rem"
+    width: "40rem"
   boton-copiar:
-    backgroundColor: "{colors.marca-naranja}"
-    textColor: "{colors.marca-tinta}"
-    typography: "{typography.etiqueta}"
-    rounded: "{rounded.ficha}"
+    backgroundColor: "{colors.color-acento}"
+    textColor: "{colors.color-tinta}"
+    typography: "{typography.t-mini}"
+    rounded: "{rounded.radio-boton}"
     padding: "0 1rem"
     height: "44px"
     width: "8.5rem"
   boton-copiar-hover:
-    backgroundColor: "{colors.marca-tinta}"
-    textColor: "{colors.marca-perla}"
+    backgroundColor: "{colors.color-texto}"
+    textColor: "{colors.color-tinta}"
   boton-copiar-hecho:
-    backgroundColor: "{colors.marca-tinta}"
-    textColor: "{colors.marca-perla}"
-  cabecera:
-    backgroundColor: "{colors.marca-noche}"
-    textColor: "{colors.marca-perla}"
+    backgroundColor: "{colors.color-texto}"
+    textColor: "{colors.color-tinta}"
   navegacion-enlace:
-    textColor: "{colors.marca-perla-2}"
+    textColor: "{colors.color-texto-secundario}"
     typography: "{typography.t-nota}"
     height: "44px"
   navegacion-enlace-hover:
-    textColor: "{colors.marca-perla}"
-  portada:
-    backgroundColor: "{colors.marca-noche}"
-    textColor: "{colors.marca-perla}"
-  marcador:
-    backgroundColor: "{colors.marca-noche}"
-    textColor: "{colors.marca-perla}"
-    typography: "{typography.indice}"
-    rounded: "{rounded.circulo}"
-    size: "1.75rem"
-  paso-numeral:
     textColor: "{colors.color-texto}"
+  navegacion-github:
+    textColor: "{colors.color-texto}"
+    rounded: "{rounded.pildora}"
+    padding: "0 1.125rem"
+    height: "44px"
+  boton-instalar:
+    backgroundColor: "{colors.color-acento}"
+    textColor: "{colors.color-tinta}"
+    typography: "{typography.t-nota}"
+    rounded: "{rounded.pildora}"
+    padding: "0 1.125rem"
+    height: "44px"
+  boton-instalar-hover:
+    backgroundColor: "{colors.color-texto}"
+    textColor: "{colors.color-tinta}"
+  cabecera:
+    backgroundColor: "{colors.color-fondo}"
+    textColor: "{colors.color-texto}"
+    padding: "0.625rem 0"
+  cifra:
+    textColor: "{colors.color-texto}"
+    typography: "{typography.cifra}"
+  numero-seccion:
+    textColor: "{colors.color-acento}"
+    typography: "{typography.indice}"
+  paso-numeral:
+    textColor: "{colors.color-acento}"
     typography: "{typography.indice}"
     rounded: "{rounded.circulo}"
-    size: "1.75rem"
+    size: "2rem"
+  tarjeta-grafico:
+    backgroundColor: "{colors.color-superficie}"
+    rounded: "{rounded.radio}"
+    padding: "clamp(1.25rem, 3vw, 2rem)"
   desenlace-banda:
-    backgroundColor: "{colors.color-banda}"
-    rounded: "{rounded.banda}"
+    backgroundColor: "{colors.color-aleta}"
     height: "0.5rem"
   desenlace-punto:
-    backgroundColor: "{colors.color-punto}"
+    backgroundColor: "{colors.color-acento}"
     rounded: "{rounded.circulo}"
     size: "0.75rem"
   desenlace-punto-perdida:
     backgroundColor: "{colors.color-perdida}"
+  pie-titulo:
+    textColor: "{colors.color-texto}"
+    typography: "{typography.t-h2}"
+  pie-invitacion:
+    textColor: "{colors.color-texto-secundario}"
+    typography: "{typography.t-entrada}"
   enlace:
     textColor: "{colors.color-acento}"
   pregunta:
     textColor: "{colors.color-texto}"
-    padding: "1.25rem 0"
-    height: "44px"
-  pregunta-hover:
-    textColor: "{colors.color-acento}"
+    padding: "1.5rem 0"
+  respuesta:
+    textColor: "{colors.color-texto-secundario}"
+  paso-quien:
+    textColor: "{colors.color-texto-secundario}"
+    typography: "{typography.t-mini}"
+  vineta:
+    backgroundColor: "{colors.color-superficie}"
+    textColor: "{colors.color-texto}"
+    rounded: "{rounded.radio}"
+  persona-logra:
+    backgroundColor: "{colors.color-acento}"
+    rounded: "{rounded.circulo}"
+    size: "0.75rem"
+  persona-no-logra:
+    backgroundColor: "{colors.color-aleta}"
+    rounded: "{rounded.circulo}"
+    size: "0.75rem"
+  codigo-linea-marcada:
+    textColor: "{colors.color-perdida}"
+    typography: "{typography.indice}"
+  paso-detalle:
+    textColor: "{colors.color-aleta}"
+    typography: "{typography.t-nota}"
   friccion-id:
     textColor: "{colors.color-perdida}"
     typography: "{typography.indice}"
@@ -171,61 +192,57 @@ components:
 
 # Design System: Statfish
 
-Fuente única de los tokens: `src/styles/main.css`. Los nombres del frontmatter son los de las propiedades CSS sin el `--`. Las claves que terminan en `-oscuro` no son propiedades nuevas: son el valor que toma la misma propiedad `--color-*` en tema oscuro (`prefers-color-scheme: dark` o `data-theme='dark'`).
+Fuente única de los tokens: `src/styles/main.css`. Los nombres del frontmatter son los de las propiedades CSS sin el `--`. Hay un solo tema: los tokens se definen una vez en `:root`.
 
 ## Overview
 
-**Creative North Star: "La lámina de ictiología"**
+**Creative North Star: "La noche de estudio"**
 
-Statfish se presenta como una lámina de un catálogo de ictiología. Óscar, un pez óscar albino fotografiado sobre negro de estudio, está catalogado como espécimen: marcadores numerados sobre el cuerpo y, debajo, una clave que explica el método. Todo lo demás se ordena como un catálogo impreso: fichas perla con renglones finos y campos tabulados, reglas de una línea, cifras en monoespaciada con su intervalo.
+Statfish vive en la misma noche donde fotografiaron a Óscar, un pez óscar albino sobre negro de estudio. Toda la página es ese negro, así que la foto se funde con la página sin un borde visible. Óscar va limpio, centrado bajo el titular, y lo que se lee se ordena alrededor de él con tipografía enorme, mucho aire y reglas finas.
 
-Conviven dos materiales. La placa negra (cabecera, portada, cierre y pie) es la lámina impresa y se ve igual en tema claro y oscuro; la ficha perla es la tarjeta de catálogo, sobre la placa o sobre el fondo del tema, y tampoco cambia con el tema. Entre placa y placa, las secciones de lectura usan el fondo del tema, con la tinta y la perla de la foto. La densidad es de documento de referencia: mucho aire entre secciones y renglones apretados dentro de cada tabla, lista o ficha.
+La referencia es la de los sitios oscuros y editoriales premiados en Awwwards: Inkfish (solo negro y claro, tipografía a pantalla completa), Evervault (herramienta para desarrolladores que gira en torno a una sola idea) y Family of Fish (la fotografía como protagonista). De ahí salen titulares grandes y apretados, secciones numeradas, un solo acento y movimiento discreto al hacer scroll.
 
-El color sale de la foto: el naranja del jaspeado marca la acción, los datos y los enlaces; el gris de la aleta traza las reglas sobre negro; el rojo del ojo marca solo lo que se pierde; nada se ilumina por decoración. La dirección rechaza el hero de herramienta para desarrolladores: terminal animada a la derecha y grilla de tarjetas iguales debajo.
+El color sale de la foto: el negro del fondo, la perla del cuerpo para el texto, el naranja del jaspeado para la acción y los datos, el gris de la aleta para la banda del gráfico y el rojo del ojo solo para lo que se pierde. Una sola superficie, apenas más clara que la noche, sostiene las tarjetas. La página cierra en el pie, con el llamado a instalar junto a un óscar que entra por la esquina.
 
 **Key Characteristics:**
-- Placa negra idéntica en los dos temas; la foto de Óscar vive en ella sin borde ni máscara.
-- Fichas perla de catálogo con renglones de 1px y campos tabulados: la instalación y la corrida de ejemplo.
-- Marcadores numerados sobre la foto y su clave debajo; los pasos repiten el mismo círculo.
-- Paleta medida en la foto: noche, perla, naranja del jaspeado, gris aleta y rojo del ojo.
+- Un solo tema oscuro, igual en tema claro y oscuro: la noche de la foto es la página.
+- Todo a la vista: al entrar se lee qué es y qué hace; bajo Óscar, los tres comandos para empezar; la cabecera fija deja «Instalar» siempre a mano y las respuestas no se esconden.
+- Portada centrada y potente: titular enorme, bajada que dice qué es Statfish, Óscar a la vista apenas se llega (a 554 px como máximo), bajo él la ficha para instalar y usar, y una franja de tres cifras.
+- Secciones numeradas 01–04 con un contador CSS, título grande a la izquierda y entrada a la derecha.
+- Tarjetas en superficie con borde de 1px: la instalación como terminal, las viñetas que dibujan cada paso y el gráfico.
 - Archivo en todo el texto; JetBrains Mono solo para comandos, rutas, cifras e índices.
-- Plano: sin sombras; la profundidad la dan la placa, la ficha y las reglas.
-- Un solo movimiento firma: los marcadores aparecen uno a uno al cargar.
+- Plano: sin sombras ni degradados.
+- Movimiento discreto: Óscar se enfoca al cargar y los bloques suben al entrar con el scroll, solo con CSS. Con movimiento reducido, nada se mueve.
 
 ## Colors
 
-Una paleta medida en la foto de Óscar, en dos familias: `--marca-*`, la lámina impresa, idéntica en ambos temas, y `--color-*`, que cambia con el tema.
+Una paleta medida en la foto de Óscar. Todos los pares de texto y fondo superan 4,5:1.
 
 ### Primary
-- **Naranja del jaspeado** (`marca-naranja`, #d86925): el naranja medido en el jaspeado de Óscar y el color de la acción. Relleno del botón Copiar con texto tinta (5,26:1), fondo de la selección de texto con texto noche (5,97:1) y anillo de foco sobre la placa negra.
-- **Naranja de enlace** (`color-acento` #a9491a, `color-acento-oscuro` #ec8a52): enlaces, anillo de foco sobre el fondo del tema, caret, `accent-color` y hover de las preguntas. En claro baja a ladrillo para leerse sobre blanco (5,75:1); en oscuro sube a durazno (7,68:1).
-- **Naranja de dato** (`color-punto` #d86925, `color-punto-oscuro` #e57a3a): el punto de la mediana en el gráfico de desenlaces. Solo marcas, nunca texto corrido (3,52:1 sobre blanco).
+- **Naranja del jaspeado** (`color-acento`, #d86925): la acción y el dato. Relleno de los botones Copiar e Instalar con texto tinta (5,26:1), el prompt `>` de Claude Code, las personas que logran su objetivo en la viñeta de la población, enlaces, números de sección y de paso, la mediana del gráfico, el encabezado de la columna Statfish, la selección de texto y el foco. Se lee como texto sobre la noche (5,97:1) y sobre la superficie (5,51:1).
 
 ### Secondary
-- **Rojo del ojo** (`color-perdida` #b23a26, `color-perdida-oscuro` #ec6a52): el rojo del ojo de Óscar, avivado para alertas. Solo para lo que se pierde: la fila «Se pierde por el código», su cifra y su punto, y los identificadores de fricción.
+- **Rojo del ojo** (`color-perdida`, #ec6a52): el rojo del ojo de Óscar, avivado para leerse sobre la noche (6,75:1). Solo marca lo que se pierde: la fila «Se pierde por el código», su cifra y su punto, los identificadores de fricción y la línea de código de una fricción en su viñeta.
 
 ### Neutral
-- **Noche** (`marca-noche`, #000000): la placa. Cabecera, portada, cierre, pie, fondo de los marcadores y `theme-color`.
-- **Perla** (`marca-perla`, #eae1ca): el cuerpo de Óscar. Fondo de las fichas, texto principal sobre la placa y salto al contenido.
-- **Perla apagada** (`marca-perla-2`, #a9a395): texto secundario sobre la placa: bajada, clave, navegación y pie (8,36:1 sobre noche).
-- **Tinta** (`marca-tinta`, #141316): texto de las fichas; texto y borde del botón Copiar, y su relleno al pasar el cursor; foco dentro de la ficha.
-- **Tinta parda** (`marca-tinta-2`, #57513f): texto secundario de la ficha: versión, semilla, número de paso, rótulos de campo, uso y pie (6,07:1 sobre perla).
-- **Gris aleta** (`marca-aleta`, #7a777b): el gris medido en la aleta de Óscar. Las reglas de 1px sobre la placa: borde de cabecera y pie, línea sobre la clave (4,75:1 sobre noche).
-- **Regla perla** (`marca-regla-perla`, #c9bfa6): los renglones de las fichas.
-- **Fondo** (`color-fondo` #ffffff, `color-fondo-oscuro` #0e0d10): fondo de las secciones de lectura y de la barra de desplazamiento.
-- **Texto** (`color-texto` #141316, `color-texto-oscuro` #eae1ca): en oscuro, el texto es la misma perla de la foto. También el numeral de los pasos.
-- **Texto secundario** (`color-texto-secundario` #55525a, `color-texto-secundario-oscuro` #aaa497): entradas, notas, la columna del enjambre, respuestas, ejes, pies de figura, el anillo de los pasos y la línea que separa la fila de pérdida.
-- **Línea** (`color-linea` #cbc8cc, `color-linea-oscuro` #3d3b40): separadores de sección, renglones de tablas y listas, regla base del gráfico.
-- **Banda** (`color-banda` #8a8690, `color-banda-oscuro` #7a777b): la banda p10–p90 del gráfico (3,56:1 sobre blanco, 4,39:1 sobre el fondo oscuro) y el pulgar de la barra de desplazamiento.
+- **Noche** (`color-fondo`, #000000): la página entera y el `theme-color`. Es el negro exacto del fondo de la foto.
+- **Superficie** (`color-superficie`, #0e0d10): el fondo de las tarjetas y el anillo de recorte del punto del gráfico.
+- **Línea** (`color-linea`, #3d3b40): reglas de 1px, bordes de tarjetas y de la cabecera, el contorno del botón GitHub y los círculos de paso.
+- **Aleta** (`color-aleta`, #7a777b): el gris medido en la aleta de Óscar. La banda p10–p90 (4,39:1 sobre la superficie), las personas que no logran su objetivo en la viñeta de la población, el prompt `$` de la terminal y la nota técnica de un paso (4,75:1 sobre la noche).
+- **Perla** (`color-texto`, #eae1ca): el cuerpo de Óscar. El texto principal (16,12:1 sobre la noche), el salto al contenido y el botón Copiar al pasar el cursor o al confirmar.
+- **Perla apagada** (`color-texto-secundario`, #a9a395): bajada, entradas, notas, rótulos de campo, respuestas, ejes y pie (8,36:1 sobre la noche).
+- **Tinta** (`color-tinta`, #141316): el texto sobre el naranja y sobre la perla (14,21:1).
 
 ### Named Rules
-**La Regla de la Lámina Impresa.** Los tokens `--marca-*` no cambian con el tema. La placa negra y la ficha perla se ven igual en claro y en oscuro, como un objeto impreso; solo las secciones de lectura usan `--color-*`.
+**La Regla de la Noche Única.** Hay un solo tema. La página es la noche de la foto en tema claro y en oscuro, y declara `color-scheme: dark`. Es una decisión de marca: un fondo que cambiara con el tema dejaría ver el borde de la foto. Ningún bloque redefine los tokens.
 
-**La Regla del Jaspeado.** El naranja es acción y dato: el relleno del botón Copiar, los enlaces, el foco y la mediana. Nunca es fondo de sección ni decoración.
+**La Regla del Jaspeado.** El naranja es acción y dato: el botón Copiar, los enlaces, los números, la mediana y el foco. Nunca es fondo de sección ni decoración.
 
-**La Regla del Ojo Rojo.** `color-perdida` marca solo lo que se pierde. Nunca decora y nunca señala una acción.
+**La Regla del Ojo Rojo.** `color-perdida` marca solo lo que se pierde. Nunca decora ni señala una acción.
 
-**La Regla del Foco por Material.** El anillo de foco (3px, separado 3px) toma el color de su material: `color-acento` sobre el fondo del tema, `marca-naranja` sobre la placa, `marca-tinta` dentro de la ficha.
+**La Regla de Todo a la Vista.** Quien llega no tiene que abrir, pasar el cursor ni adivinar para entender. El primer pantallazo dice qué es Statfish y qué hace, y muestra a Óscar; bajo Óscar está cómo empezar; las respuestas están abiertas; la acción de instalar nunca sale de la pantalla; lo técnico va después de la explicación simple, no en su lugar.
+
+**La Regla del Foco Naranja.** El anillo de foco (3px, separado 3px) es naranja: todo lo enfocable vive sobre la noche o la superficie.
 
 ## Typography
 
@@ -233,129 +250,143 @@ Una paleta medida en la foto de Óscar, en dos familias: `--marca-*`, la lámina
 **Body Font:** Archivo
 **Label/Mono Font:** JetBrains Mono (variable 100–800, autoalojada y precargada; con ui-monospace, SF Mono, Menlo, Consolas, monospace)
 
-**Character:** Archivo, una grotesca de peso alto y tracking cerrado en los títulos, hace de rotulado de lámina; JetBrains Mono hace de renglón tabulado de la ficha. La cursiva de Archivo se carga solo para el nombre en latín.
+**Character:** Archivo en peso 700 con tracking muy cerrado hace los titulares enormes y compactos de la portada y las secciones. JetBrains Mono hace de terminal en la ficha y de índice en los números. La cursiva de Archivo se carga solo para el nombre en latín.
 
 ### Hierarchy
-- **Display, `portada`** (800, clamp(2.25rem, 1.6rem + 1.9vw, 2.875rem), 1.04, −0.035em): el h1 sobre la placa; máximo 18ch, líneas balanceadas.
-- **Headline, `t-h2`** (800, clamp(1.875rem, 1.35rem + 2vw, 3rem), 1.08, −0.03em): títulos de sección; máximo 22ch, balanceados.
-- **Title, `t-h3`** (700, 1.25rem, 1.3, −0.01em): pasos del método, título del gráfico y de las fricciones.
-- **Entrada, `entrada`** (400, 1.125rem, 1.6): entrada de sección en texto secundario, máximo 62ch. La bajada de portada usa clamp(1.0625rem, 1rem + 0.3vw, 1.25rem) con interlínea 1.55 y 46ch; las preguntas usan este tamaño en 600.
-- **Body, `t-cuerpo`** (400, 1.0625rem, 1.6): texto corrido, entre 60ch y 68ch.
-- **Nota, `t-nota`** (400, 0.9375rem): navegación, clave, especie, tabla de comparación, notas y nombres de desenlace.
-- **Label, `etiqueta`** (600, 0.8125rem): cabeza de ficha, botón Copiar, encabezados de tabla. El mismo tamaño en 400 (`t-mini`) va en los rótulos de campo, el pie, el uso y el pie de ficha, y los pies de figura.
-- **Código, `codigo`** (JetBrains Mono 400, 0.875rem, 1.6): los comandos de la ficha de instalación, sin ligaduras. Los valores de campo de la corrida y la evidencia de una fricción bajan a 0.8125rem.
-- **Dato, `dato`** (JetBrains Mono 600, 1.125rem, 1, cifras tabulares): las cifras de desenlace.
-- **Índice, `indice`** (JetBrains Mono 600, 0.8125rem, 1): numerales de marcador, de clave y de paso, número de paso en la ficha, identificador de fricción.
+- **Display, `portada`** (700, clamp(3rem, 1.2rem + 6vw, 6.5rem), 0.95, −0.045em): el h1, centrado, máximo 20ch y balanceado, en tres líneas en escritorio. Es lo más grande de la página y le da a la portada su presencia; no pasa de 6.5rem para que Óscar entre en el primer pantallazo.
+- **Headline, `t-h2`** (700, clamp(2.25rem, 1.2rem + 4vw, 4.5rem), 1, −0.04em): títulos de sección y el llamado a instalar del pie; máximo 16ch (12ch en el pie), balanceados.
+- **Cifra, `cifra`** (700, clamp(2rem, 1.4rem + 2.4vw, 3.5rem), 1, −0.04em): las tres cifras de la portada.
+- **Title, `t-h3`** (600, clamp(1.25rem, 1rem + 1vw, 1.75rem), 1.25, −0.02em): pasos del método, título del gráfico y de las fricciones.
+- **Entrada, `t-entrada`** (400, clamp(1.125rem, 1rem + 0.4vw, 1.375rem), 1.5): bajada (40ch), entradas de sección (46ch) y la invitación del pie (40ch), en perla apagada.
+- **Body, `t-cuerpo`** (400, 1.0625rem, 1.6): texto corrido y celdas de la comparación.
+- **Nota, `t-nota`** (400, 0.9375rem): navegación, nota de costos, textos de las cifras y nombres de desenlace.
+- **Mini, `t-mini`** (400 o 600, 0.8125rem): cabeza y pie de ficha, botón Copiar, encabezados de tabla, rótulos de campo, epígrafe y pie de página.
+- **Código, `codigo`** (JetBrains Mono 400, 0.875rem, 1.6): los comandos de la ficha y la pregunta de la viñeta, sin ligaduras. Las líneas de código, los archivos del informe y la evidencia de una fricción bajan a 0.8125rem.
+- **Dato, `dato`** (JetBrains Mono 600, 1.125rem, cifras tabulares): las cifras de desenlace.
+- **Índice, `indice`** (JetBrains Mono 600, 0.8125rem): números de sección y de paso, identificadores de fricción.
 
 ### Named Rules
-**La Regla de la Monoespaciada Honesta.** JetBrains Mono solo para lo que se copia, se mide o se indexa: comandos, rutas `archivo:línea`, cifras, versiones, semillas, ejes e índices. Nunca para un título ni para dar aire técnico.
+**La Regla de la Monoespaciada Honesta.** JetBrains Mono solo para lo que se copia, se mide o se indexa: comandos, rutas `archivo:línea`, cifras de desenlace, versiones, semillas, ejes e índices. Las cifras de la portada van en Archivo: son titulares, no datos tabulados.
 
-**La Regla de la Cursiva Latina.** La cursiva existe solo para el nombre científico, *Astronotus ocellatus*. Ningún otro texto va en cursiva.
+**La Regla de la Cursiva Latina.** La cursiva existe solo para el nombre científico, *Astronotus ocellatus*.
 
 ## Layout
 
-Una columna de 76rem (`ancho`) centrada con `--margen`, que es el mayor entre `espacio` y la mitad del sobrante. Las placas negras y las líneas van de borde a borde; el contenido queda en la columna. Las secciones de lectura llevan `seccion` arriba y abajo y se separan por una línea de 1px.
+Una columna de 82rem (`ancho`) centrada con `--margen`, que es el mayor entre `espacio` y la mitad del sobrante. Las secciones llevan `seccion` arriba; el pie lleva `seccion` encima.
 
-- **Portada en teléfono y tableta:** una columna en el orden título, foto, ficha, bajada y clave, con `grupo` entre bloques, para que la lámina y la acción quepan en la primera pantalla. La figura se abre (`display: contents`) para separar la foto de su clave.
-- **Portada desde 64rem:** dos columnas 5fr y 7fr con separación clamp(2.5rem, 5vw, 5rem). Título, bajada y ficha a la izquierda; la lámina con su clave a la derecha, centrada en alto.
-- **Método e informe desde 64rem:** 7fr y 5fr con `bloque` entre columnas; la ficha de la corrida de ejemplo queda fija a 2rem del borde al desplazarse.
-- **Cierre desde 64rem:** dos columnas iguales, texto y ficha.
-- **Desde 40rem:** la clave pasa a tres columnas; en la ficha, el botón sube al renglón del comando; las filas de desenlace usan 12rem, 3.5rem y el resto, alineadas con el eje.
-- **Bajo 48rem:** la navegación deja solo GitHub; la tabla de comparación se apila fila por fila con el rótulo de cada celda.
-- **Ritmo:** `renglon` y `sangria` dentro de las fichas, 1rem a 1.5rem en renglones de tablas y listas, 2.75rem bajo la entrada, `bloque` entre columnas.
-- **Medidas:** 18ch el h1, 22ch el h2, 46ch la bajada, 62ch la entrada, 60ch a 68ch el texto.
+- **Portada:** una sola columna centrada, en el orden del DOM: título, bajada, lámina, ficha y cifras, con 1.5rem entre bloques y un relleno superior de clamp(1.5rem, 3vw, 2.5rem). Óscar se ve apenas se llega: entero en 1440×900 y en el teléfono, y en su mayor parte en 1366×768. Por eso el titular va en tres líneas y la bajada (50ch) también. Los accesos al plugin van siempre debajo de Óscar; mientras tanto, «Instalar» queda en la cabecera fija. Óscar nunca pasa de 554px. Las cifras ocupan todo el ancho, alineadas a la izquierda, separadas por reglas.
+- **Orden de las secciones:** primero lo que el visitante necesita entender, después lo que lo convence: Cómo funciona (01), Lo que trae el informe (02), la comparación con un enjambre (03), Preguntas (04) y el pie, con el llamado a instalar. «Instalar» y «dos comandos» llevan a la ficha de la portada (`#instalar`), la única con los comandos.
+- **Cifras desde 40rem:** tres columnas con regla vertical entre ellas; debajo, apiladas con regla horizontal.
+- **Encabezado de sección:** el número en `indice` naranja sobre una regla `linea` que cruza la columna, con 2rem debajo.
+- **Secciones desde 64rem:** 7fr y 5fr con 3rem entre columnas. El h2 va a la izquierda; a la derecha, la entrada alineada a su pie (los dos con 3.5rem debajo) El resto, también las preguntas, ocupa las dos columnas.
+- **Pasos del método:** bajo 64rem, el número y el texto arriba y la viñeta debajo, a todo el ancho (máximo 40rem, como la ficha). Desde 64rem, cada paso va en una fila: el número (3rem), el texto (5fr) y la viñeta (6fr), con 3rem entre texto y viñeta.
+- **Informe desde 64rem:** 7fr y 5fr con 3rem entre columnas.
+- **Pie:** el llamado a instalar, el crédito y la fila del año; al final, la foto pegada al borde derecho y al de abajo (ver «Navigation»).
+- **Ficha:** el botón sube al renglón del comando cuando la ficha mide 28rem o más (consulta de contenedor); si no, queda debajo.
+- **Desde 40rem:** las filas de desenlace usan 12rem, 3.5rem y el resto, alineadas con el eje.
+- **Preguntas desde 48rem:** dos columnas, cada pregunta con su respuesta debajo.
+- **Bajo 64rem:** la cabecera deja la marca, GitHub e «Instalar»; las anclas no caben y la cabecera nunca se parte en dos filas.
+- **Bajo 48rem:** la cabecera deja la marca e «Instalar»; la tabla de comparación se apila fila por fila con el rótulo de cada celda.
 - **Objetivos táctiles:** 44px de alto mínimo en enlaces de navegación, botones y preguntas.
 
 ### Named Rules
-**La Regla de la Columna.** Lo que es material (placa, línea) va de borde a borde; lo que se lee nunca sale de la columna de 76rem ni de su margen mínimo `espacio`.
+**La Regla de Óscar Nítido.** La foto mide 554 px de ancho y nunca se muestra más grande. Si llega una foto en mayor resolución, el límite sube con ella.
 
 ## Elevation & Depth
 
-El sistema es plano. No hay sombras de elevación, desenfoques ni vidrio. La profundidad la da el contraste de materiales: la placa negra contra el fondo del tema, la ficha perla sobre la placa o el fondo, y las reglas de 1px. El único `box-shadow` del sistema es el anillo de recorte del punto del gráfico (0 0 0 2px del color de fondo), que separa el punto de la banda; no es una sombra.
+El sistema es plano. No hay sombras, desenfoques permanentes, vidrio ni degradados; un brillo detrás de Óscar dejaría ver el borde rectangular de la foto. La profundidad la dan dos materiales: la noche y la superficie con su borde `linea`. El único `box-shadow` es el anillo de recorte del punto del gráfico (0 0 0 2px de la superficie), que separa el punto de la banda.
 
 ### Named Rules
-**La Regla del Papel Plano.** Nada flota. Una ficha se distingue por su perla y sus renglones, no por elevarse.
+**La Regla de la Perla Puntual.** La perla no es fondo de ningún bloque: solo del salto al contenido y del botón Copiar al pasar el cursor o al confirmar.
 
 ## Shapes
 
-Cantos casi rectos: 3px (`ficha`) en las fichas y el botón Copiar, el canto de una tarjeta impresa. Círculos (`circulo`) solo para marcadores, numerales de clave y de paso, y el punto del gráfico. La banda del gráfico tiene extremos redondos (`banda`, la mitad de su alto de 0.5rem). Bordes de 1px para reglas y botón; 1.5px para los anillos de marcadores, clave y pasos. La foto de Óscar va rectangular, tal como sale del recorte de la foto de referencia, sin máscara ni contorno geométrico.
-
-### Named Rules
-**La Regla del Canto de Tarjeta.** Ningún rectángulo pasa de 3px de radio. Las únicas formas redondas son el círculo de índice o dato y los extremos de la banda.
-
-**La Regla del Índice Circular.** Fuera de la ficha, cada número de secuencia (marcador, clave, paso) es un círculo de 1.75rem con anillo de 1.5px y numeral `indice`. Dentro de la ficha, el número va suelto en tinta parda.
+Radios suaves: 0.75rem (`radio`) en las tarjetas, 0.5rem (`radio-boton`) en el botón Copiar y en el salto, La píldora (`pildora`) es solo para los botones GitHub e Instalar de la cabecera. Círculos (`circulo`) para los números de paso y el punto del gráfico. La banda del gráfico tiene extremos redondos de 4px. Bordes de 1px. La foto de Óscar va rectangular, sin máscara ni contorno.
 
 ## Components
 
 ### Buttons
-El botón Copiar es el único botón: un sello naranja sobre la ficha perla, la acción principal de la página.
-- **Shape:** canto de tarjeta (3px).
-- **Primary:** relleno naranja del jaspeado, contorno de 1px tinta y texto tinta en `etiqueta`; mínimo 8.5rem por 44px, relleno interior 0 1rem. El ancho es fijo para que la confirmación no mueva nada.
-- **Hover / Focus:** se llena de tinta con texto perla en 160ms con `--salida`; foco de 3px tinta. Al presionar baja 1px.
-- **Hecho:** igual que el hover, dice «Copiado» en el mismo lugar durante 2 s y anuncia «Comando copiado.» en una región `status`.
-- **Fallo:** borde discontinuo, texto «Selecciónalo» y el comando queda seleccionado para copiarlo a mano.
+**Copiar** es la acción principal: un botón naranja dentro de la ficha.
+- **Primary:** relleno `color-acento`, texto tinta en `t-mini` 600, borde de 1px transparente (visible con contraste alto), radio `radio-boton`; mínimo 8.5rem por 44px, relleno interior 0 1rem. El ancho es fijo para que la confirmación no mueva nada.
+- **Hover:** pasa a perla con texto tinta en 160ms con `--salida`, solo con `hover: hover`. Al presionar se encoge a `scale(0.97)` en 160ms.
+- **Hecho:** igual que el hover; dice «Copiado» en el mismo lugar durante 2 s y anuncia «Comando copiado.» en una región `status`. El rótulo cambia con un fundido de 200ms que parte de 2px de desenfoque; con movimiento reducido, solo el fundido.
+- **Fallo:** borde discontinuo tinta, texto «Selecciónalo», y el comando queda seleccionado para copiarlo a mano.
 - **Disabled:** opacidad 0.5 y cursor bloqueado.
 
+**Instalar** (el último enlace de la navegación): píldora naranja con texto tinta en 600; lleva a la ficha de la portada (`/#instalar`), que deja 5rem bajo la cabecera al saltar. Al pasar el cursor pasa a perla en 160ms. Es la única acción de la cabecera y nunca se oculta.
+
+**GitHub** (`externo`): píldora con borde `linea` y texto perla; al pasar el cursor, el borde pasa a perla.
+
 ### Cards / Containers
-La ficha de catálogo es el único contenedor con fondo propio: una tarjeta perla con campos tabulados, igual en los dos temas. Tiene dos usos.
-- **Corner Style:** canto de tarjeta (3px).
-- **Background:** perla con texto tinta.
-- **Shadow Strategy:** ninguna (ver Elevation & Depth).
-- **Border:** sin borde exterior; renglones internos de 1px en regla perla.
-- **Internal Padding:** `renglon` arriba y abajo, `sangria` a los lados; ancho máximo 36rem.
-- **Cabeza:** el título en `etiqueta` y, a la derecha, un dato en monoespaciada tinta parda (la versión, la semilla).
-- **Ficha de instalación:** pasos numerados con `indice` en tinta parda, cada uno con su comando en `codigo` y su botón Copiar; renglón de uso con el primer comando; pie con el requisito y el enlace al código.
-- **Ficha de corrida de ejemplo:** una figura cuya cabeza es el pie de figura («Corrida de ejemplo», semilla 20261203); debajo, una lista de campos de dos columnas (rótulo de 6.5rem en `t-mini` tinta parda, valor en monoespaciada 0.8125rem tinta), un renglón por campo; cierra un pie en `t-mini` tinta parda con el resultado de reproducir. Ocupa todo el ancho de su columna.
+- **Ficha «Instalar y usar»:** una terminal con todo lo que hace falta para empezar. Superficie, borde `linea`, radio `radio`, máximo 40rem, para que el comando más largo quepa en una línea junto a su botón. Cabeza con el título en `t-mini` 600 y la versión en monoespaciada perla apagada. Tres renglones, cada uno con su botón Copiar: los dos comandos de instalación con un `$` en aleta y el primer uso (`/statfish:simular "…"`) con un `>` naranja, porque se escribe en Claude Code. Los prompts son decorativos y los lectores de pantalla no los leen. Un pie dice dónde va cada comando, el requisito de Python y el enlace al código. Hay una sola, en la portada, y es el destino de «Instalar».
+- **Viñetas de los pasos:** la misma tarjeta, como figura, con cabeza y pie. Cada una dibuja un paso de la corrida de ejemplo y recibe sus datos de la página, sin repetir cifras (ver «Pasos del método»).
+- **Tarjeta del gráfico:** superficie, borde `linea`, radio `radio`, relleno clamp(1.25rem, 3vw, 2rem).
 
 ### Navigation
-- **Cabecera:** placa noche con borde inferior de 1px en gris aleta. A la izquierda, la marca: la lámina de Óscar (`/oscar-logo.webp`, 4.5rem de ancho) y el nombre en Archivo 800, 1.25rem, −0.02em, en perla.
-- **Enlaces:** `t-nota` en perla apagada, sin subrayado, 44px de alto, separados 1.75rem; al pasar el cursor, perla. Foco en naranja del jaspeado.
-- **Móvil:** bajo 48rem quedan la marca y GitHub; las anclas internas se ocultan.
-- **Pie:** placa noche, borde superior en gris aleta, `t-mini` en perla apagada con enlaces subrayados.
+- **Cabecera:** fija arriba (`position: sticky`), sobre la noche, con borde inferior `linea`. La marca es la foto completa de Óscar (`/oscar-logo.webp`, 2.75rem) y el nombre en Archivo 700, 1.125rem. Las secciones con id dejan 5rem de margen al saltar a ellas, para no quedar bajo la cabecera.
+- **Anclas:** en el orden de la página: Cómo funciona, Informe, Comparación y Preguntas.
+- **Enlaces:** `t-nota` en perla apagada, 44px de alto, separados 1.75rem; al pasar el cursor, perla en 160ms.
+- **Tableta y móvil:** bajo 64rem se ocultan las anclas; bajo 48rem, también GitHub. «Instalar» nunca se oculta.
+- **Pie:** primero, el llamado a instalar: «Pon a Óscar a investigar tu repo» en `t-h2` perla (máximo 12ch) y la invitación en `t-entrada` perla apagada, con «dos comandos» enlazado a la ficha de la portada. Después, en `t-mini` perla apagada con enlaces subrayados, el crédito de la foto (máximo 48ch) y, tras una regla `linea`, el año y el repositorio. Al final va la foto de un óscar de color natural (`/astronotus-pie-800.webp` y `-1600.webp`, diferida), pegada al borde derecho y al de abajo de la página, porque la foto corta al pez por esos lados: el corte coincide con el borde y el pez entra desde fuera, mirando al texto. Su negro se ajustó a #000, así que se funde con la noche. Bajo 64rem, la foto va a todo el ancho, debajo del texto; desde 64rem, el texto a la izquierda (al menos 24rem), alineado abajo, y la foto en una columna de hasta 48rem.
 
-### Lámina con marcadores
-La firma del sistema. La foto de Óscar ocupa el ancho de su columna sobre la placa. Cada marcador es un círculo de 1.75rem con anillo de 1.5px perla, fondo noche y numeral en `indice`, ubicado por porcentaje sobre la parte que señala (ojo, jaspeado, aleta caudal). Bajo la foto, separada por una regla de 1px en gris aleta, va la especie en `t-nota` perla apagada, con el binomio en cursiva, y la clave: lista numerada con círculos de 1.75rem de anillo perla apagada, la parte en perla 600 y el texto en perla apagada. Al cargar, cada marcador entra desde escala 0.4 y opacidad 0 en 600ms con `--salida` (cubic-bezier(0.16, 1, 0.3, 1)), a los 150, 300 y 450ms, solo con `prefers-reduced-motion: no-preference`. Es la única animación de entrada del sistema.
+### Cifras
+Una lista de tres ítems al pie de la portada. Cada cifra va en `cifra` perla, en bloque, y su texto en `t-nota` perla apagada. Resumen frases que la página ya dice: no agregan afirmaciones.
 
 ### Pasos del método
-La clave de la lámina, llevada al fondo del tema. Cada paso es un renglón con regla superior de 1px en línea y relleno 1.5rem 0; a la izquierda, un círculo de 1.75rem con anillo de 1.5px en texto secundario y el numeral en `indice` color texto; a la derecha, el título en `t-h3` y el texto en secundario, máximo 60ch.
+Cada paso es un renglón con regla superior `linea` y relleno de 2.5rem. A la izquierda, un círculo de 2rem con borde `linea` y el numeral en `indice` naranja, distinto del número de sección. Son cuatro, de la pregunta al informe, con títulos en palabras simples. Sobre el título, quién hace el paso (tú, Claude Code o el motor) en `t-mini` 600 perla apagada: así se ve que el modelo de lenguaje solo lee. Después, el título en `t-h3` y el texto en perla apagada, máximo 52ch, en una o dos frases. Lo técnico (el render, la red bayesiana, la cadena de Markov, `statfish reproducir`) va aparte, en una nota `t-nota` en aleta debajo del texto, para quien quiera profundizar.
+
+Cada paso lleva su viñeta, que dibuja lo que pasa en la corrida de ejemplo:
+- **La pregunta:** la línea de Claude Code con el prompt `>` naranja y `/statfish:simular "…"`; debajo, en `t-mini`, que `statfish:explorador` empieza a leer.
+- **El código:** cinco líneas numeradas del archivo de la fricción R3 (números en perla apagada, código en monoespaciada 0.8125rem). La línea de su `archivo:línea` lleva el número en `color-perdida` 600 y el código en perla con un subrayado ondulado `color-perdida`, como el aviso de un editor: se distingue por la forma, no solo por el color. La sangría va como relleno, para que el subrayado cubra solo el código. Al pie, el id y la evidencia en su renglón y el hallazgo.
+- **La población:** cien personas en diez filas de puntos de 0.75rem separados 0.3125rem, en el orden de los desenlaces. El color dice si logra su objetivo (naranja) o no (aleta) y el relleno, por dónde: lleno es la ruta prevista u otro objetivo; el anillo de 2px, otra ruta o nada. Los dos colores superan 3:1 sobre la superficie y se separan para daltonismo (ΔE 11,6 en protanopia). Los puntos son decorativos (`aria-hidden`) y guardan sus colores con contraste alto; la leyenda dice lo mismo en texto, con la cifra en `dato` y el nombre del desenlace. Son las medianas del gráfico del informe redondeadas a personas enteras, y el pie lo dice.
+- **El informe:** la carpeta en la cabeza y cada archivo con lo que trae (nombre en monoespaciada, descripción en `t-mini` perla apagada); al pie, el resultado de reproducir.
 
 ### Fila de desenlace
-El gráfico de intervalos. Cada fila lleva el nombre en `t-nota`, la mediana en `dato` alineada a la derecha y una regla de 1px en línea con la banda p10–p90 (0.5rem de alto) y el punto de la mediana (0.75rem, `color-punto`, con anillo de recorte del fondo). La fila de pérdida se separa 1.25rem con una línea de texto secundario y pasa cifra y punto a `color-perdida`. El eje 0, 50 y 100 va en monoespaciada `t-mini`. Cada regla lleva una etiqueta accesible con la mediana y el rango.
+El gráfico de intervalos dentro de su tarjeta. Cada fila lleva el nombre en `t-nota`, la mediana en `dato` alineada a la derecha y una regla de 1px `linea` con la banda p10–p90 en aleta (0.5rem de alto) y el punto de la mediana en naranja (0.75rem, con anillo de recorte de la superficie). La fila de pérdida se separa 1.25rem con una línea perla apagada y pasa cifra y punto a `color-perdida`. El eje 0, 50 y 100 va en monoespaciada `t-mini`. La primera vez que el gráfico entra en pantalla (40 % visible), cada banda nace en su mediana y se abre hasta p10 y p90 con `clip-path` en 800ms con `--salida`, fila por fila a 0, 70, 130, 180 y 220ms. Sin JavaScript, impreso o con movimiento reducido, las bandas están abiertas desde el principio.
 
 ### Tabla de comparación
-Sin fondos ni líneas verticales: renglones de 1px en línea, relleno 1rem 1.5rem 1rem 0, encabezados en `etiqueta` secundaria, la columna del enjambre en texto secundario y la de Statfish en 600. Bajo 48rem cada fila se apila con el rótulo de cada celda.
+Sin fondos ni líneas verticales: renglones de 1px `linea`, relleno 1.5rem 1.5rem 1.5rem 0. Encabezados en `t-mini` 600 perla apagada; el de Statfish, en naranja. La columna del enjambre va en perla apagada y la de Statfish en perla. Bajo 48rem cada fila se apila con el rótulo de cada celda.
 
 ### Preguntas
-Renglones de 1px en línea arriba y abajo. La pregunta va en 1.125rem 600, mínimo 44px, relleno 1.25rem 0; al pasar el cursor toma `color-acento`. El signo más es un SVG de trazo 1.5 que gira 45° al abrir, en 240ms con `--salida`. La respuesta va en texto secundario, máximo 64ch.
+Una lista de definiciones (`dl`) con cada respuesta a la vista, sin nada que abrir. Cada par lleva una regla superior de 1px `linea` y relleno 1.5rem 0; la pregunta va en 1.125rem 600 perla y la respuesta debajo, en perla apagada, máximo 60ch. Desde 48rem, dos columnas.
 
 ### Fricción
-El identificador en `indice` y `color-perdida`; el hallazgo en `t-cuerpo`; la evidencia `archivo:línea` en monoespaciada 0.8125rem seguida de la cifra con su intervalo en `t-nota` secundaria. Renglones de 1px en línea.
+El identificador en `indice` rojo; el hallazgo en `t-cuerpo`; la evidencia `archivo:línea` en monoespaciada 0.8125rem perla, seguida de la cifra con su intervalo en `t-nota` perla apagada. Renglones de 1px `linea`.
 
-### Enlaces
-`color-acento`, subrayado de 1px separado 0.2em, que sube a 2px al pasar el cursor. Sobre la placa, los enlaces van en perla (bajada) o perla apagada (pie); dentro de la ficha, en tinta.
+### Movimiento
+Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`.
+- **Al cargar:** la foto de Óscar no se anima nunca. Encima va una copia decorativa (`.velo`) que pasa de 12px de desenfoque a nítida en 900ms con `--salida` y, desde el 60 %, se desvanece. La portada no se mueve: se lee de inmediato y no retrasa el LCP.
+- **Al hacer scroll:** títulos de sección, entradas, filas de la tabla, los pasos con su viñeta, el gráfico, las fricciones, y las preguntas suben 1.5rem con un fundido al entrar (`animation-timeline: view()`, rango de entrada de 0 % a 60 %), detrás de `@supports`. Sin líneas de tiempo de scroll (Safari 18, Firefox), quedan quietos y visibles. No usa JavaScript.
+- **Con movimiento reducido:** nada se mueve. No hay bloque `prefers-reduced-motion: reduce`: basta con que todo viva en el bloque de movimiento.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Muestra** a Óscar siempre con la foto de referencia (`/oscar-lamina.webp`, recorte sin retoque) sobre la placa noche (#000000).
-- **Usa** la lámina, la foto completa de Óscar (`/oscar-logo.webp`), como logo junto al nombre en Archivo 800.
-- **Toma** cada color de `src/styles/main.css`: `--marca-*` para la placa y la ficha, `--color-*` para las secciones de lectura.
-- **Escribe** comandos, rutas `archivo:línea`, cifras, versiones, semillas e índices en JetBrains Mono, y todo lo demás en Archivo.
-- **Presenta** lo que tiene campos (una instalación, una corrida) como ficha perla con renglones tabulados.
-- **Rellena** la acción con el naranja del jaspeado y texto tinta, como el botón Copiar.
-- **Separa** con reglas de 1px (`color-linea` en el tema, `marca-aleta` en la placa, `marca-regla-perla` en la ficha), no con cajas.
-- **Confirma** una acción en el mismo lugar y sin mover nada, como el botón Copiar: ancho fijo, «Copiado» durante 2 s y aviso en `status`.
+- **Muestra** a Óscar siempre con la foto de referencia (`/oscar-lamina.webp`, recorte sin retoque) sobre la noche (#000000), a 554px como máximo.
+- **Usa** la foto completa de Óscar (`/oscar-logo.webp`) como logo junto al nombre.
+- **Acredita** la foto del pie a la vista, como pide su licencia CC BY-SA 3.0: autor y fuente enlazados, la licencia enlazada y qué se cambió. Su procedencia vive en su `.webp.json`.
+- **Toma** cada color de `src/styles/main.css`; una prueba impide escribir colores a mano.
+- **Escribe** comandos, rutas `archivo:línea`, cifras de desenlace, versiones, semillas e índices en JetBrains Mono, y todo lo demás en Archivo.
+- **Presenta** lo que tiene campos (una instalación, los archivos de una corrida) como tarjeta en superficie con renglones de 1px.
+- **Acompaña** cada paso de una explicación con una viñeta que lo dibuje con datos de la página, nunca con cifras nuevas.
+- **Rellena** la acción con naranja y texto tinta, como el botón Copiar.
+- **Separa** con reglas de 1px `linea`, no con cajas.
+- **Confirma** una acción en el mismo lugar y sin mover nada: ancho fijo, «Copiado» durante 2 s y aviso en `status`.
 - **Muestra** cada cifra con su intervalo: la mediana como punto, p10–p90 como banda.
 - **Mantén** 44px de alto mínimo en lo que se toca y el foco de 3px, separado 3px, en el color de su material.
-- **Respeta** `prefers-reduced-motion`: la entrada de los marcadores es la única animación al cargar.
+- **Respeta** `prefers-reduced-motion`: con movimiento reducido, la página queda quieta y completa.
+- **Deja** todo a la vista: qué es en el primer pantallazo, cómo empezar bajo Óscar, las respuestas abiertas y «Instalar» siempre en la cabecera.
+- **Explica** primero en palabras simples y deja lo técnico como nota aparte.
 
 ### Don't:
-- **No** redibujes a Óscar en SVG, ilustración ni ícono, ni lo recortes con una máscara geométrica.
-- **No** uses `color-perdida` para nada que no sea lo que se pierde: ni botones, ni enlaces, ni decoración.
-- **No** hagas cambiar los `--marca-*` con el tema: la placa y la ficha son impresas.
-- **No** pongas sombras de elevación, desenfoques ni vidrio; la ficha no flota.
-- **No** redondees un rectángulo más de 3px ni hagas píldoras; la banda del gráfico es la única excepción.
+- **No** redibujes a Óscar en SVG, ilustración ni ícono, ni lo recortes con una máscara geométrica, ni lo pongas sobre otro fondo.
+- **No** muestres la foto a más de 554px ni le pongas encima marcadores, líneas o rótulos.
+- **No** presentes el óscar del pie como Óscar: es otro pez, de color natural.
+- **No** agregues un tema claro ni bloques que redefinan los tokens.
+- **No** uses `color-perdida` para nada que no sea lo que se pierde.
+- **No** pongas sombras, vidrio, brillos ni degradados.
+- **No** uses la perla como fondo de un bloque.
 - **No** uses cursiva fuera del nombre en latín, ni JetBrains Mono en títulos o texto corrido.
-- **No** agregues colores que no salgan de la foto, ni degradados, ni texto con degradado.
-- **No** animes nada más al cargar; los cambios de estado duran entre 160ms y 240ms con `--salida`.
-- **No** pongas rótulos ni antetítulos sobre los títulos; el título habla solo.
+- **No** animes la portada ni nada al cargar salvo el enfoque de Óscar; los cambios de estado duran 160ms con `--salida`.
+- **No** escondas contenido tras acordeones, pestañas o hover.
+- **No** hagas entrar nada desde escala 0 ni desenfoques más de 12px; nada se anima con `transition: all`.
