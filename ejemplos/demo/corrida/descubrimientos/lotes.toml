@@ -1,6 +1,0 @@
-# Bitácora de la exploración: qué leyó cada lote y qué dejó pendiente.
-
-[[lotes]]
-lote = "directo"
-leidos = ["app.js", "contacto.html", "index.html", "servicios.html", "styles.css", "taller.svg"]
-pendientes = ["El sitio no dice cuántas visitas llegan ni desde qué canal", "El endpoint /api/solicitud no está en el repo"]
