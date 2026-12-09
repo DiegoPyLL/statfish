@@ -3,3 +3,4 @@ __pycache__/
 .DS_Store
 plugins/statfish/evals/results/
 evals/results/
+.claude/settings.local.json

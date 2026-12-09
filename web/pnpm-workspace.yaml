@@ -1,0 +1,7 @@
+# La web es un paquete autónomo del monorepo: pnpm se detiene en este archivo y exige declarar `packages`.
+packages:
+  - '.'
+
+# esbuild necesita su script postinstall para validar el binario nativo
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,5 @@
+{
+  "claudeMdExcludes": [
+    "**/.claude/skills/*/**/CLAUDE.md"
+  ]
+}

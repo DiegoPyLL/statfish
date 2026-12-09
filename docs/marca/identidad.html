@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identidad de Statfish</title>
+<meta name="claude:search" content="Guía para orientar la identidad de marca de Statfish, una herramienta que simula usuarios a partir del código. Su investigador es Óscar, un pez óscar albino mostrado con una foto de estudio sobre fondo negro, con anotaciones finas. Tiene tres opciones de símbolo (foto completa, retrato de la cabeza y un signo de ocelo) que se eligen con botones, paleta negra, perla y naranja medida en la foto, tipografía y maquetas de uso. Es un brand board o manual de identidad en borrador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@500;600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* VOICE  trabajo: guía de marca, sobria; el personaje es un investigador, no una mascota
+   IDEA   foto de estudio anotada como lámina: Óscar tal cual, sobre su negro, con notas finas
+   PICTURE la foto de Óscar a todo el ancho de la columna, con dos anotaciones: el ojo y el jaspeado
+   COLOUR noche #000000 (el de la foto) domina, perla #eae1ca, naranja #d86925 marca lo que importa, ojo #c2412b en puntos, aleta #7a777b
+   TYPE   Instrument Sans 700 + Inter; cifras en IBM Plex Mono
+   LAYOUT laptop: banda negra, título a la izquierda y la foto a la derecha; teléfono: título, foto, leyenda */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121114);--sup:light-dark(#f5f1e8,#1c1a1e);--ink:light-dark(#141316,#eae1ca);--ink2:light-dark(#5d5a60,#a7a3aa);--line:light-dark(#e7e2d8,#2f2c32);--noche:#000000;--perla:#eae1ca;--naranja:light-dark(#d86925,#e57a3a);--naranjat:light-dark(#a9491a,#f0955c);--ojo:light-dark(#c2412b,#e2563d);--aleta:light-dark(#7a777b,#9d9aa0);--s-tinta:var(--ink);--s-pupila:light-dark(#141316,#000000);--disp:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--text:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text);overflow-x:clip}
+p{margin:0}
+a{color:var(--naranjat)}
+img{max-width:100%}
+code,pre{font-family:var(--mono)}
+code{font-size:.9em;overflow-wrap:anywhere}
+.band{padding-block:clamp(40px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+section{scroll-margin-top:64px}
+section+section{border-top:1px solid var(--line)}
+h2{font:700 clamp(30px,3.4vw,44px)/1.08 var(--disp);letter-spacing:-.02em;margin:0 0 12px;max-width:26ch}
+h3{font:600 21px/1.2 var(--disp);letter-spacing:-.01em;margin:0}
+.lead{font-size:17px;color:var(--ink2);max-width:70ch;margin:0 0 32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 14px var(--text);color:var(--ink2)}
+td code{white-space:nowrap;overflow-wrap:normal}
+[data-sim],[data-fijo]{display:block}
+[data-sim] svg,[data-fijo] svg{display:block;width:100%;height:100%}
+.foto{display:block;width:100%;height:100%;background:#000 url(oscar.png) no-repeat}
+.foto-a{background-position:51% 68%;background-size:115%;border-radius:12%}
+.foto-b{background-position:92% 46%;background-size:369%;border-radius:50%}
+.fpu{fill:var(--s-pupila)}.fpe{fill:#eae1ca}.st{stroke:var(--s-tinta)}.sn{stroke:var(--naranja)}.se{stroke:var(--ojo)}
+.nt{fill:var(--s-tinta);opacity:.8;font:500 6.2px var(--text)}
+.claro{--s-tinta:#141316;--s-pupila:#141316;--naranja:#d86925;--ojo:#c2412b;background:#ffffff;color:#141316}
+.oscuro{--s-tinta:#eae1ca;--s-pupila:#000000;--naranja:#e57a3a;--ojo:#e2563d;background:#000000;color:#eae1ca}
+.barra{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px 20px;padding:8px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.mini{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--disp);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.mini [data-sim]{width:36px;height:36px}
+.enlaces{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+.enlaces a{color:var(--ink2);text-decoration:none}
+.enlaces a:hover{color:var(--ink);text-decoration:underline}
+.sel{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:14px;color:var(--ink2)}
+.sel button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:600 15px var(--disp);cursor:pointer}
+.sel button:hover{border-color:var(--ink2)}
+.sel button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+.hero{background:#000;color:#eae1ca;--s-tinta:#eae1ca;--s-pupila:#000;--naranja:#e57a3a;--ojo:#e2563d}
+.hero-in{display:grid;gap:28px;align-items:center}
+.hero h1{display:flex;align-items:center;gap:.16em;margin:0;font:700 clamp(52px,8vw,100px)/1 var(--disp);letter-spacing:-.035em}
+.hero h1 [data-sim]{width:1.05em;height:1.05em;flex:none}
+.promesa{font:600 clamp(22px,2.4vw,30px)/1.2 var(--disp);letter-spacing:-.01em;margin:24px 0 14px;max-width:24ch}
+.sub{color:#cfc7b4;max-width:52ch}
+.nota{margin-top:14px;font-size:14px;color:#a7a3aa;max-width:52ch}
+.hero-fig svg{display:block;width:100%;height:auto}
+.anot .halo{fill:none;stroke:#000;stroke-width:3.5;opacity:.55}
+.anot .ln{fill:none;stroke:#eae1ca;stroke-width:1}
+.anot circle{fill:#eae1ca;stroke:#000;stroke-width:1.5}
+.anot text{font:500 11.5px var(--mono);fill:#cfc7b4}
+.anot .esp{font:600 19px var(--disp);fill:#eae1ca;letter-spacing:-.01em}
+.anot .lat{font:400 11.5px var(--text);fill:#a7a3aa}
+.leyenda{display:none;margin:4px 0 0;padding:0;list-style:none;font-size:14px;color:#cfc7b4}
+.leyenda li+li{margin-top:6px}
+.leyenda b{color:#eae1ca}
+.rasgos{display:grid;gap:28px}
+.rasgos article{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.rasgos p{color:var(--ink2)}
+.ej{margin-top:auto;padding-top:8px;font:500 14px var(--mono);color:var(--ink)}
+.int{position:relative;height:18px;margin-bottom:6px}
+.int .tr,.bar::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:var(--line)}
+.int .ba,.bar .ba{position:absolute;top:4px;height:10px;border-radius:5px;background:color-mix(in srgb,var(--aleta) 50%,transparent)}
+.int .pt,.bar .pt{position:absolute;top:1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--naranja);border:3px solid var(--bg)}
+.sino{margin-top:44px}
+.sino td{width:50%}
+.marca-si,.marca-no{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--naranja)}
+.marca-no{background:var(--aleta)}
+.dirs{display:grid;gap:20px}
+.dir{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.dir.activa{border-color:var(--naranja);box-shadow:inset 0 0 0 1px var(--naranja)}
+.lam{aspect-ratio:4/3;border:1px solid var(--line);border-radius:10px;padding:5%}
+.lam>span{height:100%}
+.lam .cuad{aspect-ratio:1;width:auto;margin:0 auto}
+.tams{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tira{display:flex;align-items:flex-end;justify-content:space-around;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px}
+.tira figure{margin:0;display:grid;justify-items:center;gap:4px}
+.tira figcaption{font-size:13px;opacity:.75;white-space:nowrap}
+.letra{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:8px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;vertical-align:2px}
+.dir p{color:var(--ink2)}
+.dir .dice{color:var(--ink);font-weight:600}
+.usar{margin-top:auto;align-self:flex-start;justify-self:start;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font:600 15px var(--text);cursor:pointer}
+.usar[aria-pressed=true]{background:var(--naranja);border-color:var(--naranja);color:#141316}
+.prop{display:flex;min-height:168px}
+.prop>div{flex:var(--g) 1 0;min-width:76px;padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.prop b{font:600 16px var(--disp)}
+.prop span{font:600 clamp(22px,3vw,40px)/1 var(--disp);letter-spacing:-.02em;white-space:nowrap}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sw i{display:block;width:24px;height:30px}
+.cc small{display:block;font-size:13px;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font:500 13px var(--mono)}
+.chips span{display:inline-flex;align-items:center;gap:8px}
+.chips i{display:block;width:22px;height:22px;border-radius:5px}
+.datos{margin-top:36px;color:var(--ink2);display:grid;gap:22px}
+.tipo{display:grid;gap:40px}
+.escala{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.escala li{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:14px}
+.escala small{font-size:13px;color:var(--ink2)}
+.t52{font:700 clamp(34px,4.6vw,52px)/1.05 var(--disp);letter-spacing:-.02em}
+.t32{font:600 clamp(24px,2.8vw,32px)/1.1 var(--disp);letter-spacing:-.015em}
+.t17{font:400 17px/1.55 var(--text);max-width:60ch}
+.t13{font:400 13px/1.4 var(--mono)}
+.res-box{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--sup);align-self:start}
+.res-box>p{color:var(--ink2);margin:6px 0 18px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.1fr);gap:14px;align-items:center;font-size:15px}
+.res .h{font-size:13px;color:var(--ink2)}
+.res .v{font:600 20px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.bar{position:relative;height:18px}
+.bar .pt{border-color:var(--sup)}
+.eje{grid-column:3;display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.res-box .fuentes{margin:18px 0 0;font-size:14px}
+.apps{display:grid;gap:20px;grid-auto-flow:dense}
+.ap{margin:0;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ap>figcaption{font-size:14px;color:var(--ink2)}
+.inf{flex:1;background:var(--sup);border-radius:10px;padding:20px 22px}
+.inf-m{display:flex;align-items:center;gap:8px;font:700 16px var(--disp)}
+.inf-m [data-sim]{width:30px;height:30px}
+.inf-m small{font:400 13px var(--text);color:var(--ink2)}
+.inf-h{font:700 clamp(20px,2.2vw,26px)/1.2 var(--disp);letter-spacing:-.01em;margin:10px 0 6px;max-width:36ch}
+.inf-b{font-size:13px;color:var(--ink2);margin-bottom:16px}
+.inf-k{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
+.inf-k div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.inf-k span,.inf-k small{display:block;font-size:13px;color:var(--ink2)}
+.inf-k b{display:block;margin:4px 0;font:600 30px/1.1 var(--mono)}
+.inf-k b.pz{color:var(--naranja)}
+.navg{background:light-dark(#e7e2da,#1b191e);border-radius:10px 10px 0 0;padding:8px 8px 0}
+.tab{display:flex;align-items:center;gap:8px;max-width:250px;padding:8px 12px;border-radius:8px 8px 0 0;background:var(--bg);font-size:13px}
+.tab [data-sim]{width:16px;height:16px;flex:none}
+.tab .tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .x{margin-left:auto;color:var(--ink2)}
+.url{padding:8px 12px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;font:13px var(--mono);color:var(--ink2);overflow-wrap:anywhere}
+.favs{display:grid;gap:8px}
+.term{flex:1;margin:0;padding:16px;border-radius:10px;background:#000;color:#d9d1bf;font:13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.term .pz{color:#e57a3a}.term .d{color:#8d8a90}.term .pr{color:#eae1ca}
+.ogw{container-type:inline-size;flex:1}
+.og{aspect-ratio:1200/630;border-radius:10px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:2cqw;padding:5cqw 3cqw 5cqw 6cqw;background:#000;color:#eae1ca}
+.og-n{font:700 10cqw/1 var(--disp);letter-spacing:-.03em}
+.og-p{margin-top:2.5cqw;font:500 clamp(13px,3.1cqw,28px)/1.25 var(--text);color:#cfc7b4}
+.og-u{margin-top:4cqw;font:500 clamp(13px,2cqw,18px) var(--mono);color:#a7a3aa;overflow-wrap:anywhere}
+.og img{display:block;width:100%;aspect-ratio:444/290;object-fit:cover;object-position:51% 52%}
+.rd{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:22px;border:1px solid var(--line);border-radius:10px}
+.rd-h{display:flex;align-items:center;gap:16px}
+.rd-h [data-sim]{width:80px;height:80px;flex:none}
+.rd-n{font:700 32px/1 var(--disp);letter-spacing:-.02em}
+.rd-h p+p{margin-top:6px;color:var(--ink2)}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badges span{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden;font:500 13px/1 var(--text)}
+.badges b{padding:6px 8px;background:var(--ink);color:var(--bg);font-weight:600}
+.badges i{padding:6px 8px;background:#eae1ca;color:#141316;font-style:normal}
+.badges span:last-child i{background:var(--naranja);color:#141316}
+.avs{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-around;gap:16px;padding:16px;border-radius:10px;background:var(--sup)}
+.avatar{width:120px;height:120px;border-radius:50%;overflow:hidden;background:#000;display:grid;place-items:center}
+.avatar [data-sim]{width:100%;height:100%}
+#sello{width:170px;height:170px}
+#sello svg{display:block;width:100%;height:100%}
+.sel-t{font:500 8.4px var(--text);fill:var(--s-tinta)}
+.pasos{background:#000;color:#eae1ca}
+section.pasos{border-top:0}
+.pasos h2{color:#fff}
+.tres{display:grid;gap:28px;margin-top:28px}
+.tres article{display:grid;gap:10px;align-content:start;border-top:1px solid rgba(234,225,202,.25);padding-top:16px}
+.tres p{color:#cfc7b4}
+.tres .sale{color:#eae1ca}
+.tres code{color:#f0a877}
+.pie{margin-top:40px;font-size:14px;color:#a7a3aa}
+@media(min-width:560px){.rasgos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){.tres{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.hero-in{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+@media(min-width:960px){.tipo{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+@media(min-width:1000px){.rasgos{grid-template-columns:repeat(4,minmax(0,1fr))}.dirs,.apps{grid-template-columns:repeat(3,minmax(0,1fr))}.ap.w{grid-column:span 2}}
+@media(min-width:1100px){.tres{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:640px) and (max-width:999px){.dir{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 24px;align-content:start}.dir .lam{grid-row:span 6;align-self:start}.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.ap.w,.ap.tm{grid-column:span 2}}
+@media(max-width:760px){.enlaces{display:none}.prop{flex-direction:column}.prop>div{flex:none;flex-direction:row;align-items:center;min-height:60px}}
+@media(max-width:600px){.chico{display:none}.leyenda{display:block}table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;gap:8px;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:grid;gap:2px;padding:0;border:0;width:auto}.stack td::before{content:attr(data-l);font-size:13px;color:var(--ink2)}}
+@media(max-width:520px){.og{aspect-ratio:auto;grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.sel>span{display:none}}
+</style>
+</head>
+<body>
+<nav class="barra" aria-label="Secciones">
+  <a class="mini" href="#inicio"><span data-sim></span>Statfish</a>
+  <div class="enlaces"><a href="#voz">Óscar</a><a href="#simbolo">Símbolo</a><a href="#color">Color</a><a href="#tipo">Tipografía</a><a href="#uso">Uso</a><a href="#pasos">Qué decidir</a></div>
+  <div class="sel" role="group" aria-label="Símbolo en uso"><span>Símbolo</span><button type="button" data-elegir="A" aria-pressed="false">A</button><button type="button" data-elegir="B" aria-pressed="true">B</button><button type="button" data-elegir="C" aria-pressed="false">C</button></div>
+</nav>
+
+<header class="band hero" id="inicio">
+  <div class="in hero-in">
+    <div class="hero-txt">
+      <h1><span data-sim></span>Statfish</h1>
+      <p class="promesa">Óscar investiga quién no logra qué, en qué paso y por qué.</p>
+      <p class="sub">Statfish lee el código de un producto, arma usuarios sintéticos y los hace recorrerlo. Quien investiga es Óscar, un óscar albino: lee el código con evidencia <code>archivo:línea</code>, mide cada pantalla y trae cifras que siempre llevan su intervalo.</p>
+      <p class="nota">Borrador del 9 de diciembre de 2026, tercera versión: Óscar es la foto de referencia, sin redibujar. Las cifras de las maquetas son del demo Taller Brisa.</p>
+    </div>
+    <div class="hero-fig">
+      <svg viewBox="0 80 554 400" role="img" aria-label="Foto de Óscar, un pez óscar albino de cuerpo perla con jaspeado naranja y ojo rojo sobre fondo negro, con dos anotaciones: el ojo lee el código y el jaspeado se lee como el mapa de calor">
+        <image href="oscar.png" x="0" y="0" width="554" height="554"/>
+        <g class="anot chico">
+          <text class="esp" x="20" y="110">Óscar</text>
+          <text class="lat" x="20" y="128"><tspan font-style="italic">Astronotus ocellatus</tspan>, investigador</text>
+          <path class="halo" d="M445 249L488 166H536"/><path class="ln" d="M445 249L488 166H536"/><circle cx="441" cy="256" r="3"/>
+          <text x="536" y="142" text-anchor="end">ojo: lee el código</text>
+          <text x="536" y="158" text-anchor="end">con archivo:línea</text>
+          <path class="halo" d="M232 302V452H246"/><path class="ln" d="M232 302V452H246"/><circle cx="232" cy="298" r="3"/>
+          <text x="250" y="456">jaspeado: se lee como el mapa</text>
+          <text x="250" y="471">de calor del informe</text>
+        </g>
+      </svg>
+      <ul class="leyenda">
+        <li><b>Óscar</b> (<i>Astronotus ocellatus</i>), investigador.</li>
+        <li><b>Ojo:</b> lee el código, con archivo:línea.</li>
+        <li><b>Jaspeado:</b> se lee como el mapa de calor del informe.</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="voz"><div class="in">
+  <h2>Óscar es un investigador, no una mascota</h2>
+  <p class="lead">Óscar hace las investigaciones de Statfish: lee el código, junta la evidencia, arma a los usuarios y trae las cifras. Se le nombra como a un colega y habla como el informe: frases cortas, cada número con su intervalo, sin exclamaciones.</p>
+  <div class="rasgos">
+    <article><h3>Riguroso</h3><p>Cada hallazgo de Óscar trae su cita al código, verificada contra el commit.</p><p class="ej">archivo:línea</p></article>
+    <article><h3>Reproducible</h3><p>Misma semilla, mismos bytes. Ninguna cifra se escribe a mano.</p><p class="ej">semilla 20261203</p></article>
+    <article><h3>Honesto con la duda</h3><p>Un prior con intervalo, nunca un pronóstico. Vale el orden de las fricciones, no el nivel exacto.</p><div class="ej"><div class="int" role="img" aria-label="47,2 con intervalo de 29,8 a 67,8"><span class="tr"></span><span class="ba" style="left:29.8%;width:38%"></span><span class="pt" style="left:47.2%"></span></div>47,2 (29,8 a 67,8)</div></article>
+    <article><h3>Sobrio</h3><p>Sin chistes, emojis ni diminutivos. El carácter lo pone la foto, no el texto.</p><p class="ej">Investigó: Óscar</p></article>
+  </div>
+  <div class="sino scroll">
+    <table class="stack">
+      <thead><tr><th><span class="marca-si"></span>Así sí</th><th><span class="marca-no"></span>Así no</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Así sí">Óscar encontró dos fricciones en el código; las dos tienen su archivo:línea.</td><td data-l="Así no">¡Óscar nadó por tu código y encontró bichitos!</td></tr>
+        <tr><td data-l="Así sí">De cada 100 personas, 47,2 logran lo que vinieron a buscar (29,8 a 67,8).</td><td data-l="Así no">¡Más de la mitad de tus usuarios fracasa!</td></tr>
+        <tr><td data-l="Así sí">Es un prior: ordena las fricciones, no pronostica ventas.</td><td data-l="Así no">Óscar predice tu conversión.</td></tr>
+        <tr><td data-l="Así sí">40.000 usuarios; 21,5 de cada 100 se pierden por el código.</td><td data-l="Así no">40,000 users, 21.5% lost.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" id="simbolo"><div class="in">
+  <h2>Óscar es la foto; el símbolo es un recorte</h2>
+  <p class="lead">Óscar se muestra siempre con la foto de referencia, sin redibujarlo. De la misma imagen salen la lámina y el retrato; para el tamaño donde una foto ya no se lee queda un signo abstracto. La foto trae su fondo negro, así que sobre blanco va como una pieza negra. Si hay que elegir hoy: B para el logo y el avatar, A para portadas y C solo para el favicon de 16 px.</p>
+  <div class="dirs">
+    <article class="dir" data-dir="A">
+      <div class="lam claro"><span data-fijo="A" class="cuad"></span></div>
+      <div class="tams" data-k="A"></div>
+      <h3><span class="letra">A</span>Lámina</h3>
+      <p class="dice">Dice: este es Óscar.</p>
+      <p>La foto completa: el pez entero sobre su negro, con las aletas abiertas.</p>
+      <p><b>A favor:</b> es el personaje tal cual, sin interpretación. <b>En contra:</b> bajo 48 px el pez se pierde en el negro.</p>
+      <button type="button" class="usar" data-elegir="A" aria-pressed="false">Usar este símbolo</button>
+    </article>
+    <article class="dir" data-dir="B">
+      <div class="lam claro"><span data-fijo="B" class="cuad"></span></div>
+      <div class="tams" data-k="B"></div>
+      <h3><span class="letra">B</span>Retrato</h3>
+      <p class="dice">Dice: Óscar mira.</p>
+      <p>Recorte de la cabeza en un círculo: el ojo rojo, la boca y el comienzo del jaspeado.</p>
+      <p><b>A favor:</b> se lee desde 32 px y funciona como avatar. <b>En contra:</b> la foto mide 554 px; para usarlo grande hace falta el original en alta resolución.</p>
+      <button type="button" class="usar" data-elegir="B" aria-pressed="true">En uso en la página</button>
+    </article>
+    <article class="dir" data-dir="C">
+      <div class="lam claro"><span data-fijo="C" data-notas></span></div>
+      <div class="tams" data-k="C"></div>
+      <h3><span class="letra">C</span>Ocelo</h3>
+      <p class="dice">Dice: la O de Óscar.</p>
+      <p>No es un dibujo del pez. <i>Ocellatus</i> quiere decir «con ocelo», la mancha como un ojo que tiene el óscar; aquí el anillo es un gráfico de dona con los desenlaces del demo.</p>
+      <p><b>A favor:</b> se lee a 16 px, donde una foto no. <b>En contra:</b> solo, no dice pez; va siempre junto a la foto.</p>
+      <button type="button" class="usar" data-elegir="C" aria-pressed="false">Usar este símbolo</button>
+    </article>
+  </div>
+</div></section>
+
+<section id="color">
+  <div class="band"><div class="in">
+    <h2>Negro, perla y naranja, medidos en la foto</h2>
+    <p class="lead" style="margin-bottom:0">Noche, perla, naranja y aleta son el promedio de los píxeles de cada zona de la foto; el rojo del ojo se avivó para que sirva de alerta. La noche es el negro exacto de la imagen, así la foto no deja borde sobre las bandas. El naranja queda cerca del <code>--calor</code> del informe (<code>#e8590c</code>).</p>
+  </div></div>
+  <div class="prop">
+    <div style="--g:50;background:#000000;color:#eae1ca"><b>Noche</b><span>50 %</span></div>
+    <div style="--g:28;background:#eae1ca;color:#141316"><b>Perla</b><span>28 %</span></div>
+    <div style="--g:12;background:#d86925;color:#141316"><b>Naranja</b><span>12 %</span></div>
+    <div style="--g:7;background:#7a777b;color:#ffffff"><b>Aleta</b><span>7 %</span></div>
+    <div style="--g:3;background:#c2412b;color:#ffffff"><b>Ojo</b><span>3 %</span></div>
+  </div>
+  <div class="band"><div class="in">
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Muestra</th><th>Token</th><th>Claro</th><th>Oscuro</th><th>Para qué</th><th>Contraste, claro y oscuro</th></tr></thead>
+        <tbody id="tokens"></tbody>
+      </table>
+    </div>
+    <div class="datos">
+      <div><p>Escala de datos propuesta: cuatro grises de aleta para las series que acompañan y el naranja para la que importa.</p>
+      <div class="chips"><span><i style="background:#3a383c"></i>--d0 #3a383c</span><span><i style="background:#5f5c62"></i>--d1 #5f5c62</span><span><i style="background:#8d8a90"></i>--d2 #8d8a90</span><span><i style="background:#c4c1c6"></i>--d3 #c4c1c6</span><span><i style="background:#d86925"></i>--naranja #d86925</span></div></div>
+      <div><p>Hoy el informe usa cuatro azules; con esta paleta pasarían a los grises de arriba.</p>
+      <div class="chips"><span><i style="background:#0e3d7e"></i>--o0 #0e3d7e</span><span><i style="background:#1b64be"></i>--o1 #1b64be</span><span><i style="background:#338ced"></i>--o2 #338ced</span><span><i style="background:#84b9f3"></i>--o3 #84b9f3</span><span><i style="background:#e8590c"></i>--calor #e8590c</span></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="band" id="tipo"><div class="in">
+  <h2>Una grotesca con carácter, Inter para leer y cifras en mono</h2>
+  <p class="lead">Cuatro tamaños alcanzan. Todo número que sale del motor va en mono con cifras tabulares, para que las columnas se alineen.</p>
+  <div class="tipo">
+    <ol class="escala">
+      <li><span class="t52">¿Quién no logra agendar?</span><small>Título, Instrument Sans 700, 52 px</small></li>
+      <li><span class="t32">Óscar encontró dos fricciones que explican la mayor parte de la pérdida</span><small>Sección, Instrument Sans 600, 32 px</small></li>
+      <li><span class="t17">De cada 100 personas que llegan a Taller Brisa, 47,2 logran lo que vinieron a buscar por la ruta prevista. Otras 12,8 lo logran por WhatsApp.</span><small>Texto, Inter 400, 17 px</small></li>
+      <li><span class="t13">R3 verificada en archivo:línea contra el commit de la corrida</span><small>Nota y evidencia, IBM Plex Mono 400, 13 px</small></li>
+    </ol>
+    <div class="res-box">
+      <h3>Cifras con su intervalo</h3>
+      <p>Punto naranja: la mediana. Banda gris: de p10 a p90. De cada 100 llegadas.</p>
+      <div class="res">
+        <span class="h">Desenlace</span><span class="h">p50</span><span class="h">0 a 100</span>
+        <span>Logra por la ruta prevista</span><span class="v">47,2</span><span class="bar"><i class="ba" style="left:29.8%;width:38%"></i><i class="pt" style="left:47.2%"></i></span>
+        <span>Logra por otra ruta</span><span class="v">12,8</span><span class="bar"><i class="pt" style="left:12.8%"></i></span>
+        <span>Termina en otro objetivo</span><span class="v">3,2</span><span class="bar"><i class="pt" style="left:3.2%"></i></span>
+        <span>Se va sin nada</span><span class="v">36,7</span><span class="bar"><i class="pt" style="left:36.7%"></i></span>
+        <span>Se pierde por el código</span><span class="v">21,5</span><span class="bar"><i class="ba" style="left:10%;width:25.4%"></i><i class="pt" style="left:21.5%"></i></span>
+        <span class="eje"><span>0</span><span>50</span><span>100</span></span>
+      </div>
+      <p class="fuentes">Las tres fuentes tienen licencia OFL. El informe hoy usa <code>system-ui</code> y se abre sin red: si las adopta, van incrustadas o <code>system-ui</code> queda de respaldo.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="uso"><div class="in">
+  <h2>Así se vería en uso</h2>
+  <p class="lead">Cada maqueta toma el símbolo elegido arriba. Óscar firma la investigación; las cifras siguen siendo del motor.</p>
+  <div class="apps">
+    <figure class="ap w">
+      <div class="inf">
+        <p class="inf-m"><span data-sim></span>Statfish <small>informe de corrida</small></p>
+        <p class="inf-h">¿Quién no logra agendar o contratar su plan en Taller Brisa, en qué paso y por qué?</p>
+        <p class="inf-b">Investigó Óscar el 3 de diciembre de 2026, con la semilla 20261203.</p>
+        <div class="inf-k">
+          <div><span>Logran lo que buscaban</span><b>47,2</b><small>de cada 100, de 29,8 a 67,8</small></div>
+          <div><span>Se pierden por el código</span><b class="pz">21,5</b><small>de cada 100, de 10,0 a 35,4</small></div>
+          <div><span>Fricción que más pesa</span><b>R4</b><small>botones de los planes con poco contraste</small></div>
+        </div>
+      </div>
+      <figcaption>Cabecera de <code>informe.html</code>: el símbolo en vez de la palabra gris de hoy, la firma de Óscar y el naranja solo en la pérdida.</figcaption>
+    </figure>
+    <figure class="ap">
+      <div><div class="navg"><div class="tab"><span data-sim></span><span class="tt">Statfish · Taller Brisa</span><span class="x" aria-hidden="true">×</span></div></div><div class="url">statfish/2026-12-03-agendar/informe.html</div></div>
+      <div class="favs"></div>
+      <figcaption>Favicon en la pestaña y a tamaño real, en claro y oscuro.</figcaption>
+    </figure>
+    <figure class="ap tm">
+<pre class="term" aria-label="Salida de terminal de ejemplo"><span class="pr">&gt;</span> /statfish:simular "¿Quién no logra agendar o contratar su plan?"
+
+<span class="pz">&lt;°)))&gt;&lt;</span>  Óscar investiga
+<span class="d">semilla</span>  20261203
+
+<span class="d">0</span>  inventario          1 lote
+<span class="d">1</span>  exploración         listo
+<span class="d">2</span>  descubrimientos     listo
+<span class="d">3</span>  personas            listo
+<span class="d">4</span>  coherencia          listo
+<span class="d">5</span>  render              5 tamaños
+<span class="d">6</span>  cadena y objetivos  listo
+<span class="d">7</span>  resultados          listo
+
+<span class="d">usuarios</span> 40.000
+<span class="d">informe</span>
+statfish/2026-12-03-agendar/informe.html</pre>
+      <figcaption>En la terminal, el nombre de Óscar al empezar.</figcaption>
+    </figure>
+    <figure class="ap w">
+      <div class="ogw"><div class="og">
+        <div><p class="og-n">Statfish</p><p class="og-p">Óscar investiga quién no logra qué, en qué paso y por qué.</p><p class="og-u">github.com/DiegoPyLL/statfish</p></div>
+        <img src="oscar.png" alt="Óscar">
+      </div></div>
+      <figcaption>Tarjeta social de 1200 × 630 para el repositorio, con la foto completa.</figcaption>
+    </figure>
+    <figure class="ap w">
+      <div class="rd">
+        <div class="rd-h"><span data-sim></span><div><p class="rd-n">Statfish</p><p>Óscar, el investigador de Statfish, lee el código de un producto y dice quién no logra qué, en qué paso y por qué, con cifras reproducibles.</p></div></div>
+        <div class="badges"><span><b>python</b><i>3.11 o más</i></span><span><b>motor</b><i>sin dependencias</i></span><span><b>plugin</b><i>Claude Code</i></span><span><b>salida</b><i>misma semilla, mismos bytes</i></span></div>
+      </div>
+      <figcaption>Cabecera del README.</figcaption>
+    </figure>
+    <figure class="ap">
+      <div class="avs">
+        <div class="avatar"><span data-sim></span></div>
+        <div id="sello"></div>
+      </div>
+      <figcaption>Avatar de GitHub y sello para el pie del informe.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="band pasos" id="pasos"><div class="in">
+  <h2>Qué decidir y qué sale de cada decisión</h2>
+  <div class="tres">
+    <article><h3>El símbolo</h3><p>A, B, C o el sistema completo: B como logo y avatar, A en portadas y C en el favicon de 16 px.</p><p class="sale">Sale: los recortes en PNG de 512, 256, 64, 32 y 16 px en <code>docs/marca/</code>, la tarjeta social y el sello.</p></article>
+    <article><h3>La foto</h3><p>La de referencia mide 554 × 554 px y no se sabe de dónde viene. Para usarla como marca hace falta el original en alta resolución con permiso de uso, o una foto propia de un óscar albino con la misma luz.</p><p class="sale">Sale: un original de al menos 2000 px de ancho sobre negro puro.</p></article>
+    <article><h3>La paleta</h3><p>Unificar el naranja: llevar <code>--calor</code> de <code>informe_html.py</code> y <code>CALOR</code> de <code>visual.py</code> a <code>#d86925</code>, o dejar la marca en <code>#e8590c</code>. Pasar los azules de datos a grises de aleta.</p><p class="sale">Sale: los tokens del <code>:root</code> del informe. El manifiesto guarda la huella de <code>informe.html</code>, así que conviene cambiar el CSS junto con una versión nueva del motor.</p></article>
+    <article><h3>Óscar en el producto</h3><p>Dónde firma: la cabecera del informe, la terminal y el README. No aparece dentro de las cifras ni de los hallazgos, que siguen siendo del motor.</p><p class="sale">Sale: los textos de los skills y del informe con su nombre.</p></article>
+  </div>
+  <p class="pie">Archivos: docs/marca/identidad.html y docs/marca/oscar.png, la foto de referencia.</p>
+</div></section>
+</main>
+
+<script>
+{
+const f=v=>+v.toFixed(2);
+
+function simC(notas){
+  const L=2*Math.PI*21,gap=2.6;
+  const dash=[47.2,16,36.8].map(p=>`${f(L*p/100-gap)} ${gap}`).join(' ');
+  let o=`<circle class="sn" cx="32" cy="32" r="21" fill="none" stroke-width="10" stroke-dasharray="${dash}" transform="rotate(-90 32 32)"/><circle class="fpu st" cx="32" cy="32" r="15.4" stroke-width=".6" stroke-opacity=".5"/><circle class="se" cx="32" cy="32" r="12.6" fill="none" stroke-width="1" opacity=".9"/><circle class="fpe" cx="26.6" cy="26.6" r="3.2"/>`;
+  if(notas){const t=(x,y,a,s)=>`<text class="nt" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;o+=t(61,31,'start','47 % logra')+t(20,65,'middle','16 % otra cosa')+t(2,21,'end','37 % se va')}
+  return [notas?'-36 0 136 70':'0 0 64 64',o];
+}
+
+function simbolo(k,notas){
+  if(k==='C'){const [vb,o]=simC(notas);return `<svg viewBox="${vb}" role="img" aria-label="Símbolo C, ocelo">${o}</svg>`}
+  return `<span class="foto foto-${k.toLowerCase()}" role="img" aria-label="${k==='A'?'Óscar, foto completa':'Óscar, retrato de la cabeza'}"></span>`;
+}
+
+document.querySelectorAll('[data-fijo]').forEach(el=>{el.innerHTML=simbolo(el.dataset.fijo,el.hasAttribute('data-notas'))});
+const tira=(modo,k,tams)=>`<div class="tira ${modo}">${tams.map(z=>`<figure><span ${k?`data-fijo="${k}"`:'data-sim'} style="width:${z}px;height:${z}px">${k?simbolo(k):''}</span><figcaption>${z} px</figcaption></figure>`).join('')}</div>`;
+document.querySelectorAll('.tams').forEach(t=>{t.innerHTML=tira('claro',t.dataset.k,[64,32,16])+tira('oscuro',t.dataset.k,[64,32,16])});
+document.querySelectorAll('.favs').forEach(t=>{t.innerHTML=tira('claro','',[16,32,48])+tira('oscuro','',[16,32,48])});
+document.getElementById('sello').innerHTML=`<svg viewBox="0 0 120 120" role="img" aria-label="Sello: investigó Óscar, misma semilla, mismos bytes"><defs><path id="selloC" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><circle class="st" cx="60" cy="60" r="57" fill="none" stroke-width="1.2"/><circle class="st" cx="60" cy="60" r="37" fill="none" stroke-width=".8"/><text class="sel-t"><textPath href="#selloC" textLength="285" lengthAdjust="spacing">investigó Óscar · misma semilla, mismos bytes · 20261203 ·</textPath></text><svg x="31" y="31" width="58" height="58" viewBox="0 0 64 64">${simC(false)[1]}</svg></svg>`;
+
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(x,y)=>{const p=lum(x),q=lum(y);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)};
+const gr=r=>r>=7?'AAA':r>=4.5?'AA':r>=3?'solo texto grande':'solo dibujo';
+const fr=r=>r.toFixed(1).replace('.',',')+':1';
+const TK=[
+  ['noche','#000000','#000000','Domina: bandas a todo el ancho y el fondo de la foto. Es el negro exacto de la imagen.',['#eae1ca','#000000'],['#eae1ca','#000000'],'perla encima'],
+  ['tinta','#141316','#eae1ca','Texto.',['#141316','#ffffff'],['#eae1ca','#121114'],'sobre el fondo'],
+  ['tinta-2','#5d5a60','#a7a3aa','Texto secundario, ejes y notas.',['#5d5a60','#ffffff'],['#a7a3aa','#121114'],'sobre el fondo'],
+  ['perla','#eae1ca','#eae1ca','El cuerpo de Óscar y el texto sobre negro.',['#141316','#eae1ca'],['#eae1ca','#000000'],'claro: tinta encima; oscuro: sobre noche'],
+  ['naranja','#d86925','#e57a3a','Acento: el jaspeado y lo que importa, como la mediana o la fricción que más pesa. En texto, solo desde 24 px.',['#d86925','#ffffff'],['#e57a3a','#121114'],'sobre el fondo'],
+  ['naranja-texto','#a9491a','#f0955c','Texto naranja chico y enlaces.',['#a9491a','#ffffff'],['#f0955c','#121114'],'sobre el fondo'],
+  ['ojo','#c2412b','#e2563d','El ojo de Óscar y las alertas: lo que se pierde. Poco y en puntos.',['#c2412b','#ffffff'],['#e2563d','#121114'],'sobre el fondo'],
+  ['aleta','#7a777b','#9d9aa0','Aletas, bandas de intervalo y series que no son protagonistas.',['#7a777b','#ffffff'],['#9d9aa0','#121114'],'sobre el fondo'],
+  ['fondo','#ffffff','#121114','Fondo de página.',['#141316','#ffffff'],['#eae1ca','#121114'],'tinta encima'],
+  ['superficie','#f5f1e8','#1c1a1e','Paneles y maquetas.',['#141316','#f5f1e8'],['#eae1ca','#1c1a1e'],'tinta encima']
+];
+document.getElementById('tokens').innerHTML=TK.map(([nom,cl,os,uso,pc,po,que])=>{
+  const rc=cr(pc[0],pc[1]),ro=cr(po[0],po[1]);
+  return `<tr><td data-l="Muestra"><span class="sw"><i style="background:${cl}"></i><i style="background:${os}"></i></span></td><td data-l="Token"><code>--${nom}</code></td><td data-l="Claro"><code>${cl}</code></td><td data-l="Oscuro"><code>${os}</code></td><td data-l="Para qué"><span>${uso}</span></td><td data-l="Contraste, claro y oscuro" class="cc"><span>${fr(rc)} ${gr(rc)}<br>${fr(ro)} ${gr(ro)}<small>${que}</small></span></td></tr>`;
+}).join('');
+
+let sel='B';
+function pintar(){
+  document.querySelectorAll('[data-sim]').forEach(el=>{el.innerHTML=simbolo(sel)});
+  document.querySelectorAll('[data-elegir]').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset.elegir===sel?'true':'false'));
+  document.querySelectorAll('.dir').forEach(d=>d.classList.toggle('activa',d.dataset.dir===sel));
+  document.querySelectorAll('.usar').forEach(bt=>{bt.textContent=bt.dataset.elegir===sel?'En uso en la página':'Usar este símbolo'});
+}
+document.addEventListener('click',e=>{const bt=e.target.closest('[data-elegir]');if(bt){sel=bt.dataset.elegir;pintar()}});
+pintar();
+}
+</script>
+</body>
+</html>

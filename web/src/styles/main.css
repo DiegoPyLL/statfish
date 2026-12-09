@@ -1,0 +1,984 @@
+/* Único punto de entrada de estilos, importado desde src/main.js. Se incrusta en
+ * cada HTML prerenderizado, así que mantenerlo pequeño es parte del rendimiento.
+ *
+ * Dos familias de tokens: `--color-*` cambian con el tema; `--marca-*` son la
+ * lámina (el negro de la foto, la ficha perla, el naranja del jaspeado) y se
+ * ven igual en los dos temas, como un objeto impreso. */
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: optional;
+  src: url('/fonts/archivo-italic-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: optional;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
+:root {
+  --color-fondo: #ffffff;
+  --color-texto: #141316;
+  --color-texto-secundario: #55525a;
+  --color-acento: #a9491a;
+  --color-linea: #cbc8cc;
+  --color-banda: #8a8690;
+  --color-punto: #d86925;
+  --color-perdida: #b23a26;
+  --marca-noche: #000000;
+  --marca-perla: #eae1ca;
+  --marca-perla-2: #a9a395;
+  --marca-tinta: #141316;
+  --marca-tinta-2: #57513f;
+  --marca-naranja: #d86925;
+  --marca-aleta: #7a777b;
+  --marca-regla-perla: #c9bfa6;
+  --fuente-texto: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-codigo: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --espacio: clamp(1rem, 4vw, 2.5rem);
+  --ancho: 76rem;
+  --margen: max(var(--espacio), calc((100% - var(--ancho)) / 2));
+  --t-h2: clamp(1.875rem, 1.35rem + 2vw, 3rem);
+  --t-h3: 1.25rem;
+  --t-cuerpo: 1.0625rem;
+  --t-nota: 0.9375rem;
+  --t-mini: 0.8125rem;
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-fondo: #0e0d10;
+    --color-texto: #eae1ca;
+    --color-texto-secundario: #aaa497;
+    --color-acento: #ec8a52;
+    --color-linea: #3d3b40;
+    --color-banda: #7a777b;
+    --color-punto: #e57a3a;
+    --color-perdida: #ec6a52;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-fondo: #0e0d10;
+  --color-texto: #eae1ca;
+  --color-texto-secundario: #aaa497;
+  --color-acento: #ec8a52;
+  --color-linea: #3d3b40;
+  --color-banda: #7a777b;
+  --color-punto: #e57a3a;
+  --color-perdida: #ec6a52;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-banda) var(--color-fondo);
+  accent-color: var(--color-acento);
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-cuerpo);
+  line-height: 1.6;
+  caret-color: var(--color-acento);
+}
+
+::selection {
+  background: var(--marca-naranja);
+  color: var(--marca-noche);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--color-acento);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code,
+pre {
+  font-family: var(--fuente-codigo);
+  font-variant-ligatures: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 3px;
+}
+
+.cabecera :focus-visible,
+.portada :focus-visible,
+.cierre :focus-visible,
+.pie :focus-visible {
+  outline-color: var(--marca-naranja);
+}
+
+.ficha :focus-visible {
+  outline-color: var(--marca-tinta);
+}
+
+.salto {
+  position: absolute;
+  top: -100px;
+  left: var(--espacio);
+  z-index: 1;
+  padding: 0.5rem 1rem;
+  background: var(--marca-perla);
+  color: var(--marca-tinta);
+}
+
+.salto:focus {
+  top: 1rem;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Cabecera y pie: el negro de la lámina. */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 0.75rem var(--margen);
+  background: var(--marca-noche);
+  color: var(--marca-perla);
+  border-bottom: 1px solid var(--marca-aleta);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--marca-perla);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.marca img {
+  width: 4.5rem;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-left: auto;
+}
+
+.navegacion a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--marca-perla-2);
+  font-size: var(--t-nota);
+  text-decoration: none;
+}
+
+.navegacion a:hover {
+  color: var(--marca-perla);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.5rem var(--margen);
+  background: var(--marca-noche);
+  color: var(--marca-perla-2);
+  border-top: 1px solid var(--marca-aleta);
+  font-size: var(--t-mini);
+}
+
+.pie a {
+  color: var(--marca-perla-2);
+}
+
+/* La portada: la lámina. */
+
+/* En teléfono y tableta, la foto va justo bajo el título y la ficha enseguida:
+ * la lámina y la acción caben en la primera pantalla. La figura se abre con
+ * display: contents para que la foto y su clave se ubiquen por separado. */
+.portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'titulo'
+    'foto'
+    'ficha'
+    'bajada'
+    'clave';
+  gap: 1.5rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem) var(--margen) clamp(2.5rem, 6vw, 5rem);
+  background: var(--marca-noche);
+  color: var(--marca-perla);
+}
+
+.portada h1 {
+  grid-area: titulo;
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 1.6rem + 1.9vw, 2.875rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.portada .ficha {
+  grid-area: ficha;
+}
+
+.bajada {
+  grid-area: bajada;
+  max-width: 46ch;
+  margin: 0;
+  color: var(--marca-perla-2);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.bajada a {
+  color: var(--marca-perla);
+}
+
+.lamina {
+  display: contents;
+  margin: 0;
+}
+
+.lamina-foto {
+  position: relative;
+  grid-area: foto;
+}
+
+.lamina-foto img {
+  width: 100%;
+}
+
+.marcador {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
+  border: 1.5px solid var(--marca-perla);
+  border-radius: 50%;
+  background: var(--marca-noche);
+  color: var(--marca-perla);
+  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+}
+
+.lamina figcaption {
+  grid-area: clave;
+  padding-top: 1rem;
+  border-top: 1px solid var(--marca-aleta);
+}
+
+.especie {
+  margin: 0 0 1rem;
+  color: var(--marca-perla-2);
+  font-size: var(--t-nota);
+}
+
+.clave {
+  display: grid;
+  gap: 0.875rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: clave;
+}
+
+.clave li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  color: var(--marca-perla-2);
+  font-size: var(--t-nota);
+  line-height: 1.5;
+  counter-increment: clave;
+}
+
+.clave li::before {
+  content: counter(clave);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--marca-perla-2);
+  border-radius: 50%;
+  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+}
+
+.clave b {
+  color: var(--marca-perla);
+  font-weight: 600;
+}
+
+/* La ficha de catálogo: la instalación. */
+
+.ficha {
+  width: 100%;
+  max-width: 36rem;
+  border-radius: 3px;
+  background: var(--marca-perla);
+  color: var(--marca-tinta);
+}
+
+.ficha-cabeza {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--marca-regla-perla);
+  font-size: var(--t-mini);
+  font-weight: 600;
+}
+
+.ficha-cabeza span + span {
+  color: var(--marca-tinta-2);
+  font-family: var(--fuente-codigo);
+  font-weight: 400;
+}
+
+.ficha-pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.ficha-pasos li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  grid-template-areas:
+    'numero comando'
+    '. boton';
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--marca-regla-perla);
+  counter-increment: paso;
+}
+
+.ficha-pasos li::before {
+  content: counter(paso);
+  grid-area: numero;
+  color: var(--marca-tinta-2);
+  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+}
+
+.ficha-pasos code {
+  grid-area: comando;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.copiar {
+  grid-area: boton;
+  justify-self: start;
+  min-width: 8.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--marca-tinta);
+  border-radius: 3px;
+  background: var(--marca-naranja);
+  color: var(--marca-tinta);
+  font: 600 var(--t-mini) / 1 var(--fuente-texto);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--salida),
+    color 160ms var(--salida);
+}
+
+.copiar:hover,
+.copiar[data-estado='hecho'] {
+  background: var(--marca-tinta);
+  color: var(--marca-perla);
+}
+
+.copiar:active {
+  transform: translateY(1px);
+}
+
+.copiar[data-estado='fallo'] {
+  border-style: dashed;
+}
+
+.copiar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ficha-uso,
+.ficha-pie {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  color: var(--marca-tinta-2);
+  font-size: var(--t-mini);
+}
+
+.ficha-uso {
+  border-bottom: 1px solid var(--marca-regla-perla);
+}
+
+.ficha-uso code {
+  color: var(--marca-tinta);
+  overflow-wrap: anywhere;
+}
+
+.ficha-pie a {
+  color: var(--marca-tinta);
+}
+
+/* Secciones sobre el fondo del tema. */
+
+.seccion {
+  padding: clamp(3.5rem, 8vw, 7rem) var(--margen);
+}
+
+.seccion + .seccion {
+  border-top: 1px solid var(--color-linea);
+}
+
+.seccion h2 {
+  max-width: 22ch;
+  margin: 0 0 1rem;
+  font-size: var(--t-h2);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.seccion h3 {
+  margin: 0;
+  font-size: var(--t-h3);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.entrada {
+  max-width: 62ch;
+  margin: 0 0 2.75rem;
+  color: var(--color-texto-secundario);
+  font-size: 1.125rem;
+}
+
+.nota {
+  max-width: 68ch;
+  margin: 1.5rem 0 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-nota);
+}
+
+.comparacion {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-nota);
+}
+
+.comparacion th,
+.comparacion td {
+  padding: 1rem 1.5rem 1rem 0;
+  border-bottom: 1px solid var(--color-linea);
+  text-align: left;
+  vertical-align: top;
+}
+
+.comparacion thead th {
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+  font-weight: 600;
+}
+
+.comparacion tbody th {
+  width: 26%;
+  font-weight: 600;
+}
+
+.comparacion td:first-of-type {
+  color: var(--color-texto-secundario);
+}
+
+.comparacion td:last-of-type {
+  font-weight: 600;
+}
+
+.metodo,
+.informe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+}
+
+.pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+.pasos li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.375rem 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--color-linea);
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  grid-row: span 2;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--color-texto-secundario);
+  border-radius: 50%;
+  color: var(--color-texto);
+  font: 600 var(--t-mini) / 1 var(--fuente-codigo);
+}
+
+.pasos p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+
+.corrida {
+  margin: 0;
+  max-width: none;
+}
+
+.campos {
+  margin: 0;
+}
+
+.campos div {
+  display: grid;
+  grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--marca-regla-perla);
+}
+
+.campos dt {
+  color: var(--marca-tinta-2);
+  font-size: var(--t-mini);
+}
+
+.campos dd {
+  margin: 0;
+}
+
+.campos code {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.grafico-guia {
+  margin: 0.75rem 0 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+}
+
+.grafico {
+  margin: 0;
+}
+
+.desenlaces {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desenlaces li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'nombre valor'
+    'regla regla';
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.desenlaces .perdida {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--color-texto-secundario);
+}
+
+.desenlace-nombre {
+  grid-area: nombre;
+  font-size: var(--t-nota);
+}
+
+.desenlace-valor {
+  grid-area: valor;
+  font: 600 1.125rem / 1 var(--fuente-codigo);
+  font-variant-numeric: tabular-nums;
+}
+
+.perdida .desenlace-valor {
+  color: var(--color-perdida);
+}
+
+.regla {
+  position: relative;
+  grid-area: regla;
+  height: 1.25rem;
+}
+
+.regla::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--color-linea);
+}
+
+.banda {
+  position: absolute;
+  top: 50%;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border-radius: 4px;
+  background: var(--color-banda);
+}
+
+.punto {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  border-radius: 50%;
+  background: var(--color-punto);
+  box-shadow: 0 0 0 2px var(--color-fondo);
+}
+
+.perdida .punto {
+  background: var(--color-perdida);
+}
+
+.eje {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+  color: var(--color-texto-secundario);
+  font: var(--t-mini) / 1 var(--fuente-codigo);
+}
+
+.eje-marcas {
+  display: flex;
+  justify-content: space-between;
+}
+
+.fricciones ul {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fricciones li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.fricciones p {
+  margin: 0;
+}
+
+.friccion-id {
+  color: var(--color-perdida);
+  font: 600 var(--t-mini) / 1.4 var(--fuente-codigo);
+}
+
+.friccion-dato {
+  color: var(--color-texto-secundario);
+  font-size: var(--t-nota);
+}
+
+.friccion-dato code {
+  margin-right: 0.5rem;
+  color: var(--color-texto);
+  font-size: 0.8125rem;
+}
+
+.preguntas {
+  max-width: 52rem;
+}
+
+.preguntas details {
+  border-top: 1px solid var(--color-linea);
+}
+
+.preguntas details:last-child {
+  border-bottom: 1px solid var(--color-linea);
+}
+
+.preguntas summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 44px;
+  padding: 1.25rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.preguntas summary::-webkit-details-marker {
+  display: none;
+}
+
+.preguntas summary:hover {
+  color: var(--color-acento);
+}
+
+.mas {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: transform 240ms var(--salida);
+}
+
+.preguntas details[open] .mas {
+  transform: rotate(45deg);
+}
+
+.preguntas p {
+  max-width: 64ch;
+  margin: 0 0 1.5rem;
+  color: var(--color-texto-secundario);
+}
+
+.cierre {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  background: var(--marca-noche);
+  color: var(--marca-perla);
+}
+
+.seccion.cierre {
+  border-top: 0;
+}
+
+.cierre-texto p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--marca-perla-2);
+  font-size: 1.125rem;
+}
+
+@media (min-width: 40rem) {
+  .clave {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ficha-pasos li {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+    grid-template-areas: 'numero comando boton';
+  }
+
+  .desenlaces li,
+  .eje {
+    grid-template-columns: minmax(0, 12rem) 3.5rem minmax(0, 1fr);
+  }
+
+  .desenlaces li {
+    grid-template-areas: 'nombre valor regla';
+  }
+
+  .desenlace-valor {
+    text-align: right;
+  }
+
+  .eje-marcas {
+    grid-column: 3;
+  }
+}
+
+@media (min-width: 64rem) {
+  .portada {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'titulo lamina'
+      'bajada lamina'
+      'ficha lamina';
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .portada .ficha {
+    align-self: start;
+  }
+
+  .lamina {
+    display: block;
+    grid-area: lamina;
+    align-self: center;
+  }
+
+  .lamina figcaption {
+    margin-top: 1.25rem;
+  }
+
+  .metodo {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+
+  .corrida {
+    position: sticky;
+    top: 2rem;
+  }
+
+  .informe {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .cierre {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .navegacion .ancla {
+    display: none;
+  }
+
+  .comparacion thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .comparacion tr {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .comparacion th,
+  .comparacion td {
+    display: grid;
+    gap: 0.125rem;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .comparacion tbody th {
+    width: auto;
+  }
+
+  .comparacion td::before {
+    content: attr(data-l);
+    color: var(--color-texto-secundario);
+    font-size: var(--t-mini);
+    font-weight: 400;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .marcador {
+    animation: marcar 600ms var(--salida) both;
+  }
+
+  .marcador:nth-of-type(1) {
+    animation-delay: 150ms;
+  }
+
+  .marcador:nth-of-type(2) {
+    animation-delay: 300ms;
+  }
+
+  .marcador:nth-of-type(3) {
+    animation-delay: 450ms;
+  }
+}
+
+@keyframes marcar {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (forced-colors: active) {
+  .ficha,
+  .marcador,
+  .clave li::before {
+    border: 1px solid CanvasText;
+  }
+}

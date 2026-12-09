@@ -1,4 +1,4 @@
-# Statfish
+<h1><img src="web/public/og.png" alt="Statfish"></h1>
 
 La alternativa de un solo agente a MiroFish. Un agente recorre el código de un producto con evidencia
 `archivo:línea`, y un motor determinista arma con eso dos piezas: P(perfil), una red bayesiana, y P(flujo |
@@ -36,16 +36,20 @@ El plugin, sus skills y sus comandos se describen en [plugins/statfish/README.md
 
 ## Estructura
 
+Monorepo con dos piezas que no comparten código: el plugin, en Python y sin dependencias, y su landing, en React
+y Vite. El marketplace se queda en la raíz porque `claude plugin marketplace add DiegoPyLL/statfish` lo busca ahí.
+
 | Ruta | Qué es |
 |---|---|
 | `.claude-plugin/marketplace.json` | Este repo es el marketplace |
-| `plugins/statfish/` | El plugin: skills, agente, motor, referencias, datos, plantillas y evals |
-| `ejemplos/volutus/` | El caso Volutus migrado al formato de la herramienta, con sus salidas esperadas |
-| `ejemplos/volutus/referencia/` | El script original del caso y sus salidas, rescatados del scratchpad |
-| `tests/` | `python3 -m unittest` (no viajan con el plugin) |
-| `docs/` | [Viabilidad](docs/viabilidad.md), [caso Volutus](docs/caso-volutus/recorrido.md) (histórico) y el [plan de la herramienta](docs/plan-herramienta.md) |
+| `plugins/statfish/` | El plugin: skills, agente, motor, referencias, datos, plantillas y evals. Es lo único que se instala |
+| `tests/` | Pruebas del plugin, `python3 -m unittest` (no viajan con el plugin) |
+| `web/` | La landing: React 19 y Vite, prerenderizada a HTML estático. Sus reglas están en [web/CLAUDE.md](web/CLAUDE.md) |
+| `docs/` | Compartido: [viabilidad](docs/viabilidad.md), [plan de la herramienta](docs/plan-herramienta.md) y la [guía de marca](docs/marca/identidad.html), con la foto original de Óscar |
 
 ## Desarrollo
+
+### Plugin
 
 ```bash
 claude --plugin-dir ./plugins/statfish            # probar el plugin sin instalarlo
@@ -59,3 +63,17 @@ claude plugin eval ./plugins/statfish --scaffold --allow-tools Bash --runs 1 --n
 
 El ejemplo Volutus reproduce exacto el script del caso: `contacto_total = 0,2355817451354591` y
 `perdida_por_codigo = 0,01271781635688427`, con 514 de 514 pares y 61 de 61 arcos.
+
+### Web
+
+```bash
+git submodule update --init   # las skills de diseño de la web (impeccable, emil), una vez por clon
+cd web
+pnpm install
+pnpm dev                      # servidor de desarrollo
+pnpm test                     # pruebas, con 100 % de cobertura
+pnpm build                    # HTML prerenderizado en web/dist/
+```
+
+La web se publica desde `web/dist/`: en el hosting, el directorio raíz del proyecto es `web`. Para trabajar su
+diseño con las skills, abre Claude Code en `web/` (o usa `/cd web`), que es donde se cargan.

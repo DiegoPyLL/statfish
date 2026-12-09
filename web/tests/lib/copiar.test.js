@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { AVISOS, DURACION, TEXTOS, activarCopiado } from '../../src/lib/copiar.js'
+
+const ficha = (comando) => `
+  <div class="ficha">
+    <ol><li><code>${comando}</code><button type="button" data-copiar="${comando}"><span class="copiar-texto">Copiar</span></button></li></ol>
+    <p role="status"></p>
+  </div>`
+
+const montar = (comando = 'claude plugin install statfish@statfish') => {
+  document.body.innerHTML = ficha(comando)
+  return {
+    boton: document.querySelector('button'),
+    texto: document.querySelector('.copiar-texto'),
+    aviso: document.querySelector('[role="status"]'),
+  }
+}
+
+// Un clic dispara una promesa; se espera a que se resuelva sin avanzar el reloj.
+const hacerClic = async (boton) => {
+  boton.click()
+  await vi.advanceTimersByTimeAsync(0)
+}
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  document.body.innerHTML = ''
+})
+
+describe('activarCopiado', () => {
+  it('activa todos los botones con data-copiar y devuelve cuántos', () => {
+    document.body.innerHTML = ficha('a') + ficha('b') + '<button>otro</button>'
+    expect(activarCopiado(document, { writeText: vi.fn() })).toBe(2)
+  })
+
+  it('no activa nada si no hay botones', () => {
+    document.body.innerHTML = '<p>sin fichas</p>'
+    expect(activarCopiado(document, { writeText: vi.fn() })).toBe(0)
+  })
+
+  it('copia el comando exacto y lo confirma en el botón y en la región de estado', async () => {
+    const portapapeles = { writeText: vi.fn().mockResolvedValue() }
+    const { boton, texto, aviso } = montar()
+    activarCopiado(document, portapapeles)
+    await hacerClic(boton)
+    expect(portapapeles.writeText).toHaveBeenCalledWith('claude plugin install statfish@statfish')
+    expect(boton.dataset.estado).toBe('hecho')
+    expect(texto.textContent).toBe(TEXTOS.hecho)
+    expect(aviso.textContent).toBe(AVISOS.hecho)
+  })
+
+  it('vuelve a «Copiar» y limpia el aviso cuando pasa la duración', async () => {
+    const { boton, texto, aviso } = montar()
+    activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
+    await hacerClic(boton)
+    await vi.advanceTimersByTimeAsync(DURACION - 1)
+    expect(texto.textContent).toBe(TEXTOS.hecho)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(texto.textContent).toBe(TEXTOS.listo)
+    expect(boton.dataset.estado).toBeUndefined()
+    expect(aviso.textContent).toBe('')
+  })
+
+  it('un segundo clic reinicia la cuenta en vez de apagar antes de tiempo', async () => {
+    const { boton, texto } = montar()
+    activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
+    await hacerClic(boton)
+    await vi.advanceTimersByTimeAsync(DURACION - 100)
+    await hacerClic(boton)
+    await vi.advanceTimersByTimeAsync(150)
+    expect(texto.textContent).toBe(TEXTOS.hecho)
+    await vi.advanceTimersByTimeAsync(DURACION)
+    expect(texto.textContent).toBe(TEXTOS.listo)
+  })
+
+  it('si el portapapeles rechaza, avisa y deja el comando seleccionado para copiarlo a mano', async () => {
+    const { boton, texto, aviso } = montar('claude plugin marketplace add DiegoPyLL/statfish')
+    activarCopiado(document, { writeText: vi.fn().mockRejectedValue(new Error('denegado')) })
+    await hacerClic(boton)
+    expect(boton.dataset.estado).toBe('fallo')
+    expect(texto.textContent).toBe(TEXTOS.fallo)
+    expect(aviso.textContent).toBe(AVISOS.fallo)
+    expect(document.getSelection().toString()).toBe('claude plugin marketplace add DiegoPyLL/statfish')
+  })
+
+  it('sin portapapeles (http sin TLS) cae al mismo aviso de copia manual', async () => {
+    const { boton } = montar()
+    activarCopiado(document, undefined)
+    await hacerClic(boton)
+    expect(boton.dataset.estado).toBe('fallo')
+  })
+
+  it('copia texto hostil tal cual, sin interpretarlo', async () => {
+    const hostil = '/statfish:simular "¿<b>&\'</b>?" ñandú 🐟'
+    document.body.innerHTML = ficha('x')
+    const boton = document.querySelector('button')
+    boton.dataset.copiar = hostil
+    const portapapeles = { writeText: vi.fn().mockResolvedValue() }
+    activarCopiado(document, portapapeles)
+    await hacerClic(boton)
+    expect(portapapeles.writeText).toHaveBeenCalledWith(hostil)
+  })
+
+  it('usa el portapapeles del navegador por omisión', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    const { boton } = montar()
+    activarCopiado()
+    await hacerClic(boton)
+    expect(writeText).toHaveBeenCalledOnce()
+    vi.unstubAllGlobals()
+  })
+})
