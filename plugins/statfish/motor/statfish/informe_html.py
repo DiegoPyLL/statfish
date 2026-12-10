@@ -643,8 +643,10 @@ def _cobertura(res, evidencia):
         nombres = {'vigente': 'vigentes', 'desplazada': 'desplazadas', 'vencida': 'vencidas',
                    'sin_extracto': 'sin extracto', 'no_verificable': 'no verificables'}
         estados = ', '.join(f'{r[k]} {nombres[k]}' for k in nombres if r.get(k))
+        otros = ''.join(f' y <code>{_e(x["nombre"])}</code> @ <code>{_e((x["commit_actual"] or "—")[:7])}</code>'
+                        for x in evidencia.get('relacionados', []))
         out.append(f'<p>Evidencia: {r["citas"]} citas ({r["unicas"]} distintas) verificadas contra '
-                   f'<code>{_e((evidencia.get("commit_actual") or "—")[:7])}</code>: {_e(estados)}.</p>')
+                   f'<code>{_e((evidencia.get("commit_actual") or "—")[:7])}</code>{otros}: {_e(estados)}.</p>')
     return ''.join(out)
 
 

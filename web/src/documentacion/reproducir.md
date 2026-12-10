@@ -28,6 +28,8 @@ La misma orden vuelve a buscar cada cita en tu commit actual:
 | `desplazada` | El extracto se movió | Usar la cita nueva que sugiere |
 | `vencida` | El extracto ya no está | Revisar: quizás alguien arregló la fricción |
 
+Las citas de un repositorio relacionado se buscan en ese repositorio. Una cita vigente cuyo extracto es solo un comentario sale marcada aparte: el código no la contradice, pero tampoco la prueba.
+
 Si vence la evidencia de un hallazgo, el motor lo avisa. Con `/statfish:reproducir`, Claude Code lee además el código actual y te dice si la fricción sigue. El hallazgo pasa a `resuelto` solo si lo confirmas.
 
 ## Comparar dos corridas

@@ -1,6 +1,6 @@
 """statfish: el motor determinista de Statfish (sin LLM y sin red).
 
-    statfish contexto <repo> --slug <slug> --pregunta "…" [--pais CL] [--publico "…"]
+    statfish contexto <repo> --slug <slug> --pregunta "…" [--pais CL] [--publico "…"] [--repo-relacionado <ruta> …]
     statfish inventario <repo> [--corrida <corrida>] [--presupuesto N] [--max-lotes N] [--json]
     statfish escritura <corrida>
     statfish candidatos <corrida> [--flujo <archivo> …] [--tope N]
@@ -22,6 +22,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import sys
 import tempfile
@@ -85,8 +86,23 @@ def cmd_contexto(a):
             _err('indica --slug (la carpeta será statfish/<fecha>-<slug> dentro del repo) o --corrida')
             return 1
         destino = os.path.join(repo, 'statfish', f'{fecha.isoformat()}-{a.slug}')
+    relacionados = []
+    for r in a.repo_relacionado or []:
+        ruta = os.path.abspath(r)
+        nombre = os.path.basename(ruta)
+        if not os.path.isdir(ruta):
+            _err(f'no existe el repo relacionado {ruta}')
+            return 1
+        if ruta == repo:
+            _err(f'--repo-relacionado: {ruta} es el mismo repo que se analiza')
+            return 1
+        if not re.fullmatch(r'[\w.-]+', nombre) or nombre in {n for n, _ in relacionados}:
+            _err(f'--repo-relacionado: el nombre de la carpeta, «{nombre}», es el prefijo de sus citas y debe ser '
+                 'único y sin «:» ni espacios')
+            return 1
+        relacionados.append((nombre, ruta))
     os.makedirs(destino, exist_ok=True)
-    ctx = CTX.armar_contexto(repo, destino, a.pregunta, a.pais, a.publico or '', fecha)
+    ctx = CTX.armar_contexto(repo, destino, a.pregunta, a.pais, a.publico or '', fecha, relacionados)
     CR.escribir(os.path.join(destino, 'contexto.toml'),
                 util.a_toml(ctx, 'Contexto de la corrida: lo escribe `statfish contexto` (determinista).'))
     copiadas = []
@@ -103,6 +119,10 @@ def cmd_contexto(a):
     st = ctx['stack']
     print(f'stack: {", ".join(st["rasgos"]) or "—"}')
     print(f'formularios: {st["formularios"]} · páginas: {st["paginas"]} · archivos: {st["archivos"]}')
+    for r in ctx.get('relacionados', []):
+        print(f'relacionado: {r["nombre"]} @ {r["commit_corto"] or "—"}'
+              + (' (con cambios locales)' if r['cambios_locales'] else '')
+              + f' · sus citas van como {r["nombre"]}:archivo:línea')
     if copiadas:
         print(f'plantillas copiadas: {", ".join(copiadas)}')
     print('inventario (descubrimientos/inventario.json):')
@@ -491,6 +511,8 @@ def cmd_evidencia(a):
     for k in ('vigente', 'desplazada', 'vencida', 'sin_extracto', 'no_verificable'):
         if r.get(k):
             print(f'  {k}: {r[k]}')
+    for x in ev.get('relacionados', []):
+        print(f'  relacionado {x["nombre"]}: {(x["commit_actual"] or "—")[:7]} (corrida: {x["commit_corrida"][:7] or "—"})')
     vistos = set()
     for c in ev['citas']:
         if c['estado'] == 'vigente' or (c['cita'], c['estado']) in vistos:
@@ -499,6 +521,14 @@ def cmd_evidencia(a):
         extra = f' → {c["nueva_cita"]}' if c.get('nueva_cita') else ''
         sug = f' (sugerido: «{c["sugerido"]}»)' if c.get('sugerido') else ''
         print(f'  ✗ {c["cita"]} [{c["estado"]}{extra}] {c.get("motivo", "")}{sug} — {c["origen"]}')
+    if ev['solo_comentario']:
+        print(f'solo comentario: {ev["solo_comentario"]} citas. Un comentario dice lo que alguien creyó, no lo que '
+              'hace el código: cita la línea que aplica la regla')
+        vistos = set()
+        for c in ev['citas']:
+            if c.get('comentario') and c['cita'] not in vistos:
+                vistos.add(c['cita'])
+                print(f'  ⚠ {c["cita"]} — {c["origen"]}')
     if ev.get('precision') is not None:
         print(f'precisión automática: {util.pct(ev["precision"])}')
     return 0 if not any(r.get(k) for k in ('vencida', 'sin_extracto')) else 1
@@ -660,6 +690,11 @@ def validar(corrida, m, n=4000, sorteos=8):
     for r in m.reglas.values():
         if r.patron and r.patron not in ids_patrones:
             avisos.append(f'regla {r.id}: el patrón {r.patron} no está en el catálogo')
+    # Fricciones que solo citan comentarios (contra el repo, si está a mano).
+    for rid in EV.fricciones_en_comentarios(corrida, m):
+        avisos.append(f'regla {rid}: es fricción y toda su evidencia es un comentario. Cita el código que la aplica, '
+                      'en este repo o en uno relacionado (statfish contexto --repo-relacionado), o déjala como prior '
+                      'y di por qué en «Lo que el código no ve»')
     # Hallazgos: la clase, si la traen.
     for h in (corrida.toml('hallazgos.toml') or {}).get('hallazgos', []):
         if 'clase' in h and h['clase'] not in COM.CLASES:
@@ -1068,6 +1103,8 @@ def main(argv=None):
     s.add_argument('--pais', default='CL')
     s.add_argument('--publico', default='')
     s.add_argument('--fecha', help='AAAA-MM-DD (por defecto hoy)')
+    s.add_argument('--repo-relacionado', action='append', metavar='RUTA',
+                   help='otro repo que la corrida puede leer y citar como <carpeta>:archivo:línea (se repite)')
     s.set_defaults(f=cmd_contexto)
 
     s = sub.add_parser('inventario', help='mide el repo (líneas, bytes, tokens) y reparte la lectura en lotes')

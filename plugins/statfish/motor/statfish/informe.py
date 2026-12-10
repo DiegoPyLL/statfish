@@ -463,8 +463,10 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
                       'sin_extracto': 'sin extracto', 'no_verificable': 'no verificables'}
         estados = ', '.join(f'{r[k]} {nombres_ev[k]}' for k in nombres_ev if r.get(k))
         prec = evidencia.get('precision')
-        w(f'{r["citas"]} citas ({r["unicas"]} distintas) verificadas contra `{(evidencia.get("commit_actual") or "—")[:7]}`: '
-          f'{estados}.' + (f' Precisión automática: {util.pct(prec)}.' if prec is not None else ''))
+        otros = ''.join(f' y `{x["nombre"]}` @ `{(x["commit_actual"] or "—")[:7]}`'
+                        for x in evidencia.get('relacionados', []))
+        w(f'{r["citas"]} citas ({r["unicas"]} distintas) verificadas contra `{(evidencia.get("commit_actual") or "—")[:7]}`'
+          f'{otros}: {estados}.' + (f' Precisión automática: {util.pct(prec)}.' if prec is not None else ''))
         malas = [c for c in evidencia['citas'] if c['estado'] != 'vigente']
         vistas = set()
         for c in malas:

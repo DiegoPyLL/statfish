@@ -156,16 +156,24 @@ def detectar(repo):
     }
 
 
-def armar_contexto(repo, corrida_dir, pregunta, pais, publico, fecha):
+def _estado_git(repo, corrida_dir):
     commit = _git(repo, 'rev-parse', 'HEAD') or ''
-    sucio = bool(_git(repo, 'status', '--porcelain', '--', '.'))   # solo lo que se analiza
-    return {
+    return {'ruta': os.path.relpath(os.path.abspath(repo), os.path.abspath(corrida_dir)).replace(os.sep, '/'),
+            'commit': commit, 'commit_corto': commit[:7],
+            'cambios_locales': bool(_git(repo, 'status', '--porcelain', '--', '.'))}   # solo lo que se analiza
+
+
+def armar_contexto(repo, corrida_dir, pregunta, pais, publico, fecha, relacionados=()):
+    """El contexto de la corrida. `relacionados` son (nombre, ruta) de otros repos que la corrida puede leer y citar
+    como <nombre>:archivo:línea, cada uno atado a su commit."""
+    ctx = {
         'corrida': {'pregunta': pregunta, 'pais': pais, 'publico': publico, 'fecha': fecha},
-        'repo': {'nombre': nombre_repo(repo),
-                 'ruta': os.path.relpath(os.path.abspath(repo), os.path.abspath(corrida_dir)).replace(os.sep, '/'),
-                 'commit': commit, 'commit_corto': commit[:7], 'cambios_locales': sucio},
+        'repo': {'nombre': nombre_repo(repo), **_estado_git(repo, corrida_dir)},
         'stack': detectar(repo),
     }
+    if relacionados:
+        ctx['relacionados'] = [{'nombre': nombre, **_estado_git(ruta, corrida_dir)} for nombre, ruta in relacionados]
+    return ctx
 
 
 # --------------------------------------------------------------------------------------------

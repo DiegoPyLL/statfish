@@ -16,6 +16,9 @@ encontraste, con su cita.
 - **Sin cita no hay hallazgo.** Cada ítem lleva `evidencia`, una lista de `{ "cita": "ruta:línea" o
   "ruta:inicio-fin", "extracto": "texto literal de esas líneas" }`. La ruta es relativa a la raíz del repo y el
   extracto se copia tal cual, sin resumirlo. Un ítem sin evidencia se descarta.
+- **Un comentario no prueba una regla.** Cita la línea de código que la aplica. Si una regla solo aparece en un
+  comentario, o la decide otro sistema (el backend, la base de datos), anótala igual, con esa cita, y dilo en su
+  `texto`: «solo en un comentario», «lo decide el backend».
 - **Describe lo que el código hace, no lo que supones.** Si algo depende de datos que no están en el código (quién
   llega, cuántos, con qué intención), va en `pendientes`, no como hallazgo.
 - **No inventes ids de otros lotes.** Usa ids cortos y descriptivos en minúscula con guion bajo (`contactar`,

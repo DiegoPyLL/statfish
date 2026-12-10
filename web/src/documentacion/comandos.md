@@ -20,6 +20,7 @@ statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pai
 | `--pais` | El país de las cifras públicas. Por defecto, `CL` |
 | `--publico` | A quién le habla el producto |
 | `--fecha` | La fecha de la corrida, `AAAA-MM-DD`. Por defecto, hoy |
+| `--repo-relacionado` | Otro repositorio que la corrida puede leer y citar, como el del backend. Se repite, una vez por repositorio. Sus citas llevan el nombre de su carpeta adelante, como `backend:migraciones/002.sql:14`, y su commit queda en `contexto.toml` |
 
 ## `inventario`
 
@@ -98,7 +99,7 @@ statfish anclas --pais CL --corrida <corrida> --copiar
 
 ## `evidencia`
 
-Busca cada cita en el código y dice si sigue vigente, si se movió o si venció.
+Busca cada cita en el código y dice si sigue vigente, si se movió o si venció. Las de un repositorio relacionado las busca en ese repositorio. También marca las citas que son solo un comentario: un comentario dice lo que alguien creyó, no lo que hace el código, y `validar` avisa la fricción que no tiene otra evidencia.
 
 ```bash
 statfish evidencia <corrida>

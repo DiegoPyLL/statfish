@@ -244,6 +244,11 @@ evidencia = [{ cita = "src/lib/contacto.js:89-91", extracto = "export const NOMB
 
 La evidencia es obligatoria: sin cita no entra al modelo. Cada `cw` vale «sí», «no» o «en parte».
 
+Una cita a un repo relacionado (`statfish contexto --repo-relacionado <ruta>`) lleva el nombre de su carpeta
+adelante: `{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`. `statfish
+evidencia` la verifica contra ese repo y su commit. Un extracto que está entero dentro de un comentario sale marcado:
+`validar` avisa la regla de fricción que solo cita comentarios.
+
 ## La cadena de uso
 
 ```toml

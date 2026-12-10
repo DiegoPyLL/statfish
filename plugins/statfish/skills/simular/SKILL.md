@@ -37,7 +37,9 @@ instalado: no lo busques junto a él.
 1. **Solo escribes en la carpeta de la corrida** (`<repo>/statfish/<fecha>-<slug>/`). No tocas el código del
    repo analizado.
 2. **Sin cita no hay regla.** Toda regla, variable con soporte, patrón presente y descubrimiento lleva evidencia
-   `{ cita = "archivo:línea", extracto = "texto citado" }`. El extracto es texto literal de esas líneas.
+   `{ cita = "archivo:línea", extracto = "texto citado" }`. El extracto es texto literal de esas líneas. Un
+   comentario no es evidencia de una regla: dice lo que alguien creyó, no lo que el código hace. Cita la línea que la
+   aplica. `statfish evidencia` marca las citas que son solo un comentario.
 3. **El LLM no muestrea ni elige acciones.** Cada peso es un ancla pública, un prior verbalizado (p10, p50, p90) o
    una medida del render. Los usuarios, las trazas y los agregados los calcula el motor con su semilla.
 4. **Ninguna cifra a mano.** En `lectura.md` y `hallazgos.toml` las cifras van como marcadores
@@ -91,6 +93,11 @@ Escríbela entera cada vez.
    Deja `contexto.toml` (stack, commit, cambios locales), las plantillas y `descubrimientos/inventario.json`: líneas,
    bytes y tokens estimados de cada archivo (F17) y la clase del repo. Si el repo tiene cambios sin commit, avísalo:
    la evidencia queda atada a un commit.
+
+   Si el producto depende de otro repo (el backend, la base de datos o una API propia en otra carpeta), pide su ruta
+   y agrégala con `--repo-relacionado <ruta>`, una vez por repo. Su commit queda en `contexto.toml` y sus citas van
+   con el nombre de su carpeta adelante: `backend:supabase/migrations/002.sql:14`. Sin él, lo que decide ese otro
+   sistema no se puede citar.
 3. **Comprueba que puedes escribir, antes de gastar.** Con Write, deja `<corrida>/prueba-escritura.txt` con el texto
    `ok` y corre `statfish escritura <corrida>`. Si te niegan el Write o el comando falla, **detente aquí**: dile al
    usuario qué permiso falta. Recomiéndale uno con ruta absoluta, `Write(//<ruta absoluta del repo>/statfish/**)`,
@@ -126,6 +133,11 @@ guarda tú el JSON que pega.
    hay candidatos **sin respuesta**, vuelve a lanzar esos exploradores o respóndelos tú en su lote, y córrelo de nuevo:
    la etapa se cierra cuando no queda ninguno.
 2. Si algo falta o es dudoso, haz la **lectura dirigida** por la pregunta: abre solo esos archivos.
+   **Una regla que depende de otro sistema** (qué exige el backend, qué guarda la base, qué responde una API) se cita
+   en ese sistema. Si hay repo relacionado, búscala ahí (la tabla, la columna, el endpoint) sin recorrerlo entero. Si
+   no lo hay, o no la encuentras, no la cites desde un comentario ni desde lo que la app supone: déjala como prior,
+   con su motivo en `[no_dice]` de `recorrido.toml` y en «Lo que el código no ve». Una fricción así no va entre las
+   principales sin decir que depende de otro sistema.
 3. Corre `statfish patrones <corrida> --buscar`. Revisa cada patrón aplicable y regístralo en `recorrido.toml`
    como `presente`, `ausente` o `no_verificable`, con evidencia. Las hipótesis `descartada` del catálogo no se
    proponen sin evidencia nueva.
