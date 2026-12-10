@@ -26,8 +26,11 @@ o más y Playwright.
 | `../../referencias/fuentes.md` | Registro de anclas y literatura |
 | `../../referencias/informe.md` | Marcadores, `lectura.md`, `hallazgos.toml`, issues, los CSV y el HTML |
 
-Un caso completo vive en el repo del plugin, en `banco/corrida/`: un sitio chico con personas, coherencia, objetivos,
-render y comprobación.
+El esquema del modelo, con ejemplos, está en `../../referencias/formato-modelo.md`, y su plantilla comentada en
+`../../plantillas/modelo.toml`. Los dos vienen con el plugin. Un caso completo, un sitio chico con personas, coherencia,
+objetivos, render y comprobación, está en el repositorio de Statfish:
+[banco/corrida](https://github.com/DiegoPyLL/statfish/tree/plugin-statfish/banco/corrida). No viene con el plugin
+instalado: no lo busques junto a él.
 
 ## Reglas que no se negocian
 

@@ -11,8 +11,8 @@ El catálogo vive en el repo del plugin, en `plugins/statfish/datos/patrones/`. 
 checklist del recorrido.
 
 1. **Ubica el repo del plugin.** No edites la copia instalada en la caché de Claude Code: se pisa al
-   actualizar. Pregunta la ruta de un clon de `DiegoPyLL/statfish`, o usa `${CLAUDE_PLUGIN_ROOT}/../..` si el
-   plugin se cargó con `--plugin-dir`. Revisa que esté en una rama nueva y no en `main`.
+   actualizar. Pregunta la ruta de un clon de `DiegoPyLL/statfish`. Si el plugin se cargó con `--plugin-dir`, el clon
+   está dos carpetas arriba de `${CLAUDE_PLUGIN_ROOT}`. Revisa que esté en una rama nueva y no en `main`.
 2. **Lee el hallazgo** en `<corrida>/hallazgos.toml`. Su regla está en `modelo.toml` y su evidencia, en
    `salida/evidencia.json`. Debe estar `confirmado` o tener issue; si es `nuevo`, pide confirmarlo antes.
 3. **Revisa si ya existe** un patrón parecido en `datos/patrones/`. Si existe, suma el caso a su
@@ -30,6 +30,6 @@ checklist del recorrido.
 5. **Verifica:**
    - que el TOML carga: `python3 -c "import tomllib; tomllib.load(open('<archivo>', 'rb'))"`;
    - que `statfish patrones <corrida>` lista el patrón nuevo;
-   - que `python3 -m unittest` pasa desde `tests/`.
+   - que `python3 -m unittest` pasa en `<clon>/tests`.
 6. **Prepara el cambio:** muestra el diff y propón el mensaje de commit. Haz el commit y abre el PR solo si el
    usuario lo confirma.
