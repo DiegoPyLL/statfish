@@ -2,6 +2,7 @@
 cuatro categorías de objetivo, el CSV y el HTML."""
 import csv
 import io
+import json
 import os
 import shutil
 import tempfile
@@ -473,6 +474,49 @@ class Revision(unittest.TestCase):
         self.assertEqual(len(REV.revisar_decisiones({'marcas': [{'muestra': 'M1', 'decision': 'otra'}]})), 2)
 
 
+class RevisionDeCoherencia(unittest.TestCase):
+    CONSENSO = {'jueces': 3, 'minimo': 2, 'marcas': [
+        {'id': 'M2', 'tipo': 'improbable', 'jueces': ['k1', 'k3'], 'dimensiones': ['objetivo'], 'razones': []},
+        {'id': 'M5', 'tipo': 'improbable', 'jueces': ['k2', 'k3'], 'dimensiones': ['edad'], 'razones': []}]}
+    DECISIONES = '[[marcas]]\nmuestra = "M2"\ndecision = "cota"\nreferencia = "C1"\n'
+
+    def _avisos(self, d):
+        corrida = M.Corrida(d)
+        return cli.validar(corrida, corrida.modelo(), n=200, sorteos=1)[1]
+
+    def test_sin_consenso_validar_avisa(self):
+        self.assertTrue(any(a.startswith('sin revisión de coherencia') for a in self._avisos(apoyo.escribir_corrida(PERSONAS))))
+
+    def test_sin_personas_no_hay_nada_que_revisar(self):
+        self.assertFalse(any('revisión de coherencia' in a for a in self._avisos(apoyo.escribir_corrida())))
+
+    def test_con_revision_el_informe_dice_cuantos_jueces_y_marcas(self):
+        d = apoyo.escribir_corrida(PERSONAS, extra={'descubrimientos/revision/consenso.json': json.dumps(self.CONSENSO),
+                                                    'descubrimientos/coherencia.toml': self.DECISIONES})
+        avisos = self._avisos(d)
+        self.assertFalse(any(a.startswith('sin revisión de coherencia') for a in avisos))
+        self.assertTrue(any('1 marcas sin decisión' in a and 'M5' in a for a in avisos))
+        self.assertEqual(cli.main(['correr', d, '--rapido']), 0)
+        frase = ('Revisión de coherencia: 3 jueces revisaron una muestra de las personas. Con el consenso de al menos 2 '
+                 'de 3, quedaron 2 marcas: 1 cota, 1 sin decisión.')
+        for nombre in ('informe.md', 'informe.html'):
+            with self.subTest(nombre), open(os.path.join(d, nombre), encoding='utf-8') as f:
+                texto = f.read()
+                self.assertIn(frase, texto)
+                self.assertNotIn('sin revisión de coherencia', texto)
+        shutil.rmtree(d, ignore_errors=True)
+
+    def test_la_frase(self):
+        self.assertEqual(REV.frase({'jueces': 3, 'minimo': 2, 'marcas': 0, 'decisiones': {}, 'sin_decision': []}),
+                         'Revisión de coherencia: 3 jueces revisaron una muestra de las personas. Con el consenso de al '
+                         'menos 2 de 3, no quedó ninguna marca.')
+        r = REV.resumen(self.CONSENSO, {'marcas': [{'muestra': 'M2', 'decision': 'cota', 'referencia': 'C1'},
+                                                   {'muestra': 'M5', 'decision': 'descartada'}]})
+        self.assertEqual(r, {'jueces': 3, 'minimo': 2, 'marcas': 2, 'decisiones': {'cota': 1, 'descartada': 1},
+                             'sin_decision': []})
+        self.assertTrue(REV.frase(r).endswith('quedaron 2 marcas: 1 cota, 1 descartada.'))
+
+
 class SalidasNuevas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -503,6 +547,13 @@ class SalidasNuevas(unittest.TestCase):
             self.assertRegex(s1[k], r'^[0-9.e-]+$', k)
         total = sum(float(s1[f'objetivo_{k}']) for k in P.CATEGORIAS)
         self.assertAlmostEqual(total, 1.0, places=4)
+
+    def test_el_informe_dice_que_no_hubo_revision_de_coherencia(self):
+        for nombre in ('informe.md', 'informe.html'):
+            with self.subTest(nombre):
+                texto = self._leer(nombre)
+                self.assertIn('Coherencia de las personas', texto)
+                self.assertIn('sin revisión de coherencia', texto)
 
     def test_usuarios_csv(self):
         filas = self._csv('usuarios.csv')

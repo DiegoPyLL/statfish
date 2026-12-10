@@ -1,0 +1,25 @@
+# Qué se hizo con cada marca del consenso de la revisión de coherencia (descubrimientos/revision/consenso.json).
+
+[[marcas]]
+muestra = "M38"
+decision = "cota"
+referencia = "C2"
+razon = """NSE E con nivel tecnológico bajo en un escritorio de 1366x768. La cota C2 ya exige que con NSE D o E la \
+mayoría navegue desde el celular, y se cumple. M38 es un usuario de cobertura, raro a propósito: no hace falta \
+cambiar el modelo."""
+
+[[marcas]]
+muestra = "M43"
+decision = "descartada"
+razon = """Una empresa con flota que escribe desde el celular, con 18 a 29 años y nivel tecnológico bajo. No choca con \
+ningún requisito del producto: tiene RUT de empresa y flota, como exige index.html:45. Quien escribe por una flota \
+de reparto puede ser cualquiera de sus trabajadores, y la edad y el nivel tecnológico solos no hacen incoherente un \
+objetivo."""
+
+[[marcas]]
+muestra = "M45"
+decision = "dependencia"
+referencia = "necesidad ← cliente"
+razon = """Una empresa que solo quiere saber el horario y cuya necesidad es la mantención regular. En este sitio, \
+empresa es una flota de reparto (index.html:45), así que su necesidad es la flota aunque venga a otra cosa. \
+necesidad pasa a depender también de cliente, en [personas.depende] y en sus casos."""

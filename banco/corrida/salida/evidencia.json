@@ -1,7 +1,7 @@
 {
  "repo": "DiegoPyLL/statfish",
  "commit_corrida": "d0c4ad4ea60f28a8b46204574b54cbaa8f8b7bad",
- "commit_actual": "10ce605dfacff47e6b38dc0f8bdfcdcf52deb9b9",
+ "commit_actual": "dad3030164efef7412f247df30919dfb9c33dd72",
  "citas": [
   {
    "origen": "recorrido.toml.superficies[/index.html].evidencia[0]",
@@ -442,5 +442,6 @@
   "vigente": 72,
   "vigentes_unicas": 45
  },
- "precision": 1.0
+ "precision": 1.0,
+ "solo_comentario": 0
 }

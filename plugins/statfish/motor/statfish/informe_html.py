@@ -27,6 +27,7 @@ from . import comprobacion as COM
 from . import informe as INF
 from . import muestreo as MU
 from . import personas as P
+from . import revision as REV
 from . import util
 from . import visual as VIS
 
@@ -217,7 +218,7 @@ def _primera_cita(item):
 # El informe
 # --------------------------------------------------------------------------------------------
 def generar(modelo, res, ctx, lectura, evidencia, hallazgos, usuarios, trazas, descubrimientos=None, inventario=None,
-            mapas=None, capturas=None, comprobacion=None):
+            mapas=None, capturas=None, comprobacion=None, revision=None):
     """El texto de informe.html. Devuelve (texto, errores de marcadores).
 
     `mapas`: {(pantalla, ventana): datos de salida/visual}; `capturas`: las rutas render/<p>/<v>.png que existen.
@@ -403,6 +404,8 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, usuarios, trazas, d
 
     # Coherencia y fidelidad
     cuerpo = ''
+    if modelo.personas:
+        cuerpo += '<p>' + _e(REV.frase(revision)).replace(REV.SIN_REVISION, f'<strong>{REV.SIN_REVISION}</strong>', 1) + '</p>'
     if res.get('coherencia'):
         filas = []
         for c in res['coherencia']:
@@ -420,7 +423,8 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, usuarios, trazas, d
     cuerpo += (f'<p>Fidelidad del generador (F12): {fid["revisadas"]} valores revisados, {fid["fuera"]} fuera de 3σ. '
                f'Restricciones duras: {viol["revisadas"]} revisadas sobre los {res["usuarios"]["total"]} usuarios, '
                f'{len(viol["violaciones"])} violaciones.</p>')
-    agregar('coherencia', 'Coherencia de las personas' if res.get('coherencia') else 'Fidelidad del generador', cuerpo)
+    agregar('coherencia', 'Coherencia de las personas' if modelo.personas or res.get('coherencia')
+            else 'Fidelidad del generador', cuerpo)
 
     # Usuarios
     agregar('usuarios', 'Usuarios sintéticos', _usuarios(modelo, res, usuarios, trazas, principales),

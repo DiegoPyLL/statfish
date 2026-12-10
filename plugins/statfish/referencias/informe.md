@@ -200,6 +200,10 @@ hipótesis, sensibilidad, coherencia, usuarios sintéticos (los de cobertura van
 que se leyó del código, y cobertura y evidencia. Cada gráfico tiene su tabla equivalente y un tooltip que se abre con
 el puntero o el teclado.
 
+Con `[personas]`, «Coherencia de las personas» (en `informe.md` y en `informe.html`) empieza diciendo si hubo revisión
+de coherencia (etapa 3b): cuántos jueces, cuántas marcas quedaron con consenso y qué se decidió con cada una. Si falta
+`descubrimientos/revision/consenso.json`, dice que la corrida quedó «sin revisión de coherencia».
+
 ## Las imágenes de F16
 
 Con render, `statfish correr` y `statfish visual` dejan una imagen por pantalla y tamaño en

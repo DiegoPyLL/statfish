@@ -6,6 +6,9 @@
 3. `statfish revision <corrida> consenso` se queda con lo que marcan al menos dos y escribe `revision/consenso.json`.
 4. El agente decide qué hacer con cada marca en `descubrimientos/coherencia.toml`: una restricción, una cota, una
    dependencia nueva o descartarla. `validar` avisa las marcas sin decisión.
+
+Con `[personas]`, el informe dice si hubo revisión, con cuántos jueces y cuántas marcas, y `validar` avisa si falta:
+una corrida sin revisión no debe verse igual que una con ella.
 """
 import json
 import os
@@ -13,6 +16,11 @@ import re
 
 TIPOS = ('imposible', 'improbable')
 DECISIONES = ('restriccion', 'cota', 'dependencia', 'descartada')
+CONSENSO = os.path.join('descubrimientos', 'revision', 'consenso.json')
+COHERENCIA = os.path.join('descubrimientos', 'coherencia.toml')
+_NOMBRES = {'restriccion': ('restricción', 'restricciones'), 'cota': ('cota', 'cotas'),
+            'dependencia': ('dependencia nueva', 'dependencias nuevas'), 'descartada': ('descartada', 'descartadas')}
+SIN_REVISION = 'sin revisión de coherencia'
 
 
 def _natural(n):
@@ -135,3 +143,42 @@ def revisar_decisiones(coherencia_toml):
             errores.append(f'coherencia.toml marcas[{i}]: falta referencia (el id de la cota o la restricción, '
                            'o la dependencia agregada)')
     return errores
+
+
+def resumen(consenso_datos, coherencia_toml):
+    """Cuántos jueces, cuántas marcas de consenso y qué se decidió con ellas."""
+    decididas = {x.get('muestra'): x['decision'] for x in (coherencia_toml or {}).get('marcas', [])
+                 if x.get('decision') in DECISIONES}
+    marcas = [m['id'] for m in consenso_datos.get('marcas', [])]
+    cuenta = {}
+    for mid in marcas:
+        if mid in decididas:
+            cuenta[decididas[mid]] = cuenta.get(decididas[mid], 0) + 1
+    return {'jueces': consenso_datos.get('jueces', 0), 'minimo': consenso_datos.get('minimo', 0), 'marcas': len(marcas),
+            'decisiones': {k: cuenta[k] for k in DECISIONES if k in cuenta},
+            'sin_decision': [m for m in marcas if m not in decididas]}
+
+
+def leer_resumen(corrida):
+    """El resumen de la revisión de la corrida, o None si no tiene descubrimientos/revision/consenso.json."""
+    if not corrida.existe(CONSENSO):
+        return None
+    with open(corrida.ruta(CONSENSO), encoding='utf-8') as f:
+        return resumen(json.load(f), corrida.toml(COHERENCIA))
+
+
+def frase(r):
+    """Lo que dice el informe de la revisión de coherencia. `r` es el resumen, o None si no hubo revisión."""
+    if r is None:
+        return (f'Esta corrida quedó {SIN_REVISION}: no se corrió la etapa 3b. Ningún revisor leyó las personas, así '
+                'que una combinación sin sentido que no prohíbe una restricción ni acota una cota puede seguir en la '
+                'población.')
+    jueces = '1 juez revisó' if r['jueces'] == 1 else f'{r["jueces"]} jueces revisaron'
+    partes = [f'{n} {_NOMBRES[k][n != 1]}' for k, n in r['decisiones'].items()]
+    if r['sin_decision']:
+        partes.append(f'{len(r["sin_decision"])} sin decisión')
+    marcas = ('no quedó ninguna marca' if r['marcas'] == 0 else
+              ('quedó 1 marca' if r['marcas'] == 1 else f'quedaron {r["marcas"]} marcas')
+              + (': ' + ', '.join(partes) if partes else ''))
+    return (f'Revisión de coherencia: {jueces} una muestra de las personas. Con el consenso de al menos {r["minimo"]} '
+            f'de {r["jueces"]}, {marcas}.')

@@ -676,15 +676,18 @@ def validar(corrida, m, n=4000, sorteos=8):
                     if val in an['valores'] and abs(p - an['valores'][val] / 100) > 0.01:
                         avisos.append(f'distribución {did}: «{val}» = {p} se aparta más de 1 pp del ancla '
                                       f'({an["valores"][val]} %)')
-    # Revisión de coherencia: cada marca del consenso necesita una decisión.
-    ruta_consenso = os.path.join('descubrimientos', 'revision', 'consenso.json')
-    if corrida.existe(ruta_consenso):
-        decisiones = corrida.toml(os.path.join('descubrimientos', 'coherencia.toml'))
+    # Revisión de coherencia: con [personas] tiene que haberla, y cada marca del consenso necesita una decisión.
+    if corrida.existe(REV.CONSENSO):
+        decisiones = corrida.toml(REV.COHERENCIA)
         errores += REV.revisar_decisiones(decisiones)
-        falta = REV.sin_decision(M.leer_json(corrida.ruta(ruta_consenso)), decisiones)
+        falta = REV.sin_decision(M.leer_json(corrida.ruta(REV.CONSENSO)), decisiones)
         if falta:
             avisos.append(f'revisión de coherencia: {len(falta)} marcas sin decisión en '
                           f'descubrimientos/coherencia.toml ({", ".join(falta)})')
+    elif m.personas:
+        avisos.append(f'{REV.SIN_REVISION}: falta descubrimientos/revision/consenso.json. Corre la etapa 3b '
+                      '(statfish revision <corrida> muestra, tres revisores y statfish revision <corrida> consenso). '
+                      'Si no, el informe dirá que no hubo revisión')
     # Patrones citados por las reglas.
     ids_patrones = {p['id'] for p in CTX.leer_patrones()}
     for r in m.reglas.values():
@@ -840,8 +843,9 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
     if corrida.existe('elicitacion/combinada.json'):
         elic = M.leer_json(corrida.ruta('elicitacion', 'combinada.json'))
     comp = COM.leer(corrida)
+    revision = REV.leer_resumen(corrida)
     texto, err = INF.generar(m, res, ctx, lectura, ev, hallazgos, relatos, anclas, elic, out['usuarios'],
-                             out['trazas'], comprobacion=comp)
+                             out['trazas'], comprobacion=comp, revision=revision)
     borradores, err2 = INF.issues(res, ctx, hallazgos, comprobacion=comp)
     inv = M.leer_json(corrida.ruta('descubrimientos', 'inventario.json')) \
         if corrida.existe(os.path.join('descubrimientos', 'inventario.json')) else None
@@ -849,7 +853,7 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
     capturas = {f'render/{p}/{v}.png' for p, v in mapas if corrida.existe(f'render/{p}/{v}.png')}
     texto_html, err3 = HTML.generar(m, res, ctx, lectura, ev, hallazgos, out['usuarios'], out['trazas'],
                                     descubrimientos=DES.leer(corrida), inventario=inv, mapas=mapas,
-                                    capturas=capturas, comprobacion=comp)
+                                    capturas=capturas, comprobacion=comp, revision=revision)
     err = list(dict.fromkeys(err + err2 + err3))
     if err:
         _err('hay marcadores que no se resuelven:')

@@ -14,6 +14,7 @@ import re
 
 from . import comprobacion as COM
 from . import personas as P
+from . import revision as REV
 from . import visual as VIS
 from . import util
 
@@ -194,8 +195,10 @@ def _dentro(c):
 
 
 def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, elicitacion, usuarios, trazas,
-            comprobacion=None):
-    """El texto completo de informe.md. Devuelve (texto, errores de marcadores)."""
+            comprobacion=None, revision=None):
+    """El texto completo de informe.md. Devuelve (texto, errores de marcadores).
+
+    `revision`: el resumen de la revisión de coherencia (revision.leer_resumen), o None si no la hubo."""
     espacio = dict(res)
     espacio['contexto'] = ctx
     errores = []
@@ -441,10 +444,14 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
     w(f'Restricciones duras: {viol["revisadas"]} revisadas sobre los {res["usuarios"]["total"]} usuarios, '
       f'{len(viol["violaciones"])} violaciones.')
 
-    # Coherencia de las personas (solo con [[coherencia]]).
-    if res.get('coherencia'):
+    # Coherencia de las personas: con [personas], si hubo revisión; con [[coherencia]], cada cota.
+    if modelo.personas or res.get('coherencia'):
         w('')
         w('## Coherencia de las personas')
+        if modelo.personas:
+            w('')
+            w(REV.frase(revision).replace(REV.SIN_REVISION, f'**{REV.SIN_REVISION}**', 1))
+    if res.get('coherencia'):
         w('')
         w('Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la muestra pasa la cota por más '
           'de 3·√(p(1−p)/n).')

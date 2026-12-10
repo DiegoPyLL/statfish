@@ -1,0 +1,883 @@
+{
+ "instrucciones": "Marca las personas cuya combinación no tiene sentido para este producto. Los usuarios de cobertura son raros a propósito: márcalos solo si son imposibles o improbables, no por ser poco comunes.",
+ "dimensiones": [
+  "genero",
+  "edad",
+  "nivel_socioeconomico",
+  "nivel_tecnologico",
+  "ubicacion",
+  "objetivo",
+  "necesidad",
+  "dispositivo",
+  "pantalla",
+  "cliente",
+  "entrada"
+ ],
+ "producto": [
+  {
+   "campo": "idioma",
+   "valor": "es-CL",
+   "evidencia": [
+    {
+     "cita": "index.html:2",
+     "extracto": "<html lang=\"es-CL\">"
+    }
+   ]
+  },
+  {
+   "campo": "nombre",
+   "valor": "Taller Brisa",
+   "evidencia": [
+    {
+     "cita": "index.html:11",
+     "extracto": "<a class=\"logo\" href=\"index.html\">Taller Brisa</a>"
+    }
+   ]
+  },
+  {
+   "campo": "propuesta",
+   "valor": "Mantención de bicicletas en el día en Santiago, con retiro a domicilio para planes premium y flotas",
+   "evidencia": [
+    {
+     "cita": "index.html:24",
+     "extracto": "Mantención en el día en Santiago. Retiro a domicilio para planes premium y flotas de empresa."
+    }
+   ]
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "agendar_basica",
+   "texto": "Agendar una mantención básica de $15.000",
+   "requisitos": [
+    {
+     "texto": "Pagar $15.000",
+     "evidencia": [
+      {
+       "cita": "index.html:33",
+       "extracto": "<p class=\"precio\">$15.000</p>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan_empresa",
+   "texto": "Cotizar la mantención de una flota",
+   "requisitos": [
+    {
+     "texto": "RUT de empresa y al menos 10 bicicletas",
+     "evidencia": [
+      {
+       "cita": "index.html:44-45",
+       "extracto": "Para flotas de reparto. Requiere RUT de empresa."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan_premium",
+   "texto": "Contratar el plan premium anual de $189.000",
+   "requisitos": [
+    {
+     "texto": "Pagar $189.000 al año",
+     "evidencia": [
+      {
+       "cita": "index.html:38",
+       "extracto": "<p class=\"precio\">$189.000 al año</p>"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saber_horario",
+   "texto": "Saber cuándo atiende el taller"
+  }
+ ],
+ "items": [
+  {
+   "id": "M1",
+   "origen": "ficha del perfil P1 (Empresa con flota)",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota"
+   },
+   "masa_en_perfil": 0.008513425016371971
+  },
+  {
+   "id": "M2",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota"
+   },
+   "masa_en_perfil": 0.0091683038637852
+  },
+  {
+   "id": "M3",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota"
+   },
+   "masa_en_perfil": 0.0091683038637852
+  },
+  {
+   "id": "M4",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "ABC1",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota"
+   },
+   "masa_en_perfil": 0.007858546168958742
+  },
+  {
+   "id": "M5",
+   "origen": "común en el perfil P1",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota"
+   },
+   "masa_en_perfil": 0.007203667321545514
+  },
+  {
+   "id": "M6",
+   "origen": "ficha del perfil P2 (Busca el plan premium)",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "sur",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.005641748942172073
+  },
+  {
+   "id": "M7",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.009167842031029619
+  },
+  {
+   "id": "M8",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.006346967559943582
+  },
+  {
+   "id": "M9",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.005641748942172073
+  },
+  {
+   "id": "M10",
+   "origen": "común en el perfil P2",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "18-29",
+    "genero": "mujer",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.005641748942172073
+  },
+  {
+   "id": "M11",
+   "origen": "ficha del perfil P3 (Solo quiere el horario)",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.00357355568790947
+  },
+  {
+   "id": "M12",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "18-29",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.005062537224538415
+  },
+  {
+   "id": "M13",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "centro",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.004764740917212627
+  },
+  {
+   "id": "M14",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "centro",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.004466944609886838
+  },
+  {
+   "id": "M15",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.004466944609886838
+  },
+  {
+   "id": "M16",
+   "origen": "común en el perfil P3",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular"
+   },
+   "masa_en_perfil": 0.004169148302561048
+  },
+  {
+   "id": "M17",
+   "origen": "ficha del perfil P4 (Celular o tablet)",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.005371530886302597
+  },
+  {
+   "id": "M18",
+   "origen": "común en el perfil P4",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "30-44",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004476275738585497
+  },
+  {
+   "id": "M19",
+   "origen": "común en el perfil P4",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "bajo",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004220488553523468
+  },
+  {
+   "id": "M20",
+   "origen": "común en el perfil P4",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004092594960992455
+  },
+  {
+   "id": "M21",
+   "origen": "común en el perfil P4",
+   "persona": {
+    "nivel_socioeconomico": "D",
+    "ubicacion": "sur",
+    "edad": "18-29",
+    "genero": "mujer",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004092594960992455
+  },
+  {
+   "id": "M22",
+   "origen": "ficha del perfil P5 (Escritorio)",
+   "persona": {
+    "nivel_socioeconomico": "C3",
+    "ubicacion": "sur",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.003139013452914798
+  },
+  {
+   "id": "M23",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.0053811659192825115
+  },
+  {
+   "id": "M24",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.00515695067264574
+  },
+  {
+   "id": "M25",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004932735426008968
+  },
+  {
+   "id": "M26",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "18-29",
+    "genero": "hombre",
+    "nivel_tecnologico": "medio",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004260089686098654
+  },
+  {
+   "id": "M27",
+   "origen": "común en el perfil P5",
+   "persona": {
+    "nivel_socioeconomico": "C2",
+    "ubicacion": "oriente",
+    "edad": "30-44",
+    "genero": "hombre",
+    "nivel_tecnologico": "alto",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia"
+   },
+   "masa_en_perfil": 0.004260089686098654
+  },
+  {
+   "id": "M28",
+   "origen": "usuario U01 (representativo, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "sur",
+    "objetivo": "agendar_basica",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M29",
+   "origen": "usuario U02 (representativo, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "oriente",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M30",
+   "origen": "usuario U03 (representativo, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "oriente",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M31",
+   "origen": "usuario U04 (representativo, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "poniente",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "cliente": "empresa",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M32",
+   "origen": "usuario U05 (representativo, perfil P3)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "60+",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "oriente",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M33",
+   "origen": "usuario U06 (representativo, perfil P4)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "45-59",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "sur",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M34",
+   "origen": "usuario U07 (representativo, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "60+",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "sur",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M35",
+   "origen": "usuario U08 (representativo, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "poniente",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M36",
+   "origen": "usuario U09 (representativo, perfil P4)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "45-59",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "centro",
+    "objetivo": "agendar_basica",
+    "necesidad": "urgencia",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M37",
+   "origen": "usuario U10 (representativo, perfil P4)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "norte",
+    "objetivo": "agendar_basica",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "movil",
+    "pantalla": "412x915",
+    "cliente": "persona",
+    "entrada": "portada"
+   }
+  },
+  {
+   "id": "M38",
+   "origen": "usuario U18 (cobertura, perfil P5)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "45-59",
+    "nivel_socioeconomico": "E",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "centro",
+    "objetivo": "agendar_basica",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "cliente": "persona",
+    "entrada": "portada"
+   },
+   "peso": 0.0002107851428571427
+  },
+  {
+   "id": "M39",
+   "origen": "usuario U23 (cobertura, perfil P4)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "ABC1",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "oriente",
+    "objetivo": "agendar_basica",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "servicios"
+   },
+   "peso": 0.0005104265142857123
+  },
+  {
+   "id": "M40",
+   "origen": "usuario U15 (cobertura, perfil P3)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "E",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "sur",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "servicios"
+   },
+   "peso": 0.0012230742857142812
+  },
+  {
+   "id": "M41",
+   "origen": "usuario U11 (cobertura, perfil P2)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "45-59",
+    "nivel_socioeconomico": "ABC1",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "oriente",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "persona",
+    "entrada": "servicios"
+   },
+   "peso": 0.001493103673469391
+  },
+  {
+   "id": "M42",
+   "origen": "usuario U26 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "centro",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "cliente": "empresa",
+    "entrada": "servicios"
+   },
+   "peso": 0.003438788571428555
+  },
+  {
+   "id": "M43",
+   "origen": "usuario U13 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "bajo",
+    "ubicacion": "centro",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "empresa",
+    "entrada": "servicios"
+   },
+   "peso": 0.0034782984126984053
+  },
+  {
+   "id": "M44",
+   "origen": "usuario U14 (cobertura, perfil P2)",
+   "persona": {
+    "genero": "mujer",
+    "edad": "18-29",
+    "nivel_socioeconomico": "C3",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "sur",
+    "objetivo": "plan_premium",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "cliente": "persona",
+    "entrada": "portada"
+   },
+   "peso": 0.014464441836734697
+  },
+  {
+   "id": "M45",
+   "origen": "usuario U21 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "D",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "sur",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "movil",
+    "pantalla": "360x800",
+    "cliente": "empresa",
+    "entrada": "servicios"
+   },
+   "peso": 0.020869790476190496
+  },
+  {
+   "id": "M46",
+   "origen": "usuario U12 (cobertura, perfil P3)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "30-44",
+    "nivel_socioeconomico": "C2",
+    "nivel_tecnologico": "alto",
+    "ubicacion": "centro",
+    "objetivo": "saber_horario",
+    "necesidad": "mantencion_regular",
+    "dispositivo": "escritorio",
+    "pantalla": "1366x768",
+    "cliente": "persona",
+    "entrada": "servicios"
+   },
+   "peso": 0.058424773466938716
+  },
+  {
+   "id": "M47",
+   "origen": "usuario U25 (cobertura, perfil P1)",
+   "persona": {
+    "genero": "hombre",
+    "edad": "18-29",
+    "nivel_socioeconomico": "ABC1",
+    "nivel_tecnologico": "medio",
+    "ubicacion": "oriente",
+    "objetivo": "plan_empresa",
+    "necesidad": "flota",
+    "dispositivo": "escritorio",
+    "pantalla": "1920x1080",
+    "cliente": "empresa",
+    "entrada": "portada"
+   },
+   "peso": 0.07747909714285713
+  }
+ ]
+}

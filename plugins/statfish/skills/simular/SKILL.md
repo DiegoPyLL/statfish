@@ -84,6 +84,9 @@ Escríbela entera cada vez.
 
 1. Acuerda la pregunta en una frase: quién no logra qué, en qué paso y por qué. Si llega como argumento
    (`$ARGUMENTS`), úsala. Pregunta el país y el público si no son obvios.
+   **Si hay un tope de gasto** (`--max-budget-usd` o lo que diga el usuario), estima antes de empezar si alcanza para
+   todas las etapas, incluidas las de subagentes: exploradores, cinco elicitadores y tres revisores. Si no alcanza,
+   dilo ahora y acuerda qué se recorta. No lo descubras al final: ninguna etapa se salta en silencio.
 2. Crea la corrida desde la raíz del repo:
 
    ```bash
@@ -180,6 +183,9 @@ guarda tú el JSON que pega.
 8. Corre `statfish validar <corrida>` hasta que no haya errores.
 
 ### 3b. Revisión de coherencia
+
+**No se salta.** Con `[personas]`, `validar` avisa si falta el consenso y el informe dice «sin revisión de coherencia».
+Si el presupuesto no alcanza, se dice en la etapa 0, no al final.
 
 1. Corre `statfish correr <corrida> --rapido` y luego `statfish revision <corrida> muestra`.
 2. Lanza tres agentes `statfish:revisor` en paralelo, con contexto limpio, cada uno con la ruta de
@@ -296,6 +302,7 @@ Responde con:
 - las tres fricciones principales, cada una con su evidencia, si se comprobó que ocurre y, si hay render, su
   P(encuentra);
 - lo que no se puede afirmar, en especial los niveles que dependen de priors de intención;
+- si hubo revisión de coherencia, con cuántos jueces y marcas, como lo dice el informe;
 - las rutas de `informe.html`, `informe.md`, los dos CSV y, si hay render, las imágenes de `salida/visual/`.
 
 Ofrece redactar los issues desde `salida/issues/`. Créalos solo si el usuario lo confirma, uno por uno.
