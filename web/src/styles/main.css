@@ -1622,10 +1622,22 @@ main {
 /* El mazo se apila solo donde una tarjeta cabe en la ventana: desde 48rem de
  * ancho con 60rem de alto o, desde 64rem (donde la tarjeta va en dos columnas y
  * es más baja), con 40rem. En el teléfono, y más bajo, las tarjetas van una tras
- * otra: ahí miden más que la ventana, y una tarjeta fija escondería su final. */
+ * otra: ahí miden más que la ventana, y una tarjeta fija escondería su final.
+ *
+ * Una tarjeta fija no sale de la caja de contenido de la lista, y el relleno no
+ * cuenta: una de atrás más alta que la última se iría antes de que la última
+ * llegara, y el mazo se desarmaría a medio apilar. Por eso todas miden lo que
+ * la más alta, y `::after` deja al final una pausa en la que el mazo entero se
+ * queda quieto antes de irse. */
 @media (min-width: 48rem) and (min-height: 60rem), (min-width: 64rem) and (min-height: 40rem) {
   .pasos {
-    padding-bottom: 12svh;
+    --pausa: 12svh;
+    grid-template-rows: repeat(var(--pasos), 1fr);
+  }
+
+  .pasos::after {
+    content: '';
+    height: var(--pausa);
   }
 
   .pasos > li {
@@ -2250,16 +2262,20 @@ html:has(.documentacion) {
     }
 
     /* Las tarjetas del mazo que quedan atrás retroceden y se apagan, cada una
-     * en su tramo de la lista: la lista se parte en `--pasos` tramos iguales.
-     * La última no cambia. */
+     * desde que se detiene hasta que la siguiente se detiene encima. Sin la
+     * pausa del final, la lista es una tarjeta y su hueco por paso; como cada
+     * una se detiene 0.5rem más abajo que la anterior, de una a otra hay
+     * `--tramo`, y la primera se detiene 1rem bajo la cabecera. La última no
+     * cambia. */
     .pasos {
       view-timeline: --mazo block;
+      --tramo: calc((100% - var(--pausa, 0px)) / var(--pasos) - 0.5rem);
     }
 
     .pasos > li:not(:last-child) {
       animation: apilar linear both;
       animation-timeline: --mazo;
-      animation-range: exit-crossing calc(var(--i) * 100% / var(--pasos)) exit-crossing calc((var(--i) + 1) * 100% / var(--pasos));
+      animation-range: exit-crossing calc(var(--i) * var(--tramo) - 1rem) exit-crossing calc((var(--i) + 1) * var(--tramo) - 1rem);
     }
 
     .pasos > li:not(:last-child)::after {
@@ -2272,7 +2288,7 @@ html:has(.documentacion) {
       pointer-events: none;
       animation: apagar linear both;
       animation-timeline: --mazo;
-      animation-range: exit-crossing calc(var(--i) * 100% / var(--pasos)) exit-crossing calc((var(--i) + 1) * 100% / var(--pasos));
+      animation-range: exit-crossing calc(var(--i) * var(--tramo) - 1rem) exit-crossing calc((var(--i) + 1) * var(--tramo) - 1rem);
     }
   }
 

@@ -190,8 +190,9 @@ describe('uso de los tokens', () => {
 
   // Las fija cada elemento en su style: la mediana de cada banda, el lugar de
   // cada tarjeta del mazo, cuántas tarjetas tiene y el largo de la pregunta
-  // que se teclea. La escena de los lotes fija el ritmo de cada carril.
-  const PROPIAS = ['mediana', 'i', 'letras', 'pasos', 'lectura']
+  // que se teclea. La escena de los lotes fija el ritmo de cada carril. El mazo
+  // fija en su lista la pausa del final y el tramo entre una tarjeta y otra.
+  const PROPIAS = ['mediana', 'i', 'letras', 'pasos', 'lectura', 'pausa', 'tramo']
 
   it('toda variable que se usa está definida', () => {
     const usadas = [...reglas.matchAll(/var\(--([\w-]+)\)/g)].map(([, nombre]) => nombre)
@@ -365,10 +366,13 @@ describe('movimiento', () => {
     const scroll = css.match(SCROLL)[1]
     expect(scroll).toMatch(/\.pasos\s*\{\s*view-timeline:\s*--mazo block;/)
     expect(scroll).toMatch(/\.pasos > li:not\(:last-child\)\s*\{\s*animation:\s*apilar linear both;\s*animation-timeline:\s*--mazo;/)
-    // La lista se parte en `--pasos` tramos iguales, uno por tarjeta, en la tarjeta y en su capa de noche.
+    // Sin la pausa del final, la lista es una tarjeta y su hueco por paso; cada una se detiene 0.5rem más abajo
+    // que la anterior, y la primera 1rem bajo la cabecera, como en su `top`.
+    expect(scroll).toMatch(/--tramo:\s*calc\(\(100% - var\(--pausa, 0px\)\) \/ var\(--pasos\) - 0\.5rem\);/)
+    // Cada tarjeta, y su capa de noche, cambia desde que se detiene hasta que la siguiente se detiene encima.
     expect(
       scroll.match(
-        /animation-range:\s*exit-crossing calc\(var\(--i\) \* 100% \/ var\(--pasos\)\) exit-crossing calc\(\(var\(--i\) \+ 1\) \* 100% \/ var\(--pasos\)\);/g,
+        /animation-range:\s*exit-crossing calc\(var\(--i\) \* var\(--tramo\) - 1rem\) exit-crossing calc\(\(var\(--i\) \+ 1\) \* var\(--tramo\) - 1rem\);/g,
       ),
     ).toHaveLength(2)
     expect(scroll).not.toMatch(/exit-crossing calc\([^)]*25%/)
@@ -559,6 +563,14 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(
       /@media \(min-width: 48rem\) and \(min-height: 60rem\), \(min-width: 64rem\) and \(min-height: 40rem\)\s*\{[\s\S]*?\.pasos > li\s*\{\s*position:\s*sticky;\s*top:\s*calc\(var\(--cabecera\) \+ 1rem \+ var\(--i\) \* 0\.5rem\);/,
     )
+    // Todas miden lo que la más alta, y la pausa va dentro de la lista: una fija no sale de su caja de
+    // contenido, así que ninguna se va antes de que llegue la última y el mazo entero queda quieto al final.
+    const [, mazo] = css.match(
+      /@media \(min-width: 48rem\) and \(min-height: 60rem\), \(min-width: 64rem\) and \(min-height: 40rem\)\s*\{([\s\S]*?)\n\}/,
+    )
+    expect(mazo).toMatch(/\.pasos\s*\{\s*--pausa:\s*12svh;\s*grid-template-rows:\s*repeat\(var\(--pasos\), 1fr\);/)
+    expect(mazo).toMatch(/\.pasos::after\s*\{\s*content:\s*'';\s*height:\s*var\(--pausa\);/)
+    expect(mazo).not.toMatch(/padding-bottom/)
     // En el teléfono las tarjetas miden más que la ventana: ninguna regla sin ancho mínimo las fija.
     expect(sinComentarios).not.toMatch(/@media \(min-height: [\d.]+rem\)[,\s{]/)
     expect(css).toMatch(/\.pasos > li\s*\{[^}]*border-radius:\s*var\(--radio-panel\);\s*background:\s*var\(--color-superficie\);/)
