@@ -36,9 +36,31 @@ statfish inventario .
 | `--max-lotes` | Cuántos lotes como máximo. Por defecto, 8 |
 | `--json` | Imprime el resumen en JSON, sin la lista de archivos |
 
+## `escritura`
+
+Confirma que Claude Code y el motor pueden guardar en la corrida, antes de gastar tokens. Claude Code deja antes un archivo de prueba, `prueba-escritura.txt`, y esta orden lo revisa y lo borra.
+
+```bash
+statfish escritura <corrida>
+```
+
+## `candidatos`
+
+Busca con reglas fijas los lugares donde un flujo puede fallar: errores capturados, respuestas 4xx y 5xx, validaciones, esperas y scripts ajenos. Cada explorador tiene que responder los suyos.
+
+```bash
+statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás |
+| `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
+| `--repo` | La ruta del repositorio, si se movió |
+
 ## `descubrimientos`
 
-Une lo que encontró cada explorador en `descubrimientos/*.toml`. Lo que no trae evidencia queda fuera.
+Une lo que encontró cada explorador en `descubrimientos/*.toml`. Lo que no trae evidencia queda fuera. También lista los lotes que faltan y los candidatos sin respuesta.
 
 ```bash
 statfish descubrimientos <corrida>
@@ -88,13 +110,17 @@ statfish evidencia <corrida>
 
 ## `validar`
 
-Revisa `modelo.toml`: el formato, que las probabilidades sumen 1, las restricciones, la coherencia y las fuentes.
+Revisa el modelo, en `modelo.toml` o por partes en `modelo/`: el formato, que las probabilidades sumen 1, las restricciones, la coherencia y las fuentes.
 
 ```bash
 statfish validar <corrida>
 ```
 
-Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso.
+| Opción | Qué hace |
+|---|---|
+| `--parcial` | Acepta un modelo a medias: revisa lo escrito y lista lo que falta |
+
+Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso. Si hay [comprobación](../../../plugins/statfish/referencias/comprobacion.md), una fricción que no ocurrió no puede restar usuarios.
 
 ## `elicitar`
 
@@ -154,6 +180,27 @@ node plugins/statfish/bin/statfish-render <corrida> --url http://127.0.0.1:8000/
 | `--ventana` | Solo ese tamaño, como `360x800` |
 
 Sale con código 2 si no encuentra Playwright.
+
+## `statfish-comprobar`
+
+Corre cada fricción en un navegador, con el flujo normal y con la condición que lo rompería, y dice si ocurre. Es un programa aparte, en Node. El guion está en [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+
+```bash
+node plugins/statfish/bin/statfish-comprobar <corrida> --url http://127.0.0.1:8000/
+```
+
+| Opción | Qué hace |
+|---|---|
+| `--sitio` | Sirve una carpeta estática, solo en tu máquina |
+| `--url` | Un servidor local que ya tienes corriendo. Va una de las dos |
+| `--regla` | Solo esa regla. Se puede repetir |
+| `--veces` | Cuántas veces corre cada flujo. Por defecto, 3 |
+| `--guion` | Otro guion, en lugar de `comprobacion/guion.json` |
+| `--salida` | Otro archivo, en lugar de `comprobacion/resultados.json` |
+| `--repo` | El repositorio donde buscar Playwright primero |
+| `--navegador` | La ruta de un Chromium ya instalado |
+
+Solo acepta direcciones locales y bloquea los envíos que el guion no simula. Sale con código 2 si no encuentra Playwright.
 
 ## `visual`
 

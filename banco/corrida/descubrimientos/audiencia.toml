@@ -1,0 +1,6 @@
+# Pistas de quién es el usuario: textos, precios, idioma, accesibilidad.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[audiencia]]
+texto = "Personas con una bicicleta y empresas con flotas de reparto, en Santiago"
+evidencia = [{ cita = "index.html:45", extracto = "Para flotas de reparto." }]

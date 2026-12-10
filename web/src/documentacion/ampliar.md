@@ -45,9 +45,11 @@ claude --plugin-dir ./statfish/plugins/statfish
 |---|---|
 | `skills/` y `agents/` | Las instrucciones de cada skill y cada agente |
 | `motor/statfish/` | El motor, en Python sin dependencias |
-| `render/` | El script de Playwright |
+| `render/` | Los scripts de Playwright: el render y el comprobador |
 | `datos/` | Las anclas y el catálogo de patrones |
 | `referencias/` | El método y los formatos. La referencia de esta página sale de ahí |
+
+Para saber si un cambio mejora lo que Statfish encuentra, la carpeta `banco/` del repositorio trae un sitio con defectos plantados, su clave y un puntuador.
 
 Los errores y las ideas van en los [issues del repositorio](https://github.com/DiegoPyLL/statfish/issues).
 

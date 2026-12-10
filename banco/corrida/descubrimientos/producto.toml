@@ -1,0 +1,17 @@
+# Qué es el producto: nombre, propuesta, público declarado, idioma y país.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[producto]]
+campo = "idioma"
+valor = "es-CL"
+evidencia = [{ cita = "index.html:2", extracto = "<html lang=\"es-CL\">" }]
+
+[[producto]]
+campo = "nombre"
+valor = "Taller Brisa"
+evidencia = [{ cita = "index.html:11", extracto = "<a class=\"logo\" href=\"index.html\">Taller Brisa</a>" }]
+
+[[producto]]
+campo = "propuesta"
+valor = "Mantención de bicicletas en el día en Santiago, con retiro a domicilio para planes premium y flotas"
+evidencia = [{ cita = "index.html:24", extracto = "Mantención en el día en Santiago. Retiro a domicilio para planes premium y flotas de empresa." }]

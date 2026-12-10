@@ -11,7 +11,7 @@ export const COMPARACION = [
   ['Dos corridas con lo mismo', 'Dan resultados distintos', 'Dan los mismos bytes'],
   ['Probabilidades', 'No las declara', 'Explícitas, con su intervalo'],
   ['De dónde sale un hallazgo', 'De las respuestas de los agentes', 'De una línea del código, con archivo:línea'],
-  ['Interacción entre usuarios', 'Sí, opinión y contagio', 'No, queda como integración a futuro'],
+  ['Interacción entre usuarios', 'Sí, opinión y contagio', 'El boca a boca entre quienes llegan, con su fórmula y su intervalo'],
 ]
 
 /**
@@ -264,7 +264,7 @@ export const PREGUNTAS = [
   ],
   [
     '¿Qué no hace?',
-    'No simula interacción entre usuarios, como opiniones o contagio. Para eso sirve un enjambre, y la población de Statfish puede ser su semilla.',
+    'No simula conversaciones entre usuarios. El boca a boca entra como un modelo con supuestos declarados: cada persona puede contar cómo le fue a quienes llegan después, y el informe dice cuánto cambia el resultado.',
   ],
   [
     '¿Qué necesito para correrlo?',

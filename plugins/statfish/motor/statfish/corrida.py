@@ -13,6 +13,7 @@ import time
 
 from . import cadena as C
 from . import cobertura as CO
+from . import contagio as CT
 from . import imagen as IMG
 from . import incertidumbre as I
 from . import modelo as M
@@ -32,11 +33,13 @@ SEMILLA_INCERTIDUMBRE_PARAMETROS = 5
 SEMILLA_MORRIS = 6
 SEMILLA_HIPOTESIS = 7
 SEMILLA_PANTALLAS = 8   # statfish pantallas: la muestra con que se eligen los tamaños a renderizar
+SEMILLA_CONTAGIO = 9    # la simulación de agentes que comprueba F20
+SEMILLA_MORRIS_CONTAGIO = 10
 # La traza sorteada del usuario i (1, 2, …) usa la semilla × 100 + i.
 
 ESCALA_RAPIDA = {'poblacion': 10, 'sorteos_parametros': 4, 'usuarios_incertidumbre': 3, 'usuarios_hipotesis': 4,
                  'candidatos_universo': 3, 'candidatos_por_vuelta': 3, 'universo_arcos': 4,
-                 'trayectorias': 2, 'usuarios_morris': 4}
+                 'trayectorias': 2, 'usuarios_morris': 4, 'agentes_contagio': 4, 'repeticiones_contagio': 4}
 
 SALIDAS = ('salida/usuarios.json', 'salida/trazas.json', 'salida/resultados.json')
 
@@ -65,9 +68,14 @@ def tamanos(m, rapido=False):
         'niveles': m.sensibilidad['niveles'],
         'usuarios_morris': m.sensibilidad['usuarios'],
     }
+    if m.contagio:
+        # Solo con [contagio]: sin la sección, resultados.json no cambia.
+        t['agentes_contagio'] = m.contagio['agentes']
+        t['repeticiones_contagio'] = m.contagio['repeticiones']
     if rapido:
         for k, d in ESCALA_RAPIDA.items():
-            t[k] = max(1, t[k] // d)
+            if k in t:
+                t[k] = max(2 if k == 'repeticiones_contagio' else 1, t[k] // d)
     t['usuarios_morris'] = min(t['usuarios_morris'], t['usuarios_incertidumbre'])
     t['universo_arcos'] = min(t['universo_arcos'], t['candidatos_universo'])
     return t
@@ -100,6 +108,17 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     fichas = reg.fichas.resultado() if reg.fichas else None
     coherencia = reg.coherencia.resultado() if reg.coherencia else None
     clas = P.Clasificador(m)
+    ct = CT.Contagio(m, red, cad) if m.contagio else None
+    if ct:
+        log(f'contagio: {ct.rondas} rondas sobre la misma población')
+        datos_c = ct.preparar(US, t50, clas, reglas=True)
+        contagio = {'p50': ct.correr(datos_c)[0], 'medias': ct.medias(datos_c)}
+        contagio['afecta'], contagio['reglas'] = _afecta(ct, datos_c, contagio['medias'], red, m)
+        n_ag = min(tam['agentes_contagio'], len(datos_c))
+        log(f'contagio: comprobación con {n_ag:,} personas × {tam["repeticiones_contagio"]} repeticiones'.replace(',', '.'))
+        contagio['comprobacion'] = CT.comprobar(ct, datos_c[:n_ag], ct.rondas, tam['repeticiones_contagio'],
+                                                random.Random(semilla + SEMILLA_CONTAGIO))
+        del datos_c
     del US
 
     # 2. Representativos.
@@ -177,7 +196,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     log(f'incertidumbre: {tam["sorteos_parametros"]} sorteos × {tam["usuarios_incertidumbre"]:,} usuarios'.replace(',', '.'))
     US_i = red.uniformes(random.Random(semilla + SEMILLA_INCERTIDUMBRE_USUARIOS), tam['usuarios_incertidumbre'])
     rng_t = random.Random(semilla + SEMILLA_INCERTIDUMBRE_PARAMETROS)
-    corridas, perd_sorteos, fric_sorteos = [], [], []
+    corridas, perd_sorteos, fric_sorteos, contagio_sorteos = [], [], [], []
     for _ in range(tam['sorteos_parametros']):
         tt = M.theta_sorteado(m, rng_t)
         r = MU.poblacion(red, cad, m, tt, US_i)
@@ -188,6 +207,11 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
             for s, cs in r['por_perfil_objetivos'].items():
                 fila.update({f'objetivo_{k}_{s}': v for k, v in cs.items()})
         corridas.append(fila)
+        if ct:
+            datos_t = ct.preparar(US_i, tt, clas, reglas=True)
+            _, reglas_t = _afecta(ct, datos_t, ct.medias(datos_t), red, m)
+            contagio_sorteos.append({**_final(ct, fs, datos_t),
+                                     'reglas': {r: x['adversa'] for r, x in reglas_t.items() if r != 'sin_regla'}})
         perd, fric = {}, {}
         for (regla, d), v in r['por_regla'].items():
             if d in perdida:
@@ -213,6 +237,17 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
                           random.Random(semilla + SEMILLA_MORRIS), t50)
         clave = sens.get('ordenar_por') or metricas_m[0]
         morris.sort(key=lambda f: -f[clave]['mu_estrella'])
+    morris_c = []
+    if ct and CT.parametros_sensibilidad(m):
+        params_c = CT.parametros_sensibilidad(m)
+        log(f'Morris del contagio: {tam["trayectorias"]} trayectorias × {len(params_c) + 1} puntos')
+        US_m = US_i[:tam['usuarios_morris']]
+        metricas_m = sens.get('metricas') or ids_metricas
+        evaluar_c = lambda th: _final(ct, fs, ct.preparar(US_m, th))['con']
+        morris_c = S.morris(evaluar_c, m, params_c, metricas_m, tam['trayectorias'], tam['niveles'],
+                            random.Random(semilla + SEMILLA_MORRIS_CONTAGIO), t50)
+        clave = sens.get('ordenar_por') or metricas_m[0]
+        morris_c.sort(key=lambda f: -f[clave]['mu_estrella'])
     del US_i
 
     # 8. Hipótesis: qué cambia si se arregla, con la misma población.
@@ -225,11 +260,14 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     r = MU.poblacion(red, cad, m, t50, US_h)
     hipotesis = {'base': {'texto': 'Hoy (modelo)', 'cambios': {}, **MU.metricas(fs, r['desenlaces']),
                           **con_objetivos(r)}}
+    hipotesis_c = {'base': _final(ct, fs, ct.preparar(US_h, t50, clas))} if ct else {}
     for h in m.hipotesis:
         th = t50.con(h['cambios'])
         r = MU.poblacion(red, cad, m, th, US_h)
         hipotesis[h['id']] = {'texto': h['texto'], 'cambios': h['cambios'], **MU.metricas(fs, r['desenlaces']),
                               **con_objetivos(r)}
+        if ct:
+            hipotesis_c[h['id']] = _final(ct, fs, ct.preparar(US_h, th, clas))
     del US_h
 
     # Restricciones sobre los usuarios creados.
@@ -241,6 +279,11 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     resultados = armar_resultados(m, semilla, tam, rapido, fs, pob, fidelidad, intervalos, robustez, morris,
                                   hipotesis, cobertura_pares, cobertura_arcos, cobertura_superficies,
                                   violaciones, usuarios, trazas, fichas=fichas, coherencia=coherencia)
+    medias_c = None
+    if ct:
+        medias_c = contagio['medias']
+        resultados['contagio'] = armar_contagio(m, fs, ct, contagio, contagio_sorteos, morris_c, hipotesis_c,
+                                                hipotesis)
     # Evidencia visual (F16 en p50): P(encuentra) de cada elemento del guion y la ventana de cada ficha.
     visual = VIS.resumen(m, t50, fichas)
     if visual is not None:
@@ -259,10 +302,96 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
             fila['coherencia'] = x['coherencia']
         if m.visual is not None:
             fila['ventana'] = m.visual.ventana(x['u'])
+        if ct:
+            p, conv = ct.afecta(ct.usuario(x['u'], t50), medias_c)
+            fila['afecta'] = {'p': p, **dict(zip(CT.OPINIONES, conv))}
         salida_usuarios.append(fila)
     log('listo')
     return {'usuarios': salida_usuarios, 'trazas': trazas + forzadas, 'resultados': resultados,
             'visual': VIS.salidas(m, t50)}
+
+
+def _final(ct, fs, datos):
+    """Las métricas de la última ronda (con contagio) y de la ronda 0 (sin), y las categorías de la última."""
+    rondas, _ = ct.correr(datos)
+    salida = {'sin': MU.metricas(fs, rondas[0]['desenlaces']), 'con': MU.metricas(fs, rondas[-1]['desenlaces'])}
+    if 'objetivos' in rondas[-1]:
+        salida['objetivos'] = {'sin': rondas[0]['objetivos'], 'con': rondas[-1]['objetivos']}
+    return salida
+
+
+def _afecta(ct, datos, medias, red, m):
+    """F19 por perfil, y a cuántos convence en contra cada regla de fricción: por cada llegada."""
+    perfiles = {p['id']: [0, 0.0, 0.0, 0.0] for p in m.perfiles}
+    total = [0.0, 0.0, 0.0]
+    reglas = {}
+    for x in datos:
+        p, conv = ct.afecta(x, medias)
+        acc = perfiles[x.perfil]
+        acc[0] += 1
+        for i, v in enumerate((p,) + conv):
+            acc[1 + i] += v
+            total[i] += v
+        # Cada mensaje adverso se atribuye como su desenlace (F8): a la última fricción del camino, o a ninguna.
+        sb = ct.oyente(x, medias)[1]
+        por_mensaje = x.c[1] * x.a[1] * x.v[1] * sb
+        atribuido = 0.0
+        for regla, q in x.reglas.items():
+            if regla is not None:
+                reglas[regla] = reglas.get(regla, 0.0) + q * por_mensaje
+                atribuido += q
+        resto = (x.op[0][1] - atribuido) * por_mensaje
+        if resto > 1e-15:
+            reglas['sin_regla'] = reglas.get('sin_regla', 0.0) + resto
+    n = len(datos)
+    claves = ('p',) + CT.OPINIONES
+    afecta = {**{k: total[i] / n for i, k in enumerate(claves)},
+              'perfiles': {s: {k: acc[1 + i] / max(acc[0], 1) for i, k in enumerate(claves)}
+                           for s, acc in sorted(perfiles.items(), key=lambda kv: _orden_natural(kv[0]))}}
+    reglas = {r: {'adversa': v / n} for r, v in sorted(reglas.items(), key=lambda kv: (-kv[1], kv[0]))}
+    return afecta, reglas
+
+
+def armar_contagio(m, fs, ct, contagio, sorteos, morris_c, hipotesis_c, hipotesis):
+    rondas = contagio['p50']
+    sin, con = MU.metricas(fs, rondas[0]['desenlaces']), MU.metricas(fs, rondas[-1]['desenlaces'])
+    metricas = {}
+    for k in sin:
+        metricas[k] = {'sin': sin[k], 'con': con[k], 'diferencia': con[k] - sin[k]}
+        if sorteos:
+            metricas[k]['con_p5_p95'] = _p5_p95([x['con'][k] for x in sorteos])
+            metricas[k]['diferencia_p5_p95'] = _p5_p95([x['con'][k] - x['sin'][k] for x in sorteos])
+    salida = {
+        'texto': m.contagio['texto'], 'rondas': ct.rondas, 'lee': ct.lee, 'opinion': dict(m.contagio['opinion']),
+        'metricas': metricas,
+        'por_ronda': [{'ronda': r['ronda'], 'previa': r['previa'], 'opinion': r['opinion'],
+                       'metricas': MU.metricas(fs, r['desenlaces']),
+                       **({'objetivos': r['objetivos']} if 'objetivos' in r else {})} for r in rondas],
+        'afecta': contagio['afecta'],
+        'susceptibilidad_media': dict(zip(CT.OPINIONES, contagio['medias']['total'])),
+        'reglas': contagio['reglas'],
+        **({'robustez': _robustez_contagio(sorteos)} if sorteos else {}),
+        'hipotesis': {h: {'texto': hipotesis[h]['texto'], **x} for h, x in hipotesis_c.items()},
+        'morris': morris_c,
+        'comprobacion': contagio['comprobacion'],
+    }
+    if 'objetivos' in rondas[-1]:
+        salida['objetivos'] = {'sin': rondas[0]['objetivos'], 'con': rondas[-1]['objetivos']}
+        if sorteos:
+            salida['objetivos']['con_p5_p95'] = {
+                k: _p5_p95([x['objetivos']['con'][k] for x in sorteos]) for k in rondas[-1]['objetivos']}
+    return salida
+
+
+def _robustez_contagio(sorteos):
+    """F11 sobre lo que se cuenta en contra: con qué frecuencia cada regla queda 1.ª y entre las 3 primeras."""
+    rob = I.robustez([x['reglas'] for x in sorteos])
+    return {'n': rob['n'], 'top1': rob['top1'], 'top3': rob['top3']}
+
+
+def _p5_p95(valores):
+    iv = I.intervalo(valores)
+    return [iv['p5'], iv['p95']]
 
 
 def armar_resultados(m, semilla, tam, rapido, fs, pob, fidelidad, intervalos, robustez, morris, hipotesis,

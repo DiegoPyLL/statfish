@@ -90,6 +90,21 @@ Con render (`render/<pantalla>/<ancho>x<alto>.json`):
 | `visual.perfiles.<id>` | La ventana de la ficha de cada perfil |
 | `visual.breakpoints` | Los cortes de ancho que separan las clases |
 
+Con `[contagio]`:
+
+| Ruta | Qué es |
+|---|---|
+| `contagio.metricas.<métrica>.sin\|con\|diferencia` | La métrica sin contagio (ronda 0) y en la última ronda, sobre la población grande |
+| `contagio.metricas.<métrica>.con_p5_p95.0\|1`, `.diferencia_p5_p95.0\|1` | p5 y p95 de los sorteos de los parámetros |
+| `contagio.objetivos.sin\|con.<cat>` | Las cuatro categorías, sin y con contagio |
+| `contagio.por_ronda.<t>.previa.ninguna\|favorable\|adversa` | Con qué opinión llega la cohorte t; `.metricas.<m>` y `.opinion.<o>`, con cuál sale |
+| `contagio.afecta.p\|favorable\|adversa` | F19 por llegada: P(afecta a alguien) y a cuántos convence de cada opinión; `.perfiles.<id>.…`, por perfil |
+| `contagio.reglas.<regla>.adversa` | A cuántos convence en contra cada fricción, por llegada (F8 aplicado a la opinión) |
+| `contagio.robustez.top1\|top3.<regla>` | F11 sobre ese orden |
+| `contagio.hipotesis.<id>.con\|sin.<métrica>` | Cada arreglo, con contagio |
+| `contagio.morris.<i>.parametro`, `.<métrica>.mu_estrella` | Morris de los supuestos del contagio |
+| `contagio.comprobacion.max_z\|dentro` | La comparación de F20 con la simulación de agentes |
+
 Una ventana va tal cual en la ruta: `{{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}`.
 
 ## `lectura.md`
@@ -117,6 +132,7 @@ id = "H-R9"
 regla = "R9"
 patron = "P-MISMO-TEXTO-DOS-DESTINOS"
 titulo = "«Cuéntanos tu proyecto» lleva al brief en un lugar y al formulario en otro"
+clase = "falla"                  # falla | confuso | funcion_que_falta | no_es_falla
 estado = "nuevo"                 # nuevo | confirmado | issue #77 | resuelto | descartado
 perfiles = ["S2"]
 commit = "76b713a"
@@ -132,6 +148,10 @@ cuerpo = '''
 - Si el hallazgo tiene `cuerpo`, `correr` escribe `salida/issues/<id>.md` con el título y el cuerpo
   resueltos. El issue se crea con ese archivo, por ejemplo `gh issue create --body-file`, **solo con la
   confirmación de quien corre la herramienta**.
+- `clase` es opcional y dice qué es el hallazgo: una falla, algo confuso, una función que falta o algo que no es una
+  falla. Lo último queda en el informe, pero no deja borrador.
+- Con [comprobación](comprobacion.md), el borrador cierra con la clase, «Cómo reproducirlo», qué debería pasar, qué pasa
+  y «Listo cuando». Los escribe el motor desde el guion: no los repitas en `cuerpo`.
 - Al reproducir en un commit nuevo, un hallazgo con evidencia vencida queda marcado como «posible arreglo,
   verificar».
 
@@ -161,6 +181,7 @@ el mismo esquema.
 | `id`, `tipo`, `peso`, `perfil`, `nombre` | `tipo` es `representativo` o `cobertura`; `peso` es p/q y solo lo llevan los de cobertura, que son raros a propósito |
 | `<dimensión>`, extras, `ancho`, `alto` | Sus atributos |
 | `ventana` | Solo con render: el tamaño con que se miden sus `v.` |
+| `afecta`, `convence_favor`, `convence_contra` | Solo con `[contagio]`: F19 y a cuántos convence de cada opinión |
 | `objetivo_<cat>`, `metrica_<id>` | Lo esperado para ese usuario: probabilidades exactas |
 | `desenlace`, `categoria` | Lo que pasó en su traza sorteada |
 | `coherencia` | `ok`, o los ids de las cotas en cuyo conjunto improbable cae (separados por `;`) |
@@ -173,7 +194,8 @@ se ve igual sobre un fondo liso.
 
 Sus secciones, en orden: cifras clave, lectura, objetivos (barras apiladas al 100 % por perfil, con su intervalo),
 perfiles con su ficha, «Dónde se mira» (la tabla de P(encuentra) y, por pantalla y ventana, la captura con el mapa de
-calor de F16, un recuadro enfocable por cada elemento del guion y el enlace a su imagen), hallazgos, reglas,
+calor de F16, un recuadro enfocable por cada elemento del guion y el enlace a su imagen), hallazgos, opinión y
+contagio (si hay `[contagio]`), reglas,
 hipótesis, sensibilidad, coherencia, usuarios sintéticos (los de cobertura van marcados como raros a propósito), lo
 que se leyó del código, y cobertura y evidencia. Cada gráfico tiene su tabla equivalente y un tooltip que se abre con
 el puntero o el teclado.

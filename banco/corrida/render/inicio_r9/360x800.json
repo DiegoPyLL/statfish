@@ -1,0 +1,195 @@
+{
+ "formato": 1,
+ "pantalla": "inicio_r9",
+ "url": "/index.html",
+ "ventana": {
+  "ancho": 360,
+  "alto": 800,
+  "dispositivo": "movil",
+  "tactil": true
+ },
+ "estilo": "@media (max-width: 767px) { .cabecera { flex-wrap: wrap; row-gap: 12px; } .menu { display: flex; order: 3; width: 100%; } .menu a:not(.cta-cabecera) { display: none; } }",
+ "pagina": {
+  "ancho": 360,
+  "alto": 1474
+ },
+ "captura": "360x800.png",
+ "elementos": [
+  {
+   "id": null,
+   "selector": "a.logo",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Taller Brisa",
+   "caja": [
+    24,
+    19,
+    104,
+    23
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 14.88
+  },
+  {
+   "id": null,
+   "selector": "#menu-boton",
+   "etiqueta": "button",
+   "rol": "button",
+   "texto": "Menú",
+   "caja": [
+    281,
+    16,
+    55,
+    29
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 20.12
+  },
+  {
+   "id": null,
+   "selector": "a",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Servicios y planes",
+   "caja": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "visible": false,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": null,
+   "selector": "#menu-horario",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Horario",
+   "caja": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "visible": false,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": null,
+   "selector": "a",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Contacto",
+   "caja": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "visible": false,
+   "tapado": false,
+   "contraste": null
+  },
+  {
+   "id": "cta_cabecera",
+   "selector": "#cta-agendar-cabecera",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Agendar",
+   "caja": [
+    24,
+    57,
+    93,
+    38
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 5.71
+  },
+  {
+   "id": "cta_portada",
+   "selector": "#cta-agendar-portada",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Agendar mantención básica",
+   "caja": [
+    24,
+    527,
+    245,
+    46
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 5.71
+  },
+  {
+   "id": null,
+   "selector": "#cta-basica",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Agendar",
+   "caja": [
+    41,
+    806,
+    78,
+    33
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 2.04
+  },
+  {
+   "id": null,
+   "selector": "#cta-premium",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Suscribirme",
+   "caja": [
+    41,
+    1058,
+    101,
+    33
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 2.04
+  },
+  {
+   "id": null,
+   "selector": "#cta-empresa",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Cotizar flota",
+   "caja": [
+    41,
+    1310,
+    103,
+    33
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 2.04
+  },
+  {
+   "id": null,
+   "selector": "#whatsapp",
+   "etiqueta": "a",
+   "rol": "link",
+   "texto": "Escríbenos por WhatsApp",
+   "caja": [
+    86,
+    1432,
+    188,
+    18
+   ],
+   "visible": true,
+   "tapado": false,
+   "contraste": 9
+  }
+ ]
+}

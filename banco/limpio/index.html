@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller Brisa · Bicicletas al día</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="index.html">Taller Brisa</a>
+    <button class="menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="menu" id="menu">
+      <a href="servicios.html">Servicios y planes</a>
+      <a id="menu-horario" href="horario.html">Horario</a>
+      <a href="contacto.html">Contacto</a>
+    </nav>
+    <a class="cta-cabecera" id="cta-agendar-cabecera" href="contacto.html?plan=basica">Agendar</a>
+  </header>
+
+  <main>
+    <section class="portada">
+      <h1>Tu bicicleta, lista para rodar</h1>
+      <p>Mantención en el día en Santiago. Retiro a domicilio para planes premium y flotas de empresa.</p>
+      <img class="portada-foto" src="taller.svg" alt="Mecánico ajustando una bicicleta" width="640" height="360">
+      <a class="boton" id="cta-agendar-portada" href="contacto.html?plan=basica">Agendar mantención básica</a>
+    </section>
+
+    <section class="planes" id="planes">
+      <h2>Planes</h2>
+      <article class="plan">
+        <h3>Mantención básica</h3>
+        <p class="precio">$15.000</p>
+        <a class="boton secundario" id="cta-basica" href="contacto.html?plan=basica">Agendar</a>
+      </article>
+      <article class="plan">
+        <h3>Plan premium anual</h3>
+        <p class="precio">$189.000 al año</p>
+        <p>Cuatro mantenciones, retiro a domicilio y repuestos con descuento.</p>
+        <a class="boton secundario" id="cta-premium" href="contacto.html?plan=premium">Suscribirme</a>
+      </article>
+      <article class="plan">
+        <h3>Plan empresa</h3>
+        <p class="precio">Desde 10 bicicletas</p>
+        <p>Para flotas de reparto. Requiere RUT de empresa.</p>
+        <a class="boton secundario" id="cta-empresa" href="contacto.html?plan=empresa">Cotizar flota</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <a class="whatsapp" id="whatsapp" href="https://wa.me/56900000000" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

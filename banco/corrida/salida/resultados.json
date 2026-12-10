@@ -1,0 +1,3656 @@
+{
+ "personas": {
+  "dimensiones": {
+   "genero": "genero",
+   "edad": "edad",
+   "nivel_socioeconomico": "nse",
+   "nivel_tecnologico": "nivel_tec",
+   "ubicacion": "zona",
+   "objetivo": "objetivo",
+   "necesidad": "necesidad",
+   "dispositivo": "dispositivo",
+   "pantalla": "pantalla"
+  },
+  "extras": [
+   "cliente",
+   "entrada"
+  ],
+  "depende": {
+   "nse": [
+    "cliente"
+   ],
+   "objetivo": [
+    "nse",
+    "cliente"
+   ],
+   "necesidad": [
+    "objetivo"
+   ],
+   "nivel_tec": [
+    "edad",
+    "nse"
+   ],
+   "dispositivo": [
+    "nse"
+   ],
+   "pantalla": [
+    "dispositivo"
+   ],
+   "zona": [
+    "nse"
+   ]
+  }
+ },
+ "objetivos": {
+  "categorias": {
+   "logra": {
+    "valor": 0.5196378176996993,
+    "p5": 0.43581531661384565,
+    "p95": 0.6668067255594323
+   },
+   "otra_ruta": {
+    "valor": 0.10858265634871422,
+    "p5": 0.04430820961807752,
+    "p95": 0.1546619869426554
+   },
+   "otro_objetivo": {
+    "valor": 0.011763322842248982,
+    "p5": 0.0024238608277342365,
+    "p95": 0.036405271358518385
+   },
+   "omite": {
+    "valor": 0.3600162031093329,
+    "p5": 0.2507870591261145,
+    "p95": 0.4540782369288597
+   }
+  },
+  "textos": {
+   "logra": "Logra su objetivo",
+   "otra_ruta": "Lo logra por otra ruta",
+   "otro_objetivo": "Termina en otro objetivo",
+   "omite": "No logra nada (omite)"
+  },
+  "por_objetivo": {
+   "agendar_basica": {
+    "masa": 0.618,
+    "logra": 0.538266827869845,
+    "otra_ruta": 0.11987944786730542,
+    "otro_objetivo": 0.0,
+    "omite": 0.3418537242628612
+   },
+   "plan_premium": {
+    "masa": 0.1458,
+    "logra": 0.23434327360234536,
+    "otra_ruta": 0.1658799284398827,
+    "otro_objetivo": 0.0806812266272221,
+    "omite": 0.5190955713305523
+   },
+   "plan_empresa": {
+    "masa": 0.06485,
+    "logra": 0.2852159411708223,
+    "otra_ruta": 0.15901101002602175,
+    "otro_objetivo": 0.0,
+    "omite": 0.5557730488031609
+   },
+   "saber_horario": {
+    "masa": 0.17135,
+    "logra": 0.7839242194339435,
+    "otra_ruta": 0.0,
+    "otro_objetivo": 0.0,
+    "omite": 0.21607578056608698
+   }
+  },
+  "cumple": {
+   "solicitud_basica": {
+    "objetivo": "agendar_basica",
+    "ruta": "prevista"
+   },
+   "solicitud_premium": {
+    "objetivo": "plan_premium",
+    "ruta": "prevista"
+   },
+   "solicitud_empresa": {
+    "objetivo": "plan_empresa",
+    "ruta": "prevista"
+   },
+   "ve_horario": {
+    "objetivo": "saber_horario",
+    "ruta": "prevista"
+   },
+   "whatsapp_basica": {
+    "objetivo": "agendar_basica",
+    "ruta": "otra"
+   },
+   "whatsapp_premium": {
+    "objetivo": "plan_premium",
+    "ruta": "otra"
+   },
+   "whatsapp_empresa": {
+    "objetivo": "plan_empresa",
+    "ruta": "otra"
+   }
+  }
+ },
+ "coherencia": [
+  {
+   "id": "C1",
+   "texto": "Con NSE D o E, casi nadie busca el plan premium de $189.000",
+   "maximo": 0.06,
+   "minimo": null,
+   "muestra": 0.032645447126034746,
+   "n": 8577,
+   "fuente": "prior:elicitacion",
+   "dentro": true
+  },
+  {
+   "id": "C2",
+   "texto": "Con NSE D o E, la mayoría navega desde el celular",
+   "maximo": null,
+   "minimo": 0.6,
+   "muestra": 0.7541098286114026,
+   "n": 8577,
+   "fuente": "prior:elicitacion",
+   "dentro": true
+  }
+ ],
+ "motor": "0.1.0",
+ "modelo": "Taller Brisa: quién no logra agendar, contratar un plan o saber el horario",
+ "semilla": 20261210,
+ "rapido": false,
+ "tamanos": {
+  "poblacion": 20000,
+  "representativos": 10,
+  "sorteos_parametros": 60,
+  "usuarios_incertidumbre": 800,
+  "usuarios_hipotesis": 4000,
+  "candidatos_universo": 12000,
+  "candidatos_por_vuelta": 800,
+  "universo_arcos": 4000,
+  "trayectorias": 5,
+  "niveles": 4,
+  "usuarios_morris": 400,
+  "agentes_contagio": 1500,
+  "repeticiones_contagio": 30
+ },
+ "desenlaces": {
+  "solicitud_basica": 0.3444122224658107,
+  "solicitud_premium": 0.03416724929122195,
+  "solicitud_empresa": 0.018496253784927825,
+  "ve_horario": 0.13432541500000622,
+  "whatsapp_basica": 0.07408549878199475,
+  "whatsapp_premium": 0.024185293566534895,
+  "whatsapp_empresa": 0.01031186400018751,
+  "abandono_por_friccion": 0.19556793888357155,
+  "perdida_silenciosa": 0.010536180056179007,
+  "abandono": 0.15391208416954488
+ },
+ "textos_desenlaces": {
+  "solicitud_basica": "Envía la solicitud de mantención básica",
+  "solicitud_premium": "Envía la solicitud del plan premium",
+  "solicitud_empresa": "Envía la cotización del plan empresa",
+  "ve_horario": "Ve el horario",
+  "whatsapp_basica": "Escribe por WhatsApp por la mantención básica",
+  "whatsapp_premium": "Escribe por WhatsApp por el plan premium",
+  "whatsapp_empresa": "Escribe por WhatsApp por el plan empresa",
+  "abandono_por_friccion": "Se va por una fricción del código",
+  "perdida_silenciosa": "Cree que envió la solicitud, y no llegó",
+  "abandono": "Se va sin lograrlo, sin una fricción del código"
+ },
+ "metricas": {
+  "solicitudes": 0.39707572554196047,
+  "whatsapp": 0.10858265634871715,
+  "perdida": 0.20610411893975056
+ },
+ "textos_metricas": {
+  "solicitudes": "Envía una solicitud por el formulario",
+  "whatsapp": "Escribe por WhatsApp",
+  "perdida": "Pérdida atribuible al código"
+ },
+ "intervalos": {
+  "solicitudes": {
+   "p5": 0.2948370362946076,
+   "p50": 0.3880799721783447,
+   "p95": 0.5769195937073985
+  },
+  "whatsapp": {
+   "p5": 0.04430820961807745,
+   "p50": 0.09283606013208194,
+   "p95": 0.15466198694265545
+  },
+  "perdida": {
+   "p5": 0.13423415441998582,
+   "p50": 0.19764133119592836,
+   "p95": 0.30177142971047577
+  },
+  "masa_P1": {
+   "p5": 0.0225,
+   "p50": 0.08,
+   "p95": 0.17
+  },
+  "masa_P2": {
+   "p5": 0.05125,
+   "p50": 0.1325,
+   "p95": 0.2575
+  },
+  "masa_P3": {
+   "p5": 0.06,
+   "p50": 0.17,
+   "p95": 0.29
+  },
+  "masa_P4": {
+   "p5": 0.24,
+   "p50": 0.4025,
+   "p95": 0.5175
+  },
+  "masa_P5": {
+   "p5": 0.13125,
+   "p50": 0.19875,
+   "p95": 0.3275
+  },
+  "objetivo_logra": {
+   "p5": 0.43581531661384565,
+   "p50": 0.5409979204532471,
+   "p95": 0.6668067255594323
+  },
+  "objetivo_otra_ruta": {
+   "p5": 0.04430820961807752,
+   "p50": 0.09283606013208182,
+   "p95": 0.1546619869426554
+  },
+  "objetivo_otro_objetivo": {
+   "p5": 0.0024238608277342365,
+   "p50": 0.010077064589130142,
+   "p95": 0.036405271358518385
+  },
+  "objetivo_omite": {
+   "p5": 0.2507870591261145,
+   "p50": 0.3552792861416217,
+   "p95": 0.4540782369288597
+  },
+  "objetivo_logra_P1": {
+   "p5": 0.21181014818210717,
+   "p50": 0.3429803625357251,
+   "p95": 0.5518138859029298
+  },
+  "objetivo_otra_ruta_P1": {
+   "p5": 0.04994079928062124,
+   "p50": 0.13618773330832626,
+   "p95": 0.2440907057980015
+  },
+  "objetivo_otro_objetivo_P1": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.01030251810980531
+  },
+  "objetivo_omite_P1": {
+   "p5": 0.33528796046359566,
+   "p50": 0.47469021148335955,
+   "p95": 0.6642812417070079
+  },
+  "objetivo_logra_P2": {
+   "p5": 0.12655511727620855,
+   "p50": 0.24529560892520388,
+   "p95": 0.4920856997337475
+  },
+  "objetivo_otra_ruta_P2": {
+   "p5": 0.07449932659350417,
+   "p50": 0.15234603916587072,
+   "p95": 0.24898798359041985
+  },
+  "objetivo_otro_objetivo_P2": {
+   "p5": 0.01861999637413992,
+   "p50": 0.07451172205260101,
+   "p95": 0.1752939189825371
+  },
+  "objetivo_omite_P2": {
+   "p5": 0.33048443632401325,
+   "p50": 0.49777327194891713,
+   "p95": 0.6534719644769584
+  },
+  "objetivo_logra_P3": {
+   "p5": 0.6344729958872054,
+   "p50": 0.7939473686321322,
+   "p95": 0.871339555307171
+  },
+  "objetivo_otra_ruta_P3": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_otro_objetivo_P3": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P3": {
+   "p5": 0.12866044469283,
+   "p50": 0.20710023873136463,
+   "p95": 0.36552700411279415
+  },
+  "objetivo_logra_P4": {
+   "p5": 0.34133706728163804,
+   "p50": 0.5374906954226686,
+   "p95": 0.6974775385798683
+  },
+  "objetivo_otra_ruta_P4": {
+   "p5": 0.04640328046027279,
+   "p50": 0.11171828913339223,
+   "p95": 0.1977187557024707
+  },
+  "objetivo_otro_objetivo_P4": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P4": {
+   "p5": 0.2348449910906787,
+   "p50": 0.35523190478994693,
+   "p95": 0.5004372042701046
+  },
+  "objetivo_logra_P5": {
+   "p5": 0.4754881473641926,
+   "p50": 0.6037845982946273,
+   "p95": 0.7587625870319165
+  },
+  "objetivo_otra_ruta_P5": {
+   "p5": 0.03856446948004151,
+   "p50": 0.07710960205848232,
+   "p95": 0.15441820292224595
+  },
+  "objetivo_otro_objetivo_P5": {
+   "p5": 0.0,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "objetivo_omite_P5": {
+   "p5": 0.18972291011189688,
+   "p50": 0.3192120556804013,
+   "p95": 0.39057455376687233
+  }
+ },
+ "perfiles": {
+  "P1": {
+   "nombre": "Empresa con flota",
+   "masa": 0.07635,
+   "n": 1527,
+   "masa_p5": 0.0225,
+   "masa_p95": 0.17,
+   "desenlaces": {
+    "solicitud_basica": 0.03495735997860671,
+    "solicitud_premium": 0.012806775870787167,
+    "solicitud_empresa": 0.242256107202722,
+    "ve_horario": 0.03677393582187299,
+    "whatsapp_basica": 0.0062614052106972126,
+    "whatsapp_premium": 0.00822114292059819,
+    "whatsapp_empresa": 0.13506043222249522,
+    "abandono_por_friccion": 0.4382357531944296,
+    "perdida_silenciosa": 0.008494317605382657,
+    "abandono": 0.07693276997240757
+   },
+   "metricas": {
+    "solicitudes": 0.2900202430521159,
+    "whatsapp": 0.14954298035379063,
+    "perdida": 0.44673007079981225
+   },
+   "reglas": {
+    "R10": {
+     "perdida": 0.39183876035484766,
+     "friccion": 0.13193237827106385
+    },
+    "R1": {
+     "perdida": 0.012832807020294924,
+     "friccion": 0.012740575580267404
+    },
+    "R3": {
+     "perdida": 0.014488756722802112,
+     "friccion": 0.005595389419668121
+    },
+    "R5": {
+     "perdida": 0.014710142036750404,
+     "friccion": 0.0050570114084386554
+    },
+    "R7": {
+     "perdida": 0.0,
+     "friccion": 0.011932514734774066
+    },
+    "R9": {
+     "perdida": 0.00323235058719859,
+     "friccion": 0.002575894519213784
+    },
+    "R2": {
+     "perdida": 0.00326696576710882,
+     "friccion": 0.0010889885890362733
+    },
+    "R8": {
+     "perdida": 0.0016208251473477408,
+     "friccion": 0.0019810085134250167
+    },
+    "R6": {
+     "perdida": 0.002460969989449936,
+     "friccion": 0.0008203233298166454
+    },
+    "R4": {
+     "perdida": 0.002278493174014849,
+     "friccion": 0.0008506724471700523
+    }
+   },
+   "texto": "Una empresa de reparto que quiere mantener su flota y busca cotizar el plan empresa.",
+   "ficha": {
+    "n": 1527,
+    "combinaciones_distintas": 886,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "C2",
+      "ubicacion": "oriente",
+      "edad": "30-44",
+      "genero": "hombre",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "movil",
+      "pantalla": "360x800",
+      "objetivo": "plan_empresa",
+      "necesidad": "flota"
+     },
+     "masa": 0.008513425016371971,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "C2",
+       "masa_condicional": 0.34905042567125083,
+       "masa_marginal": 0.34905042567125083
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "oriente",
+       "masa_condicional": 0.7298311444652908,
+       "masa_marginal": 0.4675834970530452
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.3676092544987147,
+       "masa_marginal": 0.3713163064833006
+      },
+      {
+       "dimension": "genero",
+       "valor": "hombre",
+       "masa_condicional": 0.6433566433566433,
+       "masa_marginal": 0.587426326129666
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.532608695652174,
+       "masa_marginal": 0.4531761624099542
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "movil",
+       "masa_condicional": 0.5510204081632653,
+       "masa_marginal": 0.5435494433529797
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "360x800",
+       "masa_condicional": 0.5925925925925926,
+       "masa_marginal": 0.3333333333333333
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "plan_empresa",
+       "masa_condicional": 0.8125,
+       "masa_marginal": 0.8493778650949574
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "flota",
+       "masa_condicional": 1.0,
+       "masa_marginal": 0.8493778650949574
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "plan_empresa",
+       "necesidad": "flota"
+      },
+      "masa": 0.0091683038637852
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "plan_empresa",
+       "necesidad": "flota"
+      },
+      "masa": 0.0091683038637852
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "plan_empresa",
+       "necesidad": "flota"
+      },
+      "masa": 0.008513425016371971
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "ABC1",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "plan_empresa",
+       "necesidad": "flota"
+      },
+      "masa": 0.007858546168958742
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "plan_empresa",
+       "necesidad": "flota"
+      },
+      "masa": 0.007203667321545514
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "C2",
+      "masa": 0.34905042567125083
+     },
+     "ubicacion": {
+      "valor": "oriente",
+      "masa": 0.4675834970530452
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.3713163064833006
+     },
+     "genero": {
+      "valor": "hombre",
+      "masa": 0.587426326129666
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.4531761624099542
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.5435494433529797
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.3333333333333333
+     },
+     "objetivo": {
+      "valor": "plan_empresa",
+      "masa": 0.8493778650949574
+     },
+     "necesidad": {
+      "valor": "flota",
+      "masa": 0.8493778650949574
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.32118814168514825,
+     "p5": 0.21181014818210717,
+     "p95": 0.5518138859029298
+    },
+    "otra_ruta": {
+     "valor": 0.14954298035379066,
+     "p5": 0.04994079928062124,
+     "p95": 0.2440907057980015
+    },
+    "otro_objetivo": {
+     "valor": 0.005606037188840864,
+     "p5": 0.0,
+     "p95": 0.01030251810980531
+    },
+    "omite": {
+     "valor": 0.5236628407722265,
+     "p5": 0.33528796046359566,
+     "p95": 0.6642812417070079
+    }
+   }
+  },
+  "P2": {
+   "nombre": "Busca el plan premium",
+   "masa": 0.1418,
+   "n": 2836,
+   "masa_p5": 0.05125,
+   "masa_p95": 0.2575,
+   "desenlaces": {
+    "solicitud_basica": 0.0799386593997248,
+    "solicitud_premium": 0.23405819431232258,
+    "solicitud_empresa": 0.0,
+    "ve_horario": 0.0,
+    "whatsapp_basica": 0.0,
+    "whatsapp_premium": 0.16613264671754033,
+    "whatsapp_empresa": 0.0,
+    "abandono_por_friccion": 0.43705980580636045,
+    "perdida_silenciosa": 0.00895271146559931,
+    "abandono": 0.073857982298457
+   },
+   "metricas": {
+    "solicitudes": 0.3139968537120474,
+    "whatsapp": 0.16613264671754033,
+    "perdida": 0.44601251727195973
+   },
+   "reglas": {
+    "R10": {
+     "perdida": 0.3973199574525721,
+     "friccion": 0.15091856491812214
+    },
+    "R7": {
+     "perdida": 0.0,
+     "friccion": 0.17724805007052225
+    },
+    "R5": {
+     "perdida": 0.015455049608935807,
+     "friccion": 0.006283316523341771
+    },
+    "R3": {
+     "perdida": 0.015271577381021832,
+     "friccion": 0.005788340002636275
+    },
+    "R1": {
+     "perdida": 0.009100907338287768,
+     "friccion": 0.007843755134832844
+    },
+    "R6": {
+     "perdida": 0.003811489385662487,
+     "friccion": 0.0012704964618874958
+    },
+    "R2": {
+     "perdida": 0.002603162783205993,
+     "friccion": 0.0009310372868981723
+    },
+    "R4": {
+     "perdida": 0.0024503733222629017,
+     "friccion": 0.000940891524649512
+    }
+   },
+   "texto": "Una persona que pedalea a diario y quiere el plan anual con retiro a domicilio.",
+   "ficha": {
+    "n": 2836,
+    "combinaciones_distintas": 1239,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "C3",
+      "ubicacion": "sur",
+      "edad": "18-29",
+      "genero": "hombre",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "escritorio",
+      "pantalla": "1366x768",
+      "objetivo": "plan_premium",
+      "necesidad": "mantencion_regular"
+     },
+     "masa": 0.005641748942172073,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "C3",
+       "masa_condicional": 0.40937940761636105,
+       "masa_marginal": 0.40937940761636105
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "sur",
+       "masa_condicional": 0.32385874246339363,
+       "masa_marginal": 0.18300423131170662
+      },
+      {
+       "dimension": "edad",
+       "valor": "18-29",
+       "masa_condicional": 0.3962765957446808,
+       "masa_marginal": 0.3392101551480959
+      },
+      {
+       "dimension": "genero",
+       "valor": "hombre",
+       "masa_condicional": 0.5838926174496645,
+       "masa_marginal": 0.5811001410437235
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.5862068965517241,
+       "masa_marginal": 0.4742595204513399
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "escritorio",
+       "masa_condicional": 0.6078431372549019,
+       "masa_marginal": 0.48166431593794073
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "1366x768",
+       "masa_condicional": 0.5483870967741935,
+       "masa_marginal": 0.2743300423131171
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "plan_premium",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "mantencion_regular",
+       "masa_condicional": 0.9411764705882353,
+       "masa_marginal": 0.8966854724964739
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "plan_premium",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.009167842031029619
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "plan_premium",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.006346967559943582
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "plan_premium",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.005641748942172073
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "18-29",
+       "genero": "mujer",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "plan_premium",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.005641748942172073
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C3",
+       "ubicacion": "sur",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "plan_premium",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.005641748942172073
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "C3",
+      "masa": 0.40937940761636105
+     },
+     "ubicacion": {
+      "valor": "oriente",
+      "masa": 0.3896332863187588
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.3751763046544429
+     },
+     "genero": {
+      "valor": "hombre",
+      "masa": 0.5811001410437235
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.4742595204513399
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.5091678420310296
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.3205218617771509
+     },
+     "objetivo": {
+      "valor": "plan_premium",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "mantencion_regular",
+      "masa": 0.8966854724964739
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.23405819431232258,
+     "p5": 0.12655511727620855,
+     "p95": 0.4920856997337475
+    },
+    "otra_ruta": {
+     "valor": 0.16613264671754033,
+     "p5": 0.07449932659350417,
+     "p95": 0.24898798359041985
+    },
+    "otro_objetivo": {
+     "valor": 0.0799386593997248,
+     "p5": 0.01861999637413992,
+     "p95": 0.1752939189825371
+    },
+    "omite": {
+     "valor": 0.519870499570415,
+     "p5": 0.33048443632401325,
+     "p95": 0.6534719644769584
+    }
+   }
+  },
+  "P3": {
+   "nombre": "Solo quiere el horario",
+   "masa": 0.1679,
+   "n": 3358,
+   "masa_p5": 0.06,
+   "masa_p95": 0.29,
+   "desenlaces": {
+    "solicitud_basica": 0.0,
+    "solicitud_premium": 0.0,
+    "solicitud_empresa": 0.0,
+    "ve_horario": 0.7833098570578089,
+    "whatsapp_basica": 0.0,
+    "whatsapp_premium": 0.0,
+    "whatsapp_empresa": 0.0,
+    "abandono_por_friccion": 0.061101101846337554,
+    "perdida_silenciosa": 0.0,
+    "abandono": 0.15558904109589172
+   },
+   "metricas": {
+    "solicitudes": 0.0,
+    "whatsapp": 0.0,
+    "perdida": 0.061101101846337554
+   },
+   "reglas": {
+    "R8": {
+     "perdida": 0.061101101846337554,
+     "friccion": 0.07467912447885727
+    }
+   },
+   "texto": "Prefiere ir al taller y quiere saber cuándo atiende.",
+   "ficha": {
+    "n": 3358,
+    "combinaciones_distintas": 1529,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "D",
+      "ubicacion": "sur",
+      "edad": "30-44",
+      "genero": "hombre",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "movil",
+      "pantalla": "360x800",
+      "objetivo": "saber_horario",
+      "necesidad": "mantencion_regular"
+     },
+     "masa": 0.00357355568790947,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "D",
+       "masa_condicional": 0.35020845741512807,
+       "masa_marginal": 0.35020845741512807
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "sur",
+       "masa_condicional": 0.29336734693877553,
+       "masa_marginal": 0.21858248957712925
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.4028985507246377,
+       "masa_marginal": 0.38653960690887434
+      },
+      {
+       "dimension": "genero",
+       "valor": "hombre",
+       "masa_condicional": 0.5827338129496403,
+       "masa_marginal": 0.589041095890411
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.4567901234567901,
+       "masa_marginal": 0.47558070279928527
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "movil",
+       "masa_condicional": 0.7567567567567568,
+       "masa_marginal": 0.6283502084574152
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "360x800",
+       "masa_condicional": 0.5357142857142857,
+       "masa_marginal": 0.3835616438356164
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "saber_horario",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "mantencion_regular",
+       "masa_condicional": 0.8,
+       "masa_marginal": 0.8945801072066706
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "18-29",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "saber_horario",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.005062537224538415
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "centro",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "saber_horario",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.004764740917212627
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "centro",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "saber_horario",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.004466944609886838
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "saber_horario",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.004466944609886838
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "saber_horario",
+       "necesidad": "mantencion_regular"
+      },
+      "masa": 0.004169148302561048
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "D",
+      "masa": 0.35020845741512807
+     },
+     "ubicacion": {
+      "valor": "oriente",
+      "masa": 0.26384752829064917
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.38653960690887434
+     },
+     "genero": {
+      "valor": "hombre",
+      "masa": 0.589041095890411
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.47558070279928527
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.6283502084574152
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.3835616438356164
+     },
+     "objetivo": {
+      "valor": "saber_horario",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "mantencion_regular",
+      "masa": 0.8945801072066706
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.7833098570578089,
+     "p5": 0.6344729958872054,
+     "p95": 0.871339555307171
+    },
+    "otra_ruta": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.216690142942222,
+     "p5": 0.12866044469283,
+     "p95": 0.36552700411279415
+    }
+   }
+  },
+  "P4": {
+   "nombre": "Celular o tablet",
+   "masa": 0.39095,
+   "n": 7819,
+   "masa_p5": 0.24,
+   "masa_p95": 0.5175,
+   "desenlaces": {
+    "solicitud_basica": 0.5075639505200836,
+    "solicitud_premium": 0.0,
+    "solicitud_empresa": 0.0,
+    "ve_horario": 0.0,
+    "whatsapp_basica": 0.13204152688785872,
+    "whatsapp_premium": 0.0,
+    "whatsapp_empresa": 0.0,
+    "abandono_por_friccion": 0.19702867075768435,
+    "perdida_silenciosa": 0.018165410977748535,
+    "abandono": 0.14520044085663722
+   },
+   "metricas": {
+    "solicitudes": 0.5075639505200836,
+    "whatsapp": 0.13204152688785872,
+    "perdida": 0.2151940817354329
+   },
+   "reglas": {
+    "R9": {
+     "perdida": 0.12903135968096713,
+     "friccion": 0.08586127627989518
+    },
+    "R5": {
+     "perdida": 0.032920791507510594,
+     "friccion": 0.02207336471814462
+    },
+    "R3": {
+     "perdida": 0.022547901942791382,
+     "friccion": 0.014802086129954716
+    },
+    "R1": {
+     "perdida": 0.019481983844440477,
+     "friccion": 0.016504780329170986
+    },
+    "R6": {
+     "perdida": 0.004758217276663458,
+     "friccion": 0.00300489574655506
+    },
+    "R4": {
+     "perdida": 0.0034100304479847427,
+     "friccion": 0.002272374670659165
+    },
+    "R2": {
+     "perdida": 0.003043797035066119,
+     "friccion": 0.002430701206164471
+    }
+   },
+   "texto": "Necesita una mantención básica y entra desde el celular o una tablet.",
+   "ficha": {
+    "n": 7819,
+    "combinaciones_distintas": 1857,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "D",
+      "ubicacion": "sur",
+      "edad": "30-44",
+      "genero": "hombre",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "movil",
+      "pantalla": "360x800",
+      "objetivo": "agendar_basica",
+      "necesidad": "urgencia"
+     },
+     "masa": 0.005371530886302597,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "D",
+       "masa_condicional": 0.4611842946668372,
+       "masa_marginal": 0.4611842946668372
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "sur",
+       "masa_condicional": 0.2834165280088741,
+       "masa_marginal": 0.23097582811101164
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.39628180039138944,
+       "masa_marginal": 0.3793323954469881
+      },
+      {
+       "dimension": "genero",
+       "valor": "hombre",
+       "masa_condicional": 0.5975308641975309,
+       "masa_marginal": 0.5801253357206804
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.4380165289256198,
+       "masa_marginal": 0.46335848573986443
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "movil",
+       "masa_condicional": 0.9528301886792453,
+       "masa_marginal": 0.9810717483054099
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "360x800",
+       "masa_condicional": 0.6336633663366337,
+       "masa_marginal": 0.6058319478194143
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "agendar_basica",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "urgencia",
+       "masa_condicional": 0.65625,
+       "masa_marginal": 0.5985420130451464
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.005371530886302597
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "30-44",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004476275738585497
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "bajo",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004220488553523468
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004092594960992455
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "D",
+       "ubicacion": "sur",
+       "edad": "18-29",
+       "genero": "mujer",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "movil",
+       "pantalla": "360x800",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004092594960992455
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "D",
+      "masa": 0.4611842946668372
+     },
+     "ubicacion": {
+      "valor": "sur",
+      "masa": 0.23097582811101164
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.3793323954469881
+     },
+     "genero": {
+      "valor": "hombre",
+      "masa": 0.5801253357206804
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.46335848573986443
+     },
+     "dispositivo": {
+      "valor": "movil",
+      "masa": 0.9810717483054099
+     },
+     "pantalla": {
+      "valor": "360x800",
+      "masa": 0.6058319478194143
+     },
+     "objetivo": {
+      "valor": "agendar_basica",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "urgencia",
+      "masa": 0.5985420130451464
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.5075639505200836,
+     "p5": 0.34133706728163804,
+     "p95": 0.6974775385798683
+    },
+    "otra_ruta": {
+     "valor": 0.13204152688785872,
+     "p5": 0.04640328046027279,
+     "p95": 0.1977187557024707
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.3603945225920682,
+     "p5": 0.2348449910906787,
+     "p95": 0.5004372042701046
+    }
+   }
+  },
+  "P5": {
+   "nombre": "Escritorio",
+   "masa": 0.223,
+   "n": 4460,
+   "masa_p5": 0.13125,
+   "masa_p95": 0.3275,
+   "desenlaces": {
+    "solicitud_basica": 0.5918197294741465,
+    "solicitud_premium": 0.0,
+    "solicitud_empresa": 0.0,
+    "ve_horario": 0.0,
+    "whatsapp_basica": 0.09859105631098634,
+    "whatsapp_premium": 0.0,
+    "whatsapp_empresa": 0.0,
+    "abandono_por_friccion": 0.05760683780779742,
+    "perdida_silenciosa": 0.006799896858453745,
+    "abandono": 0.24518247954859115
+   },
+   "metricas": {
+    "solicitudes": 0.5918197294741465,
+    "whatsapp": 0.09859105631098634,
+    "perdida": 0.06440673466625116
+   },
+   "reglas": {
+    "R3": {
+     "perdida": 0.02271745106393771,
+     "friccion": 0.0149200489728204
+    },
+    "R1": {
+     "perdida": 0.018757786540521616,
+     "friccion": 0.017430760476195753
+    },
+    "R5": {
+     "perdida": 0.009911858148679181,
+     "friccion": 0.0065793646942768095
+    },
+    "R6": {
+     "perdida": 0.005046905645483279,
+     "friccion": 0.003439016985819915
+    },
+    "R2": {
+     "perdida": 0.00428479769940207,
+     "friccion": 0.0025859755644062356
+    },
+    "R4": {
+     "perdida": 0.0036879355682283665,
+     "friccion": 0.002456619505682036
+    }
+   },
+   "texto": "Necesita una mantención básica y entra desde un computador.",
+   "ficha": {
+    "n": 4460,
+    "combinaciones_distintas": 1504,
+    "ficha": {
+     "combinacion": {
+      "nivel_socioeconomico": "C3",
+      "ubicacion": "sur",
+      "edad": "30-44",
+      "genero": "hombre",
+      "nivel_tecnologico": "medio",
+      "dispositivo": "escritorio",
+      "pantalla": "1366x768",
+      "objetivo": "agendar_basica",
+      "necesidad": "urgencia"
+     },
+     "masa": 0.003139013452914798,
+     "pasos": [
+      {
+       "dimension": "nivel_socioeconomico",
+       "valor": "C3",
+       "masa_condicional": 0.30426008968609863,
+       "masa_marginal": 0.30426008968609863
+      },
+      {
+       "dimension": "ubicacion",
+       "valor": "sur",
+       "masa_condicional": 0.2866617538688283,
+       "masa_marginal": 0.19730941704035873
+      },
+      {
+       "dimension": "edad",
+       "valor": "30-44",
+       "masa_condicional": 0.39331619537275064,
+       "masa_marginal": 0.37690582959641256
+      },
+      {
+       "dimension": "genero",
+       "valor": "hombre",
+       "masa_condicional": 0.5490196078431373,
+       "masa_marginal": 0.5639013452914798
+      },
+      {
+       "dimension": "nivel_tecnologico",
+       "valor": "medio",
+       "masa_condicional": 0.5357142857142857,
+       "masa_marginal": 0.46860986547085204
+      },
+      {
+       "dimension": "dispositivo",
+       "valor": "escritorio",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "pantalla",
+       "valor": "1366x768",
+       "masa_condicional": 0.5333333333333333,
+       "masa_marginal": 0.5347533632286996
+      },
+      {
+       "dimension": "objetivo",
+       "valor": "agendar_basica",
+       "masa_condicional": 1.0,
+       "masa_marginal": 1.0
+      },
+      {
+       "dimension": "necesidad",
+       "valor": "urgencia",
+       "masa_condicional": 0.5833333333333334,
+       "masa_marginal": 0.5930493273542601
+      }
+     ]
+    },
+    "comunes": [
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.0053811659192825115
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.00515695067264574
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1920x1080",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004932735426008968
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "18-29",
+       "genero": "hombre",
+       "nivel_tecnologico": "medio",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004260089686098654
+     },
+     {
+      "combinacion": {
+       "nivel_socioeconomico": "C2",
+       "ubicacion": "oriente",
+       "edad": "30-44",
+       "genero": "hombre",
+       "nivel_tecnologico": "alto",
+       "dispositivo": "escritorio",
+       "pantalla": "1366x768",
+       "objetivo": "agendar_basica",
+       "necesidad": "urgencia"
+      },
+      "masa": 0.004260089686098654
+     }
+    ],
+    "marginales": {
+     "nivel_socioeconomico": {
+      "valor": "C3",
+      "masa": 0.30426008968609863
+     },
+     "ubicacion": {
+      "valor": "oriente",
+      "masa": 0.3163677130044843
+     },
+     "edad": {
+      "valor": "30-44",
+      "masa": 0.37690582959641256
+     },
+     "genero": {
+      "valor": "hombre",
+      "masa": 0.5639013452914798
+     },
+     "nivel_tecnologico": {
+      "valor": "medio",
+      "masa": 0.46860986547085204
+     },
+     "dispositivo": {
+      "valor": "escritorio",
+      "masa": 1.0
+     },
+     "pantalla": {
+      "valor": "1366x768",
+      "masa": 0.5347533632286996
+     },
+     "objetivo": {
+      "valor": "agendar_basica",
+      "masa": 1.0
+     },
+     "necesidad": {
+      "valor": "urgencia",
+      "masa": 0.5930493273542601
+     }
+    }
+   },
+   "objetivos": {
+    "logra": {
+     "valor": 0.5918197294741465,
+     "p5": 0.4754881473641926,
+     "p95": 0.7587625870319165
+    },
+    "otra_ruta": {
+     "valor": 0.09859105631098634,
+     "p5": 0.03856446948004151,
+     "p95": 0.15441820292224595
+    },
+    "otro_objetivo": {
+     "valor": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "omite": {
+     "valor": 0.30958921421484104,
+     "p5": 0.18972291011189688,
+     "p95": 0.39057455376687233
+    }
+   }
+  }
+ },
+ "reglas": {
+  "R10": {
+   "perdida": 0.0862568593198653,
+   "friccion": 0.03147328958638543,
+   "por_desenlace": {
+    "whatsapp_empresa": 0.00949164120519105,
+    "abandono_por_friccion": 0.0862568593198653,
+    "whatsapp_premium": 0.021981648381194374
+   },
+   "texto": "Los botones de los planes son gris claro sobre fondo claro: poco contraste",
+   "total": 0.11773014890625073
+  },
+  "R9": {
+   "perdida": 0.05069160003460667,
+   "friccion": 0.03376413550816697,
+   "por_desenlace": {
+    "whatsapp_basica": 0.03376413550816697,
+    "abandono_por_friccion": 0.05069160003460667
+   },
+   "texto": "Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado",
+   "total": 0.08445573554277364
+  },
+  "R5": {
+   "perdida": 0.018395373186069704,
+   "friccion": 0.011373857367426536,
+   "por_desenlace": {
+    "whatsapp_basica": 0.010121820840175993,
+    "perdida_silenciosa": 0.009197686593034852,
+    "abandono_por_friccion": 0.009197686593034852,
+    "whatsapp_empresa": 0.00035074662910463734,
+    "whatsapp_premium": 0.000901289898145906
+   },
+   "texto": "El envío se corta a los 2,5 segundos, sin avisar",
+   "total": 0.029769230553496243
+  },
+  "R3": {
+   "perdida": 0.017152820100207217,
+   "friccion": 0.01036204108801022,
+   "por_desenlace": {
+    "whatsapp_basica": 0.009225758508632309,
+    "abandono_por_friccion": 0.017152820100207217,
+    "whatsapp_premium": 0.0008372243066704199,
+    "whatsapp_empresa": 0.00029905827270749243
+   },
+   "texto": "Si un bloqueador corta el antibot, enviar no hace nada y no avisa",
+   "total": 0.027514861188217436
+  },
+  "R1": {
+   "perdida": 0.01406976145908906,
+   "friccion": 0.01242459087955372,
+   "por_desenlace": {
+    "solicitud_basica": 0.010716434579845347,
+    "abandono_por_friccion": 0.01406976145908906,
+    "solicitud_empresa": 0.0007776014490643281,
+    "solicitud_premium": 0.000930554850644044
+   },
+   "texto": "El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo",
+   "total": 0.02649435233864278
+  },
+  "R8": {
+   "perdida": 0.010382625000000078,
+   "friccion": 0.012689875000000142,
+   "por_desenlace": {
+    "ve_horario": 0.012689875000000142,
+    "abandono_por_friccion": 0.010382625000000078
+   },
+   "texto": "«Mira cuándo atendemos» lleva a una página que no existe",
+   "total": 0.023072500000000218
+  },
+  "R7": {
+   "perdida": 0.0,
+   "friccion": 0.026044821000000037,
+   "por_desenlace": {
+    "solicitud_premium": 0.01455302554200007,
+    "solicitud_basica": 0.011491795457999967
+   },
+   "texto": "Desde «Servicios y planes», el plan premium abre el formulario con la mantención básica",
+   "total": 0.026044821000000037
+  },
+  "R6": {
+   "perdida": 0.0037140492568357927,
+   "friccion": 0.002184452864480691,
+   "por_desenlace": {
+    "whatsapp_basica": 0.0019416647799535432,
+    "abandono_por_friccion": 0.0037140492568357927,
+    "whatsapp_premium": 0.0001882936971656912,
+    "whatsapp_empresa": 5.4494387361456595e-05
+   },
+   "texto": "Sin almacenamiento local la página falla al cargar y el formulario no aparece",
+   "total": 0.005898502121316484
+  },
+  "R2": {
+   "perdida": 0.00276404365680313,
+   "friccion": 0.0017421205534676719,
+   "por_desenlace": {
+    "whatsapp_basica": 0.0015374758707956964,
+    "abandono_por_friccion": 0.00276404365680313,
+    "whatsapp_premium": 0.0001389717836706206,
+    "whatsapp_empresa": 6.567289900135474e-05
+   },
+   "texto": "Sin JavaScript el formulario queda escondido y nada lo explica",
+   "total": 0.004506164210270802
+  },
+  "R4": {
+   "perdida": 0.002676986926287356,
+   "friccion": 0.0016345782867979676,
+   "por_desenlace": {
+    "whatsapp_basica": 0.0014464621802892296,
+    "perdida_silenciosa": 0.001338493463143678,
+    "abandono_por_friccion": 0.001338493463143678,
+    "whatsapp_premium": 0.0001378654996871559,
+    "whatsapp_empresa": 5.025060682158215e-05
+   },
+   "texto": "Si el servidor responde con error, el botón queda en «Enviando…» y no hay aviso",
+   "total": 0.0043115652130853235
+  }
+ },
+ "robustez": {
+  "n": 60,
+  "top1_perdida": {
+   "R10": 0.7333333333333333,
+   "R9": 0.18333333333333332,
+   "R3": 0.03333333333333333,
+   "R5": 0.03333333333333333,
+   "R1": 0.016666666666666666
+  },
+  "top3_perdida": {
+   "R10": 0.9833333333333333,
+   "R9": 0.8833333333333333,
+   "R3": 0.4,
+   "R5": 0.35,
+   "R1": 0.2,
+   "R8": 0.16666666666666666,
+   "R4": 0.016666666666666666
+  },
+  "top3_friccion": {
+   "R10": 0.9666666666666667,
+   "R9": 0.8666666666666667,
+   "R3": 0.3,
+   "R5": 0.26666666666666666,
+   "R8": 0.25,
+   "R7": 0.2,
+   "R1": 0.15
+  }
+ },
+ "morris": [
+  {
+   "parametro": "usa_whatsapp",
+   "rango": [
+    0.12,
+    0.4
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.0,
+    "sigma": 0.0
+   },
+   "perdida": {
+    "mu_estrella": 0.056679454219308034,
+    "sigma": 0.0044200417478041975
+   }
+  },
+  {
+   "parametro": "visual_persistencia",
+   "rango": [
+    0.7,
+    0.95
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.09074465969428584,
+    "sigma": 0.02646342637546204
+   },
+   "perdida": {
+    "mu_estrella": 0.05279413751848059,
+    "sigma": 0.022328621444833174
+   }
+  },
+  {
+   "parametro": "red_lenta_movil",
+   "rango": [
+    0.04,
+    0.22
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.06526273933992727,
+    "sigma": 0.00316582100645756
+   },
+   "perdida": {
+    "mu_estrella": 0.03988396134258859,
+    "sigma": 0.004449761863694989
+   }
+  },
+  {
+   "parametro": "p_bloqueador",
+   "rango": [
+    0.02,
+    0.15
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.0517671415563288,
+    "sigma": 0.010046310658250259
+   },
+   "perdida": {
+    "mu_estrella": 0.030162420599508966,
+    "sigma": 0.006257841007106981
+   }
+  },
+  {
+   "parametro": "nombre_signos",
+   "rango": [
+    0.03,
+    0.1
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.012050205992859692,
+    "sigma": 0.004592264215876249
+   },
+   "perdida": {
+    "mu_estrella": 0.013389768425081324,
+    "sigma": 0.004621422946615301
+   }
+  },
+  {
+   "parametro": "visual_area",
+   "rango": [
+    0.3,
+    0.8
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.018006499693702372,
+    "sigma": 0.014978101846728023
+   },
+   "perdida": {
+    "mu_estrella": 0.0088777766241281,
+    "sigma": 0.00795765429174426
+   }
+  },
+  {
+   "parametro": "mult_tec_bajo",
+   "rango": [
+    0.6,
+    0.9
+   ],
+   "solicitudes": {
+    "mu_estrella": 0.030746037657508645,
+    "sigma": 0.002481160716723069
+   },
+   "perdida": {
+    "mu_estrella": 0.0020993577675731873,
+    "sigma": 0.0013878311466755363
+   }
+  }
+ ],
+ "hipotesis": {
+  "base": {
+   "texto": "Hoy (modelo)",
+   "cambios": {},
+   "solicitudes": 0.3958175818815153,
+   "whatsapp": 0.10872726551763137,
+   "perdida": 0.2115973599070155,
+   "objetivos": {
+    "logra": 0.5167775151463107,
+    "otra_ruta": 0.1087272655176314,
+    "otro_objetivo": 0.010513816735207505,
+    "omite": 0.363981402600845
+   }
+  },
+  "r1": {
+   "texto": "R1: el nombre admite guion, punto y apóstrofo",
+   "cambios": {
+    "arreglo_r1": true
+   },
+   "solicitudes": 0.40795812299271744,
+   "whatsapp": 0.10945922181129975,
+   "perdida": 0.1987248625021445,
+   "objetivos": {
+    "logra": 0.5285275387827199,
+    "otra_ruta": 0.10945922181129986,
+    "otro_objetivo": 0.010904334210000005,
+    "omite": 0.35110890519597415
+   }
+  },
+  "r2": {
+   "texto": "R2: sin JavaScript, un aviso lleva a WhatsApp",
+   "cambios": {
+    "arreglo_r2": true
+   },
+   "solicitudes": 0.3958175818815153,
+   "whatsapp": 0.11054682192227419,
+   "perdida": 0.20828638765875368,
+   "objetivos": {
+    "logra": 0.5167775151463107,
+    "otra_ruta": 0.11054682192227425,
+    "otro_objetivo": 0.010513816735207505,
+    "omite": 0.36216184619620223
+   }
+  },
+  "r3": {
+   "texto": "R3: sin antibot, la solicitud se envía igual",
+   "cambios": {
+    "arreglo_r3": true
+   },
+   "solicitudes": 0.4228322483641422,
+   "whatsapp": 0.09874313244654076,
+   "perdida": 0.1945668264954786,
+   "objetivos": {
+    "logra": 0.5433356955989375,
+    "otra_ruta": 0.09874313244654084,
+    "otro_objetivo": 0.010970302765207503,
+    "omite": 0.346950869189309
+   }
+  },
+  "r4": {
+   "texto": "R4: un error del servidor avisa y deja reintentar",
+   "cambios": {
+    "arreglo_r4": true
+   },
+   "solicitudes": 0.39882328332171385,
+   "whatsapp": 0.10840132226926032,
+   "perdida": 0.20891760171518703,
+   "objetivos": {
+    "logra": 0.5197832165865138,
+    "otra_ruta": 0.108401322269261,
+    "otro_objetivo": 0.010513816735207505,
+    "omite": 0.3613016444090226
+   }
+  },
+  "r5": {
+   "texto": "R5: el envío espera hasta 20 segundos",
+   "cambios": {
+    "arreglo_r5": true
+   },
+   "solicitudes": 0.42509206082795237,
+   "whatsapp": 0.09776657657297103,
+   "perdida": 0.1932835699052379,
+   "objetivos": {
+    "logra": 0.5455037751577477,
+    "otra_ruta": 0.09776657657297111,
+    "otro_objetivo": 0.011062035670207504,
+    "omite": 0.3456676125990686
+   }
+  },
+  "r6": {
+   "texto": "R6: el formulario funciona sin almacenamiento",
+   "cambios": {
+    "arreglo_r6": true
+   },
+   "solicitudes": 0.3996213945470437,
+   "whatsapp": 0.10700851090734854,
+   "perdida": 0.2085430524387761,
+   "objetivos": {
+    "logra": 0.5203140278118393,
+    "otra_ruta": 0.10700851090734849,
+    "otro_objetivo": 0.010781116735207503,
+    "omite": 0.3618963445455995
+   }
+  },
+  "r7": {
+   "texto": "R7: el enlace del plan premium lleva el plan",
+   "cambios": {
+    "arreglo_r7": true
+   },
+   "solicitudes": 0.39581758188151533,
+   "whatsapp": 0.10872726551763137,
+   "perdida": 0.2115973599070155,
+   "objetivos": {
+    "logra": 0.5272913318815186,
+    "otra_ruta": 0.1087272655176314,
+    "otro_objetivo": 0.0,
+    "omite": 0.363981402600845
+   }
+  },
+  "r8": {
+   "texto": "R8: el enlace al horario abre la página correcta",
+   "cambios": {
+    "arreglo_r8": true
+   },
+   "solicitudes": 0.3958175818815153,
+   "whatsapp": 0.10872726551763137,
+   "perdida": 0.20182110990701638,
+   "objetivos": {
+    "logra": 0.5265537651463087,
+    "otra_ruta": 0.1087272655176314,
+    "otro_objetivo": 0.010513816735207505,
+    "omite": 0.3542051526008469
+   }
+  },
+  "r9": {
+   "texto": "R9: «Agendar» a la vista en el celular",
+   "cambios": {
+    "arreglo_r9": true
+   },
+   "solicitudes": 0.41466958702555545,
+   "whatsapp": 0.09882233840946206,
+   "perdida": 0.162185597215634,
+   "objetivos": {
+    "logra": 0.5356295202903556,
+    "otra_ruta": 0.09882233840946308,
+    "otro_objetivo": 0.010513816735207505,
+    "omite": 0.355034324564978
+   }
+  },
+  "r10": {
+   "texto": "R10: los botones de los planes con buen contraste",
+   "cambios": {
+    "arreglo_r10": true
+   },
+   "solicitudes": 0.4144663157278514,
+   "whatsapp": 0.10240102240117574,
+   "perdida": 0.12606080586659638,
+   "objetivos": {
+    "logra": 0.5354262489926456,
+    "otra_ruta": 0.1024010224011759,
+    "otro_objetivo": 0.010513816735207505,
+    "omite": 0.3516589118709657
+   }
+  },
+  "todos": {
+   "texto": "Los diez arreglos juntos",
+   "cambios": {
+    "arreglo_r1": true,
+    "arreglo_r2": true,
+    "arreglo_r3": true,
+    "arreglo_r4": true,
+    "arreglo_r5": true,
+    "arreglo_r6": true,
+    "arreglo_r7": true,
+    "arreglo_r8": true,
+    "arreglo_r9": true,
+    "arreglo_r10": true
+   },
+   "solicitudes": 0.5213745777102702,
+   "whatsapp": 0.06861871198340394,
+   "perdida": 0.0,
+   "objetivos": {
+    "logra": 0.6626245777102755,
+    "otra_ruta": 0.06861871198340441,
+    "otro_objetivo": 0.0,
+    "omite": 0.2687567103063309
+   }
+  }
+ },
+ "cobertura": {
+  "pares": {
+   "factores": [
+    "ventana",
+    "nivel_tec",
+    "objetivo",
+    "entrada",
+    "entorno"
+   ],
+   "universo": 99,
+   "cubiertos": 99,
+   "faltan": []
+  },
+  "arcos": {
+   "universo": 38,
+   "cubiertos_sorteo": 25,
+   "cubiertos_total": 38,
+   "faltan": []
+  },
+  "superficies": {
+   "universo": [
+    "/index.html",
+    "/servicios.html",
+    "/contacto.html",
+    "/gracias.html",
+    "POST /api/solicitud",
+    "WhatsApp",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+   ],
+   "vistas_sorteo": [
+    "/index.html",
+    "/servicios.html",
+    "/contacto.html",
+    "/gracias.html",
+    "POST /api/solicitud",
+    "WhatsApp",
+    "R1",
+    "R2",
+    "R3",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R10"
+   ],
+   "vistas_total": [
+    "/index.html",
+    "/servicios.html",
+    "/contacto.html",
+    "/gracias.html",
+    "POST /api/solicitud",
+    "WhatsApp",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+   ],
+   "faltan_sorteo": [
+    "R4",
+    "R9"
+   ],
+   "faltan_total": [],
+   "clases": 14,
+   "clases_cubiertas": 14,
+   "faltan_por_clase": []
+  }
+ },
+ "fidelidad": {
+  "declaradas": [],
+  "automatica": {
+   "revisadas": 75,
+   "fuera": 0,
+   "peor": [
+    {
+     "variable": "nivel_tec",
+     "caso": 1,
+     "valor": "bajo",
+     "declarada": 0.45000000000000845,
+     "muestra": 0.47320341047503045,
+     "n": 1642,
+     "dentro": true
+    },
+    {
+     "variable": "nivel_tec",
+     "caso": 1,
+     "valor": "medio",
+     "declarada": 0.3999999999999877,
+     "muestra": 0.3781973203410475,
+     "n": 1642,
+     "dentro": true
+    },
+    {
+     "variable": "zona",
+     "caso": 2,
+     "valor": "poniente",
+     "declarada": 0.23000000000001633,
+     "muestra": 0.22140492828245678,
+     "n": 13595,
+     "dentro": true
+    },
+    {
+     "variable": "nivel_tec",
+     "caso": 3,
+     "valor": "medio",
+     "declarada": 0.47999999999993237,
+     "muestra": 0.4715307582260372,
+     "n": 10485,
+     "dentro": true
+    },
+    {
+     "variable": "zona",
+     "caso": 2,
+     "valor": "sur",
+     "declarada": 0.2800000000000797,
+     "muestra": 0.2884148584038249,
+     "n": 13595,
+     "dentro": true
+    },
+    {
+     "variable": "pantalla",
+     "caso": 3,
+     "valor": "1366x768",
+     "declarada": 0.5500000000000789,
+     "muestra": 0.5427869700103413,
+     "n": 7736,
+     "dentro": true
+    },
+    {
+     "variable": "pantalla",
+     "caso": 3,
+     "valor": "1920x1080",
+     "declarada": 0.449999999999944,
+     "muestra": 0.45721302998965874,
+     "n": 7736,
+     "dentro": true
+    },
+    {
+     "variable": "necesidad",
+     "caso": 3,
+     "valor": "urgencia",
+     "declarada": 0.10000000000001193,
+     "muestra": 0.10641652215040202,
+     "n": 6343,
+     "dentro": true
+    },
+    {
+     "variable": "necesidad",
+     "caso": 3,
+     "valor": "mantencion_regular",
+     "declarada": 0.8999999999999433,
+     "muestra": 0.893583477849598,
+     "n": 6343,
+     "dentro": true
+    },
+    {
+     "variable": "nivel_tec",
+     "caso": 3,
+     "valor": "alto",
+     "declarada": 0.42000000000005167,
+     "muestra": 0.4262279446828803,
+     "n": 10485,
+     "dentro": true
+    }
+   ],
+   "fuera_de_rango": []
+  },
+  "marginales": {
+   "cliente": {
+    "persona": 0.92365,
+    "empresa": 0.07635
+   },
+   "nse": {
+    "D": 0.31505,
+    "C3": 0.2509,
+    "C2": 0.19215,
+    "ABC1": 0.1281,
+    "E": 0.1138
+   },
+   "zona": {
+    "oriente": 0.2915,
+    "centro": 0.21545,
+    "sur": 0.20855,
+    "poniente": 0.16115,
+    "norte": 0.12335
+   },
+   "edad": {
+    "30-44": 0.3788,
+    "18-29": 0.3361,
+    "45-59": 0.203,
+    "60+": 0.0821
+   },
+   "genero": {
+    "hombre": 0.5787,
+    "mujer": 0.40245,
+    "otro": 0.01885
+   },
+   "nivel_tec": {
+    "medio": 0.46735,
+    "alto": 0.31395,
+    "bajo": 0.2187
+   },
+   "dispositivo": {
+    "movil": 0.60275,
+    "escritorio": 0.3868,
+    "tablet": 0.01045
+   },
+   "pantalla": {
+    "360x800": 0.37215,
+    "412x915": 0.2306,
+    "1366x768": 0.20995,
+    "1920x1080": 0.17685,
+    "768x1024": 0.01045
+   },
+   "ancho": {
+    "360": 0.37215,
+    "412": 0.2306,
+    "1366": 0.20995,
+    "1920": 0.17685,
+    "768": 0.01045
+   },
+   "alto": {
+    "800": 0.37215,
+    "915": 0.2306,
+    "768": 0.20995,
+    "1080": 0.17685,
+    "1024": 0.01045
+   },
+   "objetivo": {
+    "agendar_basica": 0.618,
+    "saber_horario": 0.17135,
+    "plan_premium": 0.1458,
+    "plan_empresa": 0.06485
+   },
+   "necesidad": {
+    "mantencion_regular": 0.53215,
+    "urgencia": 0.403,
+    "flota": 0.06485
+   },
+   "entrada": {
+    "portada": 0.74965,
+    "servicios": 0.25035
+   },
+   "nombre_con_signos": {
+    "False": 0.9391,
+    "True": 0.0609
+   },
+   "sin_js": {
+    "False": 0.99245,
+    "True": 0.00755
+   },
+   "sin_almacenamiento": {
+    "False": 0.99045,
+    "True": 0.00955
+   },
+   "bloqueador": {
+    "False": 0.93935,
+    "True": 0.06065
+   },
+   "red_lenta": {
+    "False": 0.9299,
+    "True": 0.0701
+   },
+   "opinion_previa": {
+    "ninguna": 1.0
+   }
+  }
+ },
+ "restricciones": {
+  "revisadas": 1,
+  "violaciones": []
+ },
+ "parametros": {
+  "p_empresa": {
+   "p50": 0.08,
+   "p10": 0.04,
+   "p90": 0.14,
+   "fuente": "prior:elicitacion",
+   "texto": "La visita viene de una empresa con flota"
+  },
+  "entra_servicios": {
+   "p50": 0.25,
+   "p10": 0.15,
+   "p90": 0.4,
+   "fuente": "prior:elicitacion",
+   "texto": "Entra por «Servicios y planes» y no por la portada"
+  },
+  "nombre_signos": {
+   "p50": 0.06,
+   "p10": 0.03,
+   "p90": 0.1,
+   "fuente": "prior:elicitacion",
+   "texto": "Su nombre lleva guion, punto o apóstrofo"
+  },
+  "p_sin_js": {
+   "p50": 0.008,
+   "p10": 0.002,
+   "p90": 0.02,
+   "fuente": "prior:elicitacion",
+   "texto": "Navega sin JavaScript, o el JavaScript no le carga"
+  },
+  "p_bloqueador": {
+   "p50": 0.06,
+   "p10": 0.02,
+   "p90": 0.15,
+   "fuente": "prior:elicitacion",
+   "texto": "Su bloqueador corta el script del antibot"
+  },
+  "p_sin_almacenamiento": {
+   "p50": 0.01,
+   "p10": 0.003,
+   "p90": 0.03,
+   "fuente": "prior:elicitacion",
+   "texto": "Su navegador no deja guardar datos del sitio"
+  },
+  "red_lenta_movil": {
+   "p50": 0.1,
+   "p10": 0.04,
+   "p90": 0.22,
+   "fuente": "prior:elicitacion",
+   "texto": "En el celular, el envío tarda más de 2,5 segundos"
+  },
+  "red_lenta_fija": {
+   "p50": 0.03,
+   "p10": 0.01,
+   "p90": 0.08,
+   "fuente": "prior:elicitacion",
+   "texto": "En un computador, el envío tarda más de 2,5 segundos"
+  },
+  "falla_servidor": {
+   "p50": 0.01,
+   "p10": 0.002,
+   "p90": 0.04,
+   "fuente": "prior:elicitacion",
+   "texto": "El servidor responde con un error"
+  },
+  "mult_tec_bajo": {
+   "p50": 0.75,
+   "p10": 0.6,
+   "p90": 0.9,
+   "fuente": "prior:elicitacion",
+   "texto": "Factor sobre encontrar y resolver, con nivel tecnológico bajo"
+  },
+  "mult_tec_medio": {
+   "p50": 0.92,
+   "p10": 0.85,
+   "p90": 0.98,
+   "fuente": "prior:elicitacion",
+   "texto": "Factor sobre encontrar y resolver, con nivel tecnológico medio"
+  },
+  "encuentra_menu": {
+   "p50": 0.88,
+   "p10": 0.75,
+   "p90": 0.96,
+   "fuente": "prior:elicitacion",
+   "texto": "Encuentra «Horario» en el menú"
+  },
+  "usa_enlace_horario": {
+   "p50": 0.55,
+   "p10": 0.35,
+   "p90": 0.75,
+   "fuente": "prior:elicitacion",
+   "texto": "En «Servicios y planes», busca el horario con «Mira cuándo atendemos»"
+  },
+  "vuelve_por_menu": {
+   "p50": 0.55,
+   "p10": 0.35,
+   "p90": 0.75,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras la página que no existe, vuelve y usa el menú"
+  },
+  "nota_plan": {
+   "p50": 0.6,
+   "p10": 0.4,
+   "p90": 0.8,
+   "fuente": "prior:elicitacion",
+   "texto": "Nota que el formulario dice «Mantención básica» y elige el plan premium"
+  },
+  "usa_whatsapp": {
+   "p50": 0.25,
+   "p10": 0.12,
+   "p90": 0.4,
+   "fuente": "prior:elicitacion",
+   "texto": "Si el sitio no le funciona, escribe por WhatsApp"
+  },
+  "usa_whatsapp_urgencia": {
+   "p50": 0.5,
+   "p10": 0.3,
+   "p90": 0.7,
+   "fuente": "prior:elicitacion",
+   "texto": "Lo mismo, con urgencia"
+  },
+  "completa_formulario": {
+   "p50": 0.9,
+   "p10": 0.8,
+   "p90": 0.96,
+   "fuente": "prior:elicitacion",
+   "texto": "Completa y envía el formulario una vez que llega"
+  },
+  "resuelve_nombre": {
+   "p50": 0.55,
+   "p10": 0.35,
+   "p90": 0.75,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras «Revisa tu nombre», lo escribe sin signos y envía"
+  },
+  "cree_enviado": {
+   "p50": 0.5,
+   "p10": 0.3,
+   "p90": 0.7,
+   "fuente": "prior:elicitacion",
+   "texto": "Con el botón en «Enviando…», cree que se envió y se va"
+  },
+  "reintenta": {
+   "p50": 0.7,
+   "p10": 0.5,
+   "p90": 0.85,
+   "fuente": "prior:elicitacion",
+   "texto": "Con un aviso claro, vuelve a enviar"
+  },
+  "visual_retencion": {
+   "p50": 0.45,
+   "p10": 0.3,
+   "p90": 0.6,
+   "fuente": "prior:elicitacion",
+   "texto": "La atención que queda después de cada pantalla de scroll (r)"
+  },
+  "visual_izquierda": {
+   "p50": 0.5,
+   "p10": 0.2,
+   "p90": 0.8,
+   "fuente": "prior:elicitacion",
+   "texto": "El sesgo de la mirada hacia la izquierda (β)"
+  },
+  "visual_area": {
+   "p50": 0.5,
+   "p10": 0.3,
+   "p90": 0.8,
+   "fuente": "prior:elicitacion",
+   "texto": "Cuánto pesa el área del elemento (γ)"
+  },
+  "visual_persistencia": {
+   "p50": 0.85,
+   "p10": 0.7,
+   "p90": 0.95,
+   "fuente": "prior:elicitacion",
+   "texto": "La probabilidad de seguir buscando después de mirar otra cosa (ρ)"
+  },
+  "arreglo_r1": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "El nombre admite guion, punto y apóstrofo"
+  },
+  "arreglo_r2": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "Sin JavaScript, un aviso lleva a WhatsApp"
+  },
+  "arreglo_r3": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "Sin antibot, la solicitud se envía igual"
+  },
+  "arreglo_r4": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "Si el servidor falla, hay un aviso y se puede reintentar"
+  },
+  "arreglo_r5": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "El envío espera hasta 20 segundos"
+  },
+  "arreglo_r6": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "Sin almacenamiento, el formulario funciona igual"
+  },
+  "arreglo_r7": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "El enlace del plan premium lleva el plan elegido"
+  },
+  "arreglo_r8": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "El enlace al horario abre la página correcta"
+  },
+  "arreglo_r9": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "El botón «Agendar» queda a la vista en el celular"
+  },
+  "arreglo_r10": {
+   "p50": false,
+   "p10": false,
+   "p90": false,
+   "fuente": "definicion",
+   "texto": "Los botones de los planes, con buen contraste"
+  },
+  "cuenta_buena": {
+   "p50": 0.3,
+   "p10": 0.15,
+   "p90": 0.5,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras una buena experiencia, se la cuenta a alguien"
+  },
+  "cuenta_mala": {
+   "p50": 0.4,
+   "p10": 0.2,
+   "p90": 0.6,
+   "fuente": "prior:elicitacion",
+   "texto": "Tras una mala experiencia, se la cuenta a alguien"
+  },
+  "alcance": {
+   "p50": 0.3,
+   "p10": 0.15,
+   "p90": 0.5,
+   "fuente": "prior:elicitacion",
+   "texto": "A cuántas personas se lo cuenta, como parte de 10 (de 20 en una empresa)"
+  },
+  "convence": {
+   "p50": 0.3,
+   "p10": 0.15,
+   "p90": 0.5,
+   "fuente": "prior:elicitacion",
+   "texto": "Quien escucha le cree y llega con esa opinión"
+  },
+  "homofilia": {
+   "p50": 0.7,
+   "p10": 0.5,
+   "p90": 0.85,
+   "fuente": "prior:elicitacion",
+   "texto": "Quienes escuchan son de su mismo tipo de cliente (persona o empresa)"
+  },
+  "desiste_si_adversa": {
+   "p50": 0.4,
+   "p10": 0.2,
+   "p90": 0.6,
+   "fuente": "prior:elicitacion",
+   "texto": "Le hablaron mal del taller y no lo intenta"
+  },
+  "ayuda_si_favorable": {
+   "p50": 0.3,
+   "p10": 0.1,
+   "p90": 0.5,
+   "fuente": "prior:elicitacion",
+   "texto": "Le hablaron bien y sabe qué botón buscar"
+  }
+ },
+ "usuarios": {
+  "total": 26,
+  "representativos": 10,
+  "cobertura": 16,
+  "cobertura_arcos": 0,
+  "por_desenlace": {
+   "abandono_por_friccion": 8,
+   "solicitud_basica": 5,
+   "ve_horario": 5,
+   "abandono": 3,
+   "whatsapp_basica": 2,
+   "solicitud_empresa": 1,
+   "solicitud_premium": 1,
+   "whatsapp_empresa": 1
+  }
+ },
+ "contagio": {
+  "texto": "El boca a boca entre quienes llegan al taller",
+  "rondas": 4,
+  "lee": true,
+  "opinion": {
+   "solicitud_basica": "favorable",
+   "solicitud_premium": "favorable",
+   "solicitud_empresa": "favorable",
+   "ve_horario": "favorable",
+   "whatsapp_basica": "favorable",
+   "whatsapp_premium": "favorable",
+   "whatsapp_empresa": "favorable",
+   "abandono_por_friccion": "adversa",
+   "perdida_silenciosa": "adversa"
+  },
+  "metricas": {
+   "solicitudes": {
+    "sin": 0.39707572554196047,
+    "con": 0.3940764191489606,
+    "diferencia": -0.0029993063929998898,
+    "con_p5_p95": [
+     0.28234873781254577,
+     0.5668017502619522
+    ],
+    "diferencia_p5_p95": [
+     -0.02119437507872901,
+     0.013372819298126337
+    ]
+   },
+   "whatsapp": {
+    "sin": 0.10858265634871715,
+    "con": 0.10198536967741728,
+    "diferencia": -0.006597286671299871,
+    "con_p5_p95": [
+     0.04359813507799645,
+     0.13868440390249098
+    ],
+    "diferencia_p5_p95": [
+     -0.018293443401795673,
+     -0.0007330714037275532
+    ]
+   },
+   "perdida": {
+    "sin": 0.20610411893975056,
+    "con": 0.194034069015755,
+    "diferencia": -0.012070049923995546,
+    "con_p5_p95": [
+     0.12878727884425792,
+     0.28245165885969137
+    ],
+    "diferencia_p5_p95": [
+     -0.03205325976579185,
+     -0.0018058998469843712
+    ]
+   }
+  },
+  "por_ronda": [
+   {
+    "ronda": 0,
+    "previa": {
+     "ninguna": 1.0,
+     "favorable": 0.0,
+     "adversa": 0.0
+    },
+    "opinion": {
+     "favorable": 0.6399837968907058,
+     "adversa": 0.20610411893977576
+    },
+    "metricas": {
+     "solicitudes": 0.39707572554196047,
+     "whatsapp": 0.10858265634871715,
+     "perdida": 0.20610411893975056
+    },
+    "objetivos": {
+     "logra": 0.5196378176996993,
+     "otra_ruta": 0.10858265634871422,
+     "otro_objetivo": 0.011763322842248982,
+     "omite": 0.3600162031093329
+    }
+   },
+   {
+    "ronda": 1,
+    "previa": {
+     "ninguna": 0.7654650298007885,
+     "favorable": 0.1598326088844878,
+     "adversa": 0.07470236131496849
+    },
+    "opinion": {
+     "favorable": 0.6259835553445006,
+     "adversa": 0.19345726041867894
+    },
+    "metricas": {
+     "solicitudes": 0.39355754622647,
+     "whatsapp": 0.10171384289163667,
+     "perdida": 0.1934572604186866
+    },
+    "objetivos": {
+     "logra": 0.5128326085629592,
+     "otra_ruta": 0.10171384289162917,
+     "otro_objetivo": 0.011437103889903115,
+     "omite": 0.3740164446555408
+    }
+   },
+   {
+    "ronda": 2,
+    "previa": {
+     "ninguna": 0.7730597664952767,
+     "favorable": 0.15691630727713546,
+     "adversa": 0.07002392622784738
+    },
+    "opinion": {
+     "favorable": 0.6270119030933514,
+     "adversa": 0.1940724516896563
+    },
+    "metricas": {
+     "solicitudes": 0.3940947796264151,
+     "whatsapp": 0.10200249282889876,
+     "perdida": 0.1940724516896654
+    },
+    "objetivos": {
+     "logra": 0.5135533798315096,
+     "otra_ruta": 0.10200249282889844,
+     "otro_objetivo": 0.011456030432888962,
+     "omite": 0.3729880969066352
+    }
+   },
+   {
+    "ronda": 3,
+    "previa": {
+     "ninguna": 0.7725654331815969,
+     "favorable": 0.15716328287502612,
+     "adversa": 0.07027128394318252
+    },
+    "opinion": {
+     "favorable": 0.6269639669954736,
+     "adversa": 0.19403118539933675
+    },
+    "metricas": {
+     "solicitudes": 0.39407466041929395,
+     "whatsapp": 0.10198415866675385,
+     "perdida": 0.19403118539931413
+    },
+    "objetivos": {
+     "logra": 0.5135247014507044,
+     "otra_ruta": 0.1019841586667565,
+     "otro_objetivo": 0.01145510687805828,
+     "omite": 0.3730360330044957
+    }
+   },
+   {
+    "ronda": 4,
+    "previa": {
+     "ninguna": 0.772594976689532,
+     "favorable": 0.15715175841045712,
+     "adversa": 0.0702532648999653
+    },
+    "opinion": {
+     "favorable": 0.6269675721195799,
+     "adversa": 0.19403406901574957
+    },
+    "metricas": {
+     "solicitudes": 0.3940764191489606,
+     "whatsapp": 0.10198536967741728,
+     "perdida": 0.194034069015755
+    },
+    "objetivos": {
+     "logra": 0.5135270317832821,
+     "otra_ruta": 0.10198536967742111,
+     "otro_objetivo": 0.011455170658919538,
+     "omite": 0.3730324278804194
+    }
+   }
+  ],
+  "afecta": {
+   "p": 0.16878319110108542,
+   "favorable": 0.18261507752939157,
+   "adversa": 0.08647630554431548,
+   "perfiles": {
+    "P1": {
+     "p": 0.26843418162122057,
+     "favorable": 0.25722206598299985,
+     "adversa": 0.32164565097586867
+    },
+    "P2": {
+     "p": 0.19134796779641144,
+     "favorable": 0.12963496511598604,
+     "adversa": 0.16056450621790805
+    },
+    "P3": {
+     "p": 0.1539556495642587,
+     "favorable": 0.2114936614055893,
+     "adversa": 0.021996396664681554
+    },
+    "P4": {
+     "p": 0.1649494676854184,
+     "favorable": 0.17269347890014106,
+     "adversa": 0.07746986942475556
+    },
+    "P5": {
+     "p": 0.13820157644536904,
+     "favorable": 0.18641091216199226,
+     "adversa": 0.023186424479850844
+    }
+   }
+  },
+  "susceptibilidad_media": {
+   "favorable": 1.0,
+   "adversa": 1.0
+  },
+  "reglas": {
+   "R10": {
+    "adversa": 0.04182254952226666
+   },
+   "R9": {
+    "adversa": 0.018337820400699395
+   },
+   "R5": {
+    "adversa": 0.0070266573110072
+   },
+   "R3": {
+    "adversa": 0.006573253203357541
+   },
+   "R1": {
+    "adversa": 0.005417836659031899
+   },
+   "R8": {
+    "adversa": 0.003782295000000034
+   },
+   "R6": {
+    "adversa": 0.0014046999535909067
+   },
+   "R2": {
+    "adversa": 0.0010848515375238793
+   },
+   "R4": {
+    "adversa": 0.0010263419568444525
+   }
+  },
+  "robustez": {
+   "n": 60,
+   "top1": {
+    "R10": 0.8666666666666667,
+    "R9": 0.08333333333333333,
+    "R3": 0.03333333333333333,
+    "R5": 0.016666666666666666
+   },
+   "top3": {
+    "R10": 0.9833333333333333,
+    "R9": 0.85,
+    "R3": 0.43333333333333335,
+    "R5": 0.3333333333333333,
+    "R1": 0.21666666666666667,
+    "R8": 0.16666666666666666,
+    "R4": 0.016666666666666666
+   }
+  },
+  "hipotesis": {
+   "base": {
+    "texto": "Hoy (modelo)",
+    "sin": {
+     "solicitudes": 0.3958175818815153,
+     "whatsapp": 0.10872726551763137,
+     "perdida": 0.2115973599070155
+    },
+    "con": {
+     "solicitudes": 0.39254510975768436,
+     "whatsapp": 0.10204209573930786,
+     "perdida": 0.1991535182221503
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5167775151463107,
+      "otra_ruta": 0.1087272655176314,
+      "otro_objetivo": 0.010513816735207505,
+      "omite": 0.363981402600845
+     },
+     "con": {
+      "logra": 0.5103952534189029,
+      "otra_ruta": 0.1020420957393101,
+      "otro_objetivo": 0.01022143196351904,
+      "omite": 0.37734121887826044
+     }
+    }
+   },
+   "r1": {
+    "texto": "R1: el nombre admite guion, punto y apóstrofo",
+    "sin": {
+     "solicitudes": 0.40795812299271744,
+     "whatsapp": 0.10945922181129975,
+     "perdida": 0.1987248625021445
+    },
+    "con": {
+     "solicitudes": 0.40552293353477564,
+     "whatsapp": 0.10287449106390316,
+     "perdida": 0.18652550223457393
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5285275387827199,
+      "otra_ruta": 0.10945922181129986,
+      "otro_objetivo": 0.010904334210000005,
+      "omite": 0.35110890519597415
+     },
+     "con": {
+      "logra": 0.5231945172579787,
+      "otra_ruta": 0.10287449106390364,
+      "otro_objetivo": 0.010618489935990972,
+      "omite": 0.36331250174212415
+     }
+    }
+   },
+   "r2": {
+    "texto": "R2: sin JavaScript, un aviso lleva a WhatsApp",
+    "sin": {
+     "solicitudes": 0.3958175818815153,
+     "whatsapp": 0.11054682192227419,
+     "perdida": 0.20828638765875368
+    },
+    "con": {
+     "solicitudes": 0.39273490747037015,
+     "whatsapp": 0.10389220525626547,
+     "perdida": 0.19591452179927005
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5167775151463107,
+      "otra_ruta": 0.11054682192227425,
+      "otro_objetivo": 0.010513816735207505,
+      "omite": 0.36216184619620223
+     },
+     "con": {
+      "logra": 0.5106365096944929,
+      "otra_ruta": 0.10389220525626429,
+      "otro_objetivo": 0.010225794806404636,
+      "omite": 0.37524549024282394
+     }
+    }
+   },
+   "r3": {
+    "texto": "R3: sin antibot, la solicitud se envía igual",
+    "sin": {
+     "solicitudes": 0.4228322483641422,
+     "whatsapp": 0.09874313244654076,
+     "perdida": 0.1945668264954786
+    },
+    "con": {
+     "solicitudes": 0.4205617387292627,
+     "whatsapp": 0.0922618760628752,
+     "perdida": 0.18248512267843672
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5433356955989375,
+      "otra_ruta": 0.09874313244654084,
+      "otro_objetivo": 0.010970302765207503,
+      "omite": 0.346950869189309
+     },
+     "con": {
+      "logra": 0.5382307972959856,
+      "otra_ruta": 0.09226187606287788,
+      "otro_objetivo": 0.01069072358906024,
+      "omite": 0.3588166030520678
+     }
+    }
+   },
+   "r4": {
+    "texto": "R4: un error del servidor avisa y deja reintentar",
+    "sin": {
+     "solicitudes": 0.39882328332171385,
+     "whatsapp": 0.10840132226926032,
+     "perdida": 0.20891760171518703
+    },
+    "con": {
+     "solicitudes": 0.39570366330621587,
+     "whatsapp": 0.10174321975732281,
+     "perdida": 0.19654113905777962
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5197832165865138,
+      "otra_ruta": 0.108401322269261,
+      "otro_objetivo": 0.010513816735207505,
+      "omite": 0.3613016444090226
+     },
+     "con": {
+      "logra": 0.5135952470603369,
+      "otra_ruta": 0.10174321975732284,
+      "otro_objetivo": 0.010225089756509596,
+      "omite": 0.3744364434258331
+     }
+    }
+   },
+   "r5": {
+    "texto": "R5: el envío espera hasta 20 segundos",
+    "sin": {
+     "solicitudes": 0.42509206082795237,
+     "whatsapp": 0.09776657657297103,
+     "perdida": 0.1932835699052379
+    },
+    "con": {
+     "solicitudes": 0.42288907122116504,
+     "whatsapp": 0.09129563921770711,
+     "perdida": 0.18122426869488106
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5455037751577477,
+      "otra_ruta": 0.09776657657297111,
+      "otro_objetivo": 0.011062035670207504,
+      "omite": 0.3456676125990686
+     },
+     "con": {
+      "logra": 0.5404891654874308,
+      "otra_ruta": 0.09129563921770517,
+      "otro_objetivo": 0.010782088016540502,
+      "omite": 0.3574331072783322
+     }
+    }
+   },
+   "r6": {
+    "texto": "R6: el formulario funciona sin almacenamiento",
+    "sin": {
+     "solicitudes": 0.3996213945470437,
+     "whatsapp": 0.10700851090734854,
+     "perdida": 0.2085430524387761
+    },
+    "con": {
+     "solicitudes": 0.39650069438648167,
+     "whatsapp": 0.10036712015395043,
+     "perdida": 0.19618720447634252
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5203140278118393,
+      "otra_ruta": 0.10700851090734849,
+      "otro_objetivo": 0.010781116735207503,
+      "omite": 0.3618963445455995
+     },
+     "con": {
+      "logra": 0.5141367884806047,
+      "otra_ruta": 0.1003671201539497,
+      "otro_objetivo": 0.01048623648048208,
+      "omite": 0.3750098548849766
+     }
+    }
+   },
+   "r7": {
+    "texto": "R7: el enlace del plan premium lleva el plan",
+    "sin": {
+     "solicitudes": 0.39581758188151533,
+     "whatsapp": 0.10872726551763137,
+     "perdida": 0.2115973599070155
+    },
+    "con": {
+     "solicitudes": 0.39254510975768464,
+     "whatsapp": 0.10204209573930786,
+     "perdida": 0.1991535182221503
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5272913318815186,
+      "otra_ruta": 0.1087272655176314,
+      "otro_objetivo": 0.0,
+      "omite": 0.363981402600845
+     },
+     "con": {
+      "logra": 0.5206166853824209,
+      "otra_ruta": 0.1020420957393101,
+      "otro_objetivo": 0.0,
+      "omite": 0.37734121887826044
+     }
+    }
+   },
+   "r8": {
+    "texto": "R8: el enlace al horario abre la página correcta",
+    "sin": {
+     "solicitudes": 0.3958175818815153,
+     "whatsapp": 0.10872726551763137,
+     "perdida": 0.20182110990701638
+    },
+    "con": {
+     "solicitudes": 0.39315326821996527,
+     "whatsapp": 0.10211803217173579,
+     "perdida": 0.189791287199978
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5265537651463087,
+      "otra_ruta": 0.1087272655176314,
+      "otro_objetivo": 0.010513816735207505,
+      "omite": 0.3542051526008469
+     },
+     "con": {
+      "logra": 0.5206813410124495,
+      "otra_ruta": 0.10211803217173443,
+      "otro_objetivo": 0.010234300717137742,
+      "omite": 0.3669663260986912
+     }
+    }
+   },
+   "r9": {
+    "texto": "R9: «Agendar» a la vista en el celular",
+    "sin": {
+     "solicitudes": 0.41466958702555545,
+     "whatsapp": 0.09882233840946206,
+     "perdida": 0.162185597215634
+    },
+    "con": {
+     "solicitudes": 0.41257768684730955,
+     "whatsapp": 0.09331863260220977,
+     "perdida": 0.1540409879221842
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5356295202903556,
+      "otra_ruta": 0.09882233840946308,
+      "otro_objetivo": 0.010513816735207505,
+      "omite": 0.355034324564978
+     },
+     "con": {
+      "logra": 0.53114363823415,
+      "otra_ruta": 0.093318632602209,
+      "otro_objetivo": 0.010281683095141417,
+      "omite": 0.3652560460685013
+     }
+    }
+   },
+   "r10": {
+    "texto": "R10: los botones de los planes con buen contraste",
+    "sin": {
+     "solicitudes": 0.4144663157278514,
+     "whatsapp": 0.10240102240117574,
+     "perdida": 0.12606080586659638
+    },
+    "con": {
+     "solicitudes": 0.4150215765279923,
+     "whatsapp": 0.09743196490253767,
+     "perdida": 0.1227204450178441
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.5354262489926456,
+      "otra_ruta": 0.1024010224011759,
+      "otro_objetivo": 0.010513816735207505,
+      "omite": 0.3516589118709657
+     },
+     "con": {
+      "logra": 0.5339902807298851,
+      "otra_ruta": 0.09743196490253754,
+      "otro_objetivo": 0.010340924797971659,
+      "omite": 0.35823682956959735
+     }
+    }
+   },
+   "todos": {
+    "texto": "Los diez arreglos juntos",
+    "sin": {
+     "solicitudes": 0.5213745777102702,
+     "whatsapp": 0.06861871198340394,
+     "perdida": 0.0
+    },
+    "con": {
+     "solicitudes": 0.5304079710894842,
+     "whatsapp": 0.06502876023285345,
+     "perdida": 0.0
+    },
+    "objetivos": {
+     "sin": {
+      "logra": 0.6626245777102755,
+      "otra_ruta": 0.06861871198340441,
+      "otro_objetivo": 0.0,
+      "omite": 0.2687567103063309
+     },
+     "con": {
+      "logra": 0.6716579710894911,
+      "otra_ruta": 0.06502876023285466,
+      "otro_objetivo": 0.0,
+      "omite": 0.2633132686776606
+     }
+    }
+   }
+  },
+  "morris": [
+   {
+    "parametro": "convence",
+    "rango": [
+     0.15,
+     0.5
+    ],
+    "solicitudes": {
+     "mu_estrella": 0.0035223052104244924,
+     "sigma": 0.003934871339890279
+    },
+    "perdida": {
+     "mu_estrella": 0.010657597526108547,
+     "sigma": 0.005333787811326877
+    }
+   },
+   {
+    "parametro": "alcance",
+    "rango": [
+     0.15,
+     0.5
+    ],
+    "solicitudes": {
+     "mu_estrella": 0.00308281445360335,
+     "sigma": 0.003257017122926846
+    },
+    "perdida": {
+     "mu_estrella": 0.010114967111056958,
+     "sigma": 0.0028843752115788966
+    }
+   },
+   {
+    "parametro": "cuenta_mala",
+    "rango": [
+     0.2,
+     0.6
+    ],
+    "solicitudes": {
+     "mu_estrella": 0.012510346265845485,
+     "sigma": 0.006319702327242867
+    },
+    "perdida": {
+     "mu_estrella": 0.005751654030183892,
+     "sigma": 0.0023212376016500834
+    }
+   },
+   {
+    "parametro": "cuenta_buena",
+    "rango": [
+     0.15,
+     0.5
+    ],
+    "solicitudes": {
+     "mu_estrella": 0.009077314555783067,
+     "sigma": 0.004413044001342176
+    },
+    "perdida": {
+     "mu_estrella": 0.00439702470311151,
+     "sigma": 0.0013484221141305999
+    }
+   },
+   {
+    "parametro": "homofilia",
+    "rango": [
+     0.5,
+     0.85
+    ],
+    "solicitudes": {
+     "mu_estrella": 0.0001544366699003985,
+     "sigma": 7.507933917664954e-05
+    },
+    "perdida": {
+     "mu_estrella": 0.0002116155876512954,
+     "sigma": 3.064094317040759e-05
+    }
+   }
+  ],
+  "comprobacion": {
+   "personas": 1500,
+   "repeticiones": 30,
+   "max_z": 1.6599216082289976,
+   "dentro": true,
+   "filas": [
+    {
+     "ronda": 1,
+     "opinion": "favorable",
+     "formula": 0.15981072499242657,
+     "agentes": 0.15851111111111113,
+     "ee": 0.0022592358100242374,
+     "z": -0.5752449016384438
+    },
+    {
+     "ronda": 1,
+     "opinion": "adversa",
+     "formula": 0.07519283896997268,
+     "agentes": 0.0766,
+     "ee": 0.001799205160112012,
+     "z": 0.7821014863806377
+    },
+    {
+     "ronda": 2,
+     "opinion": "favorable",
+     "formula": 0.15688658851212556,
+     "agentes": 0.15882222222222223,
+     "ee": 0.0027296551896230123,
+     "z": 0.7091129009462894
+    },
+    {
+     "ronda": 2,
+     "opinion": "adversa",
+     "formula": 0.07057741580403083,
+     "agentes": 0.06957777777777778,
+     "ee": 0.001733298948475137,
+     "z": -0.5767256866638499
+    },
+    {
+     "ronda": 3,
+     "opinion": "favorable",
+     "formula": 0.15713281346337196,
+     "agentes": 0.15588888888888888,
+     "ee": 0.002332968407880158,
+     "z": -0.5331939216499577
+    },
+    {
+     "ronda": 3,
+     "opinion": "adversa",
+     "formula": 0.07080938183818412,
+     "agentes": 0.06971111111111111,
+     "ee": 0.001710215220511233,
+     "z": -0.6421827579950472
+    },
+    {
+     "ronda": 4,
+     "opinion": "favorable",
+     "formula": 0.1571219155859476,
+     "agentes": 0.1602222222222222,
+     "ee": 0.0018677428023738966,
+     "z": 1.6599216082289976
+    },
+    {
+     "ronda": 4,
+     "opinion": "adversa",
+     "formula": 0.07079320904924791,
+     "agentes": 0.06886666666666666,
+     "ee": 0.0016451950239004087,
+     "z": -1.1710115546142512
+    }
+   ]
+  },
+  "objetivos": {
+   "sin": {
+    "logra": 0.5196378176996993,
+    "otra_ruta": 0.10858265634871422,
+    "otro_objetivo": 0.011763322842248982,
+    "omite": 0.3600162031093329
+   },
+   "con": {
+    "logra": 0.5135270317832821,
+    "otra_ruta": 0.10198536967742111,
+    "otro_objetivo": 0.011455170658919538,
+    "omite": 0.3730324278804194
+   },
+   "con_p5_p95": {
+    "logra": [
+     0.4226340846595017,
+     0.663101807282463
+    ],
+    "otra_ruta": [
+     0.04359813507799623,
+     0.13868440390249123
+    ],
+    "otro_objetivo": [
+     0.002333154857713073,
+     0.03533254964841688
+    ],
+    "omite": [
+     0.26365493216226066,
+     0.4725258003116584
+    ]
+   }
+  }
+ },
+ "visual": {
+  "parametros": {
+   "visual_retencion": 0.45,
+   "visual_izquierda": 0.5,
+   "visual_area": 0.5,
+   "visual_persistencia": 0.85
+  },
+  "ventanas": [
+   {
+    "id": "360x800",
+    "ancho": 360,
+    "alto": 800,
+    "clase": "<768",
+    "dispositivo": "movil"
+   },
+   {
+    "id": "768x1024",
+    "ancho": 768,
+    "alto": 1024,
+    "clase": "≥768",
+    "dispositivo": "tablet"
+   },
+   {
+    "id": "1366x768",
+    "ancho": 1366,
+    "alto": 768,
+    "clase": "≥768",
+    "dispositivo": "escritorio"
+   }
+  ],
+  "pantallas": {
+   "inicio": {
+    "360x800": {
+     "cta_cabecera": {
+      "cuota": 0.0,
+      "encuentra": 0.0,
+      "estado": "no se ve"
+     },
+     "cta_portada": {
+      "cuota": 0.3605627392576357,
+      "encuentra": 0.7898792053194207,
+      "estado": ""
+     },
+     "cta_premium": {
+      "cuota": 0.07144960980197206,
+      "encuentra": 0.3390541195851783,
+      "estado": ""
+     },
+     "cta_empresa": {
+      "cuota": 0.05601807449999316,
+      "encuentra": 0.28347024015469374,
+      "estado": ""
+     }
+    },
+    "768x1024": {
+     "cta_cabecera": {
+      "cuota": 0.08907085527104758,
+      "encuentra": 0.3946248092638974,
+      "estado": ""
+     },
+     "cta_portada": {
+      "cuota": 0.26358445385776125,
+      "encuentra": 0.7046831141958478,
+      "estado": ""
+     },
+     "cta_premium": {
+      "cuota": 0.050637632994262896,
+      "encuentra": 0.262314087764297,
+      "estado": ""
+     },
+     "cta_empresa": {
+      "cuota": 0.04060654641422555,
+      "encuentra": 0.22007111722419914,
+      "estado": ""
+     }
+    },
+    "1366x768": {
+     "cta_cabecera": {
+      "cuota": 0.09807798585410261,
+      "encuentra": 0.4202748679114893,
+      "estado": ""
+     },
+     "cta_portada": {
+      "cuota": 0.28529142093490173,
+      "encuentra": 0.7268613682812912,
+      "estado": ""
+     },
+     "cta_premium": {
+      "cuota": 0.03991207493778783,
+      "encuentra": 0.21700159149160356,
+      "estado": ""
+     },
+     "cta_empresa": {
+      "cuota": 0.03413641597906999,
+      "encuentra": 0.19068923912076646,
+      "estado": ""
+     }
+    }
+   },
+   "inicio_r10": {
+    "360x800": {
+     "cta_premium": {
+      "cuota": 0.1437590945760003,
+      "encuentra": 0.5281470008502137,
+      "estado": ""
+     },
+     "cta_empresa": {
+      "cuota": 0.11271030999790956,
+      "encuentra": 0.4585377717323858,
+      "estado": ""
+     }
+    },
+    "768x1024": {
+     "cta_premium": {
+      "cuota": 0.11046053755752272,
+      "encuentra": 0.4529085969255234,
+      "estado": ""
+     },
+     "cta_empresa": {
+      "cuota": 0.08857880355067223,
+      "encuentra": 0.39317334937553916,
+      "estado": ""
+     }
+    },
+    "1366x768": {
+     "cta_premium": {
+      "cuota": 0.09061553202436905,
+      "encuentra": 0.399146568007053,
+      "estado": ""
+     },
+     "cta_empresa": {
+      "cuota": 0.07750259790226904,
+      "encuentra": 0.3590124151707065,
+      "estado": ""
+     }
+    }
+   },
+   "inicio_r9": {
+    "360x800": {
+     "cta_cabecera": {
+      "cuota": 0.18799500928145366,
+      "encuentra": 0.6068353245452425,
+      "estado": ""
+     },
+     "cta_portada": {
+      "cuota": 0.29643485875376097,
+      "encuentra": 0.7374558590346599,
+      "estado": ""
+     }
+    },
+    "768x1024": {
+     "cta_cabecera": {
+      "cuota": 0.08907085527104758,
+      "encuentra": 0.3946248092638974,
+      "estado": ""
+     },
+     "cta_portada": {
+      "cuota": 0.26358445385776125,
+      "encuentra": 0.7046831141958478,
+      "estado": ""
+     }
+    },
+    "1366x768": {
+     "cta_cabecera": {
+      "cuota": 0.09807798585410261,
+      "encuentra": 0.4202748679114893,
+      "estado": ""
+     },
+     "cta_portada": {
+      "cuota": 0.28529142093490173,
+      "encuentra": 0.7268613682812912,
+      "estado": ""
+     }
+    }
+   }
+  },
+  "breakpoints": [
+   768
+  ],
+  "perfiles": {
+   "P5": "1366x768",
+   "P2": "1366x768",
+   "P4": "360x800",
+   "P1": "360x800",
+   "P3": "360x800"
+  }
+ }
+}

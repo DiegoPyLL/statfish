@@ -84,7 +84,8 @@ def usuarios(m, res, usuarios, trazas):
 
     `objetivo_<categoría>` y `metrica_<id>` son las probabilidades exactas de ese usuario; `desenlace` y `categoria`
     salen de su traza sorteada. `coherencia` vale `ok` o los ids de las cotas en cuyo conjunto improbable cae.
-    `ventana` (solo con render) es el tamaño renderizado con que se miden sus `v.`.
+    `ventana` (solo con render) es el tamaño renderizado con que se miden sus `v.`. Con [contagio], `afecta` es F19 y
+    `convence_favor` y `convence_contra`, a cuántas personas convence en promedio.
     Los usuarios de cobertura (`tipo = cobertura`) son raros a propósito: su `peso` p/q dice cuánto pesan de verdad.
     """
     dims = _dims(res)
@@ -99,6 +100,8 @@ def usuarios(m, res, usuarios, trazas):
     con_ventana = any('ventana' in x for x in usuarios)
     cab = ['id', 'tipo', 'peso', 'perfil', 'nombre'] + [d for d, _ in dims] + extras + derivadas
     cab += ['ventana'] if con_ventana else []
+    con_afecta = any('afecta' in x for x in usuarios)
+    cab += ['afecta', 'convence_favor', 'convence_contra'] if con_afecta else []
     cab += [f'objetivo_{k}' for k in cats] + [f'metrica_{k}' for k in metricas] + ['desenlace']
     cab += (['categoria'] if cats else []) + (['coherencia'] if con_coherencia else [])
     filas = []
@@ -107,6 +110,9 @@ def usuarios(m, res, usuarios, trazas):
         fila = [x['id'], x['tipo'], x['peso'], x['perfil'], x['nombre']]
         fila += [u.get(v) for _, v in dims] + [u.get(e) for e in extras] + [u.get(v) for v in derivadas]
         fila += [x.get('ventana')] if con_ventana else []
+        if con_afecta:
+            a = x['afecta']
+            fila += [a['p'], a['favorable'], a['adversa']]
         fila += [(x.get('objetivo') or {}).get(k) for k in cats]
         met = MU.metricas(fs, x['esperado'])
         fila += [met[k] for k in metricas]

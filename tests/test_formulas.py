@@ -148,7 +148,7 @@ class F7Absorcion(unittest.TestCase):
         self.assertAlmostEqual(sum(acum.values()), 1.0, places=12)
 
     def test_caminos_igual_lineal(self):
-        m = M.Corrida(apoyo.EJEMPLO).modelo()
+        m = _modelo()
         red, cad, t = R.Red(m), C.Cadena(m), M.theta_p50(m)
         for U in red.uniformes(random.Random(5), 200):
             u, _ = red.muestrear(U, t)

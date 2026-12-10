@@ -1,0 +1,517 @@
+# Los supuestos y la red de personas. El orden fija los sorteos: agrega al final de cada lista.
+
+[[parametros]]
+id = "p_empresa"
+texto = "La visita viene de una empresa con flota"
+p50 = 0.08
+p10 = 0.04
+p90 = 0.14
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "entra_servicios"
+texto = "Entra por «Servicios y planes» y no por la portada"
+p50 = 0.25
+p10 = 0.15
+p90 = 0.4
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "nombre_signos"
+texto = "Su nombre lleva guion, punto o apóstrofo"
+p50 = 0.06
+p10 = 0.03
+p90 = 0.1
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "p_sin_js"
+texto = "Navega sin JavaScript, o el JavaScript no le carga"
+p50 = 0.008
+p10 = 0.002
+p90 = 0.02
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "p_bloqueador"
+texto = "Su bloqueador corta el script del antibot"
+p50 = 0.06
+p10 = 0.02
+p90 = 0.15
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "p_sin_almacenamiento"
+texto = "Su navegador no deja guardar datos del sitio"
+p50 = 0.01
+p10 = 0.003
+p90 = 0.03
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "red_lenta_movil"
+texto = "En el celular, el envío tarda más de 2,5 segundos"
+p50 = 0.1
+p10 = 0.04
+p90 = 0.22
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "red_lenta_fija"
+texto = "En un computador, el envío tarda más de 2,5 segundos"
+p50 = 0.03
+p10 = 0.01
+p90 = 0.08
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "falla_servidor"
+texto = "El servidor responde con un error"
+p50 = 0.01
+p10 = 0.002
+p90 = 0.04
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "mult_tec_bajo"
+texto = "Factor sobre encontrar y resolver, con nivel tecnológico bajo"
+p50 = 0.75
+p10 = 0.6
+p90 = 0.9
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "mult_tec_medio"
+texto = "Factor sobre encontrar y resolver, con nivel tecnológico medio"
+p50 = 0.92
+p10 = 0.85
+p90 = 0.98
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "encuentra_menu"
+texto = "Encuentra «Horario» en el menú"
+p50 = 0.88
+p10 = 0.75
+p90 = 0.96
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_enlace_horario"
+texto = "En «Servicios y planes», busca el horario con «Mira cuándo atendemos»"
+p50 = 0.55
+p10 = 0.35
+p90 = 0.75
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "vuelve_por_menu"
+texto = "Tras la página que no existe, vuelve y usa el menú"
+p50 = 0.55
+p10 = 0.35
+p90 = 0.75
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "nota_plan"
+texto = "Nota que el formulario dice «Mantención básica» y elige el plan premium"
+p50 = 0.6
+p10 = 0.4
+p90 = 0.8
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_whatsapp"
+texto = "Si el sitio no le funciona, escribe por WhatsApp"
+p50 = 0.25
+p10 = 0.12
+p90 = 0.4
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "usa_whatsapp_urgencia"
+texto = "Lo mismo, con urgencia"
+p50 = 0.5
+p10 = 0.3
+p90 = 0.7
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "completa_formulario"
+texto = "Completa y envía el formulario una vez que llega"
+p50 = 0.9
+p10 = 0.8
+p90 = 0.96
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "resuelve_nombre"
+texto = "Tras «Revisa tu nombre», lo escribe sin signos y envía"
+p50 = 0.55
+p10 = 0.35
+p90 = 0.75
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "cree_enviado"
+texto = "Con el botón en «Enviando…», cree que se envió y se va"
+p50 = 0.5
+p10 = 0.3
+p90 = 0.7
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "reintenta"
+texto = "Con un aviso claro, vuelve a enviar"
+p50 = 0.7
+p10 = 0.5
+p90 = 0.85
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_retencion"
+texto = "La atención que queda después de cada pantalla de scroll (r)"
+p50 = 0.45
+p10 = 0.3
+p90 = 0.6
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_izquierda"
+texto = "El sesgo de la mirada hacia la izquierda (β)"
+p50 = 0.5
+p10 = 0.2
+p90 = 0.8
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_area"
+texto = "Cuánto pesa el área del elemento (γ)"
+p50 = 0.5
+p10 = 0.3
+p90 = 0.8
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "visual_persistencia"
+texto = "La probabilidad de seguir buscando después de mirar otra cosa (ρ)"
+p50 = 0.85
+p10 = 0.7
+p90 = 0.95
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "arreglo_r1"
+texto = "El nombre admite guion, punto y apóstrofo"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r2"
+texto = "Sin JavaScript, un aviso lleva a WhatsApp"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r3"
+texto = "Sin antibot, la solicitud se envía igual"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r4"
+texto = "Si el servidor falla, hay un aviso y se puede reintentar"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r5"
+texto = "El envío espera hasta 20 segundos"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r6"
+texto = "Sin almacenamiento, el formulario funciona igual"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r7"
+texto = "El enlace del plan premium lleva el plan elegido"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r8"
+texto = "El enlace al horario abre la página correcta"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r9"
+texto = "El botón «Agendar» queda a la vista en el celular"
+interruptor = true
+
+[[parametros]]
+id = "arreglo_r10"
+texto = "Los botones de los planes, con buen contraste"
+interruptor = true
+
+[[distribuciones]]
+id = "nse"
+texto = "Grupo socioeconómico de quien visita"
+valores = { ABC1 = 0.12, C2 = 0.18, C3 = 0.25, D = 0.33, E = 0.12 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "nse_empresa"
+texto = "Grupo socioeconómico de quien decide en una empresa"
+valores = { ABC1 = 0.25, C2 = 0.35, C3 = 0.28, D = 0.12 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "zona_alta"
+valores = { oriente = 0.7, centro = 0.2, sur = 0.04, poniente = 0.03, norte = 0.03 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "zona_base"
+valores = { oriente = 0.1, centro = 0.22, sur = 0.28, poniente = 0.23, norte = 0.17 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "edad"
+valores = { "18-29" = 0.34, "30-44" = 0.38, "45-59" = 0.2, "60+" = 0.08 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "genero"
+valores = { mujer = 0.4, hombre = 0.58, otro = 0.02 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_mayores"
+valores = { bajo = 0.45, medio = 0.4, alto = 0.15 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_nse_bajo"
+valores = { bajo = 0.32, medio = 0.48, alto = 0.2 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "tec_base"
+valores = { bajo = 0.1, medio = 0.48, alto = 0.42 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "disp_nse_bajo"
+valores = { movil = 0.76, escritorio = 0.23, tablet = 0.01 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "disp_base"
+valores = { escritorio = 0.5005, movil = 0.4912, tablet = 0.0083 }
+fuente = "ancla:statcounter-CL-plataforma-2026-10"
+nota = "Tablet ajustada a 0,83 % para que la suma dé 1."
+
+[[distribuciones]]
+id = "pantalla_movil"
+valores = { "360x800" = 0.62, "412x915" = 0.38 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "pantalla_escritorio"
+valores = { "1366x768" = 0.55, "1920x1080" = 0.45 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_empresa"
+valores = { plan_empresa = 0.85, plan_premium = 0.05, agendar_basica = 0.05, saber_horario = 0.05 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_nse_bajo"
+valores = { agendar_basica = 0.77, plan_premium = 0.03, saber_horario = 0.2 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "objetivo_base"
+valores = { agendar_basica = 0.58, plan_premium = 0.25, saber_horario = 0.17 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "necesidad_basica"
+valores = { urgencia = 0.6, mantencion_regular = 0.4 }
+fuente = "prior:elicitacion"
+
+[[distribuciones]]
+id = "necesidad_otra"
+valores = { urgencia = 0.1, mantencion_regular = 0.9 }
+fuente = "prior:elicitacion"
+
+[[variables]]
+id = "cliente"
+texto = "Quién pide"
+valores = ["persona", "empresa"]
+soporte = [{ cita = "index.html:45", extracto = "Para flotas de reparto. Requiere RUT de empresa." }]
+  [[variables.casos]]
+  dist = { empresa = "p.p_empresa", persona = "1 - p.p_empresa" }
+
+[[variables]]
+id = "nse"
+texto = "Grupo socioeconómico"
+valores = ["ABC1", "C2", "C3", "D", "E"]
+relato = true
+  [[variables.casos]]
+  si = "cliente == 'empresa'"
+  dist = "nse_empresa"
+  [[variables.casos]]
+  dist = "nse"
+
+[[variables]]
+id = "zona"
+valores = ["oriente", "centro", "sur", "poniente", "norte"]
+relato = true
+  [[variables.casos]]
+  si = "nse in ('ABC1', 'C2')"
+  dist = "zona_alta"
+  [[variables.casos]]
+  dist = "zona_base"
+
+[[variables]]
+id = "edad"
+valores = ["18-29", "30-44", "45-59", "60+"]
+relato = true
+  [[variables.casos]]
+  dist = "edad"
+
+[[variables]]
+id = "genero"
+valores = ["mujer", "hombre", "otro"]
+relato = true
+  [[variables.casos]]
+  dist = "genero"
+
+[[variables]]
+id = "nivel_tec"
+texto = "Qué tan cómodo se mueve en un sitio y en un formulario"
+valores = ["bajo", "medio", "alto"]
+  [[variables.casos]]
+  si = "edad == '60+'"
+  dist = "tec_mayores"
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "tec_nse_bajo"
+  [[variables.casos]]
+  dist = "tec_base"
+
+[[variables]]
+id = "dispositivo"
+valores = ["escritorio", "movil", "tablet"]
+soporte = [{ cita = "styles.css:39", extracto = "@media (max-width: 767px) {" }]
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "disp_nse_bajo"
+  [[variables.casos]]
+  dist = "disp_base"
+
+[[variables]]
+id = "pantalla"
+valores = ["360x800", "412x915", "768x1024", "1366x768", "1920x1080"]
+soporte = [{ cita = "styles.css:39", extracto = "@media (max-width: 767px) {" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  dist = "pantalla_movil"
+  [[variables.casos]]
+  si = "dispositivo == 'tablet'"
+  valor = "'768x1024'"
+  [[variables.casos]]
+  dist = "pantalla_escritorio"
+
+[[variables]]
+id = "objetivo"
+texto = "Lo que viene a lograr"
+valores = ["agendar_basica", "plan_premium", "plan_empresa", "saber_horario"]
+soporte = [{ cita = "index.html:40", extracto = "id=\"cta-premium\" href=\"contacto.html?plan=premium\"" }]
+  [[variables.casos]]
+  si = "cliente == 'empresa'"
+  dist = "objetivo_empresa"
+  [[variables.casos]]
+  si = "nse in ('D', 'E')"
+  dist = "objetivo_nse_bajo"
+  [[variables.casos]]
+  dist = "objetivo_base"
+
+[[variables]]
+id = "necesidad"
+valores = ["urgencia", "mantencion_regular", "flota"]
+soporte = [{ cita = "index.html:24", extracto = "Mantención en el día en Santiago." }]
+  [[variables.casos]]
+  si = "objetivo == 'plan_empresa'"
+  valor = "'flota'"
+  [[variables.casos]]
+  si = "objetivo == 'agendar_basica'"
+  dist = "necesidad_basica"
+  [[variables.casos]]
+  dist = "necesidad_otra"
+
+[[variables]]
+id = "entrada"
+texto = "Por dónde entra"
+valores = ["portada", "servicios"]
+soporte = [{ cita = "index.html:14", extracto = "<a href=\"servicios.html\">Servicios y planes</a>" }]
+  [[variables.casos]]
+  dist = { servicios = "p.entra_servicios", portada = "1 - p.entra_servicios" }
+
+[[variables]]
+id = "nombre_con_signos"
+valores = [true, false]
+soporte = [{ cita = "app.js:14", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" }]
+  [[variables.casos]]
+  prob = "p.nombre_signos"
+
+[[variables]]
+id = "sin_js"
+valores = [true, false]
+soporte = [{ cita = "app.js:35", extracto = "formulario.hidden = false;" }]
+  [[variables.casos]]
+  prob = "p.p_sin_js"
+
+[[variables]]
+id = "sin_almacenamiento"
+valores = [true, false]
+soporte = [{ cita = "app.js:20", extracto = "localStorage.getItem('borrador')" }]
+  [[variables.casos]]
+  prob = "p.p_sin_almacenamiento"
+
+[[variables]]
+id = "bloqueador"
+valores = [true, false]
+soporte = [{ cita = "app.js:73", extracto = "if (!window.antibot) return;" }]
+  [[variables.casos]]
+  prob = "p.p_bloqueador"
+
+[[variables]]
+id = "red_lenta"
+valores = [true, false]
+soporte = [{ cita = "app.js:17", extracto = "const ESPERA_MAXIMA = 2500;" }]
+  [[variables.casos]]
+  si = "dispositivo == 'movil'"
+  prob = "p.red_lenta_movil"
+  [[variables.casos]]
+  prob = "p.red_lenta_fija"
+
+[personas]
+genero = "genero"
+edad = "edad"
+nivel_socioeconomico = "nse"
+nivel_tecnologico = "nivel_tec"
+ubicacion = "zona"
+objetivo = "objetivo"
+necesidad = "necesidad"
+dispositivo = "dispositivo"
+pantalla = "pantalla"
+extras = ["cliente", "entrada"]
+
+[personas.depende]
+nivel_socioeconomico = ["cliente"]
+objetivo = ["nivel_socioeconomico", "cliente"]
+necesidad = ["objetivo"]
+nivel_tecnologico = ["edad", "nivel_socioeconomico"]
+dispositivo = ["nivel_socioeconomico"]
+pantalla = ["dispositivo"]
+ubicacion = ["nivel_socioeconomico"]

@@ -7,8 +7,10 @@ sorteados.
 import json
 import math
 import os
+import re
 import tomllib
 
+from . import contagio as CT
 from . import expresiones as ex
 from . import personas as P
 from . import visual as VIS
@@ -22,7 +24,7 @@ CW_VALIDAS = ('sí', 'no', 'en parte')
 CLAVES = {
     'raiz': {'modelo', 'corrida', 'parametros', 'distribuciones', 'variables', 'restricciones', 'reglas',
              'cadena', 'estados', 'metricas', 'perfiles', 'factores', 'superficies', 'hipotesis',
-             'fidelidad', 'cobertura', 'sensibilidad', 'nombres', 'informe', 'personas', 'coherencia'},
+             'fidelidad', 'cobertura', 'sensibilidad', 'nombres', 'informe', 'personas', 'coherencia', 'contagio'},
     'modelo': {'nombre', 'descripcion', 'nota'},
     'corrida': {'semilla', 'uniformes', 'poblacion', 'representativos', 'sorteos_parametros',
                 'usuarios_incertidumbre', 'usuarios_hipotesis'},
@@ -51,6 +53,7 @@ CLAVES = {
     'caso_nombre': {'si', 'sorteos', 'plantilla'},
     'informe': {'titulo', 'metricas_principales'},
     'evidencia': {'cita', 'extracto'},
+    'contagio': CT.CLAVES,
 }
 
 CORRIDA_POR_DEFECTO = {
@@ -73,9 +76,12 @@ class ErrorModelo(Exception):
 class Registro:
     """Junta errores y avisos con la ruta del elemento que los produjo."""
 
-    def __init__(self):
+    def __init__(self, parcial=False):
         self.errores = []
         self.avisos = []
+        # Con `validar --parcial`, lo que todavía no está escrito va a pendientes; sin eso, es un error.
+        self.parcial = parcial
+        self.pendientes = []
         # `v.<pantalla>.<elemento>` solo vale en la cadena: mientras se lee, en_cadena es True y cada uso queda en
         # visuales ({(pantalla, elemento): dónde}) para revisarlo contra el render.
         self.en_cadena = False
@@ -83,6 +89,10 @@ class Registro:
 
     def error(self, donde, msg):
         self.errores.append(f'{donde}: {msg}')
+
+    def falta(self, donde, msg):
+        """Algo que el modelo necesita y no está: puede venir en una parte que aún no se escribe."""
+        (self.pendientes if self.parcial else self.errores).append(f'{donde}: {msg}')
 
     def aviso(self, donde, msg):
         self.avisos.append(f'{donde}: {msg}')
@@ -256,9 +266,11 @@ class Modelo:
         self.informe = {}
         self.personas = None
         self.visual = None
+        self.contagio = None
         self.coherencia = []
         self.cumple = {}
         self.avisos = []
+        self.pendientes = []
 
     # Anclas que la corrida usa: como fuente o como información de un prior.
     def anclas_usadas(self):
@@ -271,14 +283,63 @@ class Modelo:
         return usadas
 
 
-def cargar_modelo(ruta, calibracion=None):
-    """Lee modelo.toml. Devuelve el Modelo o lanza ErrorModelo con todos los errores juntos."""
-    with open(ruta, 'rb') as f:
-        try:
-            crudo = tomllib.load(f)
-        except tomllib.TOMLDecodeError as e:
-            raise ErrorModelo([f'{ruta}: TOML no válido: {e}'])
-    reg = Registro()
+def _natural(nombre):
+    return [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', nombre)]
+
+
+def partes_modelo(carpeta):
+    """Los archivos de modelo/*.toml en el orden en que se unen: por nombre, con los números como números."""
+    if not os.path.isdir(carpeta):
+        return []
+    return sorted((a for a in os.listdir(carpeta) if a.endswith('.toml') and not a.startswith('.')), key=_natural)
+
+
+def _unir_parte(base, parte, nombre, errores, ruta=''):
+    for k, v in parte.items():
+        donde = f'{ruta}{k}'
+        if k not in base:
+            base[k] = v
+        elif isinstance(base[k], dict) and isinstance(v, dict):
+            _unir_parte(base[k], v, nombre, errores, donde + '.')
+        elif isinstance(base[k], list) and isinstance(v, list) and all(isinstance(x, dict) for x in base[k] + v):
+            base[k] = base[k] + v
+        else:
+            errores.append(f'modelo/{nombre}: «{donde}» ya está en otra parte')
+
+
+def leer_crudo(ruta):
+    """El TOML del modelo: un archivo, o una carpeta modelo/ con sus partes unidas.
+
+    Las listas de tablas ([[reglas]], [[estados]], …) se juntan en el orden de las partes; las tablas se completan
+    entre sí, y una misma clave en dos partes es un error.
+    """
+    if not os.path.isdir(ruta):
+        with open(ruta, 'rb') as f:
+            try:
+                return tomllib.load(f)
+            except tomllib.TOMLDecodeError as e:
+                raise ErrorModelo([f'{ruta}: TOML no válido: {e}'])
+    crudo, errores = {}, []
+    for nombre in partes_modelo(ruta):
+        with open(os.path.join(ruta, nombre), 'rb') as f:
+            try:
+                parte = tomllib.load(f)
+            except tomllib.TOMLDecodeError as e:
+                errores.append(f'modelo/{nombre}: TOML no válido: {e}')
+                continue
+        _unir_parte(crudo, parte, nombre, errores)
+    if errores:
+        raise ErrorModelo(errores)
+    return crudo
+
+
+def cargar_modelo(ruta, calibracion=None, parcial=False):
+    """Lee el modelo (un archivo o una carpeta de partes). Lanza ErrorModelo con todos los errores juntos.
+
+    Con `parcial`, lo que falta por escribir queda en `pendientes` y no es un error.
+    """
+    crudo = leer_crudo(ruta)
+    reg = Registro(parcial)
     m = Modelo()
     m.ruta = ruta
     m.crudo = crudo
@@ -312,6 +373,7 @@ def cargar_modelo(ruta, calibracion=None):
     P.revisar_dependencias(reg, m)
     P.leer_coherencia(reg, m, crudo.get('coherencia', []))
     P.leer_cumple(reg, m, crudo.get('cadena', {}).get('cumple'))
+    CT.leer(reg, m, crudo.get('contagio'))
     _leer_factores(reg, m, crudo.get('factores', []))
     _leer_superficies(reg, m, crudo.get('superficies', []))
     _leer_hipotesis(reg, m, crudo.get('hipotesis', []))
@@ -325,7 +387,9 @@ def cargar_modelo(ruta, calibracion=None):
     reg.claves('[informe]', inf, 'informe')
     m.informe = inf
     _revisar_referencias(reg, m)
+    CT.revisar_uso(reg, m)
     m.avisos = reg.avisos
+    m.pendientes = reg.pendientes
     if reg.errores:
         raise ErrorModelo(reg.errores, reg.avisos)
     return m
@@ -485,7 +549,7 @@ def _leer_variables(reg, m, lista, pantalla=None):
                 if a is None:
                     continue
                 for n in a.nombres - definidos - ({'x'} if a is k.transformar else set()):
-                    reg.error(dc, f'usa «{n}», que no es una variable definida antes')
+                    reg.falta(dc, f'usa «{n}», que no es una variable definida antes')
             v.casos.append(k)
         v.aleatoria = any(k.tipo in ('prob', 'dist') for k in v.casos)
         definidos.add(vid)
@@ -533,7 +597,7 @@ def _leer_restricciones(reg, m, lista):
         if a is None:
             continue
         for n in a.nombres - set(m.var):
-            reg.error(donde, f'usa «{n}», que no es una variable')
+            reg.falta(donde, f'usa «{n}», que no es una variable')
         m.restricciones.append({'expr': a, 'texto': t.get('texto', a.texto),
                                 'evidencia': _evidencias(reg, donde, t.get('evidencia'))})
 
@@ -581,11 +645,11 @@ def _leer_cadena(reg, m, cad, estados):
     }
     des = m.cadena['desenlaces']
     if not des:
-        reg.error('[cadena]', 'falta [cadena.desenlaces]: id = "texto" de cada desenlace absorbente')
+        reg.falta('[cadena]', 'falta [cadena.desenlaces]: id = "texto" de cada desenlace absorbente')
     for k in m.cadena['atribuibles'] + m.cadena['perdida'] + list(m.cadena['con_friccion']) + \
             list(m.cadena['con_friccion'].values()):
         if k not in des:
-            reg.error('[cadena]', f'«{k}» no está en [cadena.desenlaces]')
+            reg.falta('[cadena]', f'«{k}» no está en [cadena.desenlaces]')
     vistos = set()
     for i, t in enumerate(estados):
         donde = f'estados[{i}]'
@@ -621,7 +685,7 @@ def _leer_cadena(reg, m, cad, estados):
             reg.error(donde, 'no tiene ramas')
         m.estados[sid] = e
     if m.cadena['inicio'] not in m.estados:
-        reg.error('[cadena]', f'el estado de inicio «{m.cadena["inicio"]}» no existe')
+        reg.falta('[cadena]', f'el estado de inicio «{m.cadena["inicio"]}» no existe')
 
 
 def _locales(reg, donde, tabla):
@@ -676,10 +740,10 @@ def _leer_metricas(reg, m, lista):
         if a is None or mid is None:
             continue
         for n in a.nombres - set(m.cadena['desenlaces']):
-            reg.error(f'métrica {mid}', f'usa «{n}», que no es un desenlace')
+            reg.falta(f'métrica {mid}', f'usa «{n}», que no es un desenlace')
         m.metricas.append({'id': mid, 'expr': a, 'texto': t.get('texto', mid)})
     if not m.metricas:
-        reg.error('[[metricas]]', 'declara al menos una métrica (suma de desenlaces)')
+        reg.falta('[[metricas]]', 'declara al menos una métrica (suma de desenlaces)')
 
 
 def _leer_perfiles(reg, m, lista):
@@ -693,10 +757,10 @@ def _leer_perfiles(reg, m, lista):
         if a is None or pid is None:
             continue
         for n in a.nombres - set(m.var):
-            reg.error(f'perfil {pid}', f'usa «{n}», que no es una variable')
+            reg.falta(f'perfil {pid}', f'usa «{n}», que no es una variable')
         m.perfiles.append({'id': pid, 'nombre': t.get('nombre', pid), 'si': a, 'texto': t.get('texto', '')})
     if not m.perfiles:
-        reg.error('[[perfiles]]', 'declara al menos un perfil')
+        reg.falta('[[perfiles]]', 'declara al menos un perfil')
 
 
 def _leer_factores(reg, m, lista):
@@ -710,7 +774,7 @@ def _leer_factores(reg, m, lista):
         if a is None or fid is None:
             continue
         for n in a.nombres - set(m.var):
-            reg.error(f'factor {fid}', f'usa «{n}», que no es una variable')
+            reg.falta(f'factor {fid}', f'usa «{n}», que no es una variable')
         m.factores.append({'id': fid, 'expr': a, 'texto': t.get('texto', fid)})
 
 
@@ -812,10 +876,10 @@ def _revisar_referencias(reg, m):
             return
         for pid in a.parametros:
             if pid not in m.param:
-                reg.error(donde, f'p.{pid} no está en [[parametros]]')
+                reg.falta(donde, f'p.{pid} no está en [[parametros]]')
         for did, val in a.distribuciones:
             if did not in m.dist:
-                reg.error(donde, f'd.{did} no está en [[distribuciones]]')
+                reg.falta(donde, f'd.{did} no está en [[distribuciones]]')
             elif val not in dict(m.dist[did].valores):
                 reg.error(donde, f'd.{did}.{val}: la distribución no tiene ese valor')
 
@@ -825,7 +889,7 @@ def _revisar_referencias(reg, m):
                      [e for _, e in (k.inclinacion or [])]:
                 revisar(a, f'variable {v.id}')
             if k.dist is not None and k.dist not in m.dist:
-                reg.error(f'variable {v.id}', f'dist «{k.dist}» no está en [[distribuciones]]')
+                reg.falta(f'variable {v.id}', f'dist «{k.dist}» no está en [[distribuciones]]')
             if k.dist is not None and k.dist in m.dist and k.transformar is None:
                 for val, _ in m.dist[k.dist].valores:
                     if val not in v.valores:
@@ -838,8 +902,13 @@ def _revisar_referencias(reg, m):
     desenlaces = set(m.cadena['desenlaces'])
     for e in m.estados.values():
         locales_estado = set(e.args) | {k for k, _ in e.locales}
+        previos = set(e.args)
         for k, a in e.locales:
             revisar(a, f'estado {e.id}')
+            if a is not None:
+                for n in sorted(a.nombres - atributos - previos):
+                    reg.falta(f'estado {e.id} (local {k})', _no_es(n, 'variable, argumento ni local anterior'))
+            previos.add(k)
         for _, pl in e.superficies:
             if pl:
                 _revisar_nombres_plantilla(reg, f'estado {e.id}', pl, atributos | set(e.args) | {k for k, _ in e.locales})
@@ -851,13 +920,13 @@ def _revisar_referencias(reg, m):
                 revisar(a, f'estado {e.id}')
                 if a is not None:
                     for n in a.nombres - atributos - locs:
-                        reg.error(f'estado {e.id}', f'usa «{n}», que no es variable, argumento ni local')
+                        reg.falta(f'estado {e.id}', _no_es(n, 'variable, argumento ni local'))
             for r in c.ramas:
                 for a in [r.si, r.prob] + [x for _, x in r.con]:
                     revisar(a, r.donde)
                     if a is not None:
                         for n in a.nombres - atributos - locs:
-                            reg.error(r.donde, f'usa «{n}», que no es variable, argumento ni local')
+                            reg.falta(r.donde, _no_es(n, 'variable, argumento ni local'))
                 for pl in [r.accion, r.arco, r.regla] + [p for _, p in r.superficies]:
                     if pl:
                         _revisar_nombres_plantilla(reg, r.donde, pl, atributos | locs)
@@ -865,14 +934,14 @@ def _revisar_referencias(reg, m):
                     continue
                 if r.va.startswith('FIN:'):
                     if r.va[4:] not in desenlaces:
-                        reg.error(r.donde, f'desenlace «{r.va[4:]}» no está en [cadena.desenlaces]')
+                        reg.falta(r.donde, f'desenlace «{r.va[4:]}» no está en [cadena.desenlaces]')
                     if r.con:
                         reg.error(r.donde, 'una rama a FIN no lleva con')
                 elif r.va.startswith('$'):
                     if r.va[1:] not in locs:
                         reg.error(r.donde, f'«{r.va}»: {r.va[1:]} no es argumento ni local del estado')
                 elif r.va not in m.estados:
-                    reg.error(r.donde, f'va a «{r.va}», que no es un estado')
+                    reg.falta(r.donde, f'va a «{r.va}», que no es un estado')
                 else:
                     dest = m.estados[r.va]
                     for k, _ in r.con:
@@ -883,23 +952,23 @@ def _revisar_referencias(reg, m):
                             reg.error(r.donde, f'falta con.{a} para el estado {dest.id}')
                 rid = _texto_plantilla(r.regla) if r.regla else None
                 if rid and rid not in m.reglas:
-                    reg.error(r.donde, f'la regla «{rid}» no está en [[reglas]]')
+                    reg.falta(r.donde, f'la regla «{rid}» no está en [[reglas]]')
     for f in m.fidelidad:
         revisar(f['declarada'], 'fidelidad')
     for s in m.superficies:
         if s['usuario'] is not None:
             for n in s['usuario'].nombres - atributos:
-                reg.error(f'superficie {s["id"]}', f'usa «{n}», que no es una variable')
+                reg.falta(f'superficie {s["id"]}', f'usa «{n}», que no es una variable')
     for h in m.hipotesis:
         for k in h['cambios']:
             if k not in m.param:
-                reg.error(f'hipótesis {h["id"]}', f'cambia «{k}», que no es un parámetro')
+                reg.falta(f'hipótesis {h["id"]}', f'cambia «{k}», que no es un parámetro')
     for k in m.aplanada['parametros']:
         if k not in m.param:
-            reg.error('[cobertura.aplanada]', f'«{k}» no es un parámetro')
+            reg.falta('[cobertura.aplanada]', f'«{k}» no es un parámetro')
     for k, v in m.aplanada['distribuciones'].items():
         if k not in m.dist:
-            reg.error('[cobertura.aplanada]', f'«{k}» no es una distribución')
+            reg.falta('[cobertura.aplanada]', f'«{k}» no es una distribución')
         elif v != 'uniforme':
             if not isinstance(v, dict):
                 reg.error('[cobertura.aplanada]', f'{k}: se espera "uniforme" o una tabla de probabilidades')
@@ -911,15 +980,15 @@ def _revisar_referencias(reg, m):
     sens = m.sensibilidad
     for k in sens.get('parametros', []):
         if k not in m.param:
-            reg.error('[sensibilidad]', f'«{k}» no es un parámetro')
+            reg.falta('[sensibilidad]', f'«{k}» no es un parámetro')
         elif m.param[k].interruptor or m.param[k].p10 == m.param[k].p90:
             reg.error('[sensibilidad]', f'«{k}» no tiene rango (p10 = p90 o es interruptor)')
     ids_metricas = [x['id'] for x in m.metricas]
     for k in sens.get('metricas', []):
         if k not in ids_metricas:
-            reg.error('[sensibilidad]', f'«{k}» no es una métrica')
+            reg.falta('[sensibilidad]', f'«{k}» no es una métrica')
     if sens.get('ordenar_por') and sens['ordenar_por'] not in ids_metricas:
-        reg.error('[sensibilidad]', f'ordenar_por «{sens["ordenar_por"]}» no es una métrica')
+        reg.falta('[sensibilidad]', f'ordenar_por «{sens["ordenar_por"]}» no es una métrica')
     for r in m.reglas.values():
         if r.patron is not None and not isinstance(r.patron, str):
             reg.error(f'regla {r.id}', 'patron es el id de un patrón del catálogo')
@@ -936,6 +1005,11 @@ def _revisar_referencias(reg, m):
             reg.aviso(f'perfil {p["id"]}', 'usa variables de relato')
 
 
+def _no_es(nombre, que):
+    pista = ': existe con [contagio]' if nombre == CT.VARIABLE else ''
+    return f'usa «{nombre}», que no es {que}{pista}'
+
+
 def _texto_plantilla(pl):
     partes = pl[0]
     return ''.join(s for t, s in partes if t == 'lit') if all(t == 'lit' for t, _ in partes) else None
@@ -944,7 +1018,7 @@ def _texto_plantilla(pl):
 def _revisar_nombres_plantilla(reg, donde, pl, validos):
     _, nombres, _, _ = pl
     for n in nombres - validos:
-        reg.error(donde, f'la plantilla usa «{n}», que no es variable, argumento ni local')
+        reg.falta(donde, f'la plantilla usa «{n}», que no es variable, argumento ni local')
 
 
 # --------------------------------------------------------------------------------------------
@@ -1020,6 +1094,8 @@ def aplicar_calibracion(m, cal):
 # --------------------------------------------------------------------------------------------
 # Carpeta de corrida
 # --------------------------------------------------------------------------------------------
+PLANTILLA_MODELO = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                'plantillas', 'modelo.toml')
 ENTRADAS = ('contexto.toml', 'recorrido.toml', 'modelo.toml', 'hallazgos.toml', 'lectura.md',
             'relatos.toml', 'calibracion.toml', 'conteos.toml')
 
@@ -1046,9 +1122,19 @@ class Corrida:
             except tomllib.TOMLDecodeError as e:
                 raise ErrorModelo([f'{nombre}: TOML no válido: {e}'])
 
-    def modelo(self):
-        cal = self.toml('calibracion.toml')
-        return cargar_modelo(self.ruta('modelo.toml'), calibracion=cal)
+    def por_partes(self):
+        return bool(partes_modelo(self.ruta('modelo')))
+
+    def ruta_modelo(self):
+        """modelo/ si tiene partes; si no, modelo.toml."""
+        return self.ruta('modelo' if self.por_partes() else 'modelo.toml')
+
+    def modelo(self, parcial=False):
+        m = cargar_modelo(self.ruta_modelo(), calibracion=self.toml('calibracion.toml'), parcial=parcial)
+        if self.por_partes() and self.existe('modelo.toml') \
+                and leer_texto(self.ruta('modelo.toml')) != leer_texto(PLANTILLA_MODELO):
+            m.avisos.append('modelo.toml no se usa: el modelo está por partes en modelo/. Borra el que sobre')
+        return m
 
     def contexto(self):
         return self.toml('contexto.toml') or {}
@@ -1059,8 +1145,10 @@ class Corrida:
 
     def archivos_entrada(self):
         """Todas las entradas de la corrida, para el manifiesto (rutas relativas, en orden)."""
-        salida = [n for n in ENTRADAS if self.existe(n)]
-        for sub in ('anclas', 'elicitacion', 'descubrimientos', 'render'):
+        partes = self.por_partes()
+        salida = [n for n in ENTRADAS if self.existe(n) and not (partes and n == 'modelo.toml')]
+        for sub in (('modelo',) if partes else ()) + ('anclas', 'elicitacion', 'descubrimientos', 'render',
+                                                      'comprobacion'):
             base = self.ruta(sub)
             for dirpath, _, archivos in sorted(os.walk(base)):
                 for a in sorted(archivos):

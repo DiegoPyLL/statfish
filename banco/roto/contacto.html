@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto · Taller Brisa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="index.html">Taller Brisa</a>
+    <button class="menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="menu" id="menu">
+      <a href="servicios.html">Servicios y planes</a>
+      <a id="menu-horario" href="horario.html">Horario</a>
+      <a href="contacto.html">Contacto</a>
+      <a class="cta-cabecera" id="cta-agendar-cabecera" href="contacto.html?plan=basica">Agendar</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Agenda o pide tu plan</h1>
+    <form id="formulario" class="formulario" action="/api/solicitud" method="post" novalidate hidden>
+      <p id="resumen">Vas a pedir: <strong id="plan-elegido">Mantención básica</strong></p>
+
+      <label for="nombre">Nombre</label>
+      <input id="nombre" name="nombre" required autocomplete="name">
+
+      <label for="correo">Correo</label>
+      <input id="correo" name="correo" type="email" required autocomplete="email">
+
+      <label for="plan">Plan</label>
+      <select id="plan" name="plan">
+        <option value="basica">Mantención básica</option>
+        <option value="premium">Plan premium anual</option>
+        <option value="empresa">Plan empresa</option>
+      </select>
+
+      <div class="campo-rut" id="campo-rut" hidden>
+        <label for="rut">RUT de la empresa</label>
+        <input id="rut" name="rut" placeholder="76.123.456-7">
+      </div>
+
+      <p class="aviso" id="aviso" role="alert"></p>
+      <button class="boton" id="enviar" type="submit">Enviar solicitud</button>
+    </form>
+    <p class="alternativa">¿Prefieres conversar?
+      <a class="whatsapp" id="whatsapp-formulario" href="https://wa.me/56900000000" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+  </main>
+  <script src="https://antibot.example/api.js" async></script>
+  <script src="app.js"></script>
+</body>
+</html>

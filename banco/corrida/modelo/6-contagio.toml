@@ -1,0 +1,81 @@
+# Opinión y contagio: el boca a boca entre quienes llegan al taller. Los priors son ilustrativos.
+# Lo bueno y lo malo llevan su propio prior: el modelo no supone que una mala experiencia se cuente más.
+
+[[parametros]]
+id = "cuenta_buena"
+texto = "Tras una buena experiencia, se la cuenta a alguien"
+p50 = 0.30
+p10 = 0.15
+p90 = 0.50
+fuente = "prior:elicitacion"
+nota = "East, Hammond y Wright (2007) encuentran más boca a boca positivo que negativo, unas 3 veces, en 15 categorías."
+
+[[parametros]]
+id = "cuenta_mala"
+texto = "Tras una mala experiencia, se la cuenta a alguien"
+p50 = 0.40
+p10 = 0.20
+p90 = 0.60
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "alcance"
+texto = "A cuántas personas se lo cuenta, como parte de 10 (de 20 en una empresa)"
+p50 = 0.30
+p10 = 0.15
+p90 = 0.50
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "convence"
+texto = "Quien escucha le cree y llega con esa opinión"
+p50 = 0.30
+p10 = 0.15
+p90 = 0.50
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "homofilia"
+texto = "Quienes escuchan son de su mismo tipo de cliente (persona o empresa)"
+p50 = 0.70
+p10 = 0.50
+p90 = 0.85
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "desiste_si_adversa"
+texto = "Le hablaron mal del taller y no lo intenta"
+p50 = 0.40
+p10 = 0.20
+p90 = 0.60
+fuente = "prior:elicitacion"
+
+[[parametros]]
+id = "ayuda_si_favorable"
+texto = "Le hablaron bien y sabe qué botón buscar"
+p50 = 0.30
+p10 = 0.10
+p90 = 0.50
+fuente = "prior:elicitacion"
+
+[contagio]
+texto = "El boca a boca entre quienes llegan al taller"
+comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"
+alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"
+convence = "p.convence"
+homofilia = "p.homofilia"
+grupo = "cliente"
+rondas = 4
+agentes = 1500
+repeticiones = 30
+
+[contagio.opinion]
+solicitud_basica = "favorable"
+solicitud_premium = "favorable"
+solicitud_empresa = "favorable"
+ve_horario = "favorable"
+whatsapp_basica = "favorable"
+whatsapp_premium = "favorable"
+whatsapp_empresa = "favorable"
+abandono_por_friccion = "adversa"
+perdida_silenciosa = "adversa"

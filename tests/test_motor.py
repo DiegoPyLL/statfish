@@ -1,23 +1,15 @@
-"""Expresiones, validación del modelo, evidencia, determinismo y el ejemplo Volutus."""
+"""Expresiones, validación del modelo, evidencia, determinismo y patrones."""
 import json
 import os
-import random
-import shutil
-import subprocess
 import tempfile
 import unittest
 
 import apoyo
-from statfish import cadena as C
 from statfish import cli
 from statfish import corrida as CR
 from statfish import evidencia as EV
 from statfish import expresiones as ex
 from statfish import modelo as M
-from statfish import muestreo as MU
-from statfish import red as R
-
-LENTO = os.environ.get('STATFISH_LENTO') == '1'
 
 
 class Expresiones(unittest.TestCase):
@@ -162,60 +154,15 @@ class Marcadores(unittest.TestCase):
         self.assertIn('23,6 %', avisos[0])
 
 
-class Volutus(unittest.TestCase):
-    """El ejemplo reproduce exacto el script del caso (fase 2 del plan)."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.m = M.Corrida(apoyo.EJEMPLO).modelo()
-        cls.ref = os.path.join(apoyo.EJEMPLO, 'referencia', 'salida')
-
-    def test_poblacion_exacta(self):
-        m = self.m
-        red, cad, t50 = R.Red(m), C.Cadena(m), M.theta_p50(m)
-        US = red.uniformes(random.Random(m.corrida['semilla'] + CR.SEMILLA_POBLACION), m.corrida['poblacion'])
-        pob = MU.poblacion(red, cad, m, t50, US)
-        met = MU.metricas(MU.compilar_metricas(m), pob['desenlaces'])
-        self.assertEqual(met['contacto_total'], 0.2355817451354591)
-        self.assertEqual(met['perdida_por_codigo'], 0.01271781635688427)
-        ref = M.leer_json(os.path.join(self.ref, 'agregados.json'))
-        self.assertEqual(pob['desenlaces'], ref['desenlaces_p50'])
-        self.assertEqual(pob['masa'], ref['masa'])
-
-    def test_salidas_guardadas(self):
-        res = M.leer_json(os.path.join(apoyo.EJEMPLO, 'salida', 'resultados.json'))
-        cob = res['cobertura']
-        self.assertEqual((cob['pares']['cubiertos'], cob['pares']['universo']), (514, 514))
-        self.assertEqual((cob['arcos']['cubiertos_total'], cob['arcos']['universo']), (61, 61))
-        self.assertEqual(res['metricas']['contacto_total'], 0.2355817451354591)
-        ref_u = M.leer_json(os.path.join(self.ref, 'usuarios.json'))
-        us = M.leer_json(os.path.join(apoyo.EJEMPLO, 'salida', 'usuarios.json'))
-        self.assertEqual([x['nombre'] for x in us], [x['nombre'] for x in ref_u])
-        self.assertEqual([x['peso'] for x in us], [x['peso'] for x in ref_u])
-
-    @unittest.skipUnless(LENTO, 'corrida completa (unos 45 s): STATFISH_LENTO=1')
-    def test_corrida_completa_igual_al_script(self):
-        out = CR.calcular(self.m)
-        r = out['resultados']
-        ref = M.leer_json(os.path.join(self.ref, 'agregados.json'))
-        self.assertEqual(r['intervalos'], ref['intervalos'])
-        self.assertEqual({f['parametro']: f['perdida_por_codigo'] for f in r['morris']},
-                         {f['parametro']: f['perdida_por_codigo'] for f in ref['morris']})
-        tr = M.leer_json(os.path.join(self.ref, 'trazas.json'))
-        for x, y in zip(out['trazas'], tr):
-            self.assertEqual([p['accion'] for p in x['pasos']], [p['accion'] for p in y['pasos']])
-            self.assertEqual(x['prob_camino'], y['prob_camino'])
-
-
 class Patrones(unittest.TestCase):
-    def test_siete_en_volutus(self):
+    def test_los_que_aplican_al_banco(self):
         from statfish import contexto as CTX
-        ctx = M.Corrida(apoyo.EJEMPLO).contexto()
-        aplican, _ = CTX.patrones_aplicables(ctx, CTX.leer_patrones())
-        self.assertEqual(sorted(p['id'] for p in aplican if p.get('tipo') != 'descartada'), [
-            'P-ANTIBOT-SILENCIO-SIN-JS', 'P-ESTADO-PERDIDO-ENTRE-PAGINAS', 'P-MISMO-TEXTO-DOS-DESTINOS',
-            'P-NOMBRE-SOLO-LETRAS', 'P-RESPUESTA-SIN-JS-SIN-ENLACE', 'P-TURNSTILE-SIN-ESPERA',
-            'P-WEBMCP-SIN-ORIGIN-TRIAL'])
+        ctx = {'corrida': {'pais': 'CL'}, 'stack': CTX.detectar(os.path.join(apoyo.BANCO, 'roto'))}
+        aplican, no = CTX.patrones_aplicables(ctx, CTX.leer_patrones())
+        ids = {p['id'] for p in aplican}
+        # Un formulario con envío nativo, sin Turnstile ni WebMCP.
+        self.assertTrue({'P-NOMBRE-SOLO-LETRAS', 'P-RESPUESTA-SIN-JS-SIN-ENLACE'} <= ids, ids)
+        self.assertTrue({'P-TURNSTILE-SIN-ESPERA', 'P-WEBMCP-SIN-ORIGIN-TRIAL'} <= {p['id'] for p in no})
 
 
 if __name__ == '__main__':

@@ -1,0 +1,446 @@
+{
+ "repo": "DiegoPyLL/statfish",
+ "commit_corrida": "d0c4ad4ea60f28a8b46204574b54cbaa8f8b7bad",
+ "commit_actual": "10ce605dfacff47e6b38dc0f8bdfcdcf52deb9b9",
+ "citas": [
+  {
+   "origen": "recorrido.toml.superficies[/index.html].evidencia[0]",
+   "cita": "index.html:26",
+   "extracto": "id=\"cta-agendar-portada\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.superficies[/servicios.html].evidencia[0]",
+   "cita": "servicios.html:22-23",
+   "extracto": "<h1>Servicios y planes</h1>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.superficies[/contacto.html].evidencia[0]",
+   "cita": "contacto.html:23",
+   "extracto": "<form id=\"formulario\" class=\"formulario\" action=\"/api/solicitud\" method=\"post\" novalidate hidden>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.superficies[POST /api/solicitud].evidencia[0]",
+   "cita": "app.js:55",
+   "extracto": "fetch(formulario.action, { method: 'POST', body: datos, signal: control.signal })",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.superficies[WhatsApp].evidencia[0]",
+   "cita": "contacto.html:48",
+   "extracto": "id=\"whatsapp-formulario\" href=\"https://wa.me/56900000000\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.patrones[P-NOMBRE-SOLO-LETRAS].evidencia[0]",
+   "cita": "app.js:14",
+   "extracto": "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.patrones[P-ANTIBOT-SILENCIO-SIN-JS].evidencia[0]",
+   "cita": "app.js:73",
+   "extracto": "if (!window.antibot) return;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.patrones[P-RESPUESTA-SIN-JS-SIN-ENLACE].evidencia[0]",
+   "cita": "contacto.html:23",
+   "extracto": "novalidate hidden>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.descartadas[CATCH-VACIO-DE-VISITAS].evidencia[0]",
+   "cita": "app.js:10-12",
+   "extracto": "navigator.sendBeacon('/api/visita', location.pathname);",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.descartadas[SOLICITUD-REPETIDA].evidencia[0]",
+   "cita": "app.js:80-84",
+   "extracto": "Ya recibimos una solicitud tuya hoy.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "recorrido.toml.descartadas[RUT-CON-PUNTOS].evidencia[0]",
+   "cita": "app.js:68-70",
+   "extracto": "formulario.rut.value.replace(/[.\\-\\s]/g, '').toUpperCase();",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[cliente].soporte[0]",
+   "cita": "index.html:45",
+   "extracto": "Para flotas de reparto. Requiere RUT de empresa.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[dispositivo].soporte[0]",
+   "cita": "styles.css:39",
+   "extracto": "@media (max-width: 767px) {",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[pantalla].soporte[0]",
+   "cita": "styles.css:39",
+   "extracto": "@media (max-width: 767px) {",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[objetivo].soporte[0]",
+   "cita": "index.html:40",
+   "extracto": "id=\"cta-premium\" href=\"contacto.html?plan=premium\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[necesidad].soporte[0]",
+   "cita": "index.html:24",
+   "extracto": "Mantención en el día en Santiago.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[entrada].soporte[0]",
+   "cita": "index.html:14",
+   "extracto": "<a href=\"servicios.html\">Servicios y planes</a>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[nombre_con_signos].soporte[0]",
+   "cita": "app.js:14",
+   "extracto": "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[sin_js].soporte[0]",
+   "cita": "app.js:35",
+   "extracto": "formulario.hidden = false;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[sin_almacenamiento].soporte[0]",
+   "cita": "app.js:20",
+   "extracto": "localStorage.getItem('borrador')",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[bloqueador].soporte[0]",
+   "cita": "app.js:73",
+   "extracto": "if (!window.antibot) return;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.variables[red_lenta].soporte[0]",
+   "cita": "app.js:17",
+   "extracto": "const ESPERA_MAXIMA = 2500;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R1].evidencia[0]",
+   "cita": "app.js:14",
+   "extracto": "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R1].evidencia[1]",
+   "cita": "app.js:64-65",
+   "extracto": "aviso.textContent = 'Revisa tu nombre.';",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R2].evidencia[0]",
+   "cita": "contacto.html:23",
+   "extracto": "method=\"post\" novalidate hidden>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R3].evidencia[0]",
+   "cita": "app.js:73",
+   "extracto": "if (!window.antibot) return;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R3].evidencia[1]",
+   "cita": "contacto.html:50",
+   "extracto": "<script src=\"https://antibot.example/api.js\" async></script>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R4].evidencia[0]",
+   "cita": "app.js:86-91",
+   "extracto": "if (!respuesta.ok) throw new Error(`respuesta ${respuesta.status}`);",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R5].evidencia[0]",
+   "cita": "app.js:17",
+   "extracto": "const ESPERA_MAXIMA = 2500;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R5].evidencia[1]",
+   "cita": "app.js:52-53",
+   "extracto": "setTimeout(() => control.abort(), ESPERA_MAXIMA)",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R6].evidencia[0]",
+   "cita": "app.js:20",
+   "extracto": "return JSON.parse(localStorage.getItem('borrador') || '{}');",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R7].evidencia[0]",
+   "cita": "servicios.html:32",
+   "extracto": "<a id=\"pedir-premium\" href=\"contacto.html\">",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R8].evidencia[0]",
+   "cita": "servicios.html:40",
+   "extracto": "href=\"horarios.html\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R9].evidencia[0]",
+   "cita": "styles.css:39-41",
+   "extracto": ".menu { display: none; width: 100%;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R10].evidencia[0]",
+   "cita": "styles.css:26",
+   "extracto": ".boton.secundario { background: #e9e6df; color: #9aa3b2;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.restricciones[0].evidencia[0]",
+   "cita": "index.html:45",
+   "extracto": "Para flotas de reparto. Requiere RUT de empresa.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.coherencia[C1].evidencia[0]",
+   "cita": "index.html:38",
+   "extracto": "<p class=\"precio\">$189.000 al año</p>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "hallazgos.toml.hallazgos[H-R3].evidencia[0]",
+   "cita": "app.js:73",
+   "extracto": "if (!window.antibot) return;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "hallazgos.toml.hallazgos[H-R9].evidencia[0]",
+   "cita": "styles.css:39-41",
+   "extracto": ".menu { display: none; width: 100%;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "hallazgos.toml.hallazgos[H-R10].evidencia[0]",
+   "cita": "styles.css:26",
+   "extracto": ".boton.secundario { background: #e9e6df; color: #9aa3b2;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/audiencia.toml.audiencia[0].evidencia[0]",
+   "cita": "index.html:45",
+   "extracto": "Para flotas de reparto.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/entorno.toml.entorno[breakpoint_menu].evidencia[0]",
+   "cita": "styles.css:39",
+   "extracto": "@media (max-width: 767px) {",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/entorno.toml.entorno[javascript].evidencia[0]",
+   "cita": "app.js:35",
+   "extracto": "formulario.hidden = false;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/marca.toml.marca[0].evidencia[0]",
+   "cita": "styles.css:4",
+   "extracto": "--acento: #b93a14;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/marca.toml.marca[1].evidencia[0]",
+   "cita": "contacto.html:47",
+   "extracto": "¿Prefieres conversar?",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[agendar_basica].requisitos[0].evidencia[0]",
+   "cita": "index.html:33",
+   "extracto": "<p class=\"precio\">$15.000</p>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[agendar_basica].evidencia[0]",
+   "cita": "index.html:26",
+   "extracto": "id=\"cta-agendar-portada\" href=\"contacto.html?plan=basica\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[plan_empresa].requisitos[0].evidencia[0]",
+   "cita": "index.html:44-45",
+   "extracto": "Para flotas de reparto. Requiere RUT de empresa.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[plan_empresa].evidencia[0]",
+   "cita": "index.html:46",
+   "extracto": "id=\"cta-empresa\" href=\"contacto.html?plan=empresa\">Cotizar flota</a>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[plan_premium].requisitos[0].evidencia[0]",
+   "cita": "index.html:38",
+   "extracto": "<p class=\"precio\">$189.000 al año</p>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[plan_premium].evidencia[0]",
+   "cita": "index.html:40",
+   "extracto": "id=\"cta-premium\" href=\"contacto.html?plan=premium\">Suscribirme</a>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/objetivos.toml.objetivos[saber_horario].evidencia[0]",
+   "cita": "horario.html:22",
+   "extracto": "<h1>Cuándo atendemos</h1>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/pantallas.toml.pantallas[inicio].evidencia[0]",
+   "cita": "index.html:26",
+   "extracto": "id=\"cta-agendar-portada\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/producto.toml.producto[0].evidencia[0]",
+   "cita": "index.html:2",
+   "extracto": "<html lang=\"es-CL\">",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/producto.toml.producto[1].evidencia[0]",
+   "cita": "index.html:11",
+   "extracto": "<a class=\"logo\" href=\"index.html\">Taller Brisa</a>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/producto.toml.producto[2].evidencia[0]",
+   "cita": "index.html:24",
+   "extracto": "Mantención en el día en Santiago. Retiro a domicilio para planes premium y flotas de empresa.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN1].evidencia[0]",
+   "cita": "app.js:14",
+   "extracto": "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN1].evidencia[1]",
+   "cita": "app.js:64-65",
+   "extracto": "aviso.textContent = 'Revisa tu nombre.';",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN2].evidencia[0]",
+   "cita": "app.js:17",
+   "extracto": "const ESPERA_MAXIMA = 2500;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN2].evidencia[1]",
+   "cita": "app.js:52-53",
+   "extracto": "setTimeout(() => control.abort(), ESPERA_MAXIMA)",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN3].evidencia[0]",
+   "cita": "app.js:20",
+   "extracto": "return JSON.parse(localStorage.getItem('borrador') || '{}');",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN4].evidencia[0]",
+   "cita": "app.js:68-70",
+   "extracto": "aviso.textContent = 'Revisa el RUT de la empresa: son 8 o 9 caracteres, como 76.123.456-7.';",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN5].evidencia[0]",
+   "cita": "app.js:73",
+   "extracto": "if (!window.antibot) return;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN5].evidencia[1]",
+   "cita": "contacto.html:50",
+   "extracto": "<script src=\"https://antibot.example/api.js\" async></script>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN6].evidencia[0]",
+   "cita": "app.js:80-81",
+   "extracto": "Ya recibimos una solicitud tuya hoy.",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN7].evidencia[0]",
+   "cita": "app.js:86-91",
+   "extracto": "if (!respuesta.ok) throw new Error(`respuesta ${respuesta.status}`);",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN8].evidencia[0]",
+   "cita": "contacto.html:23",
+   "extracto": "method=\"post\" novalidate hidden>",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN9].evidencia[0]",
+   "cita": "servicios.html:32",
+   "extracto": "<a id=\"pedir-premium\" href=\"contacto.html\">",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN9].evidencia[1]",
+   "cita": "app.js:42-43",
+   "extracto": "const pedido = new URLSearchParams(location.search).get('plan');",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN10].evidencia[0]",
+   "cita": "servicios.html:40",
+   "extracto": "href=\"horarios.html\"",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN11].evidencia[0]",
+   "cita": "styles.css:26",
+   "extracto": ".boton.secundario { background: #e9e6df; color: #9aa3b2;",
+   "estado": "vigente"
+  },
+  {
+   "origen": "descubrimientos/reglas.toml.reglas[RN12].evidencia[0]",
+   "cita": "styles.css:39-41",
+   "extracto": ".menu { display: none; width: 100%;",
+   "estado": "vigente"
+  }
+ ],
+ "resumen": {
+  "citas": 72,
+  "unicas": 45,
+  "vigente": 72,
+  "vigentes_unicas": 45
+ },
+ "precision": 1.0
+}

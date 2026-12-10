@@ -12,47 +12,16 @@
 // arreglo (más contraste, un botón a la vista) y su P(encuentra) se mide en vez de suponerse.
 //
 // Para que dos renders del mismo commit den lo mismo: Chromium sin GPU, deviceScaleFactor 1, animaciones y
-// transiciones apagadas, idioma y zona horaria fijos, esperar las fuentes, y cajas redondeadas a px enteros.
+// transiciones apagadas, idioma y zona horaria fijos, esperar las fuentes y a que el DOM se aquiete, y cajas redondeadas
+// a px enteros.
 
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+
+import { ENTORNO, SIN_MOVIMIENTO, abrirChromium, aquietar, cargarPlaywright, contarPedidos, enlace, leerJSON, paso,
+  sinPlaywright } from './comun.mjs';
 
 const FORMATO = 1;
-const SIN_MOVIMIENTO = '*,*::before,*::after{animation:none!important;transition:none!important;' +
-  'caret-color:transparent!important;scroll-behavior:auto!important}';
-
-export function cacheStatfish() {
-  if (process.env.STATFISH_CACHE) return path.join(process.env.STATFISH_CACHE, 'render');
-  const base = process.platform === 'win32'
-    ? path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'statfish')
-    : path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'statfish');
-  return path.join(base, 'render');
-}
-
-async function cargarPlaywright(repo) {
-  const bases = [];
-  if (repo) bases.push(path.join(path.resolve(repo), 'package.json'));
-  bases.push(path.join(cacheStatfish(), 'package.json'));
-  bases.push(import.meta.url);
-  for (const base of bases) {
-    const req = createRequire(base);
-    for (const nombre of ['playwright', 'playwright-core']) {
-      let ruta;
-      try {
-        ruta = req.resolve(nombre);
-      } catch {
-        continue;
-      }
-      const mod = await import(pathToFileURL(ruta).href);
-      const pw = mod.chromium ? mod : mod.default;
-      if (pw && pw.chromium) return { pw, nombre, ruta };
-    }
-  }
-  return null;
-}
 
 function opciones(argv) {
   const o = { corrida: null, url: null, repo: null, navegador: null, pantalla: null, ventana: null };
@@ -81,11 +50,6 @@ const AYUDA = `uso: statfish-render <corrida> --url <servidor> [--repo <repo>] [
 Lee <corrida>/render/guion.json y <corrida>/render/pantallas.json (statfish pantallas) y escribe
 <corrida>/render/<pantalla>/<ancho>x<alto>.png y .json. --url es la raíz del producto ya levantado (http://…)
 o, para un sitio estático, su carpeta (file:///…/sitio/): las rutas del guion se resuelven desde ahí.`;
-
-function leerJSON(ruta, quien) {
-  if (!fs.existsSync(ruta)) throw new Error(`falta ${quien}: ${ruta}`);
-  return JSON.parse(fs.readFileSync(ruta, 'utf8'));
-}
 
 // Corre dentro de la página: mide cada elemento interactivo y los del guion. Devuelve datos planos.
 function medir(nombres) {
@@ -220,13 +184,44 @@ function medir(nombres) {
   return { pagina: { ancho: Math.round(paginaAncho), alto: Math.round(paginaAlto) }, elementos: salida };
 }
 
-async function pasos(page, lista) {
-  for (const p of lista || []) {
-    if (p.accion === 'click') await page.click(p.selector);
-    else if (p.accion === 'llenar') await page.fill(p.selector, String(p.valor ?? ''));
-    else if (p.accion === 'tecla') await page.keyboard.press(String(p.valor));
-    else if (p.accion === 'esperar') await page.waitForSelector(p.selector, { state: 'visible' });
-    else throw new Error(`paso con accion desconocida: ${p.accion}`);
+// Abre una pantalla del guion en un tamaño, la mide y guarda su captura y su JSON. Devuelve la línea del resumen.
+async function renderizar(contexto, base, dir, t, p) {
+  const page = await contexto.newPage();
+  try {
+    const enCurso = contarPedidos(page);
+    const url = enlace(base, p.ruta);
+    await page.goto(url, { waitUntil: 'load' });
+    await page.addStyleTag({ content: SIN_MOVIMIENTO });
+    if (p.estilo) await page.addStyleTag({ content: String(p.estilo) });
+    let quieta = await aquietar(page, enCurso);
+    for (const x of p.pasos || []) await paso(page, x);
+    if ((p.pasos || []).length) quieta = await aquietar(page, enCurso);
+    await page.evaluate(async () => {
+      if (document.fonts) await document.fonts.ready;
+      return true;
+    });
+    const m = await page.evaluate(medir, p.elementos || {});
+    fs.mkdirSync(dir, { recursive: true });
+    await page.screenshot({ path: path.join(dir, `${t.ventana}.png`), fullPage: true, animations: 'disabled',
+      caret: 'hide' });
+    const datos = {
+      formato: FORMATO,
+      pantalla: p.id,
+      url: url.startsWith('file:') ? String(p.ruta) : url,   // una ruta local delataría las carpetas de quien la corrió
+      ventana: { ancho: t.ancho, alto: t.alto, dispositivo: t.dispositivo, tactil: !!t.tactil },
+      ...(p.estilo ? { estilo: String(p.estilo) } : {}),
+      pagina: m.pagina,
+      captura: `${t.ventana}.png`,
+      elementos: m.elementos,
+    };
+    fs.writeFileSync(path.join(dir, `${t.ventana}.json`), JSON.stringify(datos, null, 1) + '\n');
+    const guionados = m.elementos.filter((e) => e.id);
+    const faltan = guionados.filter((e) => e.encontrado === false).length;
+    return `render/${p.id}/${t.ventana}.json: ${m.elementos.length} elementos, ${guionados.length} del ` +
+      `guion${faltan ? ` (${faltan} sin encontrar)` : ''}` +
+      `${quieta ? '' : ' · la página no dejó de cambiar en 10 s: revisa la captura'}`;
+  } finally {
+    await page.close();
   }
 }
 
@@ -255,76 +250,44 @@ export async function main(argv) {
   }
   const cargado = await cargarPlaywright(o.repo);
   if (!cargado) {
-    const cache = cacheStatfish();
-    console.error([
-      'statfish-render: no encuentro Playwright.',
-      `  Busqué en ${o.repo ? path.join(path.resolve(o.repo), 'node_modules') + ', ' : ''}` +
-        `${path.join(cache, 'node_modules')} y junto al plugin.`,
-      '  Instalarlo es decisión del usuario. Con su permiso, en la caché de Statfish:',
-      `    npm install --prefix "${cache}" playwright-core`,
-      '  y usa un Chromium ya instalado con --navegador <ruta>, o instala el de Playwright con',
-      `    npm install --prefix "${cache}" playwright && npx --prefix "${cache}" playwright install chromium`,
-    ].join('\n'));
+    console.error(sinPlaywright('statfish-render', o.repo));
     return 2;
   }
-  const { pw, nombre } = cargado;
-  let navegador;
-  try {
-    navegador = await pw.chromium.launch({ headless: true, executablePath: o.navegador || undefined,
-      args: ['--disable-gpu', '--font-render-hinting=none'] });
-  } catch (e) {
-    console.error(`statfish-render: no pude abrir Chromium con ${nombre}: ${e.message.split('\n')[0]}\n` +
-      '  Indica uno ya instalado con --navegador <ruta al ejecutable>.');
-    return 1;
-  }
+  const { nombre } = cargado;
+  const navegador = await abrirChromium('statfish-render', cargado, o.navegador);
+  if (!navegador) return 1;
   let escritos = 0;
+  const fallas = [];
   try {
     for (const t of tamanos.tamanos) {
       if (o.ventana && o.ventana !== t.ventana) continue;
       const contexto = await navegador.newContext({
         viewport: { width: t.ancho, height: t.alto }, deviceScaleFactor: 1, isMobile: !!t.tactil, hasTouch: !!t.tactil,
-        locale: 'es-CL', timezoneId: 'America/Santiago', reducedMotion: 'reduce', colorScheme: 'light',
+        ...ENTORNO,
       });
       for (const p of guion.pantallas) {
         if (o.pantalla && o.pantalla !== p.id) continue;
-        const page = await contexto.newPage();
-        // Las rutas del guion cuelgan de --url, también con file:// (un sitio estático se renderiza sin servidor).
-        const url = new URL(String(p.ruta).replace(/^\/+/, ''), o.url.endsWith('/') ? o.url : `${o.url}/`).href;
-        await page.goto(url, { waitUntil: 'networkidle' });
-        await page.addStyleTag({ content: SIN_MOVIMIENTO });
-        if (p.estilo) await page.addStyleTag({ content: String(p.estilo) });
-        await pasos(page, p.pasos);
-        await page.evaluate(async () => {
-          if (document.fonts) await document.fonts.ready;
-          return true;
-        });
-        const m = await page.evaluate(medir, p.elementos || {});
         const dir = path.join(corrida, 'render', p.id);
-        fs.mkdirSync(dir, { recursive: true });
-        await page.screenshot({ path: path.join(dir, `${t.ventana}.png`), fullPage: true, animations: 'disabled',
-          caret: 'hide' });
-        const datos = {
-          formato: FORMATO,
-          pantalla: p.id,
-          url,
-          ventana: { ancho: t.ancho, alto: t.alto, dispositivo: t.dispositivo, tactil: !!t.tactil },
-          ...(p.estilo ? { estilo: String(p.estilo) } : {}),
-          pagina: m.pagina,
-          captura: `${t.ventana}.png`,
-          elementos: m.elementos,
-        };
-        fs.writeFileSync(path.join(dir, `${t.ventana}.json`), JSON.stringify(datos, null, 1) + '\n');
-        const guionados = m.elementos.filter((e) => e.id);
-        const faltan = guionados.filter((e) => e.encontrado === false).length;
-        console.log(`render/${p.id}/${t.ventana}.json: ${m.elementos.length} elementos, ${guionados.length} del ` +
-          `guion${faltan ? ` (${faltan} sin encontrar)` : ''}`);
-        escritos++;
-        await page.close();
+        try {
+          console.log(await renderizar(contexto, o.url, dir, t, p));
+          escritos++;
+        } catch (e) {
+          // Una pantalla que falla no detiene a las demás. Su medida anterior se borra: sería de otro código.
+          for (const ext of ['png', 'json']) fs.rmSync(path.join(dir, `${t.ventana}.${ext}`), { force: true });
+          const motivo = String(e.message || e).split('\n')[0];
+          fallas.push(`${p.id} a ${t.ventana}: ${motivo}`);
+          console.error(`  ✗ ${p.id} a ${t.ventana}: ${motivo}`);
+        }
       }
       await contexto.close();
     }
   } finally {
     await navegador.close();
+  }
+  if (fallas.length) {
+    console.error(`statfish-render: ${fallas.length} de ${escritos + fallas.length} renders fallaron. Corrige el guion ` +
+      'y repite con --pantalla y --ventana.');
+    return 1;
   }
   console.log(`listo: ${escritos} renders con ${nombre}. Siguiente: statfish visual ${o.corrida}`);
   return 0;

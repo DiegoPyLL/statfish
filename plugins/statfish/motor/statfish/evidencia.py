@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 
-from .modelo import parsear_cita
+from .modelo import leer_crudo, parsear_cita
 
 _ESPACIOS = re.compile(r'\s+')
 
@@ -36,7 +36,10 @@ def recoger_citas(corrida):
                 rec(v, f'{donde}[{ident or i}]')
 
     for nombre in ('recorrido.toml', 'modelo.toml', 'hallazgos.toml'):
-        datos = corrida.toml(nombre)
+        if nombre == 'modelo.toml' and corrida.por_partes():
+            nombre, datos = 'modelo', leer_crudo(corrida.ruta_modelo())
+        else:
+            datos = corrida.toml(nombre)
         if datos:
             rec(datos, nombre)
     base = corrida.ruta('descubrimientos')

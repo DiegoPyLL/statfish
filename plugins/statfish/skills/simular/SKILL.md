@@ -1,6 +1,6 @@
 ---
 name: simular
-description: Simula usuarios de un producto a partir de su código para responder quién no logra qué, en qué paso y por qué, con cifras reproducibles. Mide el repo y reparte su lectura entre subagentes, deja lo descubierto en la corrida, arma personas coherentes (género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla), renderiza las pantallas con Playwright para medir qué tan fácil es encontrar cada botón, y calcula con el motor statfish, sin que un LLM muestree, quién logra su objetivo, quién va por otra ruta, quién termina en otro objetivo y quién lo omite. Termina en un informe HTML y dos CSV. Úsalo cuando pidan simular usuarios o personas sintéticas desde el código, encontrar fricciones de un flujo (contacto, registro, checkout, formularios), estimar qué cambia si se arregla algo, o correr Statfish en un repo.
+description: Simula usuarios de un producto a partir de su código para responder quién no logra qué, en qué paso y por qué, con cifras reproducibles. Mide el repo y reparte su lectura entre subagentes, deja lo descubierto en la corrida, arma personas coherentes (género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla), renderiza las pantallas con Playwright para medir qué tan fácil es encontrar cada botón, y calcula con el motor statfish, sin que un LLM muestree, y con el boca a boca entre usuarios si la pregunta lo pide, quién logra su objetivo, quién va por otra ruta, quién termina en otro objetivo y quién lo omite. Termina en un informe HTML y dos CSV. Úsalo cuando pidan simular usuarios o personas sintéticas desde el código, encontrar fricciones de un flujo (contacto, registro, checkout, formularios), estimar qué cambia si se arregla algo, o correr Statfish en un repo.
 argument-hint: "[pregunta de la corrida]"
 ---
 
@@ -12,7 +12,8 @@ falla muestreando y prediciendo acciones (ver `../../referencias/metodo.md`).
 
 **El motor.** `statfish` queda en el PATH mientras el plugin está activo. Si no responde, usa
 `python3 "${CLAUDE_SKILL_DIR}/../../bin/statfish"` (en Windows, `python`). Necesita Python 3.11 o más y no usa la red.
-El render usa `"${CLAUDE_SKILL_DIR}/../../bin/statfish-render"`, con Node 18 o más y Playwright.
+El render y la comprobación usan `"${CLAUDE_SKILL_DIR}/../../bin/statfish-render"` y `…/statfish-comprobar`, con Node 18
+o más y Playwright.
 
 **Referencias.** Cárgalas al llegar a la etapa que las usa:
 
@@ -21,12 +22,12 @@ El render usa `"${CLAUDE_SKILL_DIR}/../../bin/statfish-render"`, con Node 18 o m
 | `../../referencias/metodo.md` | Por qué cada etapa, con su técnica y su fuente |
 | `../../referencias/formato-modelo.md` | El esquema de `modelo.toml`, con ejemplos: personas, coherencia, `cumple`, `v.` |
 | `../../referencias/expresiones.md` | Expresiones y plantillas permitidas |
-| `../../referencias/formulas.md` | F1 a F18, tal como las calcula el motor |
+| `../../referencias/formulas.md` | F1 a F20, tal como las calcula el motor |
 | `../../referencias/fuentes.md` | Registro de anclas y literatura |
 | `../../referencias/informe.md` | Marcadores, `lectura.md`, `hallazgos.toml`, issues, los CSV y el HTML |
 
-Dos casos completos viven en el repo del plugin: `ejemplos/volutus/` (el de regresión) y `ejemplos/demo/` (un sitio
-chico con todo lo nuevo: inventario, descubrimientos, personas, coherencia, objetivos, render y HTML).
+Un caso completo vive en el repo del plugin, en `banco/corrida/`: un sitio chico con personas, coherencia, objetivos,
+render y comprobación.
 
 ## Reglas que no se negocian
 
@@ -43,9 +44,13 @@ chico con todo lo nuevo: inventario, descubrimientos, personas, coherencia, obje
 6. **Nada hacia afuera sin confirmación.** No crees issues, commits ni PRs, ni consultes fuentes pagadas, sin que
    el usuario lo confirme. Tampoco instales Playwright ni levantes un servidor sin preguntar antes.
 7. **Ahorra tokens.** No leas el repo entero en el contexto principal. Lee el inventario y los resúmenes que
-   imprimen `statfish descubrimientos` y `statfish visual`; los exploradores leen el código y devuelven JSON corto.
+   imprimen `statfish descubrimientos` y `statfish visual`. Cada subagente **guarda su propio archivo** y te responde una
+   línea: no copies su JSON ni lo abras entero.
 8. **Personas coherentes, sin estereotipos.** Un objetivo depende de lo que el código exige (precio, tipo de
    cliente, documentos). El género es de relato salvo que haya un efecto declarado con fuente.
+9. **Guarda a medida que avanzas.** Lo que solo está en tu contexto se pierde si la sesión se corta o si te niegan una
+   escritura. Escribe cada parte del modelo apenas la tengas. Si una escritura falla, detente y dilo: no sigas
+   gastando en algo que no se puede guardar.
 
 ## Etapas
 
@@ -53,13 +58,15 @@ Lleva una lista de tareas con las etapas. Cada una deja archivos en la corrida y
 
 | Etapa | Quién | Deja | Se cierra con |
 |---|---|---|---|
-| 0. Contexto e inventario | Motor | `contexto.toml`, `descubrimientos/inventario.json` | `statfish contexto` |
+| 0. Contexto, escritura y candidatos | Motor y tú | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` | `statfish contexto`, `statfish escritura`, `statfish candidatos` |
 | 1. Exploración por lotes | `statfish:explorador`, uno por lote y en paralelo | `descubrimientos/lotes/<lote>.json` | — |
 | 2. Descubrimientos y recorrido | Motor (une) y tú (revisas) | `descubrimientos/*.toml`, `recorrido.toml` | `statfish descubrimientos`, `statfish evidencia` |
-| 3. Personas y modelo | Tú, anclas y `statfish:elicitador` × 5 | `modelo.toml` con `[personas]` y `[[coherencia]]` | `statfish validar` |
+| 3. Personas y modelo | Tú, anclas y `statfish:elicitador` × 5 | `modelo/*.toml` con `[personas]` y `[[coherencia]]` | `statfish validar --parcial` |
 | 3b. Revisión de coherencia | `statfish:revisor` × 3 | `descubrimientos/revision/`, `descubrimientos/coherencia.toml` | `statfish revision … consenso`, `statfish validar` |
 | 4. Render y campos | `statfish pantallas` y `statfish-render` | `render/pantallas.json`, `render/guion.json`, `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish visual` |
 | 5. Cadena y objetivos | Tú | la cadena, `[cadena.cumple]` y ramas con `v.` | `statfish correr --rapido` |
+| 5b. Comprobación | `statfish-comprobar` | `comprobacion/guion.json`, `comprobacion/resultados.json` | `statfish validar` |
+| 5c. Contagio (opcional) | Tú | `[contagio]` y ramas que leen `opinion_previa` | `statfish validar` |
 | 6. Lectura y resultados | Tú y el motor | `lectura.md`, `hallazgos.toml`, `informe.md`, `informe.html`, `salida/*.csv` | `statfish correr`, `statfish reproducir` |
 
 ### 0. Pregunta, contexto e inventario
@@ -75,23 +82,38 @@ Lleva una lista de tareas con las etapas. Cada una deja archivos en la corrida y
    Deja `contexto.toml` (stack, commit, cambios locales), las plantillas y `descubrimientos/inventario.json`: líneas,
    bytes y tokens estimados de cada archivo (F17) y la clase del repo. Si el repo tiene cambios sin commit, avísalo:
    la evidencia queda atada a un commit.
-3. Lee solo el resumen que imprime. La clase decide la etapa 1:
+3. **Comprueba que puedes escribir, antes de gastar.** Con Write, deja `<corrida>/prueba-escritura.txt` con el texto
+   `ok` y corre `statfish escritura <corrida>`. Si te niegan el Write o el comando falla, **detente aquí**: dile al
+   usuario qué permiso falta. Una corrida anterior perdió el modelo entero por seguir de largo.
+4. Busca los candidatos a fricción desde las entradas del flujo de la pregunta (las páginas o endpoints donde empieza;
+   el motor sigue sus imports):
+
+   ```bash
+   statfish candidatos <corrida> --flujo src/pages/Contacto.jsx api/contacto.js
+   ```
+
+   Si dice que quedaron lugares fuera del tope, acota `--flujo` o sube `--tope`.
+5. Lee solo el resumen que imprime cada orden. La clase decide la etapa 1:
    - **chico** (menos de 60 k tokens): lees tú los archivos del índice y saltas a la etapa 2, escribiendo tú mismo
-     un lote `descubrimientos/lotes/L1.json` con el formato del explorador;
+     un lote `descubrimientos/lotes/L1.json` con el formato del explorador, incluida tu respuesta a cada candidato;
    - **mediano**: un explorador por lote;
    - **grande**: un explorador por lote prioritario (rutas, formularios, estilos, esquema); del resto solo el índice.
 
 ### 1. Exploración por lotes
 
 Lanza un agente `statfish:explorador` por lote de `inventario.json`, todos en el mismo mensaje para que corran en
-paralelo. A cada uno le pasas la ruta del repo, la pregunta, el id del lote y su lista de archivos. Guarda cada
-respuesta, tal cual, en `descubrimientos/lotes/<lote>.json`. No leas los archivos de los lotes tú mismo.
+paralelo. A cada uno le pasas la ruta del repo, la pregunta, el id del lote, su lista de archivos, la ruta de
+`descubrimientos/candidatos.json` y la ruta donde guarda su respuesta, `descubrimientos/lotes/<lote>.json`. Cada uno
+escribe la suya y te contesta una línea. No leas los archivos de los lotes tú mismo. Si uno dice que no pudo escribir,
+guarda tú el JSON que pega.
 
 ### 2. Descubrimientos y recorrido
 
 1. Corre `statfish descubrimientos <corrida>`. Une los lotes de forma determinista y escribe
    `producto.toml`, `marca.toml`, `objetivos.toml`, `pantallas.toml`, `reglas.toml`, `entorno.toml`,
-   `audiencia.toml` y `datos.toml`, más la bitácora. Lee el resumen y lo que dice que quedó sin leer.
+   `audiencia.toml` y `datos.toml`, más la bitácora. Lee el resumen y lo que dice que quedó sin leer. Si faltan lotes o
+   hay candidatos **sin respuesta**, vuelve a lanzar esos exploradores o respóndelos tú en su lote, y córrelo de nuevo:
+   la etapa se cierra cuando no queda ninguno.
 2. Si algo falta o es dudoso, haz la **lectura dirigida** por la pregunta: abre solo esos archivos.
 3. Corre `statfish patrones <corrida> --buscar`. Revisa cada patrón aplicable y regístralo en `recorrido.toml`
    como `presente`, `ausente` o `no_verificable`, con evidencia. Las hipótesis `descartada` del catálogo no se
@@ -103,7 +125,11 @@ respuesta, tal cual, en `descubrimientos/lotes/<lote>.json`. No leas los archivo
 
 ### 3. Personas y modelo
 
-1. **Variables.** En `modelo.toml`, declara cada variable con su soporte (`valores`, del código) y su evidencia.
+0. **Escribe el modelo por partes,** en `modelo/`: por ejemplo `1-cabecera.toml`, `2-red.toml`, `3-reglas.toml`,
+   `4-cadena.toml` y `5-analisis.toml`. El motor las une por orden de nombre y deja de mirar `modelo.toml`, que es la
+   plantilla. Después de cada parte corre `statfish validar <corrida> --parcial`: revisa lo escrito y lista lo que falta.
+   Un modelo chico también puede ir entero en `modelo.toml`.
+1. **Variables.** Declara cada variable con su soporte (`valores`, del código) y su evidencia.
    Marca `relato = true` en las que el código no usa: no pueden tocar el flujo.
 2. **`[personas]`.** Di qué variable cumple cada dimensión: `genero`, `edad`, `nivel_socioeconomico`,
    `nivel_tecnologico`, `ubicacion`, `objetivo` (sus valores son los ids de `objetivos.toml`), `necesidad`,
@@ -121,8 +147,8 @@ respuesta, tal cual, en `descubrimientos/lotes/<lote>.json`. No leas los archivo
    resolución de pantalla por plataforma (StatCounter).
 6. **Sin ancla: K = 5 elicitaciones independientes.** Lanza el agente `statfish:elicitador` cinco veces, en
    paralelo, con el mismo mensaje y sin respuestas previas: el contexto, y por cada parámetro y distribución su id,
-   su definición exacta (de quién, condicionado a qué) y su evidencia. Guarda cada respuesta como
-   `elicitacion/k1.json` … `k5.json` y corre `statfish elicitar combinar <corrida> --toml`. Si una divergencia de
+   su definición exacta (de quién, condicionado a qué) y su evidencia. Lo único que cambia es la ruta donde cada uno
+   guarda su respuesta, de `elicitacion/k1.json` a `k5.json`. Después corre `statfish elicitar combinar <corrida> --toml`. Si una divergencia de
    Jensen-Shannon supera 0,05, revisa la definición o busca un ancla.
 7. Corre `statfish validar <corrida>` hasta que no haya errores.
 
@@ -130,7 +156,7 @@ respuesta, tal cual, en `descubrimientos/lotes/<lote>.json`. No leas los archivo
 
 1. Corre `statfish correr <corrida> --rapido` y luego `statfish revision <corrida> muestra`.
 2. Lanza tres agentes `statfish:revisor` en paralelo, con contexto limpio, cada uno con la ruta de
-   `descubrimientos/revision/muestra.json`. Guarda sus respuestas como `revision/k1.json` … `k3.json`.
+   `descubrimientos/revision/muestra.json` y la de su propia respuesta, de `revision/k1.json` a `k3.json`.
 3. Corre `statfish revision <corrida> consenso`: solo cuenta lo que marcan al menos dos jueces.
 4. Por cada marca del consenso, decide en `descubrimientos/coherencia.toml` qué se hizo
    (`restriccion`, `cota`, `dependencia` o `descartada`, con su `referencia`) y cambia el modelo. Los jueces no
@@ -184,11 +210,47 @@ respuesta, tal cual, en `descubrimientos/lotes/<lote>.json`. No leas los archivo
 8. **Relatos:** con los usuarios ya sorteados, escribe una línea por usuario solo con sus atributos en
    `relatos.toml`, con la `huella` de `salida/usuarios.json`. Primero la estructura, después el relato.
 
+### 5b. Comprobar que la fricción ocurre
+
+`statfish evidencia` confirma que el código citado existe, no que la fricción ocurra. Si el producto se puede abrir en
+local y hay Playwright, compruébalo antes de escribir una conclusión. Pide confirmación, igual que en la etapa 4.
+
+1. Escribe `comprobacion/guion.json` con una entrada por cada regla de fricción (el formato está en
+   `../../referencias/comprobacion.md`): la ruta, los pasos de usuario, el `exito` y la **condición** que lo rompería.
+   Simula en `simular` cada envío del flujo. La regla que no se pueda comprobar así lleva `no_comprobable` con su motivo.
+2. Corre `statfish-comprobar <corrida> --url http://127.0.0.1:<puerto>/`, o `--sitio <carpeta>` si es estático. Solo
+   acepta direcciones locales y bloquea todo envío que el guion no simule.
+3. Actúa según el resultado:
+   - `comprobada`: la fricción ocurre. Mira qué vio el usuario y ajusta `cw` y `nota_cw` si hace falta;
+   - `no_ocurre`: la hipótesis era falsa. Quítala del modelo y anótala en `[[descartadas]]` de `recorrido.toml`.
+     `validar` no deja que siga restando usuarios;
+   - `inestable`: dilo así, no la presentes como un hecho;
+   - `no_comprobable`: lee el motivo. Suele ser el guion, no el producto.
+4. Corre `statfish validar <corrida>`.
+
+Esto confirma que el mecanismo existe, no cuánta gente lo sufre: la probabilidad sigue siendo un ancla o un prior. No
+cambies una `exito` ni una `salida` para que calce con lo que esperabas.
+
+### 5c. Opinión y contagio (opcional)
+
+Úsalo si la pregunta trata de reputación, recomendaciones o boca a boca, o si el usuario lo pide. Si no, sáltalo.
+
+1. En `modelo/6-contagio.toml`, declara `[contagio]` (ver `../../referencias/formato-modelo.md`): qué opinión deja cada
+   desenlace, cuánto se cuenta, a cuántos y cuánto convence. Lo bueno y lo malo llevan cada uno su prior, elicitado
+   como los demás: no supongas que lo malo se cuenta más.
+2. Haz que la cadena lea `opinion_previa` donde cambia algo: alguien a quien le hablaron mal puede no intentarlo, y
+   alguien a quien se lo recomendaron puede saber qué botón buscar. Cada efecto es un prior con rango.
+3. Corre `statfish validar`. Revisa la cadena con cada opinión previa.
+4. En la lectura, da la diferencia con y sin contagio **con su intervalo**. Si cruza el cero, dilo así. Cita qué fricción
+   se cuenta más en contra y su robustez. Si la comprobación con agentes pasa de 3 errores estándar, no uses las cifras.
+
 ### 6. Lectura y resultados
 
 1. Escribe `lectura.md` y `hallazgos.toml` con marcadores (ver `../../referencias/informe.md`): los objetivos por
    perfil, las fricciones con su evidencia, la robustez del orden, las hipótesis, la coherencia y, si hay render,
-   P(encuentra) de los elementos clave. Un hallazgo que merece issue lleva `titulo` y `cuerpo`.
+   P(encuentra) de los elementos clave. Un hallazgo que merece issue lleva `titulo`, `cuerpo` y `clase`: `falla`,
+   `confuso`, `funcion_que_falta` o `no_es_falla` (esta última no deja borrador). «Cómo reproducirlo» y «Listo cuando»
+   los agrega el motor desde la comprobación: no los escribas tú.
 2. Corre `statfish correr <corrida>`, la corrida completa sin `--rapido`. Escribe `informe.md`, `informe.html`,
    `salida/perfiles.csv`, `salida/usuarios.csv`, los mapas de `salida/visual/`, `salida/issues/*.md` y
    `manifiesto.json`. Si un marcador no se resuelve, el comando lo dice.
@@ -204,7 +266,8 @@ Responde con:
 
 - la pregunta;
 - cuántos logran su objetivo, en total y en el perfil que menos lo logra, copiado del informe con su intervalo;
-- las tres fricciones principales, cada una con su evidencia y, si hay render, su P(encuentra);
+- las tres fricciones principales, cada una con su evidencia, si se comprobó que ocurre y, si hay render, su
+  P(encuentra);
 - lo que no se puede afirmar, en especial los niveles que dependen de priors de intención;
 - las rutas de `informe.html`, `informe.md`, los dos CSV y, si hay render, las imágenes de `salida/visual/`.
 

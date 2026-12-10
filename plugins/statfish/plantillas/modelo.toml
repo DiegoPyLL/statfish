@@ -1,6 +1,6 @@
 # PLANTILLA de modelo.toml: un modelo mínimo y válido, para reemplazar por el de la corrida.
-# El formato completo está en referencias/formato-modelo.md. Hay dos ejemplos: ejemplos/volutus/ (sin personas) y
-# ejemplos/demo/corrida/ (con personas, coherencia, objetivos y render).
+# El formato completo está en referencias/formato-modelo.md. Hay un ejemplo completo en banco/corrida/ del repositorio.
+# Si escribes el modelo por partes en modelo/*.toml, este archivo no se usa.
 # Orden: parámetros y distribuciones (fijan los sorteos), variables (orden de evaluación), personas, restricciones y
 # coherencia, reglas con evidencia, cadena de uso con [cadena.cumple], métricas, perfiles, cobertura, sensibilidad,
 # hipótesis y nombres.

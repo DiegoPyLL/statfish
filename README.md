@@ -45,6 +45,7 @@ queda en la raíz porque `claude plugin marketplace add DiegoPyLL/statfish` lo b
 | `.claude-plugin/marketplace.json` | Este repo es el marketplace |
 | `plugins/statfish/` | El plugin: skills, agente, motor, referencias, datos, plantillas y evals. Es lo único que se instala |
 | `tests/` | Pruebas del plugin, `python3 -m unittest` (no viajan con el plugin) |
+| `banco/` | Un sitio con defectos plantados para medir Statfish, y el caso de regresión. Ver [banco/README.md](banco/README.md) |
 | `web/` | La landing y la documentación: React 19 y Vite, prerenderizadas a HTML estático. Sus reglas están en [web/CLAUDE.md](web/CLAUDE.md) |
 | `docs/` | Compartido: [viabilidad](docs/viabilidad.md), [plan de la herramienta](docs/plan-herramienta.md) y la [guía de marca](docs/marca/identidad.html), con la foto original de Óscar |
 
@@ -56,14 +57,14 @@ queda en la raíz porque `claude plugin marketplace add DiegoPyLL/statfish` lo b
 claude --plugin-dir ./plugins/statfish            # probar el plugin sin instalarlo
 claude plugin validate ./ --strict                # marketplace
 claude plugin validate ./plugins/statfish --strict
-cd tests && python3 -m unittest                   # unos 4 s
-STATFISH_LENTO=1 python3 -m unittest              # suma la corrida completa contra el script del caso
-plugins/statfish/bin/statfish reproducir ejemplos/volutus
+cd tests && python3 -m unittest                   # unos 10 s; con Playwright en la caché de Statfish, suma el navegador
+STATFISH_LENTO=1 python3 -m unittest              # comprueba además los dos sitios del banco en Chromium (2 min)
+plugins/statfish/bin/statfish reproducir banco/corrida
 claude plugin eval ./plugins/statfish --scaffold --allow-tools Bash --runs 1 --no-publish
 ```
 
-El ejemplo Volutus reproduce exacto el script del caso: `contacto_total = 0,2355817451354591` y
-`perdida_por_codigo = 0,01271781635688427`, con 514 de 514 pares y 61 de 61 arcos.
+`banco/corrida` es el caso de regresión: si sus bytes cambian, cambió una fórmula. Para medir si un cambio mejora lo que
+Statfish encuentra, ver [banco/README.md](banco/README.md).
 
 ### Web
 

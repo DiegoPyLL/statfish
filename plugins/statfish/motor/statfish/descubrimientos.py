@@ -131,7 +131,7 @@ def unir(lotes):
         bitacora.append({'lote': lid, 'leidos': sorted(set(lote.get('leidos') or [])),
                          'pendientes': list(lote.get('pendientes') or [])})
         for k in lote:
-            if k not in CATEGORIAS and k not in ('lote', 'leidos', 'pendientes'):
+            if k not in CATEGORIAS and k not in ('lote', 'leidos', 'pendientes', 'candidatos'):
                 avisos.append(f'{lid}: categoría desconocida «{k}» (se ignora)')
         for cat, (_, modo, _) in CATEGORIAS.items():
             for item in lote.get(cat) or []:
@@ -175,6 +175,12 @@ def _ordenar_claves(item):
     salida = {k: item[k] for k in primero + resto if item[k] is not None}
     salida['evidencia'] = item.get('evidencia', [])
     return salida
+
+
+def lotes_sin_entregar(inventario, lotes):
+    """Los lotes del inventario que no dejaron su archivo: su explorador no terminó o no pudo escribir."""
+    entregados = {str(l.get('lote')) for l in lotes}
+    return [l['id'] for l in (inventario or {}).get('lotes', []) if l['id'] not in entregados]
 
 
 def cobertura_lectura(inventario, bitacora):

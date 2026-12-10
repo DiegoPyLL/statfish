@@ -1,0 +1,349 @@
+{
+ "formato": 1,
+ "reglas": {
+  "R1": {
+   "ruta": "/contacto.html?plan=basica",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    },
+    {
+     "metodo": "POST",
+     "url": "/api/solicitud",
+     "estado": 201,
+     "cuerpo": {
+      "ok": true
+     }
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "llenar",
+     "selector": "#nombre",
+     "valor": "Ana Soto"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#correo",
+     "valor": "ana@correo.example"
+    },
+    {
+     "accion": "click",
+     "selector": "#enviar"
+    }
+   ],
+   "exito": {
+    "ver": "#recibida"
+   },
+   "condicion": {
+    "tipo": "entrada",
+    "valores": {
+     "#nombre": "Ana O'Ryan-Soto"
+    }
+   }
+  },
+  "R2": {
+   "ruta": "/contacto.html?plan=basica",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    },
+    {
+     "metodo": "POST",
+     "url": "/api/solicitud",
+     "estado": 201,
+     "cuerpo": {
+      "ok": true
+     }
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "llenar",
+     "selector": "#nombre",
+     "valor": "Ana Soto"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#correo",
+     "valor": "ana@correo.example"
+    },
+    {
+     "accion": "click",
+     "selector": "#enviar"
+    }
+   ],
+   "exito": {
+    "ver": "#recibida"
+   },
+   "condicion": {
+    "tipo": "sin_js",
+    "salida": {
+     "ver": "#sin-js"
+    }
+   }
+  },
+  "R3": {
+   "ruta": "/contacto.html?plan=basica",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    },
+    {
+     "metodo": "POST",
+     "url": "/api/solicitud",
+     "estado": 201,
+     "cuerpo": {
+      "ok": true
+     }
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "llenar",
+     "selector": "#nombre",
+     "valor": "Ana Soto"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#correo",
+     "valor": "ana@correo.example"
+    },
+    {
+     "accion": "click",
+     "selector": "#enviar"
+    }
+   ],
+   "exito": {
+    "ver": "#recibida"
+   },
+   "condicion": {
+    "tipo": "bloqueado",
+    "url": "https://antibot.example/*",
+    "salida": {
+     "ver": "#aviso",
+     "texto": "WhatsApp"
+    }
+   }
+  },
+  "R4": {
+   "ruta": "/contacto.html?plan=basica",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    },
+    {
+     "metodo": "POST",
+     "url": "/api/solicitud",
+     "estado": 201,
+     "cuerpo": {
+      "ok": true
+     }
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "llenar",
+     "selector": "#nombre",
+     "valor": "Ana Soto"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#correo",
+     "valor": "ana@correo.example"
+    },
+    {
+     "accion": "click",
+     "selector": "#enviar"
+    }
+   ],
+   "exito": {
+    "ver": "#recibida"
+   },
+   "condicion": {
+    "tipo": "respuesta",
+    "metodo": "POST",
+    "url": "/api/solicitud",
+    "estado": 500,
+    "salida": {
+     "ver": "#aviso",
+     "texto": "WhatsApp"
+    }
+   }
+  },
+  "R5": {
+   "ruta": "/contacto.html?plan=basica",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    },
+    {
+     "metodo": "POST",
+     "url": "/api/solicitud",
+     "estado": 201,
+     "cuerpo": {
+      "ok": true
+     }
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "llenar",
+     "selector": "#nombre",
+     "valor": "Ana Soto"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#correo",
+     "valor": "ana@correo.example"
+    },
+    {
+     "accion": "click",
+     "selector": "#enviar"
+    }
+   ],
+   "exito": {
+    "ver": "#recibida"
+   },
+   "plazo_ms": 7000,
+   "condicion": {
+    "tipo": "lenta",
+    "url": "/api/solicitud",
+    "ms": 4000,
+    "salida": {
+     "ver": "#aviso",
+     "texto": "WhatsApp"
+    }
+   }
+  },
+  "R6": {
+   "ruta": "/contacto.html?plan=basica",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    },
+    {
+     "metodo": "POST",
+     "url": "/api/solicitud",
+     "estado": 201,
+     "cuerpo": {
+      "ok": true
+     }
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "llenar",
+     "selector": "#nombre",
+     "valor": "Ana Soto"
+    },
+    {
+     "accion": "llenar",
+     "selector": "#correo",
+     "valor": "ana@correo.example"
+    },
+    {
+     "accion": "click",
+     "selector": "#enviar"
+    }
+   ],
+   "exito": {
+    "ver": "#recibida"
+   },
+   "condicion": {
+    "tipo": "api_ausente",
+    "api": "localStorage"
+   }
+  },
+  "R7": {
+   "ruta": "/index.html",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "click",
+     "selector": "#cta-premium"
+    }
+   ],
+   "exito": {
+    "ver": "#plan-elegido",
+    "texto": "Plan premium anual"
+   },
+   "condicion": {
+    "tipo": "camino",
+    "ruta": "/servicios.html",
+    "pasos": [
+     {
+      "accion": "click",
+      "selector": "#pedir-premium"
+     }
+    ]
+   }
+  },
+  "R8": {
+   "ruta": "/servicios.html",
+   "pasos": [
+    {
+     "accion": "click",
+     "selector": "#menu-horario"
+    }
+   ],
+   "exito": {
+    "ver": "#tabla-horario"
+   },
+   "condicion": {
+    "tipo": "camino",
+    "pasos": [
+     {
+      "accion": "click",
+      "selector": "#ver-horario"
+     }
+    ]
+   }
+  },
+  "R9": {
+   "ruta": "/index.html",
+   "simular": [
+    {
+     "url": "https://antibot.example/api.js",
+     "tipo_contenido": "text/javascript",
+     "cuerpo": "window.antibot = { token: () => \"prueba\" };"
+    }
+   ],
+   "pasos": [
+    {
+     "accion": "click",
+     "selector": "#cta-agendar-cabecera"
+    }
+   ],
+   "exito": {
+    "ver": "#nombre"
+   },
+   "condicion": {
+    "tipo": "ventana",
+    "ventana": "360x800",
+    "tactil": true
+   }
+  },
+  "R10": {
+   "no_comprobable": "es el contraste de un botón: lo mide el render, no un flujo"
+  }
+ }
+}

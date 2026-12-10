@@ -1,0 +1,18 @@
+# La corrida de regresión del banco, sobre banco/roto/. Se escribió conociendo la clave: prueba que el motor calcula
+# siempre lo mismo, no que Statfish encuentre las fricciones. Los priors son ilustrativos, no salen de K elicitaciones.
+[modelo]
+nombre = "Taller Brisa: quién no logra agendar, contratar un plan o saber el horario"
+descripcion = "Sitio ficticio con diez fricciones plantadas y cuatro objetivos."
+nota = "Caso de regresión sobre un sitio ficticio: los priors son ilustrativos y las cifras no describen un mercado."
+
+[corrida]
+semilla = 20261210
+poblacion = 20000
+representativos = 10
+sorteos_parametros = 60
+usuarios_incertidumbre = 800
+usuarios_hipotesis = 4000
+
+[informe]
+titulo = "Taller Brisa: quién no logra agendar, contratar un plan o saber el horario"
+metricas_principales = ["solicitudes", "perdida"]

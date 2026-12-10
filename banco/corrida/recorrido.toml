@@ -1,0 +1,79 @@
+# Recorrido de banco/roto/ (etapas 0 a 2). Cada afirmación lleva su evidencia { cita, extracto }; la verifica
+# `statfish evidencia`.
+
+[recorrido]
+regla = "Primero el inventario y los candidatos, después la lectura dirigida por la pregunta. Sin evidencia no hay hallazgo."
+cambios_en_el_repo = "Ninguno: solo lectura."
+nota = "Clase chico: el agente principal lee todo y no hay exploradores. El lote está en descubrimientos/lotes/directo.json."
+
+[[bitacora]]
+paso = "Inventario y candidatos"
+leido = ["statfish contexto: 8 archivos, modo directo", "statfish candidatos: 23 lugares del flujo, todos respondidos"]
+
+[[bitacora]]
+paso = "Lectura completa"
+leido = ["index.html", "servicios.html", "contacto.html", "gracias.html", "horario.html", "styles.css", "app.js"]
+
+[[superficies]]
+id = "/index.html"
+que = "Portada con el botón de la mantención básica y los tres planes"
+evidencia = [{ cita = "index.html:26", extracto = "id=\"cta-agendar-portada\"" }]
+
+[[superficies]]
+id = "/servicios.html"
+que = "La tabla de planes, cada uno con su enlace, y el enlace al horario"
+evidencia = [{ cita = "servicios.html:22-23", extracto = "<h1>Servicios y planes</h1>" }]
+
+[[superficies]]
+id = "/contacto.html"
+que = "El formulario de solicitud"
+evidencia = [{ cita = "contacto.html:23", extracto = "<form id=\"formulario\" class=\"formulario\" action=\"/api/solicitud\" method=\"post\" novalidate hidden>" }]
+
+[[superficies]]
+id = "POST /api/solicitud"
+que = "El envío. El servidor no está en el sitio"
+evidencia = [{ cita = "app.js:55", extracto = "fetch(formulario.action, { method: 'POST', body: datos, signal: control.signal })" }]
+
+[[superficies]]
+id = "WhatsApp"
+que = "La otra vía: el enlace del pie y el del formulario"
+evidencia = [{ cita = "contacto.html:48", extracto = "id=\"whatsapp-formulario\" href=\"https://wa.me/56900000000\"" }]
+
+[[patrones]]
+id = "P-NOMBRE-SOLO-LETRAS"
+estado = "presente"
+reglas = ["R1"]
+evidencia = [{ cita = "app.js:14", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" }]
+
+[[patrones]]
+id = "P-ANTIBOT-SILENCIO-SIN-JS"
+estado = "ausente"
+nota = "El antibot falla en silencio cuando lo bloquean (R3), pero no responde «enviado» sin enviar."
+evidencia = [{ cita = "app.js:73", extracto = "if (!window.antibot) return;" }]
+
+[[patrones]]
+id = "P-RESPUESTA-SIN-JS-SIN-ENLACE"
+estado = "ausente"
+nota = "Sin JavaScript no hay respuesta que leer: el formulario ni siquiera aparece (R2)."
+evidencia = [{ cita = "contacto.html:23", extracto = "novalidate hidden>" }]
+
+[[descartadas]]
+id = "CATCH-VACIO-DE-VISITAS"
+texto = "El catch vacío del contador de visitas esconde una falla"
+por_que = "El contador es del taller: si falla, el usuario no pierde nada."
+evidencia = [{ cita = "app.js:10-12", extracto = "navigator.sendBeacon('/api/visita', location.pathname);" }]
+
+[[descartadas]]
+id = "SOLICITUD-REPETIDA"
+texto = "Una segunda solicitud en el día deja al usuario sin salida"
+por_que = "El aviso dice qué pasó, ofrece WhatsApp y el botón vuelve a quedar disponible."
+evidencia = [{ cita = "app.js:80-84", extracto = "Ya recibimos una solicitud tuya hoy." }]
+
+[[descartadas]]
+id = "RUT-CON-PUNTOS"
+texto = "La validación del RUT rechaza el formato con puntos y guion"
+por_que = "Los quita antes de revisar, y el aviso trae un ejemplo."
+evidencia = [{ cita = "app.js:68-70", extracto = "formulario.rut.value.replace(/[.\\-\\s]/g, '').toUpperCase();" }]
+
+[no_dice]
+texto = "Quién llega, cuántos, desde qué dispositivo y con qué intención. Tampoco cuánto tarda ni cuánto falla /api/solicitud: eso es del servidor."

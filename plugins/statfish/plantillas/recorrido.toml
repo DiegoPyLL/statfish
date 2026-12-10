@@ -1,6 +1,6 @@
 # Recorrido del código (etapa 1): bitácora, mapa, checklist de patrones e hipótesis descartadas.
 # Toda afirmación lleva evidencia { cita = "archivo:línea", extracto = "texto citado" }; la verifica
-# `statfish evidencia`. El ejemplo completo está en ejemplos/volutus/recorrido.toml.
+# `statfish evidencia`. El ejemplo completo está en banco/corrida/recorrido.toml.
 
 [recorrido]
 regla = "Primero el índice (rutas, formularios, endpoints, límites) y después la lectura dirigida por la pregunta. Sin evidencia no hay hallazgo."

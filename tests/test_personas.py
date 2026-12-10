@@ -16,7 +16,7 @@ from statfish import modelo as M
 from statfish import personas as P
 from statfish import revision as REV
 
-DEMO = os.path.join(apoyo.RAIZ, 'ejemplos', 'demo')
+ROTO = os.path.join(apoyo.BANCO, 'roto')
 
 # Un modelo con [personas]: nueve dimensiones, un objetivo que depende del NSE y una cadena con las cuatro categorías.
 PERSONAS = '''
@@ -276,14 +276,11 @@ class F17Tokens(unittest.TestCase):
 
 
 class Inventario(unittest.TestCase):
-    def test_demo_es_chico_y_directo(self):
-        inv = INV.inventario(os.path.join(DEMO, 'sitio'))
+    def test_el_banco_es_chico_y_directo(self):
+        inv = INV.inventario(ROTO)
         r = inv['resumen']
-        self.assertEqual((r['archivos'], r['clase'], r['modo'], r['lotes']), (6, 'chico', 'directo', 0))
+        self.assertEqual((r['archivos'], r['clase'], r['modo'], r['lotes']), (8, 'chico', 'directo', 0))
         self.assertEqual(r['tokens'], sum(INV.tokens(x['bytes']) for x in inv['archivos'] if not x['excluido']))
-        guardado = M.leer_json(os.path.join(DEMO, 'corrida', 'descubrimientos', 'inventario.json'))
-        self.assertEqual(inv['directo'], guardado['directo'])
-        self.assertEqual(inv['resumen'], guardado['resumen'])
 
     def test_lotes_por_prioridad_y_carpeta(self):
         archivos = [

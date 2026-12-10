@@ -175,8 +175,8 @@ def revisar_guion(guion):
             if not ID.match(str(eid)):
                 errores.append(f'pantalla {pid}, elemento «{eid}»: el id debe ser letras, números y _')
         for i, paso in enumerate(p.get('pasos', [])):
-            if paso.get('accion') not in ('click', 'llenar', 'esperar', 'tecla'):
-                errores.append(f'pantalla {pid}, paso {i + 1}: accion debe ser click, llenar, esperar o tecla')
+            if paso.get('accion') not in ('click', 'llenar', 'elegir', 'esperar', 'tecla'):
+                errores.append(f'pantalla {pid}, paso {i + 1}: accion debe ser click, llenar, elegir, esperar o tecla')
     return errores
 
 
@@ -303,14 +303,14 @@ def leer(reg, m, usados):
         return
     if not render:
         lista = ', '.join(f'v.{a}.{b}' for a, b in sorted(usados))
-        reg.error('v.', f'el modelo usa {lista}, pero la corrida no tiene render/<pantalla>/<ancho>x<alto>.json: '
+        reg.falta('v.', f'el modelo usa {lista}, pero la corrida no tiene render/<pantalla>/<ancho>x<alto>.json: '
                         'corre `statfish pantallas` y `bin/statfish-render`')
         return
     ok = True
     for rol, pid in PARAMETROS.items():
         x = m.param.get(pid)
         if x is None:
-            reg.error('[[parametros]]', f'falta «{pid}», {TEXTOS_PARAMETROS[rol]}: F16 lo necesita porque la '
+            reg.falta('[[parametros]]', f'falta «{pid}», {TEXTOS_PARAMETROS[rol]}: F16 lo necesita porque la '
                                         'corrida tiene render')
             ok = False
         elif x.interruptor:
@@ -318,7 +318,7 @@ def leer(reg, m, usados):
             ok = False
     disp = m.personas['dims'].get('dispositivo') if m.personas else None
     if disp is None or 'ancho' not in m.var:
-        reg.error('[personas]', 'el render necesita dispositivo y pantalla en [personas]: con ellos se sabe la '
+        reg.falta('[personas]', 'el render necesita dispositivo y pantalla en [personas]: con ellos se sabe la '
                                 'ventana de cada usuario')
         ok = False
     for p, vs in sorted(render.items()):

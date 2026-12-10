@@ -1,0 +1,3570 @@
+[
+ {
+  "id": "U01",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.93,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.543,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.592,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.317,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.12,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.5956813996096807
+ },
+ {
+  "id": "U02",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.401,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.479,
+    "prob": 0.5924,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.85,
+    "prob": 0.325,
+    "accion": "deja el formulario a medias",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "deja el formulario a medias"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono",
+  "prob_camino": 0.19253305629660877
+ },
+ {
+  "id": "U03",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.456,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.171,
+    "prob": 0.6312,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.241,
+    "prob": 0.675,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.918,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.997,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.4218268002455932
+ },
+ {
+  "id": "U04",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.946,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.162,
+    "prob": 0.1754,
+    "accion": "toca «Cotizar flota»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca «Cotizar flota»"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan empresa)",
+    "sorteo": 0.058,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.026,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.814,
+    "prob": 1.0,
+    "accion": "recibe la confirmación del plan empresa",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación del plan empresa"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_empresa",
+  "prob_camino": 0.14380684044470873
+ },
+ {
+  "id": "U05",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.66,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.299,
+    "prob": 0.66,
+    "accion": "toca «Horario» en el menú",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca «Horario» en el menú"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   }
+  ],
+  "desenlace": "ve_horario",
+  "prob_camino": 0.66
+ },
+ {
+  "id": "U06",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.939,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.088,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.544,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.628,
+    "prob": 0.99,
+    "accion": "la red tarda y el envío se corta",
+    "regla": "R5",
+    "evidencia": [
+     "app.js:17",
+     "app.js:52-53"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Con una red lenta el botón queda en «Enviando…» y la solicitud no se envió.",
+    "arco": [
+     "envio",
+     "la red tarda y el envío se corta"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Botón en «Enviando…»",
+    "sorteo": 0.058,
+    "prob": 0.5,
+    "accion": "escribe por WhatsApp",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "sin_respuesta",
+     "escribe por WhatsApp"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": 0.144,
+    "prob": 1.0,
+    "accion": "pregunta por la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por la mantención básica"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_basica",
+  "prob_camino": 0.29784069980484035
+ },
+ {
+  "id": "U07",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.688,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.594,
+    "prob": 0.7743,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.549,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.491,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.907,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.6347274732939913
+ },
+ {
+  "id": "U08",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.908,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.684,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.854,
+    "prob": 0.172,
+    "accion": "deja el formulario a medias",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "deja el formulario a medias"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono",
+  "prob_camino": 0.12499048544974509
+ },
+ {
+  "id": "U09",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.981,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.263,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.228,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.697,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.879,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.5956813996096807
+ },
+ {
+  "id": "U10",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.055,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.6,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.126,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.981,
+    "prob": 0.494,
+    "accion": "«Revisa tu nombre»: no entiende qué cambiar y se va",
+    "regla": "R1",
+    "evidencia": [
+     "app.js:14",
+     "app.js:64-65"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "en parte",
+     "sí"
+    ],
+    "nota_cw": "El aviso «Revisa tu nombre» no dice qué carácter sobra.",
+    "arco": [
+     "envio",
+     "«Revisa tu nombre»: no entiende qué cambiar y se va"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.2972390014213962
+ },
+ {
+  "id": "U11",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.989,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.387,
+    "prob": 1.0,
+    "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
+    "regla": "R7",
+    "evidencia": [
+     "servicios.html:32"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "en parte",
+     "en parte"
+    ],
+    "nota_cw": "El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.",
+    "arco": [
+     "servicios",
+     "toca «Pedir este plan»: el formulario abre con la mantención básica"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario con otro plan",
+    "sorteo": 0.339,
+    "prob": 0.6,
+    "accion": "lo nota y elige el plan premium",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "plan_perdido",
+     "lo nota y elige el plan premium"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan premium)",
+    "sorteo": 0.557,
+    "prob": 0.75,
+    "accion": "no hay formulario y se va",
+    "regla": "R2",
+    "evidencia": [
+     "contacto.html:23"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "no",
+     "no"
+    ],
+    "nota_cw": "La página muestra el título y el enlace a WhatsApp, pero no el formulario.",
+    "arco": [
+     "formulario",
+     "no hay formulario y se va"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.44999999999999996
+ },
+ {
+  "id": "U12",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.062,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.825,
+    "prob": 0.45,
+    "accion": "abre el horario",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "abre el horario"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   }
+  ],
+  "desenlace": "ve_horario",
+  "prob_camino": 0.44999999999999996
+ },
+ {
+  "id": "U13",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.55,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.778,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan empresa)",
+    "sorteo": 0.676,
+    "prob": 0.75,
+    "accion": "no hay formulario y se va",
+    "regla": "R6",
+    "evidencia": [
+     "app.js:20"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "no",
+     "no"
+    ],
+    "nota_cw": "Ve lo mismo que sin JavaScript: no hay formulario ni aviso.",
+    "arco": [
+     "formulario",
+     "no hay formulario y se va"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.75
+ },
+ {
+  "id": "U14",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.832,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.923,
+    "prob": 0.5872,
+    "accion": "no encuentra el botón de su plan y se va",
+    "regla": "R10",
+    "evidencia": [
+     "styles.css:26"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": "El botón casi no se distingue del fondo.",
+    "arco": [
+     "portada",
+     "no encuentra el botón de su plan y se va"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.5872488063812973
+ },
+ {
+  "id": "U15",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.796,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.591,
+    "prob": 0.45,
+    "accion": "abre el horario",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "abre el horario"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   }
+  ],
+  "desenlace": "ve_horario",
+  "prob_camino": 0.44999999999999996
+ },
+ {
+  "id": "U16",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.173,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.21,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.65,
+    "prob": 0.9,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.624,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.981,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.891
+ },
+ {
+  "id": "U17",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.037,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.055,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan empresa)",
+    "sorteo": 0.478,
+    "prob": 0.9,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.471,
+    "prob": 0.75,
+    "accion": "presiona enviar, no pasa nada y se va",
+    "regla": "R3",
+    "evidencia": [
+     "app.js:73",
+     "contacto.html:50"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Presiona «Enviar solicitud» y no cambia nada.",
+    "arco": [
+     "envio",
+     "presiona enviar, no pasa nada y se va"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.675
+ },
+ {
+  "id": "U18",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.588,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.713,
+    "prob": 0.0922,
+    "accion": "no encuentra el botón de agendar y escribe por WhatsApp",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "no encuentra el botón y escribe"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": 0.92,
+    "prob": 1.0,
+    "accion": "pregunta por la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por la mantención básica"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_basica",
+  "prob_camino": 0.09218974925342566
+ },
+ {
+  "id": "U19",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.676,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.977,
+    "prob": 0.6279,
+    "accion": "no encuentra el botón de su plan y se va",
+    "regla": "R10",
+    "evidencia": [
+     "styles.css:26"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": "El botón casi no se distingue del fondo.",
+    "arco": [
+     "portada",
+     "no encuentra el botón de su plan y se va"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.6279366047859729
+ },
+ {
+  "id": "U20",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.305,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.261,
+    "prob": 1.0,
+    "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
+    "regla": "R7",
+    "evidencia": [
+     "servicios.html:32"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "en parte",
+     "en parte"
+    ],
+    "nota_cw": "El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.",
+    "arco": [
+     "servicios",
+     "toca «Pedir este plan»: el formulario abre con la mantención básica"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario con otro plan",
+    "sorteo": 0.493,
+    "prob": 0.552,
+    "accion": "lo nota y elige el plan premium",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "plan_perdido",
+     "lo nota y elige el plan premium"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan premium)",
+    "sorteo": 0.748,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.143,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": 0.001,
+    "prob": 1.0,
+    "accion": "recibe la confirmación del plan premium",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación del plan premium"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_premium",
+  "prob_camino": 0.45248544000000007
+ },
+ {
+  "id": "U21",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.569,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.012,
+    "prob": 0.3025,
+    "accion": "«Mira cuándo atendemos» da un error: vuelve y usa el menú",
+    "regla": "R8",
+    "evidencia": [
+     "servicios.html:40"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Ve un error 404 sin enlaces.",
+    "arco": [
+     "servicios",
+     "«Mira cuándo atendemos» da un error: vuelve y usa el menú"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   }
+  ],
+  "desenlace": "ve_horario",
+  "prob_camino": 0.30250000000000005
+ },
+ {
+  "id": "U22",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.982,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 1.0,
+    "prob": 1.0,
+    "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
+    "regla": "R7",
+    "evidencia": [
+     "servicios.html:32"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "en parte",
+     "en parte"
+    ],
+    "nota_cw": "El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.",
+    "arco": [
+     "servicios",
+     "toca «Pedir este plan»: el formulario abre con la mantención básica"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario con otro plan",
+    "sorteo": 0.33,
+    "prob": 0.6,
+    "accion": "lo nota y elige el plan premium",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "plan_perdido",
+     "lo nota y elige el plan premium"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan premium)",
+    "sorteo": 0.972,
+    "prob": 0.1,
+    "accion": "deja el formulario a medias",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "deja el formulario a medias"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono",
+  "prob_camino": 0.059999999999999984
+ },
+ {
+  "id": "U23",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.606,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.31,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": 0.313,
+    "prob": 0.75,
+    "accion": "no hay formulario y se va",
+    "regla": "R6",
+    "evidencia": [
+     "app.js:20"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "no",
+     "no"
+    ],
+    "nota_cw": "Ve lo mismo que sin JavaScript: no hay formulario ni aviso.",
+    "arco": [
+     "formulario",
+     "no hay formulario y se va"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.75
+ },
+ {
+  "id": "U24",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.699,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.733,
+    "prob": 0.45,
+    "accion": "abre el horario",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "abre el horario"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   }
+  ],
+  "desenlace": "ve_horario",
+  "prob_camino": 0.44999999999999996
+ },
+ {
+  "id": "U25",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.366,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": 0.16,
+    "prob": 0.1754,
+    "accion": "toca «Cotizar flota»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca «Cotizar flota»"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan empresa)",
+    "sorteo": 0.541,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": 0.81,
+    "prob": 0.99,
+    "accion": "la red tarda y el envío se corta",
+    "regla": "R5",
+    "evidencia": [
+     "app.js:17",
+     "app.js:52-53"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Con una red lenta el botón queda en «Enviando…» y la solicitud no se envió.",
+    "arco": [
+     "envio",
+     "la red tarda y el envío se corta"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Botón en «Enviando…»",
+    "sorteo": 0.05,
+    "prob": 0.25,
+    "accion": "escribe por WhatsApp",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "sin_respuesta",
+     "escribe por WhatsApp"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": 0.319,
+    "prob": 1.0,
+    "accion": "pregunta por el plan empresa",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por el plan empresa"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_empresa",
+  "prob_camino": 0.03595171011117718
+ },
+ {
+  "id": "U26",
+  "forzada": false,
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": 0.453,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": 0.991,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan empresa)",
+    "sorteo": 0.37,
+    "prob": 0.75,
+    "accion": "no hay formulario y se va",
+    "regla": "R2",
+    "evidencia": [
+     "contacto.html:23"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "no",
+     "no"
+    ],
+    "nota_cw": "La página muestra el título y el enlace a WhatsApp, pero no el formulario.",
+    "arco": [
+     "formulario",
+     "no hay formulario y se va"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.75
+ },
+ {
+  "id": "U16",
+  "forzada": true,
+  "arco": [
+   "envio",
+   "el servidor falla y el botón queda en «Enviando…»"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": null,
+    "prob": 0.9,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.01,
+    "accion": "el servidor falla y el botón queda en «Enviando…»",
+    "regla": "R4",
+    "evidencia": [
+     "app.js:86-91"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "El error solo va a la consola.",
+    "arco": [
+     "envio",
+     "el servidor falla y el botón queda en «Enviando…»"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Botón en «Enviando…»",
+    "sorteo": null,
+    "prob": 0.5,
+    "accion": "escribe por WhatsApp",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "sin_respuesta",
+     "escribe por WhatsApp"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "pregunta por la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por la mantención básica"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_basica",
+  "prob_camino": 0.0045000000000000005
+ },
+ {
+  "id": "U08",
+  "forzada": true,
+  "arco": [
+   "envio",
+   "presiona enviar, no pasa nada y escribe por WhatsApp"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": null,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.5,
+    "accion": "presiona enviar, no pasa nada y escribe por WhatsApp",
+    "regla": "R3",
+    "evidencia": [
+     "app.js:73",
+     "contacto.html:50"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Presiona «Enviar solicitud» y no cambia nada.",
+    "arco": [
+     "envio",
+     "presiona enviar, no pasa nada y escribe por WhatsApp"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "pregunta por la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por la mantención básica"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_basica",
+  "prob_camino": 0.300849191722061
+ },
+ {
+  "id": "U10",
+  "forzada": true,
+  "arco": [
+   "envio",
+   "«Revisa tu nombre»: lo escribe sin signos"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": null,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.506,
+    "accion": "«Revisa tu nombre»: lo escribe sin signos",
+    "regla": "R1",
+    "evidencia": [
+     "app.js:14",
+     "app.js:64-65"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "en parte",
+     "sí"
+    ],
+    "nota_cw": "El aviso «Revisa tu nombre» no dice qué carácter sobra.",
+    "arco": [
+     "envio",
+     "«Revisa tu nombre»: lo escribe sin signos"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.3014147882024985
+ },
+ {
+  "id": "U13",
+  "forzada": true,
+  "arco": [
+   "formulario",
+   "no hay formulario y escribe por WhatsApp"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "toca el enlace de su plan",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "servicios",
+     "toca el enlace de su plan"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan empresa)",
+    "sorteo": null,
+    "prob": 0.25,
+    "accion": "no hay formulario y escribe por WhatsApp",
+    "regla": "R6",
+    "evidencia": [
+     "app.js:20"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "no",
+     "no"
+    ],
+    "nota_cw": "Ve lo mismo que sin JavaScript: no hay formulario ni aviso.",
+    "arco": [
+     "formulario",
+     "no hay formulario y escribe por WhatsApp"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "pregunta por el plan empresa",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por el plan empresa"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_empresa",
+  "prob_camino": 0.25
+ },
+ {
+  "id": "U20",
+  "forzada": true,
+  "arco": [
+   "plan_perdido",
+   "no lo nota y sigue con la mantención básica"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
+    "regla": "R7",
+    "evidencia": [
+     "servicios.html:32"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "en parte",
+     "en parte"
+    ],
+    "nota_cw": "El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.",
+    "arco": [
+     "servicios",
+     "toca «Pedir este plan»: el formulario abre con la mantención básica"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   },
+   {
+    "estado": "Formulario con otro plan",
+    "sorteo": null,
+    "prob": 0.448,
+    "accion": "no lo nota y sigue con la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "plan_perdido",
+     "no lo nota y sigue con la mantención básica"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": null,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.99,
+    "accion": "envía la solicitud",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "envio",
+     "envía la solicitud"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Solicitud recibida",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "recibe la confirmación de la mantención básica",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "recibida",
+     "recibe la confirmación de la mantención básica"
+    ],
+    "superficies": [
+     "/gracias.html"
+    ]
+   }
+  ],
+  "desenlace": "solicitud_basica",
+  "prob_camino": 0.36723456
+ },
+ {
+  "id": "U05",
+  "forzada": true,
+  "arco": [
+   "portada",
+   "no da con el horario y se va"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.34,
+    "accion": "no da con el horario y se va",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "no da con el horario y se va"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono",
+  "prob_camino": 0.33999999999999997
+ },
+ {
+  "id": "U01",
+  "forzada": true,
+  "arco": [
+   "portada",
+   "no encuentra el botón de agendar y se va"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.205,
+    "accion": "no encuentra el botón de agendar y se va",
+    "regla": "R9",
+    "evidencia": [
+     "styles.css:39-41"
+    ],
+    "cw": [
+     "sí",
+     "en parte",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": "No se ve hasta abrir «Menú». Queda el de la portada, debajo de la foto.",
+    "arco": [
+     "portada",
+     "no encuentra el botón de agendar y se va"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.2049833483295997
+ },
+ {
+  "id": "U18",
+  "forzada": true,
+  "arco": [
+   "portada",
+   "no encuentra el botón y se va, sin fricción"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.2766,
+    "accion": "no encuentra el botón de agendar y se va",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "no encuentra el botón y se va, sin fricción"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono",
+  "prob_camino": 0.27656924776027697
+ },
+ {
+  "id": "U14",
+  "forzada": true,
+  "arco": [
+   "portada",
+   "toca «Suscribirme»"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.217,
+    "accion": "toca «Suscribirme»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca «Suscribirme»"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan premium)",
+    "sorteo": null,
+    "prob": 0.75,
+    "accion": "no hay formulario y se va",
+    "regla": "R6",
+    "evidencia": [
+     "app.js:20"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "no",
+     "no"
+    ],
+    "nota_cw": "Ve lo mismo que sin JavaScript: no hay formulario ni aviso.",
+    "arco": [
+     "formulario",
+     "no hay formulario y se va"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.1627511936187027
+ },
+ {
+  "id": "U12",
+  "forzada": true,
+  "arco": [
+   "servicios",
+   "«Mira cuándo atendemos» da un error y se va"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por «Servicios y planes»",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por «Servicios y planes»"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Servicios y planes (/servicios.html)",
+    "sorteo": null,
+    "prob": 0.2475,
+    "accion": "«Mira cuándo atendemos» da un error y se va",
+    "regla": "R8",
+    "evidencia": [
+     "servicios.html:40"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Ve un error 404 sin enlaces.",
+    "arco": [
+     "servicios",
+     "«Mira cuándo atendemos» da un error y se va"
+    ],
+    "superficies": [
+     "/servicios.html"
+    ]
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.2475
+ },
+ {
+  "id": "U06",
+  "forzada": true,
+  "arco": [
+   "sin_respuesta",
+   "cree que se envió y se va"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": null,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.99,
+    "accion": "la red tarda y el envío se corta",
+    "regla": "R5",
+    "evidencia": [
+     "app.js:17",
+     "app.js:52-53"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Con una red lenta el botón queda en «Enviando…» y la solicitud no se envió.",
+    "arco": [
+     "envio",
+     "la red tarda y el envío se corta"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Botón en «Enviando…»",
+    "sorteo": null,
+    "prob": 0.25,
+    "accion": "cree que se envió y se va",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "sin_respuesta",
+     "cree que se envió y se va"
+    ],
+    "superficies": []
+   }
+  ],
+  "desenlace": "perdida_silenciosa",
+  "prob_camino": 0.14892034990242017
+ },
+ {
+  "id": "U06",
+  "forzada": true,
+  "arco": [
+   "sin_respuesta",
+   "se cansa de esperar y se va"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.7267,
+    "accion": "toca el botón de agendar",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "portada",
+     "toca el botón de agendar"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "Formulario (plan basica)",
+    "sorteo": null,
+    "prob": 0.828,
+    "accion": "completa el formulario y envía",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "formulario",
+     "completa el formulario y envía"
+    ],
+    "superficies": [
+     "/contacto.html"
+    ]
+   },
+   {
+    "estado": "Envío",
+    "sorteo": null,
+    "prob": 0.99,
+    "accion": "la red tarda y el envío se corta",
+    "regla": "R5",
+    "evidencia": [
+     "app.js:17",
+     "app.js:52-53"
+    ],
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "no"
+    ],
+    "nota_cw": "Con una red lenta el botón queda en «Enviando…» y la solicitud no se envió.",
+    "arco": [
+     "envio",
+     "la red tarda y el envío se corta"
+    ],
+    "superficies": [
+     "POST /api/solicitud"
+    ]
+   },
+   {
+    "estado": "Botón en «Enviando…»",
+    "sorteo": null,
+    "prob": 0.25,
+    "accion": "se cansa de esperar y se va",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "sin_respuesta",
+     "se cansa de esperar y se va"
+    ],
+    "superficies": []
+   }
+  ],
+  "desenlace": "abandono_por_friccion",
+  "prob_camino": 0.14892034990242017
+ },
+ {
+  "id": "U19",
+  "forzada": true,
+  "arco": [
+   "whatsapp",
+   "pregunta por el plan premium"
+  ],
+  "pasos": [
+   {
+    "estado": "Llegada",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "entra por la portada",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "llegada",
+     "entra por la portada"
+    ],
+    "superficies": []
+   },
+   {
+    "estado": "Portada (/index.html)",
+    "sorteo": null,
+    "prob": 0.2093,
+    "accion": "no encuentra el botón de su plan y escribe por WhatsApp",
+    "regla": "R10",
+    "evidencia": [
+     "styles.css:26"
+    ],
+    "cw": [
+     "sí",
+     "no",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": "El botón casi no se distingue del fondo.",
+    "arco": [
+     "portada",
+     "no encuentra el botón y escribe"
+    ],
+    "superficies": [
+     "/index.html"
+    ]
+   },
+   {
+    "estado": "WhatsApp",
+    "sorteo": null,
+    "prob": 1.0,
+    "accion": "pregunta por el plan premium",
+    "regla": null,
+    "evidencia": null,
+    "cw": [
+     "sí",
+     "sí",
+     "sí",
+     "sí"
+    ],
+    "nota_cw": null,
+    "arco": [
+     "whatsapp",
+     "pregunta por el plan premium"
+    ],
+    "superficies": [
+     "WhatsApp"
+    ]
+   }
+  ],
+  "desenlace": "whatsapp_premium",
+  "prob_camino": 0.20931220159532432
+ }
+]

@@ -193,7 +193,7 @@ Todo entra en el manifiesto y `reproducir` lo compara byte a byte.
 | `[cadena.cumple]` y las cuatro categorías | Hecho |
 | Planillas e `informe.html` | Hecho |
 | `statfish pantallas`, `statfish-render`, F16, `v.`, mapas de calor e imágenes | Hecho |
-| Demo (`ejemplos/demo/`) | Renderizado con Playwright en cinco tamaños, más las variantes de R3 y R4; la cadena usa `v.` |
+| Demo (`ejemplos/demo/`, borrado en `4879587`; hoy, `banco/corrida/`) | Renderizado con Playwright en cinco tamaños, más las variantes de R3 y R4; la cadena usa `v.` |
 
 ## Puntos abiertos
 

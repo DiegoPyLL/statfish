@@ -73,8 +73,7 @@ statfish/
 │   │   └── patrones/<id>.toml                         # catálogo compartido de descubrimientos
 │   ├── plantillas/                          # modelo.toml, hallazgos.toml, lectura.md
 │   └── evals/                               # casos de `claude plugin eval`
-├── ejemplos/volutus/                        # el caso migrado al formato nuevo, con sus salidas esperadas
-├── ejemplos/demo/                           # sitio estático chico y una corrida completa con personas y render
+├── banco/                                   # sitio con defectos plantados y la corrida de regresión
 ├── tests/                                   # python3 -m unittest (no viajan con el plugin)
 └── docs/                                    # viabilidad.md, caso-volutus/ (histórico) y este plan
 ```
@@ -154,7 +153,7 @@ Desde la fase 8 las etapas son estas; el detalle está en `skills/simular/SKILL.
 ## Formato del modelo
 
 Un archivo `modelo.toml` por corrida. El esquema completo está en `referencias/formato-modelo.md` y el ejemplo
-entero en `ejemplos/volutus/modelo.toml`.
+entero en su corrida (borrada del repo en `4879587`; queda en el historial).
 
 - **`[[parametros]]`:** p50, p10 y p90, más una `fuente` (`ancla:<id>`, `prior:elicitacion`, `codigo:<regla>` o
   `definicion`) y, si corresponde, las `anclas` que informan el prior. Un interruptor de hipótesis lleva
@@ -412,6 +411,9 @@ segundo repo. Se miden los [criterios del PoC](viabilidad.md#criterios-para-un-p
 - costo ≤ USD 10 por corrida.
 
 ## Estado de la implementación
+
+Desde diciembre de 2026 `ejemplos/` ya no está en el repo (commit `4879587`): lo que esta tabla dice de Volutus y del demo
+describe esa versión y queda en el historial. El caso de regresión de hoy es `banco/corrida/`.
 
 Al 2026-11-21, con el motor 0.1.0. Todo está en el repo, sin commit.
 

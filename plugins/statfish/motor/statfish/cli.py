@@ -2,12 +2,14 @@
 
     statfish contexto <repo> --slug <slug> --pregunta "…" [--pais CL] [--publico "…"]
     statfish inventario <repo> [--corrida <corrida>] [--presupuesto N] [--max-lotes N] [--json]
+    statfish escritura <corrida>
+    statfish candidatos <corrida> [--flujo <archivo> …] [--tope N]
     statfish descubrimientos <corrida>
     statfish revision <corrida> muestra|consenso [--raros N] [--minimo N]
     statfish patrones <corrida> [--buscar] [--json]
     statfish anclas [--pais CL] [--corrida <corrida> [--copiar]] [--hoy AAAA-MM-DD]
     statfish evidencia <corrida> [--repo <ruta>]
-    statfish validar <corrida>
+    statfish validar <corrida> [--parcial]
     statfish elicitar combinar <corrida> [--toml]
     statfish correr <corrida> [--semilla N] [--rapido] [--repo <ruta>]
     statfish reproducir <corrida> [--repo <ruta>]
@@ -17,6 +19,7 @@
 import argparse
 import datetime
 import json
+import math
 import os
 import random
 import shutil
@@ -25,6 +28,9 @@ import tempfile
 
 from . import cadena as C
 from . import calibracion as CAL
+from . import candidatos as CAN
+from . import comprobacion as COM
+from . import contagio as CT
 from . import contexto as CTX
 from . import corrida as CR
 from . import descubrimientos as DES
@@ -49,9 +55,9 @@ def _err(msg):
     print(f'statfish: {msg}', file=sys.stderr)
 
 
-def _cargar(corrida):
+def _cargar(corrida, parcial=False):
     try:
-        return corrida.modelo()
+        return corrida.modelo(parcial=parcial)
     except M.ErrorModelo as e:
         _err('el modelo tiene errores:')
         for x in e.errores:
@@ -125,6 +131,66 @@ def cmd_inventario(a):
 
 
 # --------------------------------------------------------------------------------------------
+# escritura (etapa 0: comprobar que se puede guardar antes de gastar)
+# --------------------------------------------------------------------------------------------
+PRUEBA_ESCRITURA = 'prueba-escritura.txt'
+
+
+def cmd_escritura(a):
+    """Confirma que el agente y el motor pueden escribir en la corrida.
+
+    Una corrida perdió el modelo porque al agente le negaron la escritura y el texto solo existía en su contexto. El
+    motor escribe por su cuenta, así que no nota esa negativa: por eso el archivo de prueba lo deja el agente.
+    """
+    corrida = M.Corrida(a.corrida)
+    ruta = corrida.ruta(PRUEBA_ESCRITURA)
+    if not os.path.isdir(corrida.raiz):
+        _err(f'no existe la corrida {corrida.raiz}')
+        return 1
+    if not os.path.exists(ruta) or not M.leer_texto(ruta).strip():
+        _err(f'el agente no pudo escribir {ruta}. Detente aquí: sin permiso de escritura se pierde el trabajo. '
+             f'Pide al usuario que permita escribir en {corrida.raiz}')
+        return 1
+    try:
+        carpeta = corrida.ruta('.statfish-prueba')
+        CR.escribir(os.path.join(carpeta, 'ok.txt'), 'ok\n')
+        shutil.rmtree(carpeta)
+    except OSError as e:
+        _err(f'el motor no puede escribir en la corrida: {e}')
+        return 1
+    os.remove(ruta)
+    print(f'escritura: el agente y el motor pueden guardar en {corrida.raiz}')
+    return 0
+
+
+# --------------------------------------------------------------------------------------------
+# candidatos
+# --------------------------------------------------------------------------------------------
+def _repo_de(corrida, repo=None):
+    rel = corrida.contexto().get('repo', {}).get('ruta')
+    return repo or (os.path.normpath(os.path.join(corrida.raiz, rel)) if rel else None)
+
+
+def cmd_candidatos(a):
+    corrida = M.Corrida(a.corrida)
+    repo = _repo_de(corrida, a.repo)
+    if not repo or not os.path.isdir(repo):
+        _err('no encuentro el repo: corre antes `statfish contexto` o indica --repo')
+        return 1
+    ruta_inv = corrida.ruta('descubrimientos', 'inventario.json')
+    inv = M.leer_json(ruta_inv) if os.path.exists(ruta_inv) else INV.inventario(repo)
+    try:
+        datos = CAN.buscar(repo, inv, a.tope, a.flujo or ())
+    except ValueError as e:
+        _err(str(e))
+        return 1
+    CR.escribir(corrida.ruta(*CAN.ARCHIVO.split('/')), M.json_estable(datos))
+    print(CAN.resumen_texto(datos))
+    print(f'escrito: {CAN.ARCHIVO} · cada explorador responde los suyos: {", ".join(CAN.RESPUESTAS)}')
+    return 0
+
+
+# --------------------------------------------------------------------------------------------
 # revision (coherencia por jueces)
 # --------------------------------------------------------------------------------------------
 def cmd_revision(a):
@@ -193,6 +259,24 @@ def cmd_descubrimientos(a):
     cob = DES.cobertura_lectura(inv, bitacora)
     escritas = DES.escribir(corrida, cats, bitacora, CR.escribir)
     print(DES.resumen_texto(cats, bitacora, descartados, avisos, cob))
+    faltan = DES.lotes_sin_entregar(inv, lotes)
+    if faltan:
+        print(f'  ⚠ lotes sin entregar: {", ".join(faltan)}. Vuelve a lanzar esos exploradores')
+    lista = CAN.leer(corrida)
+    if lista is not None:
+        filas, sin, avisos_c = CAN.revisar_respuestas(lista, lotes, cats['reglas'])
+        ruta = 'descubrimientos/candidatos.toml'
+        CR.escribir(corrida.ruta(*ruta.split('/')), util.a_toml(
+            {'candidatos': filas} if filas else {},
+            'Qué respondió cada explorador por cada candidato.\nLo escribe `statfish descubrimientos`; no se edita a mano.'))
+        escritas.append(ruta)
+        cuenta = {r: sum(1 for f in filas if f['respuesta'] == r) for r in CAN.RESPUESTAS}
+        print(f'candidatos: {len(filas)} de {len(lista["candidatos"])} respondidos ('
+              + ', '.join(f'{k} {v}' for k, v in cuenta.items()) + ')')
+        for c in sin:
+            print(f'  ✗ sin respuesta: {c["id"]} [{c["lote"]}] {c["cita"]} ({", ".join(c["tipos"])})')
+        for x in avisos_c:
+            print(f'  ⚠ {x}')
     print(f'escrito: {", ".join(escritas)}')
     return 0
 
@@ -203,7 +287,7 @@ def cmd_descubrimientos(a):
 def cmd_pantallas(a):
     """Elige los tamaños que se renderizan y escribe render/pantallas.json (y el guion, si falta)."""
     corrida = M.Corrida(a.corrida)
-    m = _cargar(corrida)
+    m = _cargar(corrida, parcial=True)      # solo hace falta la red: la cadena se escribe después del render
     if not m.personas or 'dispositivo' not in m.personas['dims'] or 'ancho' not in m.var:
         _err('statfish pantallas necesita dispositivo y pantalla en [personas]')
         return 1
@@ -215,7 +299,11 @@ def cmd_pantallas(a):
         return 1
     tactiles = {x.strip() for x in a.tactil.split(',') if x.strip()} if a.tactil else None
     rng = random.Random(m.corrida['semilla'] + CR.SEMILLA_PANTALLAS)
-    datos, avisos = VIS.elegir_tamanos(m, R.Red(m), M.theta_p50(m), rng, a.n, a.cobertura, cortes, tactiles)
+    try:
+        datos, avisos = VIS.elegir_tamanos(m, R.Red(m), M.theta_p50(m), rng, a.n, a.cobertura, cortes, tactiles)
+    except KeyError as e:
+        _err(f'a la red le falta {e}: revisa `statfish validar <corrida> --parcial`')
+        return 1
     CR.escribir(corrida.ruta('render', 'pantallas.json'), M.json_estable(datos))
     escritos = ['render/pantallas.json']
     ruta_guion = corrida.ruta('render', 'guion.json')
@@ -367,7 +455,7 @@ def cmd_anclas(a):
         print(f'\n{len(vencidas)} anclas vencidas: consúltalas de nuevo con su plantilla de URL antes de usarlas.')
     if a.corrida:
         corrida = M.Corrida(a.corrida)
-        m = _cargar(corrida)
+        m = _cargar(corrida, parcial=True)
         usadas = m.anclas_usadas()
         propias = corrida.anclas()
         print(f'\nLa corrida usa {len(usadas)} anclas:')
@@ -433,6 +521,14 @@ def validar(corrida, m, n=4000, sorteos=8):
     vistos = set()
     negativos = 0
     coherencia = PER.Coherencia(m) if m.coherencia else None
+    comp = COM.leer(corrida)
+    e_comp, a_comp = COM.revisar(comp, m)
+    errores += e_comp
+    avisos += a_comp
+    no_ocurren = {r for r in (comp or {}).get('reglas', {}) if COM.estado(comp, r) == 'no_ocurre'}
+    ct = CT.Contagio(m, red, cad) if m.contagio else None
+    # Con contagio, la cadena se revisa con cada opinión previa que puede traer quien llega.
+    previas = CT.PREVIAS if ct and ct.lee else (None,)
 
     def anotar(lista, msg):
         if msg not in vistos:
@@ -462,36 +558,61 @@ def validar(corrida, m, n=4000, sorteos=8):
                 red.factores(u)
             except Exception as e:
                 anotar(errores, f'factores: {type(e).__name__}: {e}')
-            # Ramas de cada estado alcanzable.
-            try:
-                pila, visto = [cad.inicio], set()
-                cache = {}
-                while pila:
-                    s = pila.pop()
-                    if s in visto:
-                        continue
-                    visto.add(s)
-                    rs = cad.ramas(u, th, s, cache)
-                    total = sum(r[0] for r in rs)
-                    if abs(total - 1) > 1e-9:
-                        anotar(errores, f'estado {s[0]} ({nombre}): las ramas suman {total!r}, no 1')
-                    for r in rs:
-                        if r[0] < -1e-12 or r[0] > 1 + 1e-12:
-                            if nombre.startswith('sorteo'):
-                                negativos += 1
-                            else:
-                                anotar(errores, f'estado {s[0]} ({nombre}): probabilidad fuera de [0, 1]: {r[0]!r}')
-                        if r[3] and r[3] not in m.reglas:
-                            anotar(errores, f'estado {s[0]}: la regla «{r[3]}» no está en [[reglas]]')
-                        if r[1][0] != C.FIN and r[0] > 0:
-                            pila.append(r[1])
-                acum, _ = cad.evaluar(u, th)
-                if abs(sum(acum.values()) - 1) > 1e-9:
-                    anotar(errores, f'cadena ({nombre}): los desenlaces de un usuario suman {sum(acum.values())!r}')
-            except (C.SinCaso, C.ErrorCadena) as e:
-                anotar(errores, f'cadena ({nombre}): {e}')
-            except Exception as e:
-                anotar(errores, f'cadena ({nombre}): {type(e).__name__}: {e}')
+            if ct is not None:
+                try:
+                    por, h, _ = ct.valores(u, th)
+                except Exception as e:
+                    anotar(errores, f'[contagio] ({nombre}): {type(e).__name__}: {e}')
+                    por, h = None, 0.0
+                for o, vals in zip(CT.OPINIONES, por or ()):
+                    for k, x in zip(CT.POR_OPINION, vals):
+                        malo = not math.isfinite(x) or x < -1e-12 or (k in CT.EN_0_1 and x > 1 + 1e-12)
+                        if malo and nombre.startswith('sorteo'):
+                            negativos += 1
+                        elif malo:
+                            anotar(errores, f'[contagio] {k} ({nombre}, opinión {o}): {x!r}, fuera de '
+                                            + ('[0, 1]' if k in CT.EN_0_1 else '[0, ∞)'))
+                if not 0 <= h <= 1:
+                    anotar(errores, f'[contagio] homofilia ({nombre}): {h!r}, fuera de [0, 1]')
+            for previa in previas:
+                uu = u if previa is None else {**u, CT.VARIABLE: previa}
+                con = '' if previa in (None, 'ninguna') else f', opinión previa {previa}'
+                # Ramas de cada estado alcanzable.
+                try:
+                    pila, visto = [cad.inicio], set()
+                    cache = {}
+                    while pila:
+                        s = pila.pop()
+                        if s in visto:
+                            continue
+                        visto.add(s)
+                        rs = cad.ramas(uu, th, s, cache)
+                        total = sum(r[0] for r in rs)
+                        if abs(total - 1) > 1e-9:
+                            anotar(errores, f'estado {s[0]} ({nombre}{con}): las ramas suman {total!r}, no 1')
+                        for r in rs:
+                            if r[0] < -1e-12 or r[0] > 1 + 1e-12:
+                                if nombre.startswith('sorteo'):
+                                    negativos += 1
+                                else:
+                                    anotar(errores, f'estado {s[0]} ({nombre}{con}): probabilidad fuera de [0, 1]: '
+                                                    f'{r[0]!r}')
+                            if r[3] and r[3] not in m.reglas:
+                                anotar(errores, f'estado {s[0]}: la regla «{r[3]}» no está en [[reglas]]')
+                            if r[1][0] != C.FIN and r[0] > 0:
+                                pila.append(r[1])
+                    acum, por_regla = cad.evaluar(uu, th)
+                    if no_ocurren:
+                        for r, _ in COM.restan(comp, m, por_regla):
+                            anotar(errores, f'regla {r}: la comprobación dice que no ocurre, pero resta usuarios. '
+                                            'Quita la fricción del modelo o corrige el guion y vuelve a comprobar')
+                    if abs(sum(acum.values()) - 1) > 1e-9:
+                        anotar(errores, f'cadena ({nombre}{con}): los desenlaces de un usuario suman '
+                                        f'{sum(acum.values())!r}')
+                except (C.SinCaso, C.ErrorCadena) as e:
+                    anotar(errores, f'cadena ({nombre}{con}): {e}')
+                except Exception as e:
+                    anotar(errores, f'cadena ({nombre}{con}): {type(e).__name__}: {e}')
     if negativos:
         avisos.append(f'con parámetros sorteados aparecen {negativos} probabilidades fuera de [0, 1]: '
                       'revisa las expresiones del tipo 1 − a − b')
@@ -539,6 +660,10 @@ def validar(corrida, m, n=4000, sorteos=8):
     for r in m.reglas.values():
         if r.patron and r.patron not in ids_patrones:
             avisos.append(f'regla {r.id}: el patrón {r.patron} no está en el catálogo')
+    # Hallazgos: la clase, si la traen.
+    for h in (corrida.toml('hallazgos.toml') or {}).get('hallazgos', []):
+        if 'clase' in h and h['clase'] not in COM.CLASES:
+            errores.append(f'hallazgo {h.get("id")}: clase «{h["clase"]}» no válida ({", ".join(COM.CLASES)})')
     # Lectura: cifras a mano.
     if corrida.existe('lectura.md'):
         avisos += INF.cifras_a_mano(M.leer_texto(corrida.ruta('lectura.md')))
@@ -551,8 +676,11 @@ def _clave(v):
 
 def cmd_validar(a):
     corrida = M.Corrida(a.corrida)
+    if a.parcial and not corrida.por_partes() and not corrida.existe('modelo.toml'):
+        _err('todavía no hay modelo: escribe modelo/<parte>.toml o modelo.toml')
+        return 1
     try:
-        m = corrida.modelo()
+        m = corrida.modelo(parcial=a.parcial)
     except M.ErrorModelo as e:
         for x in e.errores:
             print(f'  ✗ {x}')
@@ -560,6 +688,14 @@ def cmd_validar(a):
             print(f'  ⚠ {x}')
         print(f'{len(e.errores)} errores')
         return 1
+    if m.pendientes:
+        # Con referencias sin resolver no se puede sortear a nadie: se revisa lo escrito y se lista lo que falta.
+        for x in m.pendientes:
+            print(f'  · pendiente: {x}')
+        for x in m.avisos:
+            print(f'  ⚠ {x}')
+        print(f'lo escrito está bien · {len(m.pendientes)} pendientes · {len(m.avisos)} avisos')
+        return 0
     errores, avisos = validar(corrida, m)
     for x in errores:
         print(f'  ✗ {x}')
@@ -668,15 +804,17 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
     elic = None
     if corrida.existe('elicitacion/combinada.json'):
         elic = M.leer_json(corrida.ruta('elicitacion', 'combinada.json'))
-    texto, err = INF.generar(m, res, ctx, lectura, ev, hallazgos, relatos, anclas, elic, out['usuarios'], out['trazas'])
-    borradores, err2 = INF.issues(res, ctx, hallazgos)
+    comp = COM.leer(corrida)
+    texto, err = INF.generar(m, res, ctx, lectura, ev, hallazgos, relatos, anclas, elic, out['usuarios'],
+                             out['trazas'], comprobacion=comp)
+    borradores, err2 = INF.issues(res, ctx, hallazgos, comprobacion=comp)
     inv = M.leer_json(corrida.ruta('descubrimientos', 'inventario.json')) \
         if corrida.existe(os.path.join('descubrimientos', 'inventario.json')) else None
     mapas = {(d['pantalla'], d['ventana_id']): d for d in out['visual'].values()}
     capturas = {f'render/{p}/{v}.png' for p, v in mapas if corrida.existe(f'render/{p}/{v}.png')}
     texto_html, err3 = HTML.generar(m, res, ctx, lectura, ev, hallazgos, out['usuarios'], out['trazas'],
                                     descubrimientos=DES.leer(corrida), inventario=inv, mapas=mapas,
-                                    capturas=capturas)
+                                    capturas=capturas, comprobacion=comp)
     err = list(dict.fromkeys(err + err2 + err3))
     if err:
         _err('hay marcadores que no se resuelven:')
@@ -856,7 +994,7 @@ def cmd_comparar(a):
 def cmd_calibrar(a):
     corrida = M.Corrida(a.corrida)
     try:
-        m = M.cargar_modelo(corrida.ruta('modelo.toml'))
+        m = M.cargar_modelo(corrida.ruta_modelo())
     except M.ErrorModelo as e:
         for x in e.errores:
             print(f'  ✗ {x}')
@@ -940,6 +1078,17 @@ def main(argv=None):
     s.add_argument('--json', action='store_true', help='imprime el inventario sin la lista de archivos')
     s.set_defaults(f=cmd_inventario)
 
+    s = sub.add_parser('escritura', help='confirma que se puede guardar en la corrida, antes de gastar tokens')
+    s.add_argument('corrida')
+    s.set_defaults(f=cmd_escritura)
+
+    s = sub.add_parser('candidatos', help='busca con reglas fijas dónde puede fallar un flujo')
+    s.add_argument('corrida')
+    s.add_argument('--flujo', nargs='+', help='archivos o carpetas donde empieza el flujo de la pregunta')
+    s.add_argument('--tope', type=int, default=CAN.TOPE_LOTE, help='candidatos por lote')
+    s.add_argument('--repo')
+    s.set_defaults(f=cmd_candidatos)
+
     s = sub.add_parser('descubrimientos', help='une los lotes de los exploradores en descubrimientos/*.toml')
     s.add_argument('corrida')
     s.set_defaults(f=cmd_descubrimientos)
@@ -987,6 +1136,7 @@ def main(argv=None):
 
     s = sub.add_parser('validar', help='revisa el modelo: esquema, sumas, restricciones y ramas')
     s.add_argument('corrida')
+    s.add_argument('--parcial', action='store_true', help='acepta un modelo a medias y lista lo que falta')
     s.set_defaults(f=cmd_validar)
 
     s = sub.add_parser('elicitar', help='junta las K elicitaciones independientes')

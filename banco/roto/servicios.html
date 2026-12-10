@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Servicios y planes · Taller Brisa</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="cabecera">
+    <a class="logo" href="index.html">Taller Brisa</a>
+    <button class="menu-boton" id="menu-boton" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="menu" id="menu">
+      <a href="servicios.html">Servicios y planes</a>
+      <a id="menu-horario" href="horario.html">Horario</a>
+      <a href="contacto.html">Contacto</a>
+      <a class="cta-cabecera" id="cta-agendar-cabecera" href="contacto.html?plan=basica">Agendar</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Servicios y planes</h1>
+    <table class="tabla-planes">
+      <thead><tr><th>Servicio</th><th>Incluye</th><th>Precio</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Mantención básica</td><td>Ajuste de frenos y cambios, lubricación</td><td>$15.000</td>
+          <td><a id="pedir-basica" href="contacto.html?plan=basica">Agendar</a></td>
+        </tr>
+        <tr>
+          <td>Plan premium anual</td><td>4 mantenciones, retiro a domicilio, 15 % en repuestos</td><td>$189.000</td>
+          <td><a id="pedir-premium" href="contacto.html">Pedir este plan</a></td>
+        </tr>
+        <tr>
+          <td>Plan empresa</td><td>Flotas desde 10 bicicletas, con RUT de empresa</td><td>A cotizar</td>
+          <td><a id="pedir-empresa" href="contacto.html?plan=empresa">Cotizar</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>¿Prefieres venir? <a id="ver-horario" href="horarios.html">Mira cuándo atendemos</a>.</p>
+  </main>
+
+  <footer class="pie">
+    <a class="whatsapp" id="whatsapp" href="https://wa.me/56900000000" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

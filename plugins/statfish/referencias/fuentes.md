@@ -73,6 +73,23 @@ Todas se consultaron para el caso Volutus el 2026-11-20:
 - **Recorrido cognitivo con LLM.**
   - [Synthetic Cognitive Walkthrough](https://arxiv.org/pdf/2512.03568).
   - [GenderMag con agentes](https://dl.acm.org/doi/full/10.1145/3801978).
+- **Opinión y contagio.**
+  - [Kempe, Kleinberg y Tardos, KDD 2003](https://www.cs.cornell.edu/home/kleinber/kdd03-inf.pdf): la cascada
+    independiente.
+  - [Aral y Walker, Science 2012](https://pubmed.ncbi.nlm.nih.gov/22722253/): influencia y susceptibilidad, por separado.
+  - [Aral, Muchnik y Sundararajan, PNAS 2009](https://www.pnas.org/doi/10.1073/pnas.0908800106): la homofilia puede
+    pasar por contagio.
+  - [East, Hammond y Wright, IJRM 2007](https://researchinnovation.kingston.ac.uk/en/publications/the-relative-incidence-of-positive-and-negative-word-of-mouth-a-m-2/):
+    el boca a boca positivo es unas 3 veces más frecuente que el negativo.
+  - [East, Hammond y Lomax, IJRM 2008](https://ideas.repec.org/a/eee/ijrema/v25y2008i3p215-224.html): el positivo
+    suele mover más la probabilidad de compra.
+  - [Chuang et al., Findings of NAACL 2024](https://aclanthology.org/2024.findings-naacl.211/): los agentes de lenguaje
+    tienden al consenso, por eso no deciden opiniones.
+  - [MiroFish](https://github.com/666ghj/MiroFish): el peso de influencia y la postura de cada agente, como referencia.
+    Su código es AGPL-3.0 y no se usa.
+- **Comprobar hallazgos en un navegador.**
+  - [Humanish](https://github.com/danielgwilson/humanish): un banco con defectos plantados y cada sospecha resuelta.
+  - [Gauntlet](https://github.com/jesposito/gauntlet): repetir cada hallazgo y clasificarlo.
 - **Código y agentes.**
   - [LocAgent](https://arxiv.org/abs/2503.09089).
   - [RepoGraph](https://github.com/ozyyshr/RepoGraph).
