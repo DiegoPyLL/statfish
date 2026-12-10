@@ -1,9 +1,8 @@
 # Formato de `modelo.toml`
 
 Un archivo por corrida. Lo lee `statfish validar` y lo calcula `statfish correr`. Las expresiones y
-plantillas siguen [expresiones.md](expresiones.md). En el repo del plugin hay dos ejemplos completos:
-`ejemplos/volutus/modelo.toml`, sin personas, y `ejemplos/demo/corrida/modelo.toml`, con personas, coherencia,
-objetivos y render.
+plantillas siguen [expresiones.md](expresiones.md). `statfish contexto` deja en la corrida una plantilla que ya
+valida, para partir de ahí.
 
 **El orden importa.** El orden de los parámetros y de las distribuciones fija el orden de los sorteos de la
 incertidumbre. El de las variables es el orden de evaluación de la red: cada variable solo puede usar las

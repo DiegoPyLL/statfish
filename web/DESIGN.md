@@ -184,9 +184,6 @@ components:
   pie-titulo:
     textColor: "{colors.color-texto}"
     typography: "{typography.t-pie}"
-  pie-invitacion:
-    textColor: "{colors.color-texto}"
-    typography: "{typography.t-entrada}"
   panel-comparacion:
     backgroundColor: "{colors.color-acento}"
     textColor: "{colors.color-tinta}"
@@ -264,7 +261,7 @@ Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1.
 - **Superficie** (`color-superficie`, #0e0d10): el fondo de la ficha, del gráfico y de las tarjetas del mazo, y el anillo de recorte del punto del gráfico.
 - **Línea** (`color-linea`, #3d3b40): reglas de 1px y bordes de tarjetas, de la cabecera, del botón GitHub y del botón «siguiente».
 - **Aleta** (`color-aleta`, #7a777b): la banda p10–p90 (4,39:1 sobre la superficie), las personas que no logran su objetivo y el prompt `$` de la terminal. **No es texto sobre la superficie**: ahí no llega a 4,5:1.
-- **Perla** (`color-texto`, #eae1ca): el texto principal (16,12:1 sobre la noche), el texto de cada paso del mazo, la invitación del pie y el botón Copiar al pasar el cursor o al confirmar.
+- **Perla** (`color-texto`, #eae1ca): el texto principal (16,12:1 sobre la noche), el texto de cada paso del mazo y el botón Copiar al pasar el cursor o al confirmar.
 - **Perla apagada** (`color-texto-secundario`, #a9a395): bajada, entradas, notas, quién hace cada paso, su detalle técnico, respuestas, ejes y pie (8,36:1 sobre la noche).
 - **Tinta** (`color-tinta`, #141316): el texto sobre el naranja y sobre la perla (14,21:1).
 
@@ -298,7 +295,7 @@ Las dos fuentes de la primera pantalla (Newsreader y Hanken) se precargan con `f
 - **Cifra, `cifra`** (serif, clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem)): las tres cifras de la pantalla de instalar y, desde 64rem, el título del panel.
 - **Paso, `t-paso`** (serif, clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem), 1.2): títulos de las tarjetas del mazo, entre `t-h3` y `cifra`. El texto de una tarjeta va un paso más grande que el de su viñeta: es lo que se lee primero.
 - **Title, `t-h3`** (serif, clamp(1.375rem, 1.1rem + 1vw, 1.875rem), 1.2): títulos del gráfico y de las fricciones.
-- **Entrada, `t-entrada`** (serif, clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem), 1.45): bajada (46ch), entradas de sección (44ch), el texto de cada etapa del mazo (48ch) e invitación del pie (34ch).
+- **Entrada, `t-entrada`** (serif, clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem), 1.45): bajada (46ch), entradas de sección (44ch) y el texto de cada etapa del mazo (48ch).
 - **Lectura** (serif, 1.125–1.375rem): las fricciones, las preguntas (1.375rem) y sus respuestas (1.125rem).
 - **Body, `t-cuerpo`** (sans, 1.0625rem, 1.6): el texto de la interfaz, el detalle técnico de cada etapa y las celdas de la comparación.
 - **Nota, `t-nota`** (sans, 0.9375rem): navegación, botón «siguiente», nota de costos, textos de las cifras, quién hace cada etapa (600) y nombres de desenlace.
@@ -306,7 +303,7 @@ Las dos fuentes de la primera pantalla (Newsreader y Hanken) se precargan con `f
 - **Código, `codigo`**, **Dato, `dato`** e **Índice, `indice`** (JetBrains Mono): comandos y rutas, cifras de desenlace, números de sección y de paso.
 
 ### Named Rules
-**La Regla de la Voz Serif.** La serif es para lo que se lee como voz: titulares, bajada, entradas, texto de lectura, preguntas y la invitación del pie. Todo lo que se usa (navegación, botones, rótulos, tabla, notas) va en la sans.
+**La Regla de la Voz Serif.** La serif es para lo que se lee como voz: titulares, bajada, entradas, texto de lectura y preguntas. Todo lo que se usa (navegación, botones, rótulos, tabla, notas) va en la sans.
 
 **La Regla de la Monoespaciada Honesta.** JetBrains Mono solo para lo que se copia, se mide o se indexa.
 
@@ -322,12 +319,12 @@ Cada tramo con `data-guia` es una idea. Casi todos son una **pantalla** (`.panta
 | Tramo | Forma | Contenido |
 | --- | --- | --- |
 | Inicio (`#inicio`) | pantalla | h1, bajada y Óscar. Óscar se mide por el alto que queda para que la portada quepa entera; desde 64rem, el texto a la izquierda (5fr) y Óscar a la derecha (6fr) |
-| Instalar (`#instalar`) | pantalla | la ficha y, debajo, las tres cifras. Es el destino de «Instalar» y de «dos comandos» |
+| Instalar (`#instalar`) | pantalla | la ficha y, debajo, las tres cifras. Es el destino de «Instalar» |
 | 01 Cómo funciona (`#metodo`) | tramo largo que encaja | número, título, entrada, el mazo de ocho etapas y la nota de calibración. Encaja en su comienzo con el aire de arriba de una pantalla (`--pantalla-relleno`), así al llegar entran enteros el título, la entrada y la primera tarjeta |
 | 02 Informe (`#informe`) | pantalla | título, entrada, gráfico y fricciones, sin huecos |
 | 03 Comparación (`#enjambre`) | pantalla | el panel naranja ocupa la pantalla, enmarcado 1rem por la noche |
 | 04 Preguntas (`#preguntas`) | pantalla | dos columnas desde 48rem |
-| Pie | encaja al final | el texto, el título y el óscar recortado |
+| Pie | encaja al final | el título, el óscar recortado y, debajo, el crédito |
 
 Desde 48rem, cada pantalla deja 4.5rem bajo su contenido para el botón «siguiente». En una laptop baja (desde 64rem de ancho y hasta 56rem de alto), los títulos de todas las secciones bajan a `t-cifra` y las tarjetas del mazo, de 24rem a 21rem de alto mínimo: medido en 1280 × 720, al llegar a «Cómo funciona» la primera tarjeta termina 13 px sobre el botón «siguiente».
 
@@ -340,16 +337,16 @@ Las ocho etapas de «Cómo funciona» son tarjetas (superficie, borde `linea`, `
 Solo se apila donde una tarjeta cabe en la ventana: una tarjeta fija más alta que la ventana escondería su final. Eso pasa desde 48rem de ancho con 60rem de alto, y desde 64rem de ancho con 40rem. En el teléfono las tarjetas miden entre 40 y 80rem y nunca caben, así que van una tras otra. Medido con Playwright de 320 a 1920 px, la más alta es la de los lotes: 47,7rem a 768 px, 32,6rem a 1024 px y 33,8rem desde 1280 px. Con su lugar en el mazo (`--i` 1), queda a 5,6rem del borde de arriba y cabe en 60rem y en 40rem de alto. Desde 64rem, cada tarjeta va en dos columnas: el número, el texto (5fr) y la viñeta (6fr).
 
 ### Pie
-El texto arriba (la invitación, el crédito, el año y el repositorio) y el título abajo, en `t-pie`. El óscar recortado va pegado al borde derecho y al de abajo, donde la foto lo corta, y pasa por delante del final del título. Tapa parte de la última letra, nunca una entera: entre un tercio y dos tercios de ella, medido de 320 a 860 px y de 1024 a 1920 px.
-- **Bajo 64rem**, la foto ocupa la fila y sube `25vw` menos `2rem` sobre la última línea del título. El descuento es porque bajo 377 px el título no se achica más y llega más lejos.
-- **Desde 64rem**, la columna del texto mide 5 veces la letra del título y el pez se corre 0.6 letras hacia él, así el cruce es el mismo a cualquier ancho. Mide hasta 64rem.
+El título, en `t-pie`, y debajo de todo una franja con el crédito, el año y el repositorio, bajo una línea `linea`. El óscar recortado va pegado al borde derecho y a esa línea, donde la foto lo corta, y pasa por delante del final del título. Tapa parte de la última letra, nunca una entera: entre un tercio y dos tercios de ella, medido de 320 a 860 px y de 1024 a 1920 px.
+- **Bajo 64rem**, van uno tras otro: el título, el óscar y la franja. La foto ocupa el ancho y sube `25vw` menos `2rem` sobre la última línea del título. El descuento es porque bajo 377 px el título no se achica más y llega más lejos.
+- **Desde 64rem**, el título y el óscar van lado a lado y la franja ocupa todo el ancho: el crédito a la izquierda, el año y el repositorio a la derecha. La columna del título mide 5 veces su letra y el pez se corre 0.6 letras hacia él, así el cruce es el mismo a cualquier ancho. Mide hasta 64rem.
 
 Ningún enlace queda bajo el pez. El pie recorta lo que asoma por el borde mientras el pez entra nadando, para que la página nunca se desplace de lado.
 
 ### Otros
 - **Encabezado de sección:** el número en `indice` naranja sobre una regla `linea`, con 2rem debajo.
 - **Secciones desde 64rem:** 7fr y 5fr con 3rem entre columnas. El informe: el h2 y el gráfico a la izquierda; la entrada y las fricciones a la derecha.
-- **Cabecera:** bajo 64rem se ocultan las anclas; bajo 48rem, GitHub queda solo con su marca, en un botón de 44 × 44. Nunca se parte en dos filas.
+- **Cabecera:** entre 64 y 72rem, los enlaces van más juntos (1.25rem). Bajo 64rem se ocultan las anclas de la portada y queda Documentación; bajo 48rem, también se oculta y GitHub queda solo con su marca, en un botón de 44 × 44. Nunca se parte en dos filas.
 - **Objetivos táctiles:** 44px de alto mínimo en enlaces de navegación, botones y el botón «siguiente».
 
 ## Elevation & Depth
@@ -380,12 +377,27 @@ El ícono `mark-github` de Primer Octicons (MIT), en SVG en línea y en el color
 - **Tarjeta del gráfico:** superficie, borde `linea`, radio `radio`.
 
 ### Navigation
-- **Cabecera:** fija arriba, sobre la noche, con borde inferior `linea`. El logo es Óscar entero y recortado del fondo (`/oscar-logo-88.webp`, con la de 132 para 3x, a 2.75rem) y el nombre va en la serif, 1.375rem. Sobre el borde, una línea naranja de 1px marca cuánto se leyó.
-- **Anclas:** Cómo funciona, Informe, Comparación y Preguntas. Al pasar el cursor se barre una línea perla debajo.
+- **Cabecera:** fija arriba, sobre la noche, con borde inferior `linea`. El logo es Óscar entero y recortado del fondo (`/oscar-logo-88.webp`, con la de 132 para 3x, a 2.75rem), girado como el de la portada, y el nombre va en la serif, clamp(1.375rem, 7vw, 1.75rem): solo se achica en los teléfonos angostos, para no pisar el botón de GitHub. Sobre el borde, una línea naranja de 1px marca cuánto se leyó.
+- **Anclas:** Cómo funciona, Informe, Comparación y Preguntas. Al pasar el cursor se barre una línea perla debajo. Documentación va a continuación, con el mismo estilo. En el teléfono se llega a ella por la ficha de instalar y por el pie.
 - **Enlaces que salen del sitio** (GitHub, Pexels, Wikimedia y la licencia): se abren en otra pestaña con `EnlaceExterno` (`target="_blank"`, `rel="noopener"`), que lo avisa en texto oculto, «(se abre en otra pestaña)», para los lectores de pantalla. Las anclas y los enlaces internos se quedan en la misma pestaña, para no partir el recorrido.
 
 ### Fila de desenlace
 El gráfico de intervalos: la mediana en `dato` y una regla con la banda p10–p90 en aleta y el punto de la mediana en naranja. La fila de pérdida pasa a `color-perdida`.
+
+## Documentación
+
+`/documentacion` es una sola página larga, para consultar y no para recorrer: no tiene pantallas, encaje, escenas ni número de sección. Su contenido sale de Markdown (ADR [0002](docs/architecture/decisions/0002-documentacion-en-una-pagina-desde-markdown.md)).
+
+- **Índice (`.indice`):** 20 secciones en cuatro grupos, todas a la vista. Desde 64rem va a la izquierda (14rem), fijo bajo la cabecera y con su propio scroll. La sección que se lee lleva una barra naranja, perla y peso 600 (`lib/indice.js`). Bajo 64rem va arriba: una regla `linea` separa cada tema, con 1.75rem de aire a cada lado y su nombre en la serif (`t-h3`), para que se lea como cuatro grupos y no como veinte enlaces seguidos. Desde 40rem, el nombre va a la izquierda de sus enlaces.
+- **Botón «Índice» (`.al-indice`):** bajo 64rem, una píldora de 44px pegada al pie de la ventana mientras dura el texto. Es solo CSS (`position: sticky`).
+- **Títulos:** h1 en `t-h2`, secciones en `t-cifra`, apartados en `t-h3` (serif) y subapartados en `t-cuerpo` con peso 600 (sans). Cada uno enlaza a su ancla. El código dentro de un título hereda su letra.
+- **Texto:** en la sans, `t-cuerpo`, a 72ch como máximo. Es texto de consulta, no voz. Las tablas y el código usan todo el ancho.
+- **División:** una regla de 1px `linea` separa cada sección de la anterior, con el mismo aire a los dos lados.
+- **Apartados (`.apartados`):** una sección con cinco o más abre con su propio índice, entre dos reglas.
+- **Bloque de código (`.bloque`):** la ficha de instalar, con un rótulo que dice dónde va (Terminal, Claude Code, TOML, JSON o Salida) y su botón Copiar contorneado. Hay decenas: en naranja, el acento dejaría de marcar la acción. La salida del motor no se copia. Una línea larga se desplaza dentro de su bloque.
+- **Tablas (`.tabla`):** separadas con reglas `linea`. Bajo 48rem cada fila es una tarjeta: la primera celda hace de título y, desde tres columnas, las demás dicen la suya. Una ruta larga baja de renglón tras un separador, nunca a mitad de palabra.
+- **Objetivos:** 44px en todo enlace del índice. Solo desde 64rem y con un puntero fino bajan a 1.875rem, para que el índice quepa en la ventana.
+- **Saltos:** inmediatos. Un desplazamiento suave por decenas de pantallas no dice nada.
 
 ## Movimiento
 
@@ -395,14 +407,21 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 
 | Elemento | Empieza | Dura | Movimiento |
 | --- | --- | --- | --- |
-| h1 | — | — | quieto: es el candidato a LCP |
-| Óscar | 0 ms | 1400 ms | entra nadando (`llegar`, curva `--nado`): el marco de la foto sube desde abajo a la izquierda (`translate(-2rem, 1.25rem)`, `rotate(-4deg)`, escala 0.94), al 55 % da un coletazo (`rotate(1.5deg)`) y se asienta con `ease-in-out`. Los 2rem son el hueco mínimo entre columnas: nunca pisa el texto |
+| h1 | — | — | quieto bajo 64rem: es el candidato a LCP |
+| Óscar | 0 ms | 1400 ms | entra nadando (`llegar`, curva `--nado`): el marco de la foto sube desde abajo a la izquierda (`translate(-2rem, 1.25rem)`, `rotate(-4deg)`, escala 0.94), en un solo movimiento, y al llegar se queda quieto. Los 2rem son el hueco mínimo entre columnas: nunca pisa el texto |
 | Luces | 0 ms | 1100 ms | se encienden: una capa de noche (`.lamina-foto::after`), pegada al marco, va de 0.94 a 0 de opacidad. La foto nunca se desvanece: se pinta desde el primer cuadro, porque es el LCP |
-| Óscar flota | 1400 ms | 8 s, sin fin | la foto sube 0.375rem y se inclina 0.75°, ida y vuelta (`flotar`, `ease-in-out`). Solo `transform` |
 | Bajada | 120 ms | 700 ms | fundido y subida de 0.5rem |
 | Epígrafe | 600 ms | 400 ms | fundido |
 | Logo | 700 ms | 900 ms | el Óscar del logo entra nadando desde la izquierda (`acomodarse`: 1rem, `rotate(-10deg)`, escala 0.9 y fundido), da un coletazo a los 540 ms y se queda junto al nombre |
 | «Siguiente» | al mostrarse | 400 ms | fundido y subida de 0.5rem |
+
+**Al cargar, desde 64rem**, donde el texto va a la izquierda de Óscar, él sale de fuera de la pantalla, pasa por delante del texto y lo descubre a su paso:
+
+| Elemento | Empieza | Dura | Movimiento |
+| --- | --- | --- | --- |
+| Óscar | 0 ms | 1800 ms | cruza desde `translateX(-100vw)` (`cruzar`, curva `--nado`), sin la capa de noche, que sería un rectángulo negro sobre el texto |
+| h1 y bajada | 0 ms | 1800 ms | quietos, tras una máscara que recorre lo mismo que Óscar, a la par (`descubrir`). Su borde, un difuminado de 12rem, termina a la mitad del pez (`min(67vw, 61rem)` desde el comienzo del texto): siempre va tapado por su cuerpo. El h1 lleva 0.25em de relleno, compensado con margen, para que la máscara no corte las letras |
+| Epígrafe | 1000 ms | 400 ms | fundido, y termina antes que Óscar |
 
 **Atado al scroll** (`@supports (animation-timeline: view())`, curva `--salida`; sin timelines, como en Safari 18 o Firefox, todo queda quieto y visible):
 - El número y la regla de cada sección se barren de izquierda a derecha.
@@ -427,7 +446,7 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 
 ## Imágenes
 
-- **Óscar** (portada, logo, favicon y og.png): la foto de Daniel Franco en Pexels, sobre negro puro. En la portada y el logo va recortado del fondo con BiRefNet, con el casi negro llevado a #000 en una rampa, y reducido en premultiplicado para que el borde no se ensucie. La portada va a 640, 800, 960, 1200 y 1440 px en AVIF (calidad 50) y WebP (78), con alfa, dentro de un `<picture>` con `fetchPriority="high"`; la de 1440 pesa 54 KB en AVIF. El logo va a 88 y 132 px en WebP con alfa. El favicon y og.png siguen sobre negro.
+- **Óscar** (portada, logo, favicon y og.png): la foto de Daniel Franco en Pexels, sobre negro puro. En la portada, el logo y el favicon va recortado del fondo con BiRefNet, con el casi negro llevado a #000 en una rampa, y reducido en premultiplicado para que el borde no se ensucie. En los tres va girado 12° a la izquierda, para que nade horizontal (en la foto mira hacia abajo). La portada va a 640, 800, 960, 1200 y 1440 px en AVIF (calidad 50) y WebP (78), con alfa, dentro de un `<picture>` con `fetchPriority="high"`; la de 1440 pesa 58 KB en AVIF. El logo va a 88 y 132 px en WebP con alfa. El favicon y og.png siguen sobre negro, sin alfa, y og.png conserva el ángulo de la foto.
 - **El óscar del pie** (Jón Helgi Jónsson, Wikimedia Commons, CC BY-SA 3.0): reescalado con Real-ESRGAN, mezclado con el original para no perder la textura, recortado del fondo con BiRefNet y exportado con alfa en AVIF y WebP a 800, 1200 y 1600 px. Diferido. El crédito dice cada cambio, como pide su licencia.
 - Cada archivo guarda su procedencia en su `.json`; los originales están en `../docs/marca/`.
 
@@ -448,7 +467,8 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 - **Respeta** `prefers-reduced-motion`: con movimiento reducido, la página queda quieta y completa.
 
 ### Don't:
-- **No** animes el titular ni nada que retrase el LCP: la foto de Óscar se mueve, pero nunca se desvanece.
+- **No** muevas el titular ni desvanezcas la foto de Óscar. Desde 64rem, el titular solo espera a que Óscar lo descubra.
+- **No** le sumes a la llegada de Óscar un coletazo, un rebote ni un vaivén: es un solo movimiento.
 - **No** animes `filter`.
 - **No** pongas texto en gris aleta sobre la superficie.
 - **No** dejes un recorte sin su estado final: de `inset()` a `none` no hay transición.

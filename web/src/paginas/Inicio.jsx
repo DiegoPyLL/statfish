@@ -16,14 +16,15 @@ export const COMPARACION = [
 
 /**
  * La foto de Óscar en la portada: un óscar de Pexels, fotografiado sobre negro
- * de estudio y recortado del fondo, con margen parejo. Sin su rectángulo negro
- * puede entrar nadando sin tapar nada. Cada ancho va en AVIF y en WebP, con alfa;
- * la procedencia de cada archivo está en su `.json`.
+ * de estudio, recortado del fondo y girado para que nade horizontal, con margen
+ * parejo. Sin su rectángulo negro puede entrar nadando sin tapar nada. Cada ancho
+ * va en AVIF y en WebP, con alfa; la procedencia de cada archivo está en su
+ * `.json`.
  */
 export const FOTO_OSCAR = {
   anchos: [640, 800, 960, 1200, 1440],
   ancho: 1440,
-  alto: 857,
+  alto: 820,
   alt: 'Óscar, un pez óscar de cuerpo perla con jaspeado naranja y manchas negras, de perfil',
   autor: 'Daniel Franco',
   fuente: 'https://www.pexels.com/photo/close-up-of-oscar-fish-15431850/',

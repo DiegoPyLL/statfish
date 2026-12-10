@@ -2,6 +2,7 @@ import './styles/main.css'
 
 import { activarCopiado } from './lib/copiar.js'
 import { activarGuia } from './lib/guia.js'
+import { activarIndice } from './lib/indice.js'
 import { revelarEscenas } from './lib/revelar.js'
 
 if (import.meta.env.DEV) {
@@ -14,3 +15,4 @@ if (import.meta.env.DEV) {
 activarCopiado()
 revelarEscenas()
 activarGuia()
+activarIndice()

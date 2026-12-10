@@ -56,6 +56,22 @@ describe('activarCopiado', () => {
     expect(aviso.textContent).toBe(AVISOS.hecho)
   })
 
+  it('sin comando en el botón, copia el único bloque de su ficha, aunque esté dentro de una lista con otro código', async () => {
+    const portapapeles = { writeText: vi.fn().mockResolvedValue() }
+    document.body.innerHTML = `
+      <ul><li><p>Usa <code>otro</code></p>
+        <div class="ficha">
+          <div><button type="button" data-copiar=""><span class="copiar-texto">Copiar</span></button></div>
+          <pre><code>a = 1\nb = "&lt;x&gt;"</code></pre>
+          <p role="status"></p>
+        </div>
+      </li></ul>`
+    activarCopiado(document, portapapeles)
+    await hacerClic(document.querySelector('button'))
+    expect(portapapeles.writeText).toHaveBeenCalledWith('a = 1\nb = "<x>"')
+    expect(document.querySelector('[role="status"]').textContent).toBe(AVISOS.hecho)
+  })
+
   it('vuelve a «Copiar» y limpia el aviso cuando pasa la duración', async () => {
     const { boton, texto, aviso } = montar()
     activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })

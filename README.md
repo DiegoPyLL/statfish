@@ -36,15 +36,16 @@ El plugin, sus skills y sus comandos se describen en [plugins/statfish/README.md
 
 ## Estructura
 
-Monorepo con dos piezas que no comparten código: el plugin, en Python y sin dependencias, y su landing, en React
-y Vite. El marketplace se queda en la raíz porque `claude plugin marketplace add DiegoPyLL/statfish` lo busca ahí.
+Monorepo con dos piezas que no comparten código: el plugin, en Python y sin dependencias, y su sitio, en React
+y Vite. La documentación del sitio publica las referencias de `plugins/statfish/referencias/`. El marketplace se
+queda en la raíz porque `claude plugin marketplace add DiegoPyLL/statfish` lo busca ahí.
 
 | Ruta | Qué es |
 |---|---|
 | `.claude-plugin/marketplace.json` | Este repo es el marketplace |
 | `plugins/statfish/` | El plugin: skills, agente, motor, referencias, datos, plantillas y evals. Es lo único que se instala |
 | `tests/` | Pruebas del plugin, `python3 -m unittest` (no viajan con el plugin) |
-| `web/` | La landing: React 19 y Vite, prerenderizada a HTML estático. Sus reglas están en [web/CLAUDE.md](web/CLAUDE.md) |
+| `web/` | La landing y la documentación: React 19 y Vite, prerenderizadas a HTML estático. Sus reglas están en [web/CLAUDE.md](web/CLAUDE.md) |
 | `docs/` | Compartido: [viabilidad](docs/viabilidad.md), [plan de la herramienta](docs/plan-herramienta.md) y la [guía de marca](docs/marca/identidad.html), con la foto original de Óscar |
 
 ## Desarrollo

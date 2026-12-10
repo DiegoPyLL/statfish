@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
+import { FOTO_OSCAR } from '../../src/paginas/Inicio.jsx'
+
 const css = readFileSync(new URL('../../src/styles/main.css', import.meta.url), 'utf8')
 // El CSS sin sus comentarios: lo que un comentario nombra no es una regla.
 const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -225,7 +227,7 @@ describe('fuentes', () => {
 
   it('la cursiva sale de la serif: es la del nombre en latín', () => {
     expect(caras.filter((cara) => /font-style:\s*italic/.test(cara))).toHaveLength(1)
-    expect(css).toMatch(/\.pie-invitacion,\s*i\s*\{\s*font-family:\s*var\(--fuente-serif\)/)
+    expect(css).toMatch(/\.preguntas dd,\s*i\s*\{\s*font-family:\s*var\(--fuente-serif\)/)
   })
 
   it('cada fuente web declara font-display y vive en public/fonts', () => {
@@ -247,6 +249,7 @@ describe('movimiento', () => {
   const MOVIMIENTO = /@media screen and \(prefers-reduced-motion: no-preference\)\s*\{[\s\S]*?\n\}/
   const HOVER = /@media \(hover: hover\)\s*\{[\s\S]*?\n\}/
   const SCROLL = /@supports \(animation-timeline: view\(\)\)\s*\{([\s\S]*?)\n {2}\}/
+  const GRANDE = /\n {2}@media \(min-width: 64rem\)\s*\{([\s\S]*?)\n {2}\}/
   const cuadros = (nombre) => css.match(new RegExp(`@keyframes ${nombre}\\s*\\{([\\s\\S]*?)\\n\\}`))[1]
   const propiedades = (bloque) => new Set([...bloque.matchAll(/([\w-]+):/g)].map(([, propiedad]) => propiedad))
 
@@ -279,28 +282,46 @@ describe('movimiento', () => {
     )
     expect(propiedades(cuadros('encender'))).toEqual(new Set(['opacity']))
     // Lo que mueve la foto o su marco solo la mueve: ninguno toca su opacidad.
-    expect(propiedades(cuadros('llegar'))).toEqual(new Set(['transform', 'animation-timing-function']))
-    expect(propiedades(cuadros('flotar'))).toEqual(new Set(['transform']))
+    expect(propiedades(cuadros('llegar'))).toEqual(new Set(['transform']))
+    expect(propiedades(cuadros('cruzar'))).toEqual(new Set(['transform']))
     expect(css).not.toMatch(/\.lamina-foto(?: img)?\s*\{[^}]*opacity/)
   })
 
-  it('al cargar, Óscar entra nadando: se mueve el marco, sube desde abajo a la izquierda, sin pisar el texto, y se asienta', () => {
+  it('al cargar, Óscar entra nadando: se mueve el marco y sube desde abajo a la izquierda, sin pisar el texto', () => {
     const movimiento = css.match(MOVIMIENTO)[0]
     expect(movimiento).toMatch(/\n {2}\.lamina-foto\s*\{\s*animation:\s*llegar 1400ms var\(--nado\) backwards;\s*\}/)
-    const llegar = cuadros('llegar')
-    expect(llegar).toMatch(/from\s*\{\s*transform:\s*translate\(-2rem, 1\.25rem\) rotate\(-4deg\) scale\(0\.94\);/)
-    expect(llegar).toMatch(/55%\s*\{\s*transform:\s*translate\(-0\.25rem, 0\) rotate\(1\.5deg\) scale\(1\);\s*animation-timing-function:\s*ease-in-out;/)
+    // Un solo movimiento: sin cuadros intermedios ni final, va directo a su lugar.
+    expect(cuadros('llegar')).toMatch(/^\s*from\s*\{\s*transform:\s*translate\(-2rem, 1\.25rem\) rotate\(-4deg\) scale\(0\.94\);\s*\}\s*$/)
     // El nado frena menos que la salida: se ve el recorrido, no un salto.
     expect(tokens.nado).toBe('cubic-bezier(0.33, 1, 0.68, 1)')
-    // Termina donde la foto está quieta: sin cuadro final, llega a su lugar.
-    expect(llegar).not.toMatch(/\bto\s*\{|100%/)
     // El corrimiento no pasa del hueco mínimo entre columnas.
     expect(css).toMatch(/column-gap:\s*clamp\(2rem, 4vw, 4\.5rem\);/)
   })
 
-  it('ya en su lugar, Óscar flota sin fin, despacio y poco, y solo después de llegar', () => {
-    expect(css.match(MOVIMIENTO)[0]).toMatch(/\.lamina-foto img\s*\{\s*animation:\s*flotar 8s ease-in-out 1400ms infinite alternate;/)
-    expect(cuadros('flotar')).toMatch(/^\s*to\s*\{\s*transform:\s*translateY\(-0\.375rem\) rotate\(-0\.75deg\);\s*\}\s*$/)
+  it('desde 64rem, Óscar sale de fuera de la pantalla, por la izquierda, en un solo movimiento', () => {
+    const grande = css.match(MOVIMIENTO)[0].match(GRANDE)[1]
+    expect(grande).toMatch(/\.lamina-foto\s*\{\s*animation:\s*cruzar 1800ms var\(--nado\) backwards;\s*\}/)
+    // Hacia la izquierda no hay desplazamiento lateral.
+    expect(cuadros('cruzar')).toMatch(/^\s*from\s*\{\s*transform:\s*translateX\(-100vw\);\s*\}\s*$/)
+    // Pasa por delante del texto: la capa de noche sería un rectángulo negro sobre él.
+    expect(grande).toMatch(/\.lamina-foto::after\s*\{\s*content:\s*none;\s*\}/)
+  })
+
+  it('el texto está quieto y Óscar lo descubre a su paso: la máscara recorre lo mismo que él, a la par', () => {
+    const grande = css.match(MOVIMIENTO)[0].match(GRANDE)[1]
+    expect(grande).toMatch(
+      /\.portada\.pantalla h1,\s*\.portada\.pantalla \.bajada\s*\{\s*mask:\s*linear-gradient\(to right, var\(--color-fondo\) calc\(100% - 12rem\), transparent\) 0 0 \/ min\(67vw, 61rem\) 100% no-repeat;\s*animation:\s*descubrir 1800ms var\(--nado\) backwards;\s*\}/,
+    )
+    expect(cuadros('descubrir')).toMatch(/^\s*from\s*\{\s*mask-position:\s*-100vw 0;\s*\}\s*$/)
+    // La máscara no corta lo que se asoma de una caja con interlínea 1.
+    expect(grande).toMatch(/\.portada\.pantalla h1\s*\{\s*margin:\s*-0\.25em;\s*padding:\s*0\.25em;\s*\}/)
+  })
+
+  it('al llegar, Óscar se queda quieto: nada de la portada se mueve después de él ni sin fin', () => {
+    const movimiento = css.match(MOVIMIENTO)[0]
+    expect(movimiento).not.toMatch(/infinite|\.lamina-foto img/)
+    const [, atraso] = movimiento.match(GRANDE)[1].match(/figcaption\s*\{\s*animation-delay:\s*(\d+)ms;/)
+    expect(Number(atraso) + 400).toBeLessThan(1800)
   })
 
   it('el Óscar del logo se acomoda junto al nombre cuando el de la portada ya llegó', () => {
@@ -319,8 +340,10 @@ describe('movimiento', () => {
     expect(propiedades(cuadros('subir'))).toEqual(new Set(['opacity', 'transform']))
   })
 
-  it('el titular no se anima nunca: es el candidato a LCP y se lee de inmediato', () => {
-    expect(css.match(MOVIMIENTO)[0]).not.toMatch(/h1/)
+  it('el titular no se mueve nunca, y solo espera a Óscar desde 64rem: en un teléfono se lee de inmediato', () => {
+    expect(css.match(MOVIMIENTO)[0]).toMatch(GRANDE)
+    expect(css.match(MOVIMIENTO)[0].replace(GRANDE, '')).not.toMatch(/h1/)
+    expect(propiedades(cuadros('descubrir'))).toEqual(new Set(['mask-position']))
     expect(css.match(SCROLL)[1]).not.toMatch(/\.bajada|portada[^{]*h1/)
   })
 
@@ -420,7 +443,7 @@ describe('movimiento', () => {
     expect(css).toMatch(/\.personas\s*\{[^}]*grid-template-columns:\s*repeat\(10, 0\.75rem\)/)
   })
 
-  it('al cargar, solo se asientan la bajada y el epígrafe, después de que llega la foto', () => {
+  it('al cargar, bajo 64rem, solo se asientan la bajada y el epígrafe, después de que llega la foto', () => {
     const movimiento = css.match(MOVIMIENTO)[0]
     expect(movimiento).toMatch(/\.portada\.pantalla \.bajada\s*\{\s*animation:\s*asomar 700ms var\(--salida\) 120ms backwards;/)
     expect(movimiento).toMatch(/\.portada\.pantalla figcaption\s*\{\s*animation:\s*fundir 400ms var\(--salida\) 600ms backwards;/)
@@ -467,9 +490,22 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*var\(--cabecera\)/)
   })
 
-  it('la cabecera suelta las anclas bajo 64rem, pero nunca GitHub ni la acción de instalar', () => {
-    expect(css).toMatch(/@media \(max-width: 63\.99rem\)\s*\{\s*\.navegacion \.ancla\s*\{\s*display:\s*none;/)
+  it('la cabecera suelta las anclas de la portada bajo 64rem y la documentación bajo 48rem, pero nunca GitHub ni la acción de instalar', () => {
+    expect(css).toMatch(
+      /@media \(max-width: 63\.99rem\)\s*\{\s*\.navegacion \.ancla:not\(\.documentos\)\s*\{\s*display:\s*none;/,
+    )
+    const telefono = css.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)[1]
+    expect(telefono).toMatch(/\.navegacion \.documentos\s*\{\s*display:\s*none;/)
     expect(css).not.toMatch(/\.(instalar|externo)[^{]*\{[^}]*display:\s*none/)
+  })
+
+  it('los enlaces de la cabecera nunca se parten en dos renglones, y entre 64 y 72rem van más juntos', () => {
+    expect(css).toMatch(/\.navegacion a\s*\{[^}]*white-space:\s*nowrap/)
+    expect(css).toMatch(/@media \(min-width: 64rem\) and \(max-width: 71\.99rem\)\s*\{\s*\.navegacion\s*\{\s*gap:\s*0 1\.25rem;/)
+  })
+
+  it('el nombre de la cabecera es grande, pero se achica en los teléfonos angostos y no estira la cabecera', () => {
+    expect(css).toMatch(/\n\.marca\s*\{[^}]*font-size:\s*clamp\(1\.375rem, 7vw, 1\.75rem\);\s*line-height:\s*1;/)
   })
 
   it('en el teléfono GitHub queda con su marca en un botón de 44 px; desde 48rem vuelve a decir su nombre', () => {
@@ -559,12 +595,10 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(/\.seccion::before\s*\{[^}]*counter\(seccion, decimal-leading-zero\)/)
   })
 
-  it('la foto del pie va pegada al borde derecho y al de abajo, donde corta al pez, y por delante del final del título', () => {
+  it('la foto del pie va pegada al borde derecho y a la línea del crédito, donde corta al pez, y por delante del final del título', () => {
     expect(css).toMatch(/\.pie\s*\{[^}]*grid-template-columns:\s*var\(--margen\) calc\(var\(--t-pie\) \* 5\) minmax\(0, 1fr\);/)
-    expect(css).toMatch(/\.pie-foto\s*\{\s*grid-area:\s*1 \/ 3 \/ 3 \/ 4;\s*width:\s*min\(calc\(100% \+ var\(--t-pie\) \* 0\.6\), 64rem\);\s*margin:\s*0 0 0 calc\(var\(--t-pie\) \* -0\.6\);/)
-    expect(css).toMatch(/\.pie h2\s*\{\s*grid-area:\s*2 \/ 2 \/ 3 \/ 4;/)
-    expect(css).toMatch(/\.pie-texto\s*\{\s*grid-area:\s*1 \/ 2;/)
-    expect(css).toMatch(/\.pie-foto\s*\{\s*grid-area:\s*1 \/ 3 \/ 3 \/ 4;/)
+    expect(css).toMatch(/\.pie-foto\s*\{\s*grid-area:\s*1 \/ 3;\s*width:\s*min\(calc\(100% \+ var\(--t-pie\) \* 0\.6\), 64rem\);\s*margin:\s*0 0 0 calc\(var\(--t-pie\) \* -0\.6\);/)
+    expect(css).toMatch(/\.pie h2\s*\{\s*grid-area:\s*1 \/ 2 \/ 2 \/ 4;/)
     expect(css).toMatch(/\.pie-foto\s*\{\s*position:\s*relative;\s*z-index:\s*1;[^}]*justify-self:\s*end;[^}]*pointer-events:\s*none;/)
     expect(css.match(/\n\.pie\s*\{([^}]*)\}/)[1]).not.toMatch(/padding/)
   })
@@ -574,14 +608,26 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(/@keyframes nadar\s*\{\s*from\s*\{\s*opacity:\s*0;\s*transform:\s*translateX\(4%\);/)
   })
 
-  it('bajo 64rem el texto del pie va arriba y el título abajo, con el pez montado sobre su última línea', () => {
-    expect(css).toMatch(/\.pie-texto\s*\{\s*grid-row:\s*1;/)
-    expect(css).toMatch(/\.pie h2\s*\{\s*grid-row:\s*2;/)
-    expect(css).toMatch(/\.pie-foto\s*\{[^}]*grid-row:\s*3;[^}]*margin-top:\s*calc\(2rem - 25vw\);/)
+  it('bajo 64rem el pie sigue el orden del documento: el título, el pez montado sobre su última línea y, debajo, el crédito', () => {
+    const base = css.slice(0, css.indexOf('@media'))
+    expect(base).toMatch(/\.pie-foto\s*\{[^}]*margin-top:\s*calc\(2rem - 25vw\);/)
+    for (const [, cuerpo] of base.matchAll(/\n\.pie[\w-]*(?: h2)?\s*\{([^}]*)\}/g)) expect(cuerpo).not.toMatch(/grid-(?:row|area)|order:/)
+  })
+
+  it('bajo 64rem el título abre el pie: lleva aire arriba para que no se corte la tilde de Óscar, que se asoma de su línea', () => {
+    expect(css).toMatch(/\n\.pie h2\s*\{[^}]*margin:\s*0;\s*padding:\s*0\.25em var\(--margen\) 0;/)
+  })
+
+  it('el crédito cierra el pie en su propia franja, bajo una línea, y desde 64rem ocupa todo el ancho en una fila', () => {
+    expect(css).toMatch(/\n\.pie-texto\s*\{\s*margin:\s*0 var\(--margen\);[^}]*border-top:\s*1px solid var\(--color-linea\);/)
+    expect(css).toMatch(/@media \(min-width: 64rem\)\s*\{[\s\S]*?\.pie-texto\s*\{\s*grid-column:\s*1 \/ -1;\s*display:\s*flex;/)
   })
 
   it('Óscar se mide por el alto que queda, para que la portada quepa en su pantalla, con alternativa a svh', () => {
-    expect(css).toMatch(/\.lamina\s*\{[^}]*max-width:\s*40rem;\s*max-width:\s*min\(40rem, max\(17rem, calc\(\(100svh - var\(--cabecera\) - 26rem\) \* 1\.68\)\)\);/)
+    expect(css).toMatch(/\.lamina\s*\{[^}]*max-width:\s*40rem;\s*max-width:\s*min\(40rem, max\(17rem, calc\(\(100svh - var\(--cabecera\) - 26rem\) \* 1\.756\)\)\);/)
+    expect(css).toMatch(/\.portada\.pantalla \.lamina\s*\{[^}]*max-width:\s*min\(46rem, calc\(\(100svh - var\(--cabecera\) - 6rem\) \* 1\.756\)\);/)
+    // El factor es la proporción de la foto.
+    expect(FOTO_OSCAR.ancho / FOTO_OSCAR.alto).toBeCloseTo(1.756, 3)
   })
 
   it('muestra el foco con un contorno visible', () => {
@@ -603,5 +649,77 @@ describe('accesibilidad y adaptación', () => {
   it('adapta la tipografía de los titulares con clamp', () => {
     expect(css).toMatch(/\.portada h1\s*\{[^}]*font-size:\s*clamp\(/)
     expect(tokens['t-h2']).toMatch(/^clamp\(/)
+  })
+})
+
+describe('documentación', () => {
+  // Cada media query de la documentación, por su condición.
+  const bloque = (condicion, contiene) =>
+    [...css.matchAll(/\n@media ([^{]+?)\s*\{([\s\S]*?)\n\}/g)].find(([, media, cuerpo]) => media === condicion && cuerpo.includes(contiene))[2]
+
+  it('el texto se lee a 72 caracteres como máximo', () => {
+    expect(css).toMatch(/\.doc-seccion > p,\s*\.doc-seccion > ul:not\(\.apartados\),\s*\.doc-seccion > ol\s*\{\s*max-width:\s*72ch;/)
+  })
+
+  it('una línea divide cada sección de la anterior, y al saltar a una queda bajo la de la cabecera', () => {
+    expect(css).toMatch(/\.doc-seccion\s*\{\s*padding-block:\s*clamp\(3rem, 6vw, 5rem\);\s*scroll-margin-top:\s*-1px;/)
+    expect(css).toMatch(/\.doc-seccion \+ \.doc-seccion\s*\{\s*border-top:\s*1px solid var\(--color-linea\);/)
+  })
+
+  it('bajo 64rem, una línea separa cada tema del índice y su nombre va en la serif, para que no se lea como una sola lista', () => {
+    const arriba = bloque('(max-width: 63.99rem)', '.indice')
+    expect(arriba).toMatch(/\.indice\s*\{[^}]*border-bottom:\s*1px solid var\(--color-linea\);/)
+    expect(arriba).toMatch(/\.indice div\s*\{[^}]*padding:\s*1\.75rem 0;\s*border-top:\s*1px solid var\(--color-linea\);/)
+    expect(arriba).toMatch(/\.indice p\s*\{\s*font-family:\s*var\(--fuente-serif\);\s*font-size:\s*var\(--t-h3\);/)
+  })
+
+  it('en una tableta, el nombre de cada tema va a la izquierda de sus enlaces', () => {
+    expect(bloque('(min-width: 40rem) and (max-width: 63.99rem)', '.indice')).toMatch(
+      /\.indice div\s*\{\s*grid-template-columns:\s*9rem minmax\(0, 1fr\);/,
+    )
+  })
+
+  it('desde 64rem el índice queda a la vista, con su propio scroll, y el botón que vuelve a él sobra', () => {
+    const escritorio = bloque('(min-width: 64rem)', '.indice')
+    expect(escritorio).toMatch(/\.indice\s*\{[^}]*position:\s*sticky;\s*top:\s*var\(--cabecera\);/)
+    expect(escritorio).toMatch(/max-height:\s*calc\(100vh - var\(--cabecera\)\);\s*max-height:\s*calc\(100dvh - var\(--cabecera\)\);[^}]*overflow-y:\s*auto;/)
+    expect(escritorio).toMatch(/\.al-indice\s*\{\s*display:\s*none;/)
+  })
+
+  it('la sección que se lee no se marca solo con color: también lleva su barra y más peso', () => {
+    expect(bloque('(min-width: 64rem)', '.indice')).toMatch(
+      /\.indice \[aria-current\]\s*\{\s*border-color:\s*var\(--color-acento\);\s*color:\s*var\(--color-texto\);\s*font-weight:\s*600;/,
+    )
+  })
+
+  it('para el dedo, cada enlace del índice y el botón que vuelve a él miden 44 px: solo un puntero fino los junta', () => {
+    expect(css).toMatch(/\.indice a,\s*\.apartados a\s*\{[^}]*min-height:\s*44px;/)
+    expect(css).toMatch(/\.al-indice\s*\{[^}]*min-height:\s*44px;/)
+    expect(css).toMatch(/@media \(min-width: 64rem\) and \(pointer: fine\)\s*\{\s*\.indice a,\s*\.apartados a\s*\{\s*min-height:\s*1\.875rem;/)
+  })
+
+  it('una línea larga de código se desplaza dentro de su bloque, y la página nunca de lado', () => {
+    expect(css).toMatch(/\.bloque pre\s*\{[^}]*overflow-x:\s*auto;/)
+    expect(css).toMatch(/\.doc-seccion :is\(p, li, td, th\) code\s*\{[^}]*overflow-wrap:\s*break-word;/)
+  })
+
+  it('el botón de copiar de un bloque va contorneado: el naranja queda para la acción', () => {
+    expect(css).toMatch(
+      /\.bloque \.copiar:not\(\[data-estado='hecho'\]\)\s*\{\s*border-color:\s*var\(--color-linea\);\s*background:\s*var\(--color-superficie\);\s*color:\s*var\(--color-texto\);/,
+    )
+  })
+
+  it('el código dentro de un título toma la letra del título', () => {
+    expect(css).toMatch(/\.doc-seccion :is\(h2, h3, h4\) code,\s*\.doc-seccion \.apartados code\s*\{[^}]*font:\s*inherit;/)
+  })
+
+  it('en el teléfono cada fila de una tabla es una tarjeta que dice el nombre de cada columna', () => {
+    const telefono = bloque('(max-width: 47.99rem)', '.tabla')
+    expect(telefono).toMatch(/\.tabla tr\s*\{\s*display:\s*grid;/)
+    expect(telefono).toMatch(/\.tabla td\[data-l\]::before\s*\{\s*content:\s*attr\(data-l\);/)
+  })
+
+  it('saltar de una sección a otra es inmediato', () => {
+    expect(css).toMatch(/html:has\(\.documentacion\)\s*\{\s*scroll-behavior:\s*auto;/)
   })
 })

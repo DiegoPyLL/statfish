@@ -37,4 +37,18 @@ describe('favicon', () => {
     expect(svg).toMatch(/^<svg [^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
     expect(svg).toMatch(/viewBox="0 0 \d+ \d+"/)
   })
+
+  it('lleva a Óscar sobre negro: el fondo del SVG es negro y el PNG incrustado no tiene alfa', () => {
+    expect(svg).toMatch(/<rect width="64" height="64"[^>]* fill="#000"\/>/)
+    const png = Buffer.from(svg.match(/href="data:image\/png;base64,([^"]+)"/)[1], 'base64')
+    expect(png.subarray(0, 8).equals(PNG)).toBe(true)
+    // Byte 25 del PNG: tipo de color. 2 es RGB, sin canal alfa.
+    expect(png[25]).toBe(2)
+  })
+
+  it('va recortado del fondo y girado como el logo', () => {
+    const { prompt } = JSON.parse(readFileSync(publico('favicon.svg.json'), 'utf8'))
+    expect(prompt).toContain('recortado del fondo con BiRefNet')
+    expect(prompt).toContain('girado 12° a la izquierda para que nade horizontal')
+  })
 })

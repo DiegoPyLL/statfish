@@ -20,6 +20,12 @@ describe('renderApp', () => {
     expect(document.querySelector('h1').textContent).not.toBe('Página no encontrada')
   })
 
+  it('pinta la documentación en /documentacion', () => {
+    abrir('/documentacion')
+    renderApp()
+    expect(document.querySelector('h1').textContent).toBe('Documentación')
+  })
+
   it.each(['/no-existe', '/no-existe/', '/no-existe.html'])('pinta la 404 en %s', (direccion) => {
     abrir(direccion)
     renderApp()

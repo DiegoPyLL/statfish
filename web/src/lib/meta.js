@@ -39,6 +39,13 @@ export const PAGINAS = {
     descripcion:
       'Plugin de Claude Code que lee tu repo y simula a miles de usuarios en una sola tanda: quién no logra qué, en qué paso y por qué, con cifras reproducibles.',
   },
+  '/documentacion': {
+    archivo: 'documentacion.html',
+    actualizada: '10-12-2026',
+    titulo: 'Documentación de Statfish: instalación, uso y referencia',
+    descripcion:
+      'Instala Statfish en Claude Code, haz tu primera corrida, lee el informe y resuelve problemas. Con cada comando, el formato del modelo y las fórmulas.',
+  },
   '/404': {
     archivo: '404.html',
     titulo: 'Página no encontrada — Statfish',

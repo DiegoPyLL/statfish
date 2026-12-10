@@ -42,8 +42,9 @@ describe('SITIO', () => {
 })
 
 describe('PAGINAS', () => {
-  it('declara la portada y la 404', () => {
+  it('declara la portada, la documentación y la 404', () => {
     expect(PAGINAS['/'].archivo).toBe('index.html')
+    expect(PAGINAS['/documentacion'].archivo).toBe('documentacion.html')
     expect(PAGINAS['/404'].archivo).toBe('404.html')
   })
 

@@ -50,6 +50,10 @@ describe('Ficha', () => {
     expect(html).toContain('Requiere Python 3.11 o más.')
   })
 
+  it('lleva a la documentación, en la misma pestaña', () => {
+    expect(html).toContain('<a href="/documentacion">Lee la documentación</a>')
+  })
+
   it('trae una región de estado vacía para anunciar la copia', () => {
     expect(html).toContain('<p class="oculto" role="status"></p>')
   })

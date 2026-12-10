@@ -1,12 +1,14 @@
 /**
  * Los botones `[data-copiar]` copian su comando al portapapeles y lo confirman
- * en el mismo botón, sin mover nada alrededor: el botón tiene un ancho fijo.
- * Si el portapapeles no está (http sin TLS, permisos), seleccionan el comando
+ * en el mismo botón, sin mover nada alrededor: el botón tiene un ancho fijo. Con
+ * `data-copiar` vacío copian el `<code>` de su ficha, para no repetir en el HTML
+ * los bloques largos de la documentación.
+ * Si el portapapeles no está (http sin TLS, permisos), seleccionan el código
  * para copiarlo a mano. El HTML ya viene prerenderizado; esto solo añade el
  * comportamiento.
  */
 export const TEXTOS = { listo: 'Copiar', hecho: 'Copiado', fallo: 'Selecciónalo' }
-export const AVISOS = { hecho: 'Comando copiado.', fallo: 'No se pudo copiar. El comando quedó seleccionado.' }
+export const AVISOS = { hecho: 'Copiado al portapapeles.', fallo: 'No se pudo copiar. El código quedó seleccionado.' }
 export const DURACION = 2000
 
 const temporizadores = new WeakMap()
@@ -35,16 +37,19 @@ function seleccionar(codigo) {
 }
 
 async function copiar(boton, portapapeles) {
+  // El código va junto al botón, en el mismo renglón, o es el único de la ficha.
+  const ficha = boton.closest('.ficha')
+  const codigo = boton.parentElement.querySelector('code') ?? ficha.querySelector('code')
   let estado = 'hecho'
   try {
-    await portapapeles.writeText(boton.dataset.copiar)
+    await portapapeles.writeText(boton.dataset.copiar || codigo.textContent)
   } catch {
     estado = 'fallo'
-    seleccionar(boton.parentElement.querySelector('code'))
+    seleccionar(codigo)
   }
 
   const texto = boton.querySelector('.copiar-texto')
-  const aviso = boton.closest('.ficha').querySelector('[role="status"]')
+  const aviso = ficha.querySelector('[role="status"]')
   boton.dataset.estado = estado
   rotular(texto, TEXTOS[estado])
   aviso.textContent = AVISOS[estado]

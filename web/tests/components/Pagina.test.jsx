@@ -35,7 +35,7 @@ describe('Pagina', () => {
 
   it('lleva el logo, Óscar entero y recortado, a 2x y 3x, con sus medidas y el nombre como texto del enlace', () => {
     expect(html).toContain(
-      `<a class="marca" href="/"><img src="/oscar-logo-88.webp" srcSet="/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x" width="88" height="53" alt=""/>${SITIO.nombre}</a>`,
+      `<a class="marca" href="/"><img src="/oscar-logo-88.webp" srcSet="/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x" width="88" height="49" alt=""/>${SITIO.nombre}</a>`,
     )
   })
 
@@ -43,6 +43,11 @@ describe('Pagina', () => {
     expect(ANCLAS.map(([id]) => id)).toEqual(['metodo', 'informe', 'enjambre', 'preguntas'])
     const enlaces = ANCLAS.map(([id, texto]) => `<a class="ancla" href="/#${id}">${texto}</a>`).join('')
     expect(html).toContain(`<nav class="navegacion" aria-label="Principal">${enlaces}`)
+  })
+
+  it('enlaza la documentación después de las secciones y, en el pie, junto al repositorio', () => {
+    expect(html).toContain('<a class="ancla documentos" href="/documentacion">Documentación</a><a class="externo"')
+    expect(html).toMatch(/<div class="pie-fila">.*<a href="\/documentacion">Documentación<\/a><a class="con-marca"/)
   })
 
   it('cierra la navegación con GitHub, con su marca y su nombre, y la acción de instalar, siempre a la vista', () => {
@@ -53,18 +58,11 @@ describe('Pagina', () => {
     )
   })
 
-  it('termina con el pie: el título, la foto y, después, la invitación, el crédito, el año actual y el repositorio', () => {
+  it('termina con el pie: el título, la foto y, al final, el crédito, el año actual y el repositorio', () => {
     expect(renderToStaticMarkup(<Pagina />)).toMatch(
       new RegExp(
-        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-invitacion">.+</p><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div></footer>$`,
+        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a href="/documentacion">Documentación</a><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div></footer>$`,
       ),
-    )
-  })
-
-  it('invita a instalar desde el pie y lleva a la pantalla de instalar', () => {
-    expect(html).toContain('<h2>Pon a Óscar a investigar tu repo</h2>')
-    expect(html).toContain(
-      '<p class="pie-invitacion">Se instala con <a href="/#instalar">dos comandos</a>. Después le haces una pregunta y el informe queda en tu repositorio.</p>',
     )
   })
 
@@ -136,12 +134,14 @@ describe('logo', () => {
   it.each([
     ['/oscar-logo-88.webp', 88],
     ['/oscar-logo-132.webp', 132],
-  ])('%s existe, mide %i de ancho y la proporción del logo, y va recortado del fondo', (ruta, ancho) => {
+  ])('%s existe, mide %i de ancho y la proporción del logo, y va recortado del fondo y girado como el de la portada', (ruta, ancho) => {
     const bytes = leerPublico(ruta)
     const [real, alto] = medidas(bytes)
     expect(real).toBe(ancho)
     expect(Math.abs(alto - (ancho * LOGO.alto) / LOGO.ancho)).toBeLessThanOrEqual(1)
     expect(tieneAlfa(bytes)).toBe(true)
-    expect(JSON.parse(leerPublico(`${ruta}.json`).toString('utf8')).prompt).toContain('recortado del fondo con BiRefNet')
+    const { prompt } = JSON.parse(leerPublico(`${ruta}.json`).toString('utf8'))
+    expect(prompt).toContain('recortado del fondo con BiRefNet')
+    expect(prompt).toContain('girado 12° a la izquierda para que nade horizontal')
   })
 })

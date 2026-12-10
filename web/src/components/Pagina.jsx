@@ -10,8 +10,8 @@ export const ANCLAS = [
   ['preguntas', 'Preguntas'],
 ]
 
-/** El logo: Óscar entero, recortado del fondo, a 2x y 3x de los 44 px que ocupa. */
-export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x', ancho: 88, alto: 53 }
+/** El logo: Óscar entero, recortado del fondo y girado para que nade horizontal, a 2x y 3x de los 44 px que ocupa. */
+export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x', ancho: 88, alto: 49 }
 
 /**
  * La foto del pie: otro óscar, de color natural, de Wikimedia Commons,
@@ -40,10 +40,10 @@ const variantesPie = (formato) =>
 
 /**
  * El marco de todas las páginas: el salto al contenido, la cabecera fija con el
- * logo, la navegación y la acción de instalar siempre a la vista, el `main` y el
+ * logo, la navegación, la documentación y la acción de instalar, el `main` y el
  * pie: el llamado a instalar, con el óscar recortado por delante del título, y
  * su crédito. Las anclas apuntan a la portada para que funcionen también desde
- * la 404; «Instalar» y «dos comandos» llevan a la pantalla de instalar. Cada
+ * la 404; «Instalar» lleva a la pantalla de instalar. Cada
  * enlace al repositorio lleva la marca de GitHub, y todo enlace que sale del
  * sitio se abre en otra pestaña (EnlaceExterno).
  */
@@ -64,6 +64,9 @@ export default function Pagina({ children }) {
               {texto}
             </a>
           ))}
+          <a className="ancla documentos" href="/documentacion">
+            Documentación
+          </a>
           <EnlaceExterno className="externo" href={SITIO.repositorio}>
             <MarcaGithub />
             <span className="externo-texto">GitHub</span>
@@ -90,10 +93,6 @@ export default function Pagina({ children }) {
           />
         </picture>
         <div className="pie-texto">
-          <p className="pie-invitacion">
-            Se instala con <a href="/#instalar">dos comandos</a>. Después le haces una pregunta y el informe queda en tu
-            repositorio.
-          </p>
           <p className="pie-credito">
             {'Foto: un óscar de color natural, de '}
             <EnlaceExterno href={FOTO_PIE.fuente}>{FOTO_PIE.autor}</EnlaceExterno>
@@ -103,6 +102,7 @@ export default function Pagina({ children }) {
           </p>
           <div className="pie-fila">
             <span>{`© ${new Date().getFullYear()} ${SITIO.nombre}`}</span>
+            <a href="/documentacion">Documentación</a>
             <EnlaceExterno className="con-marca" href={SITIO.repositorio}>
               <MarcaGithub />
               Código en GitHub

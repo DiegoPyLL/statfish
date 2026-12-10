@@ -125,7 +125,6 @@ h3,
 .fricciones p,
 .preguntas dt,
 .preguntas dd,
-.pie-invitacion,
 i {
   font-family: var(--fuente-serif);
   font-weight: 400;
@@ -196,10 +195,13 @@ pre {
   flex: none;
 }
 
+/* Pegada al fondo del renglón: sin eso, su línea base es la del ícono y queda
+ * más arriba que el texto de al lado. */
 .con-marca {
   display: inline-flex;
   align-items: center;
   gap: 0.375em;
+  vertical-align: bottom;
 }
 
 /* Cabecera y pie. La cabecera queda fija arriba: la navegación, GitHub y la
@@ -231,13 +233,16 @@ pre {
   transform-origin: left;
 }
 
+/* El nombre crece hasta 1.75rem. En los teléfonos más angostos se achica para no
+ * pisar el botón de GitHub, y su interlínea no estira la cabecera. */
 .marca {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
   min-height: 44px;
   color: var(--color-texto);
-  font-size: 1.375rem;
+  font-size: clamp(1.375rem, 7vw, 1.75rem);
+  line-height: 1;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -260,6 +265,7 @@ pre {
   color: var(--color-texto-secundario);
   font-size: var(--t-nota);
   text-decoration: none;
+  white-space: nowrap;
   transition:
     color 160ms var(--salida),
     border-color 160ms var(--salida);
@@ -313,12 +319,12 @@ pre {
 }
 
 /* El pie: el llamado a instalar con el óscar recortado por delante del título,
- * y su crédito. La foto corta al pez por la derecha y por abajo, así que va
- * pegada a esos bordes de la página: el pez entra desde fuera. Bajo 64rem, el
- * texto va arriba y el título abajo, con el dorso del pez montado sobre su
- * última línea; el orden del documento sigue siendo título, foto y texto. El
- * pez tapa parte de la última letra, nunca una entera: sube 25vw menos 2rem,
- * porque bajo 377px el título no se achica más y llega más lejos. */
+ * y su crédito al final. La foto corta al pez por la derecha y por abajo: va
+ * pegada al borde de la página, de donde entra, y a la línea del crédito, tras
+ * la que se hunde. Bajo 64rem, el dorso del pez va montado sobre la última línea
+ * del título y tapa parte de la última letra, nunca una entera: sube 25vw menos
+ * 2rem, porque bajo 377px el título no se achica más y llega más lejos. El
+ * relleno de arriba del título deja entera la tilde de «Óscar», que se asoma. */
 /* El pez entra nadando desde la derecha (ver el bloque de movimiento): lo que
  * asoma por el borde se recorta, para que la página nunca se desplace de lado. */
 .pie {
@@ -333,10 +339,9 @@ pre {
 }
 
 .pie h2 {
-  grid-row: 2;
   max-width: 11ch;
-  margin: 3rem 0 0;
-  padding: 0 var(--margen);
+  margin: 0;
+  padding: 0.25em var(--margen) 0;
   color: var(--color-texto);
   font-size: var(--t-pie);
   line-height: 0.95;
@@ -345,7 +350,6 @@ pre {
 .pie-foto {
   position: relative;
   z-index: 1;
-  grid-row: 3;
   justify-self: end;
   width: min(100%, 50rem);
   margin-top: calc(2rem - 25vw);
@@ -357,16 +361,9 @@ pre {
 }
 
 .pie-texto {
-  grid-row: 1;
-  padding: 0 var(--margen);
-}
-
-.pie-invitacion {
-  max-width: 34ch;
-  margin: 0 0 2rem;
-  color: var(--color-texto);
-  font-size: var(--t-entrada);
-  line-height: 1.45;
+  margin: 0 var(--margen);
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--color-linea);
 }
 
 .pie-credito {
@@ -380,12 +377,12 @@ pre {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem 2rem;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-linea);
+  margin-top: 0.75rem;
 }
 
 .pie-fila a {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
 }
 
@@ -433,7 +430,7 @@ pre {
 .lamina {
   width: 100%;
   max-width: 40rem;
-  max-width: min(40rem, max(17rem, calc((100svh - var(--cabecera) - 26rem) * 1.68)));
+  max-width: min(40rem, max(17rem, calc((100svh - var(--cabecera) - 26rem) * 1.756)));
   margin: 0;
 }
 
@@ -1479,7 +1476,7 @@ main {
   .portada.pantalla .lamina {
     grid-area: 1 / 2 / 3 / 3;
     align-self: center;
-    max-width: min(46rem, calc((100svh - var(--cabecera) - 6rem) * 1.68));
+    max-width: min(46rem, calc((100svh - var(--cabecera) - 6rem) * 1.756));
   }
 
   /* Cada paso a lo ancho de su tarjeta: el número, el texto y su viñeta, con
@@ -1544,34 +1541,38 @@ main {
     padding-bottom: 0.75rem;
   }
 
-  /* Como en el teléfono: el texto arriba y el título abajo. La columna del
-   * texto mide lo que el título (5 veces su letra), y el pez, en la esquina, se
-   * corre 0.6 letras hacia él: su boca tapa parte de la última letra, nunca una
-   * entera, a cualquier ancho. El texto de arriba, con sus enlaces, queda lejos. */
+  /* El título y el pez comparten la primera fila. La columna del título mide 5
+   * veces su letra, y el pez, en la esquina, se corre 0.6 letras hacia él: su
+   * boca tapa parte de la última letra, nunca una entera, a cualquier ancho. El
+   * crédito, con sus enlaces, va debajo de los dos, en una fila. */
   .pie {
     grid-template-columns: var(--margen) calc(var(--t-pie) * 5) minmax(0, 1fr);
-    grid-template-rows: 1fr auto;
     align-items: end;
   }
 
-  .pie-texto {
-    grid-area: 1 / 2;
-    align-self: start;
-    padding: 0 3rem 2rem 0;
-  }
-
   .pie h2 {
-    grid-area: 2 / 2 / 3 / 4;
-    align-self: end;
+    grid-area: 1 / 2 / 2 / 4;
     max-width: 12ch;
     margin: 0 0 3rem;
     padding: 0;
   }
 
   .pie-foto {
-    grid-area: 1 / 3 / 3 / 4;
+    grid-area: 1 / 3;
     width: min(calc(100% + var(--t-pie) * 0.6), 64rem);
     margin: 0 0 0 calc(var(--t-pie) * -0.6);
+  }
+
+  .pie-texto {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .pie-fila {
+    margin-top: 0;
   }
 }
 
@@ -1633,17 +1634,29 @@ main {
   }
 }
 
-/* La cabecera nunca se parte en dos filas: bajo 64rem las anclas no caben y
- * quedan GitHub e Instalar; en el teléfono, GitHub queda solo con su marca. */
+/* La cabecera nunca se parte en dos filas: bajo 64rem las anclas de la portada no
+ * caben y quedan Documentación, GitHub e Instalar; en el teléfono, GitHub queda
+ * solo con su marca y a la documentación se llega por la ficha y por el pie. */
 @media (max-width: 63.99rem) {
-  .navegacion .ancla {
+  .navegacion .ancla:not(.documentos) {
     display: none;
+  }
+}
+
+/* Entre 64 y 72rem caben todos los enlaces, pero más juntos. */
+@media (min-width: 64rem) and (max-width: 71.99rem) {
+  .navegacion {
+    gap: 0 1.25rem;
   }
 }
 
 @media (max-width: 47.99rem) {
   .cabecera {
     gap: 0.75rem;
+  }
+
+  .navegacion .documentos {
+    display: none;
   }
 
   .navegacion {
@@ -1701,6 +1714,367 @@ main {
   }
 }
 
+/* La documentación: una sola página larga. El texto va en la sans, a lo más a 72
+ * caracteres; las tablas y el código usan todo el ancho. Cada título enlaza a su
+ * ancla y hereda su letra: el código en un título no va en la monoespaciada. */
+.documentacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(2rem, 5vw, 4rem) var(--margen) 0;
+}
+
+.doc-portada h1 {
+  margin: 0 0 1rem;
+  font-size: var(--t-h2);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+/* El índice. Bajo 64rem va antes del texto: una línea separa cada tema y su
+ * nombre va en la serif, para que se lea como cuatro grupos y no como veinte
+ * enlaces seguidos. Desde 64rem es una lista compacta a la izquierda. */
+.indice {
+  font-size: var(--t-nota);
+}
+
+.indice p {
+  margin: 0;
+}
+
+@media (max-width: 63.99rem) {
+  .indice {
+    margin-top: 2.5rem;
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .indice div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem 2rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .indice p {
+    font-family: var(--fuente-serif);
+    font-size: var(--t-h3);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* En una tableta, el nombre del tema va a la izquierda de sus enlaces, alineado
+ * con el primero. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .indice div {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .indice p {
+    padding-top: 0.375rem;
+  }
+}
+
+.indice ul,
+.apartados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  column-gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.indice a,
+.apartados a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-texto-secundario);
+  text-decoration: none;
+  transition: color 160ms var(--salida);
+}
+
+/* Los apartados de una sección larga, antes de su texto. */
+.apartados {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  margin-bottom: 2rem;
+  padding: 0.5rem 0;
+  border-block: 1px solid var(--color-linea);
+  font-size: var(--t-nota);
+}
+
+/* Una línea divide cada sección de la anterior, con el mismo aire a los dos
+ * lados. Al saltar a una, su línea queda bajo la de la cabecera: se ve una sola. */
+.doc-seccion {
+  padding-block: clamp(3rem, 6vw, 5rem);
+  scroll-margin-top: -1px;
+}
+
+.doc-seccion + .doc-seccion {
+  border-top: 1px solid var(--color-linea);
+}
+
+.doc-seccion h2,
+.doc-seccion h3,
+.doc-seccion h4 {
+  scroll-margin-top: 1.5rem;
+  text-wrap: balance;
+}
+
+.doc-seccion h2 {
+  margin: 0 0 1.5rem;
+  font-size: var(--t-cifra);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.doc-seccion h3 {
+  margin: 3rem 0 0.75rem;
+  font-size: var(--t-h3);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.doc-seccion h4 {
+  margin: 2rem 0 0.5rem;
+  font-size: var(--t-cuerpo);
+  font-weight: 600;
+}
+
+.doc-seccion :is(h2, h3, h4) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.doc-seccion > p,
+.doc-seccion > ul:not(.apartados),
+.doc-seccion > ol {
+  max-width: 72ch;
+  margin: 0 0 1.25rem;
+}
+
+.doc-seccion > ul:not(.apartados),
+.doc-seccion > ol {
+  padding-left: 1.5rem;
+}
+
+.doc-seccion :is(ul:not(.apartados), ol) > li + li,
+.doc-seccion li > ul,
+.doc-seccion li > ol {
+  margin-top: 0.5rem;
+}
+
+.doc-seccion li > p {
+  margin: 0;
+}
+
+.doc-seccion :is(p, li, td, th) code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--color-superficie);
+  font-size: 0.875em;
+  overflow-wrap: break-word;
+}
+
+.doc-seccion :is(h2, h3, h4) code,
+.doc-seccion .apartados code {
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+
+/* Un bloque de código: la misma ficha de instalar, con su rótulo y un botón
+ * contorneado. Hay decenas en la página: en naranja, el acento dejaría de decir
+ * cuál es la acción. Una línea larga se desplaza dentro de su bloque. */
+.bloque {
+  max-width: none;
+  margin: 1.5rem 0;
+}
+
+.bloque-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: 0 0.375rem 0 1.25rem;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+  font-weight: 600;
+}
+
+.bloque .copiar:not([data-estado='hecho']) {
+  border-color: var(--color-linea);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+
+.bloque pre {
+  margin: 0;
+  padding: 0 1.25rem 1.25rem;
+  overflow-x: auto;
+  border-radius: var(--radio);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.tabla {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: var(--t-nota);
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.75rem 1.25rem 0.75rem 0;
+  border-bottom: 1px solid var(--color-linea);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla th {
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+  font-weight: 600;
+}
+
+/* Bajo 64rem, el botón que vuelve al índice acompaña la lectura: se pega al pie
+ * de la ventana mientras dura el texto, sin JavaScript. */
+.al-indice {
+  position: sticky;
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  min-height: 44px;
+  margin: 3rem auto 0;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-linea);
+  border-radius: 999px;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: var(--t-nota);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.al-indice::after {
+  content: '↑';
+  content: '↑' / '';
+  color: var(--color-acento);
+  font-family: var(--fuente-codigo);
+}
+
+/* En una página tan larga, saltar de una sección a otra es inmediato: recorrer
+ * decenas de pantallas en un gesto marea y no dice nada. */
+html:has(.documentacion) {
+  scroll-behavior: auto;
+}
+
+/* En el teléfono cada fila es una tarjeta, como en la comparación de la portada:
+ * la primera celda hace de título y las demás dicen su columna. */
+@media (max-width: 47.99rem) {
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabla tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .tabla td {
+    padding: 0;
+    border: 0;
+  }
+
+  .tabla td:first-child {
+    font-weight: 600;
+  }
+
+  .tabla td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    color: var(--color-texto-secundario);
+    font-size: var(--t-mini);
+  }
+}
+
+/* Desde 64rem, el índice va a la izquierda y acompaña toda la lectura, con su
+ * propio scroll si no cabe. La sección que se lee lleva una barra naranja. */
+@media (min-width: 64rem) {
+  .documentacion {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+
+  .doc-portada,
+  .doc-cuerpo {
+    grid-column: 2;
+  }
+
+  .indice {
+    position: sticky;
+    top: var(--cabecera);
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    max-height: calc(100vh - var(--cabecera));
+    max-height: calc(100dvh - var(--cabecera));
+    padding: 1.5rem 0;
+    overflow-y: auto;
+  }
+
+  .indice div + div {
+    margin-top: 1.25rem;
+  }
+
+  .indice ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .indice p {
+    margin-bottom: 0.25rem;
+    padding-left: 1rem;
+    font-size: var(--t-mini);
+    font-weight: 600;
+  }
+
+  .indice a {
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--color-linea);
+    outline-offset: -3px;
+  }
+
+  .indice [aria-current] {
+    border-color: var(--color-acento);
+    color: var(--color-texto);
+    font-weight: 600;
+  }
+
+  .al-indice {
+    display: none;
+  }
+}
+
+/* Con un puntero fino, las listas de enlaces van más juntas: el objetivo de
+ * 44 px es para el dedo. */
+@media (min-width: 64rem) and (pointer: fine) {
+  .indice a,
+  .apartados a {
+    min-height: 1.875rem;
+  }
+}
+
 /* El hover solo donde hay un puntero que pasa por encima: en pantallas táctiles
  * el toque lo dejaría pegado. */
 @media (hover: hover) {
@@ -1708,8 +2082,14 @@ main {
     text-decoration-thickness: 2px;
   }
 
-  .navegacion a:hover {
+  .navegacion a:hover,
+  .indice a:hover,
+  .apartados a:hover {
     color: var(--color-texto);
+  }
+
+  .doc-seccion :is(h2, h3, h4) a:hover {
+    text-decoration: underline;
   }
 
   .navegacion .ancla:hover::after {
@@ -1721,7 +2101,9 @@ main {
   }
 
   .navegacion .instalar:hover,
-  .siguiente:hover {
+  .siguiente:hover,
+  .al-indice:hover,
+  .bloque .copiar:hover {
     border-color: var(--color-texto);
     background: var(--color-texto);
     color: var(--color-tinta);
@@ -1735,7 +2117,7 @@ main {
 /* Todas las animaciones viven aquí, con dos relojes, como en PonleNota. Al
  * cargar, Óscar entra nadando mientras se encienden las luces, la bajada se
  * asienta y el Óscar del logo se acomoda junto al nombre; el titular no se
- * mueve. Los
+ * mueve, pero desde 64rem Óscar pasa por delante y lo descubre a su paso. Los
  * bloques llegan atados al scroll y terminan de llegar cuando su pantalla
  * encaja; el panel se abre; Óscar se hunde al irse y el pez del pie entra
  * nadando. Lo que pasa dentro de cada viñeta y del gráfico corre con su propio
@@ -1747,18 +2129,13 @@ main {
     scroll-behavior: smooth;
   }
 
-  /* Óscar entra nadando: sube desde lo hondo y avanza hacia donde mira, da un
-   * coletazo y se asienta. Va recortado del fondo, así que no arrastra ningún
+  /* Óscar entra nadando: sube desde lo hondo y avanza hacia donde mira, en un
+   * solo movimiento, y al llegar se queda quieto. Va recortado del fondo, así que no arrastra ningún
    * rectángulo. Se mueve el marco, no la foto: la foto nunca se desvanece y se
    * pinta desde el primer cuadro, porque es candidata a LCP. Los 2rem de
    * corrimiento son el hueco mínimo entre columnas: nunca pisa el texto. */
   .lamina-foto {
     animation: llegar 1400ms var(--nado) backwards;
-  }
-
-  /* Ya en su lugar, flota: un vaivén lento que solo mueve la foto. */
-  .lamina-foto img {
-    animation: flotar 8s ease-in-out 1400ms infinite alternate;
   }
 
   /* Se encienden las luces del estudio: una capa de noche, pegada al marco, se
@@ -1781,6 +2158,40 @@ main {
 
   .portada.pantalla figcaption {
     animation: fundir 400ms var(--salida) 600ms backwards;
+  }
+
+  /* Con el texto a su izquierda, Óscar sale de fuera de la pantalla, pasa por
+   * delante del texto y lo descubre a su paso. El texto está quieto en su lugar,
+   * tras una máscara que hace el mismo recorrido que él, a la par: su borde,
+   * difuminado, termina a la mitad del pez (a 67vw del comienzo del texto, o a
+   * 61rem cuando la página llega a su ancho máximo), así que siempre va tapado
+   * por su cuerpo. Sin la capa de noche, que sería un rectángulo negro sobre el
+   * texto. El corrimiento es hacia la izquierda: no hay desplazamiento lateral. */
+  @media (min-width: 64rem) {
+    .lamina-foto {
+      animation: cruzar 1800ms var(--nado) backwards;
+    }
+
+    .lamina-foto::after {
+      content: none;
+    }
+
+    .portada.pantalla h1,
+    .portada.pantalla .bajada {
+      mask: linear-gradient(to right, var(--color-fondo) calc(100% - 12rem), transparent) 0 0 / min(67vw, 61rem) 100% no-repeat;
+      animation: descubrir 1800ms var(--nado) backwards;
+    }
+
+    /* Con interlínea 1, las letras se asoman de su caja y la máscara las
+     * cortaría: el relleno la agranda y el margen lo compensa. */
+    .portada.pantalla h1 {
+      margin: -0.25em;
+      padding: 0.25em;
+    }
+
+    .portada.pantalla figcaption {
+      animation-delay: 1000ms;
+    }
   }
 
   /* Cuando Óscar ya llegó, el del logo entra nadando desde la izquierda, da un
@@ -2037,22 +2448,23 @@ main {
   }
 }
 
-/* Sale de abajo a la izquierda, con la nariz arriba; al 55 % ya cruzó y se
- * inclina hacia el otro lado, y se endereza al llegar, sin frenar de golpe. */
+/* Sale de abajo a la izquierda, con la nariz arriba, y se endereza al llegar. */
 @keyframes llegar {
   from {
     transform: translate(-2rem, 1.25rem) rotate(-4deg) scale(0.94);
   }
+}
 
-  55% {
-    transform: translate(-0.25rem, 0) rotate(1.5deg) scale(1);
-    animation-timing-function: ease-in-out;
+/* Los dos parten una pantalla más atrás: el pez y la máscara del texto. */
+@keyframes cruzar {
+  from {
+    transform: translateX(-100vw);
   }
 }
 
-@keyframes flotar {
-  to {
-    transform: translateY(-0.375rem) rotate(-0.75deg);
+@keyframes descubrir {
+  from {
+    mask-position: -100vw 0;
   }
 }
 

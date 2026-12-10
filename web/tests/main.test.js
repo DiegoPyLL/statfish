@@ -53,4 +53,18 @@ describe('main', () => {
     expect(observar).toHaveBeenCalledWith(grafico)
     for (const tramo of document.querySelectorAll('[data-guia]')) expect(observar).toHaveBeenCalledWith(tramo)
   })
+
+  it('en producción sigue las secciones del índice de la documentación', async () => {
+    vi.stubEnv('DEV', false)
+    const observar = vi.fn()
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe = observar
+      },
+    )
+    document.body.innerHTML = '<nav class="indice"><a href="#a">A</a></nav><section id="a"></section>'
+    await import('../src/main.js')
+    expect(observar).toHaveBeenCalledWith(document.getElementById('a'))
+  })
 })

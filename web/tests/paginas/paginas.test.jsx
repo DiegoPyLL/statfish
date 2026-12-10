@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { COMANDOS, USO } from '../../src/components/Ficha.jsx'
 import { ANCLAS } from '../../src/components/Pagina.jsx'
+import Documentacion from '../../src/paginas/Documentacion.jsx'
 import Inicio, {
   CIFRAS,
   COHERENCIA,
@@ -26,27 +27,40 @@ import Inicio, {
 import NoEncontrada from '../../src/paginas/NoEncontrada.jsx'
 import { leerPublico, medidas, tieneAlfa } from '../imagenes.js'
 
+// La documentación no está: sus referencias y su código usan punto y coma. Sus
+// guías tienen la misma regla en tests/documentacion/secciones.test.js.
 describe.each([
   ['Inicio', Inicio],
   ['NoEncontrada', NoEncontrada],
 ])('%s', (_nombre, Pagina) => {
   const html = renderToStaticMarkup(<Pagina />)
 
-  it('tiene un único h1, el de su portada', () => {
-    expect(html.match(/<h1[ >]/g)).toHaveLength(1)
+  it('su h1 es el de su portada', () => {
     expect(html).toMatch(/<section class="portada[^"]*"[^>]*><h1>[^<]+<\/h1>/)
-  })
-
-  it('va dentro del marco de la página: salto, main y pie', () => {
-    expect(html).toContain('href="#contenido"')
-    expect(html).toContain('<main id="contenido">')
-    expect(html).toContain('<footer class="pie">')
   })
 
   it('no usa punto y coma en el texto ni en los textos alternativos', () => {
     const alternativos = [...html.matchAll(/ alt="([^"]*)"/g)].map(([, alt]) => alt)
     const texto = [html.replace(/<[^>]*>/g, ' '), ...alternativos].join(' ')
     expect(texto.replace(/&[#\w]+;/g, '')).not.toContain(';')
+  })
+})
+
+describe.each([
+  ['Inicio', Inicio],
+  ['Documentacion', Documentacion],
+  ['NoEncontrada', NoEncontrada],
+])('%s', (_nombre, Pagina) => {
+  const html = renderToStaticMarkup(<Pagina />)
+
+  it('tiene un único h1', () => {
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1)
+  })
+
+  it('va dentro del marco de la página: salto, main y pie', () => {
+    expect(html).toContain('href="#contenido"')
+    expect(html).toContain('<main id="contenido">')
+    expect(html).toContain('<footer class="pie">')
   })
 
   it('abre en otra pestaña cada enlace que sale del sitio, y ninguno de los que se quedan en él', () => {
@@ -438,12 +452,13 @@ describe('fotos de Óscar', () => {
     expect(leerPublico(`/oscar-${ancho}.avif`).length).toBeLessThan(PESO_MAXIMO[ancho])
   })
 
-  it.each(archivos)('%s guarda su procedencia: la foto de Pexels, su autor y sus cambios, con el recorte', (ruta, ancho) => {
+  it.each(archivos)('%s guarda su procedencia: la foto de Pexels, su autor y sus cambios, con el recorte y el giro', (ruta, ancho) => {
     const { prompt } = JSON.parse(leerPublico(`${ruta}.json`).toString('utf8'))
     expect(prompt).toContain(FOTO_OSCAR.fuente)
     expect(prompt).toContain(FOTO_OSCAR.autor)
     expect(prompt).toContain(`${ancho} px`)
     expect(prompt).toContain('recortado del fondo con BiRefNet')
+    expect(prompt).toContain('girado 12° a la izquierda para que nade horizontal')
   })
 
   // Sin su rectángulo negro, Óscar puede entrar nadando sin tapar nada.

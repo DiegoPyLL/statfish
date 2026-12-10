@@ -32,7 +32,7 @@ export default function Ficha({ id }) {
       </ol>
       <p className="ficha-pie">
         Los dos primeros van en la terminal y el tercero, en Claude Code dentro de tu repo. Requiere Python 3.11 o
-        más.{' '}
+        más. <a href="/documentacion">Lee la documentación</a>.{' '}
         <EnlaceExterno className="con-marca" href={SITIO.repositorio}>
           <MarcaGithub />
           Ver el código en GitHub

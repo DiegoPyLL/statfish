@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config'
 // escribe un HTML por ruta, con su contenido ya pintado.
 export default defineConfig({
   plugins: [react()],
+  // La documentación importa las referencias del plugin, que viven fuera de web/.
+  server: { fs: { allow: ['..'] } },
   build: {
     target: 'es2022',
     // Ningún HTML lleva <link rel="modulepreload">: el polyfill sería peso muerto.
