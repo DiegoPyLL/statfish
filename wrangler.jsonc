@@ -1,5 +1,11 @@
 {
   "name": "statfish",
   "compatibility_date": "2026-12-08",
-  "assets": { "directory": "./web" }
+  // Solo se publica el sitio construido, no el árbol fuente con node_modules.
+  "assets": { "directory": "./web/dist" },
+  // Wrangler ejecuta esto antes de cada deploy, también desde Workers Builds.
+  "build": {
+    "command": "pnpm install --frozen-lockfile && pnpm build",
+    "cwd": "web"
+  }
 }

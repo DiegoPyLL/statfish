@@ -1,0 +1,9 @@
+{
+  // Configuración para cuando Cloudflare ejecuta el deploy con raíz en web/.
+  "name": "statfish",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "./dist" },
+  "build": {
+    "command": "pnpm install --frozen-lockfile && pnpm build"
+  }
+}
