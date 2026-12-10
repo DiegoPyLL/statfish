@@ -55,7 +55,7 @@ statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
 
 | Opción | Qué hace |
 |---|---|
-| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. El resumen dice qué lenguajes siguió y cómo |
+| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. También suma lo que envuelve a la entrada, como la app y el router, hasta 3 imports hacia arriba. El resumen dice qué lenguajes siguió y cómo |
 | `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
 | `--repo` | La ruta del repositorio, si se movió |
 
@@ -121,7 +121,7 @@ statfish validar <corrida>
 |---|---|
 | `--parcial` | Acepta un modelo a medias: revisa lo escrito y lista lo que falta |
 
-Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso. Si hay [comprobación](../../../plugins/statfish/referencias/comprobacion.md), una fricción que no ocurrió no puede restar usuarios.
+Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso. Cada candidato que un explorador respondió como regla tiene que estar citado por una regla del modelo o descartado en `recorrido.toml` con su motivo. Si hay [comprobación](../../../plugins/statfish/referencias/comprobacion.md), una fricción que no ocurrió no puede restar usuarios.
 
 ## `elicitar`
 

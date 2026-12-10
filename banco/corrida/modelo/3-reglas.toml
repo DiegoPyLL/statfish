@@ -73,6 +73,7 @@ cw = ["sí", "sí", "en parte", "en parte"]
 nota_cw = "El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo."
 evidencia = [
   { cita = "servicios.html:32", extracto = "<a id=\"pedir-premium\" href=\"contacto.html\">" },
+  { cita = "app.js:42", extracto = "const pedido = new URLSearchParams(location.search).get('plan');" },
 ]
 
 [[reglas]]

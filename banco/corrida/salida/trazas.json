@@ -1040,7 +1040,8 @@
     "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
     "regla": "R7",
     "evidencia": [
-     "servicios.html:32"
+     "servicios.html:32",
+     "app.js:42"
     ],
     "cw": [
      "sí",
@@ -1701,7 +1702,8 @@
     "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
     "regla": "R7",
     "evidencia": [
-     "servicios.html:32"
+     "servicios.html:32",
+     "app.js:42"
     ],
     "cw": [
      "sí",
@@ -1893,7 +1895,8 @@
     "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
     "regla": "R7",
     "evidencia": [
-     "servicios.html:32"
+     "servicios.html:32",
+     "app.js:42"
     ],
     "cw": [
      "sí",
@@ -2840,7 +2843,8 @@
     "accion": "toca «Pedir este plan»: el formulario abre con la mantención básica",
     "regla": "R7",
     "evidencia": [
-     "servicios.html:32"
+     "servicios.html:32",
+     "app.js:42"
     ],
     "cw": [
      "sí",

@@ -34,9 +34,13 @@ Abre cada uno, lee lo que lo rodea y responde **todos**, con un motivo de una fr
 
 | `respuesta` | Cuándo |
 |---|---|
-| `regla` | Puede hacer que alguien no logre, demore o abandone lo que pide la pregunta. Escribe además la regla en `reglas`, con `friccion: true` y una cita que incluya ese lugar |
-| `sin_friccion` | El código lo maneja bien: avisa qué pasó, ofrece otra salida o el usuario no pierde nada |
+| `regla` | Puede hacer que alguien no logre, demore, repita un paso o abandone lo que pide la pregunta. Escribe además la regla en `reglas`, con `friccion: true` y una cita que incluya ese lugar |
+| `sin_friccion` | El usuario no pierde nada: ni un paso, ni tiempo, ni un intento |
 | `fuera_del_flujo` | No toca el flujo de la pregunta |
+
+- **Un error con buena salida sigue siendo `regla`.** Si avisa qué pasó y deja reintentar, la persona igual pierde un
+  intento y algunos se van ahí. Respóndelo `regla` y dilo en el motivo y en el texto de la regla («con salida:
+  reintentar»): el modelo le dará una pérdida chica, no cero. `sin_friccion` es para cuando no cuesta nada.
 
 - **Sigue el error hasta el usuario.** Un `catch` solo es una fricción si la persona se queda sin saber qué pasó o sin
   poder seguir. Mira qué ve en pantalla después.

@@ -693,6 +693,16 @@ def validar(corrida, m, n=4000, sorteos=8):
     for r in m.reglas.values():
         if r.patron and r.patron not in ids_patrones:
             avisos.append(f'regla {r.id}: el patrón {r.patron} no está en el catálogo')
+    # Cada candidato que un explorador respondió «regla» entra al modelo o se descarta con su motivo.
+    respuestas = (corrida.toml(os.path.join('descubrimientos', 'candidatos.toml')) or {}).get('candidatos', [])
+    if respuestas:
+        citas = [e['cita'] for r in m.reglas.values() for e in r.evidencia]
+        citas += [e.get('cita', '') for d in (corrida.toml('recorrido.toml') or {}).get('descartadas', [])
+                  for e in d.get('evidencia', []) if isinstance(e, dict)]
+        for x in CAN.sin_modelo(respuestas, citas):
+            errores.append(f'candidato {x["id"]} ({x["lugar"]}): el explorador lo respondió «regla» y nada del modelo '
+                           'cita ese lugar. Agrega la cita a la regla que lo cubre, escribe la regla, o descártalo en '
+                           '[[descartadas]] de recorrido.toml con su por_que')
     # Fricciones que solo citan comentarios (contra el repo, si está a mano).
     for rid in EV.fricciones_en_comentarios(corrida, m):
         avisos.append(f'regla {rid}: es fricción y toda su evidencia es un comentario. Cita el código que la aplica, '

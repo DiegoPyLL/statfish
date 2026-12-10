@@ -220,7 +220,7 @@ Comprobación: la fórmula se comparó con una simulación de 1.500 personas por
 | R3 | Si un bloqueador corta el antibot, enviar no hace nada y no avisa | 17,20 | 10,32 | `app.js:73`, `contacto.html:50` | comprobada |
 | R1 | El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo | 14,07 | 12,42 | `app.js:14`, `app.js:64-65` | comprobada |
 | R8 | «Mira cuándo atendemos» lleva a una página que no existe | 10,38 | 12,69 | `servicios.html:40` | comprobada |
-| R7 | Desde «Servicios y planes», el plan premium abre el formulario con la mantención básica | 0,00 | 26,04 | `servicios.html:32` | comprobada |
+| R7 | Desde «Servicios y planes», el plan premium abre el formulario con la mantención básica | 0,00 | 26,04 | `servicios.html:32`, `app.js:42` | comprobada |
 | R6 | Sin almacenamiento local la página falla al cargar y el formulario no aparece | 3,71 | 2,18 | `app.js:20` | comprobada |
 | R2 | Sin JavaScript el formulario queda escondido y nada lo explica | 2,76 | 1,74 | `contacto.html:23` | comprobada |
 | R4 | Si el servidor responde con error, el botón queda en «Enviando…» y no hay aviso | 2,68 | 1,63 | `app.js:86-91` | comprobada |
@@ -304,7 +304,7 @@ Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la m
 
 ## Evidencia
 
-72 citas (45 distintas) verificadas contra `48fe4d2`: 72 vigentes. Precisión automática: 100,0 %.
+73 citas (46 distintas) verificadas contra `e1c83a1`: 73 vigentes. Precisión automática: 100,0 %.
 
 ## Fuentes de los pesos
 
@@ -457,7 +457,7 @@ Cada paso separa la acción (sorteada), la consecuencia (la regla del código) y
 | # | Estado | Sorteo | P | Acción | Regla y evidencia | CW |
 |---|---|---|---|---|---|---|
 | 1 | Llegada | 0,989 | 1 | entra por «Servicios y planes» |  | — |
-| 2 | Servicios y planes (/servicios.html) | 0,387 | 1 | toca «Pedir este plan»: el formulario abre con la mantención básica ↳ *El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.* | R7: `servicios.html:32` | sí/sí/en parte/en parte |
+| 2 | Servicios y planes (/servicios.html) | 0,387 | 1 | toca «Pedir este plan»: el formulario abre con la mantención básica ↳ *El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.* | R7: `servicios.html:32`, `app.js:42` | sí/sí/en parte/en parte |
 | 3 | Formulario con otro plan | 0,339 | 0,6 | lo nota y elige el plan premium |  | — |
 | 4 | Formulario (plan premium) | 0,557 | 0,75 | no hay formulario y se va ↳ *La página muestra el título y el enlace a WhatsApp, pero no el formulario.* | R2: `contacto.html:23` | sí/no/no/no |
 
@@ -529,7 +529,7 @@ Cada paso separa la acción (sorteada), la consecuencia (la regla del código) y
 | # | Estado | Sorteo | P | Acción | Regla y evidencia | CW |
 |---|---|---|---|---|---|---|
 | 1 | Llegada | 0,305 | 1 | entra por «Servicios y planes» |  | — |
-| 2 | Servicios y planes (/servicios.html) | 0,261 | 1 | toca «Pedir este plan»: el formulario abre con la mantención básica ↳ *El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.* | R7: `servicios.html:32` | sí/sí/en parte/en parte |
+| 2 | Servicios y planes (/servicios.html) | 0,261 | 1 | toca «Pedir este plan»: el formulario abre con la mantención básica ↳ *El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.* | R7: `servicios.html:32`, `app.js:42` | sí/sí/en parte/en parte |
 | 3 | Formulario con otro plan | 0,493 | 0,552 | lo nota y elige el plan premium |  | — |
 | 4 | Formulario (plan premium) | 0,748 | 0,828 | completa el formulario y envía |  | — |
 | 5 | Envío | 0,143 | 0,99 | envía la solicitud |  | — |
@@ -547,7 +547,7 @@ Cada paso separa la acción (sorteada), la consecuencia (la regla del código) y
 | # | Estado | Sorteo | P | Acción | Regla y evidencia | CW |
 |---|---|---|---|---|---|---|
 | 1 | Llegada | 0,982 | 1 | entra por «Servicios y planes» |  | — |
-| 2 | Servicios y planes (/servicios.html) | 1 | 1 | toca «Pedir este plan»: el formulario abre con la mantención básica ↳ *El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.* | R7: `servicios.html:32` | sí/sí/en parte/en parte |
+| 2 | Servicios y planes (/servicios.html) | 1 | 1 | toca «Pedir este plan»: el formulario abre con la mantención básica ↳ *El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo.* | R7: `servicios.html:32`, `app.js:42` | sí/sí/en parte/en parte |
 | 3 | Formulario con otro plan | 0,33 | 0,6 | lo nota y elige el plan premium |  | — |
 | 4 | Formulario (plan premium) | 0,972 | 0,1 | deja el formulario a medias |  | — |
 

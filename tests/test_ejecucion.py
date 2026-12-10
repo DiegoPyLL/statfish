@@ -222,6 +222,21 @@ class Candidatos(unittest.TestCase):
                   'Vista.swift': 'struct Vista: View { var body: some View { Text("x") } }\n'}
         self.assertEqual(CAN._usa(textos), {'Estilo.swift': [], 'Vista.swift': []})
 
+    def test_flujo_suma_lo_que_envuelve_a_la_entrada(self):
+        repo = self._repo({
+            'src/main.jsx': "import App from './App.jsx'\n\nhydrateRoot(raiz, app)\n",
+            'src/App.jsx': "import Alta from './paginas/Alta.jsx'\nimport Otra from './paginas/Otra.jsx'\n",
+            'src/paginas/Alta.jsx': 'try { x() } catch {}\n',
+            'src/paginas/Otra.jsx': 'try { y() } catch {}\n'})
+        d = CAN.buscar(repo, INV.inventario(repo), flujo=['src/paginas/Alta.jsx'])
+        self.assertEqual([(c['cita'], c['tipos']) for c in d['candidatos']],
+                         [('src/main.jsx:3', ['sin_js']), ('src/paginas/Alta.jsx:1', ['captura'])])
+        self.assertEqual(d['resumen']['fuera_del_flujo'], 1)        # la otra página del router no entra
+
+    def test_envuelven_hasta_saltos_imports(self):
+        importa = {'a': ['b'], 'b': ['c'], 'c': ['d'], 'd': ['e'], 'x': ['e']}
+        self.assertEqual(CAN.envuelven(importa, {'e'}), {'x', 'd', 'c', 'b'})
+
     def test_un_archivo_sin_lote_va_al_que_lo_importa(self):
         textos = {'p/a.jsx': "import '../l/b'", 'l/b.js': "import './c'", 'l/c.js': '', 'l/suelto.js': ''}
         self.assertEqual(CAN.prestar(textos, {'p/a.jsx': 'L2'}), {'l/b.js': 'L2', 'l/c.js': 'L2'})
@@ -259,6 +274,46 @@ class Candidatos(unittest.TestCase):
     def test_avisa_los_lotes_que_faltan(self):
         from statfish import descubrimientos as DES
         self.assertEqual(DES.lotes_sin_entregar({'lotes': [{'id': 'L1'}, {'id': 'L2'}]}, [{'lote': 'L2'}]), ['L1'])
+
+
+class CandidatosEnElModelo(unittest.TestCase):
+    RESPUESTAS = """
+[[candidatos]]
+id = "C1"
+lugar = "a.js:3"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "la misma fricción que R1"
+
+[[candidatos]]
+id = "C2"
+lugar = "a.js:40"
+tipos = ["aviso"]
+respuesta = "regla"
+motivo = "avisa y deja reintentar, pero se pierde un intento"
+
+[[candidatos]]
+id = "C3"
+lugar = "a.js:60"
+tipos = ["espera"]
+respuesta = "sin_friccion"
+motivo = "no cuesta nada"
+"""
+
+    def _errores(self, extra):
+        corrida = M.Corrida(apoyo.escribir_corrida(extra={'descubrimientos/candidatos.toml': self.RESPUESTAS, **extra}))
+        return [e for e in cli.validar(corrida, corrida.modelo(), n=200, sorteos=1)[0] if e.startswith('candidato')]
+
+    def test_un_candidato_regla_que_nada_cita_no_pasa(self):
+        errores = self._errores({})
+        self.assertEqual(len(errores), 1)
+        self.assertTrue(errores[0].startswith('candidato C2 (a.js:40): el explorador lo respondió «regla»'))
+
+    def test_una_descartada_con_su_motivo_lo_cierra(self):
+        recorrido = ('[[descartadas]]\nid = "N-REINTENTO"\ntexto = "El aviso deja reintentar"\n'
+                     'por_que = "El reintento no pierde lo escrito"\n'
+                     'evidencia = [{ cita = "a.js:41", extracto = "reintentar" }]\n')
+        self.assertEqual(self._errores({'recorrido.toml': recorrido}), [])
 
 
 class Comentarios(unittest.TestCase):

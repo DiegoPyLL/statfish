@@ -1,7 +1,7 @@
 {
  "repo": "DiegoPyLL/statfish",
  "commit_corrida": "d0c4ad4ea60f28a8b46204574b54cbaa8f8b7bad",
- "commit_actual": "48fe4d2db029d1021ab07dc045fa588983c23c39",
+ "commit_actual": "e1c83a183a31d2740bbd775b44fe85fed07d0705",
  "citas": [
   {
    "origen": "recorrido.toml.superficies[/index.html].evidencia[0]",
@@ -193,6 +193,12 @@
    "origen": "modelo.reglas[R7].evidencia[0]",
    "cita": "servicios.html:32",
    "extracto": "<a id=\"pedir-premium\" href=\"contacto.html\">",
+   "estado": "vigente"
+  },
+  {
+   "origen": "modelo.reglas[R7].evidencia[1]",
+   "cita": "app.js:42",
+   "extracto": "const pedido = new URLSearchParams(location.search).get('plan');",
    "estado": "vigente"
   },
   {
@@ -437,10 +443,10 @@
   }
  ],
  "resumen": {
-  "citas": 72,
-  "unicas": 45,
-  "vigente": 72,
-  "vigentes_unicas": 45
+  "citas": 73,
+  "unicas": 46,
+  "vigente": 73,
+  "vigentes_unicas": 46
  },
  "precision": 1.0,
  "solo_comentario": 0

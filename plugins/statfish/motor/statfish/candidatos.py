@@ -56,8 +56,8 @@ TIPOS = {
                     r'\b(local|session)Storage\.|\bcrypto\.(randomUUID|subtle)|import\.meta\.env\.|process\.env\.'),
     'estado_url': (2, None, 'un estado que viaja entre páginas y se puede perder',
                    r'URLSearchParams|searchParams|useSearchParams|\bhistory\.(push|replace)State|location\.(search|state)'),
-    'sin_js': (2, _JS, 'algo que no existe hasta que corre el JavaScript',
-               r'<noscript|<form\b[^>]*\bhidden\b|<(form|main|section)\b[^>]*display:\s*none'),
+    'sin_js': (2, _JS, 'algo que no existe, o no responde, hasta que corre el JavaScript',
+               r'<noscript|<form\b[^>]*\bhidden\b|<(form|main|section)\b[^>]*display:\s*none|\bhydrate(Root)?\('),
     'bloqueo': (2, _JS, 'un control que se apaga o un paso que no avanza', r'\bdisabled(=\{|\s*=\s*)(?!["\']?false)'),
     'oculto': (1, _ESTILO, 'algo que se esconde en algún tamaño de pantalla', r'display:\s*none|visibility:\s*hidden'),
     'enlace_roto': (4, r'\.html?$', 'un enlace interno a una página que no está en el repo', None),
@@ -214,9 +214,27 @@ def seguimiento(textos):
             'sin_seguir': [e for e in exts if e not in _POR_IMPORTS and e not in _FAMILIA]}
 
 
+def envuelven(importa, entradas):
+    """Los archivos que importan a las entradas, a lo más a SALTOS imports: la app, el router y el punto de montaje.
+
+    Lo que envuelve a una página también le pasa a quien la usa (la hidratación, una sesión que se abre al cargar, un
+    manejador de errores), pero un import solo se sigue hacia abajo. No se baja desde ahí: las otras páginas que importa
+    el router no son del flujo.
+    """
+    importan = {}
+    for r, ds in importa.items():
+        for d in ds:
+            importan.setdefault(d, []).append(r)
+    visto, frontera = set(entradas), set(entradas)
+    for _ in range(SALTOS):
+        frontera = {r for d in frontera for r in importan.get(d, ()) if r not in visto}
+        visto |= frontera
+    return visto - set(entradas)
+
+
 def del_flujo(textos, entradas, importa=None, usa=None):
-    """Los archivos del flujo: las entradas (archivos o carpetas), todo lo que importan, directa o indirectamente, y lo
-    que usan por tipos, a lo más a SALTOS tipos de distancia."""
+    """Los archivos del flujo: las entradas (archivos o carpetas), todo lo que importan, directa o indirectamente, lo
+    que usan por tipos, a lo más a SALTOS tipos de distancia, y lo que las envuelve (ver `envuelven`)."""
     importa = _importa(textos) if importa is None else importa
     usa = _usa(textos) if usa is None else usa
     inicio = set()
@@ -246,7 +264,7 @@ def del_flujo(textos, entradas, importa=None, usa=None):
             break
         visto.update(nuevos)
         nivel = cerrar(nuevos)
-    return visto
+    return visto | envuelven(importa, inicio)
 
 
 def prestar(textos, lote_de, importa=None, usa=None):
@@ -346,7 +364,7 @@ def leer(corrida):
         return json.load(f)
 
 
-def _toca(cita, otra, margen=VECINAS):
+def toca(cita, otra, margen=VECINAS):
     try:
         (r1, a1, b1), (r2, a2, b2) = parsear_cita(cita), parsear_cita(otra)
     except ValueError:
@@ -383,12 +401,21 @@ def revisar_respuestas(lista, lotes, reglas):
         if r is None:
             sin.append(c)
             continue
-        if r['respuesta'] == 'regla' and not any(_toca(c['cita'], x) for x in citas):
+        if r['respuesta'] == 'regla' and not any(toca(c['cita'], x) for x in citas):
             avisos.append(f'{cid} ({c["cita"]}): dice «regla», pero ninguna regla cita ese lugar')
         # `lugar` y no `cita`: lo escribió el motor, así que no cuenta en la precisión de la evidencia.
         filas.append({'id': cid, 'lugar': c['cita'], 'tipos': c['tipos'], 'respuesta': r['respuesta'],
                       'motivo': str(r['motivo']).strip(), 'lote': r['lote']})
     return filas, sin, avisos
+
+
+def sin_modelo(respuestas, citas):
+    """Los candidatos respondidos «regla» cuyo lugar no cita ninguna de `citas` (las del modelo y las descartadas).
+
+    Un explorador que dice «regla» encontró una fricción posible. Si después no entra al modelo ni se descarta con su
+    motivo, se pierde sin que nadie lo decida: en una corrida de aceptación, 20 de 31 quedaron así.
+    """
+    return [x for x in respuestas if x.get('respuesta') == 'regla' and not any(toca(x['lugar'], c) for c in citas)]
 
 
 def resumen_texto(datos):

@@ -107,7 +107,8 @@ Escríbela entera cada vez.
    con `//` adelante: uno relativo deja de valer en cuanto cambia el directorio actual. Una corrida anterior perdió el
    modelo entero por seguir de largo.
 4. Busca los candidatos a fricción desde las entradas del flujo de la pregunta (las páginas, vistas o endpoints donde
-   empieza). El motor sigue sus imports y, en Swift, Kotlin, Java, C# y Go, los tipos que nombran, hasta 3 pasos:
+   empieza). El motor sigue sus imports y, en Swift, Kotlin, Java, C# y Go, los tipos que nombran, hasta 3 pasos.
+   También suma lo que las envuelve (quien las importa, hasta 3 pasos: la app, el router, el punto de montaje):
 
    ```bash
    statfish candidatos statfish/2026-12-10-contacto --flujo src/pages/Contacto.jsx api/contacto.js
@@ -231,6 +232,10 @@ Si el presupuesto no alcanza, se dice en la etapa 0, no al final.
    Con el interruptor de un arreglo visual prendido, lee la variante:
    `v.inicio_r4.cta_premium if p.arreglo_r4 else v.inicio.cta_premium`. Si con el arreglo el usuario igual no
    encuentra el elemento, esa rama ya no es una fricción del código: va a `FIN:abandono`, sin regla.
+   **Cada candidato que un explorador respondió `regla` entra al modelo:** su lugar va en la evidencia de la regla
+   que lo cubre (aunque sea la misma fricción que otro candidato) o, si al revisarlo no es una fricción, en
+   `[[descartadas]]` de `recorrido.toml` con su `por_que`. `validar` no pasa si falta alguno. Una fricción con buena
+   salida (avisa y deja reintentar) también entra, con una probabilidad de abandono chica.
 3. **`[cadena.cumple]`:** qué objetivo cumple cada desenlace y por qué ruta (`prevista` u `otra`). Un desenlace
    sin entrada cuenta como `omite`.
 4. **Recorrido cognitivo:** cada regla de fricción lleva sus cuatro respuestas (`cw`) y una `nota_cw` que explique
