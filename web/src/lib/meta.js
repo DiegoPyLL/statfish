@@ -20,7 +20,7 @@ export const SITIO = {
   nombre: 'Statfish',
   origen: 'https://statfish.example',
   idioma: 'es-CL',
-  version: '0.1.1',
+  version: '0.1.2',
   repositorio: 'https://github.com/DiegoPyLL/statfish',
   imagen: {
     ruta: '/og.png',

@@ -1,5 +1,5 @@
 {
- "motor": "0.1.0",
+ "motor": "0.1.1",
  "python": "3.15",
  "semilla": 20261210,
  "rapido": false,
@@ -63,10 +63,10 @@
  "salidas": {
   "salida/usuarios.json": "6b580181509f6707e6112d00cbc34e98f281ca2146455f97e6fead23c6ce56e4",
   "salida/trazas.json": "272201d05f28e7c72dcc31b6be53e27e536f89bf07a7f39fcd8f0c69eff663ab",
-  "salida/resultados.json": "f8bbf8c421c753c0d678fe7bdaad713cf45cef688819a0acbb6702261c4907bf",
-  "salida/evidencia.json": "e13a3cc36775d2660f1d881cf750c377a6a22f7dc2ed74b81d10c454ace74241",
-  "informe.md": "5b9910c16e5f99307800a17b9da2e3a38c89eaa83a281aeb59f74f3c42f9cc29",
-  "informe.html": "86abb20049cc0178be010e728e8a646af851bd74977abb17b31f495047eda94b",
+  "salida/resultados.json": "6c39242644dba4f23761e6019355f59354eaa6ec7f8fe80e0e64b6b0cf007b4f",
+  "salida/evidencia.json": "ecece0b2546e21d7a83f0680c8dfc1aa525cf986e176b3803866dd46404c2170",
+  "informe.md": "516277cb21b687c0516f3f1b7f86f9b70610b0d72fc47de0333cf605841ff2be",
+  "informe.html": "aa535671e5b123fcd88a091b663b73f5a45022dc7354ad9b7616a29493154317",
   "salida/perfiles.csv": "9f65808c86ac9a3ef679b828201cf193457bf75686830309f70ce03400a47eab",
   "salida/usuarios.csv": "231ff3d339986b725551b7c0855993ffde2748b8244b5a4a8899373b99d97883",
   "salida/visual/inicio/1366x768.json": "e27fc205f1da825d03bfe03fbdaf1eecfe52edba5f3d89f61a7466efd4b134f4",
