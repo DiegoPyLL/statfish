@@ -40,8 +40,8 @@ Cada uno trabaja con su propio contexto, sin ver las respuestas de los demás.
 
 | Agente | Cuántos | Qué hace | Qué puede usar |
 |---|---|---|---|
-| `statfish:explorador` | Uno por lote de archivos | Lee su lote y devuelve lo que encontró, con `archivo:línea` | Leer y buscar archivos |
-| `statfish:elicitador` | Cinco | Propone el rango de cada supuesto que no tiene una fuente pública | Nada: responde con lo que recibe |
-| `statfish:revisor` | Tres | Marca las personas que no tienen sentido. Cuenta lo que marcan al menos dos | Leer la muestra |
+| `statfish:explorador` | Uno por lote de archivos | Lee su lote, anota lo que encontró con `archivo:línea` y responde cada candidato a fricción | Leer y buscar archivos, y guardar su respuesta |
+| `statfish:elicitador` | Cinco | Propone el rango de cada supuesto que no tiene una fuente pública | Guardar su respuesta. No lee nada, así no ve la de los demás |
+| `statfish:revisor` | Tres | Marca las personas que no tienen sentido. Cuenta lo que marcan al menos dos | Leer la muestra y guardar su respuesta |
 
-Ninguno cambia cifras ni escribe en tu código.
+Cada uno guarda su propio archivo en la corrida, para que una interrupción no pierda su trabajo. Ninguno cambia cifras ni escribe en tu código. El explorador y el revisor usan Sonnet, que cuesta menos.

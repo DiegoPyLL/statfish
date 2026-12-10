@@ -56,12 +56,17 @@ describe('la documentación sigue al plugin', () => {
         .filter(([, , resto]) => !resto.includes('SUPPRESS'))
         .map(([, opcion]) => opcion),
     ])
-  const opcionesRender = [...leer('render/render.mjs').matchAll(/a === '(--[\w-]+)'/g)].map(([, opcion]) => opcion)
+  const opcionesDe = (script) => [...leer(`render/${script}`).matchAll(/a === '(--[\w-]+)'/g)].map(([, opcion]) => opcion)
+  const programas = [
+    ['statfish-render', opcionesDe('render.mjs')],
+    ['statfish-comprobar', opcionesDe('comprobar.mjs')],
+  ]
   const documentadas = (apartado) => [...apartado.matchAll(/^\| `(--[\w-]+)` \|/gm)].map(([, opcion]) => opcion)
 
-  it('encuentra las órdenes del motor y del render en su código', () => {
-    expect(ordenes.length).toBeGreaterThanOrEqual(15)
-    expect(opcionesRender).toContain('--url')
+  it('encuentra las órdenes del motor y de los programas de Node en su código', () => {
+    expect(ordenes.length).toBeGreaterThanOrEqual(17)
+    for (const [programa, opciones] of programas) expect(opciones, programa).toContain('--url')
+    expect(carpeta('bin').sort()).toEqual(['statfish', ...programas.map(([programa]) => programa)].sort())
   })
 
   it.each(ordenes)('statfish %s está en «Comandos», con todas sus opciones y ninguna de más', (orden, opciones) => {
@@ -72,11 +77,13 @@ describe('la documentación sigue al plugin', () => {
   })
 
   it('«Comandos» no documenta órdenes que no existen', () => {
-    expect(Object.keys(apartados('comandos')).sort()).toEqual([...ordenes.map(([orden]) => orden), 'statfish-render'].sort())
+    expect(Object.keys(apartados('comandos')).sort()).toEqual(
+      [...ordenes, ...programas].map(([orden]) => orden).sort(),
+    )
   })
 
-  it('statfish-render está en «Comandos», con todas sus opciones', () => {
-    expect(documentadas(apartados('comandos')['statfish-render'])).toEqual(opcionesRender.filter((o) => o !== '--help'))
+  it.each(programas)('%s está en «Comandos», con todas sus opciones', (programa, opciones) => {
+    expect(documentadas(apartados('comandos')[programa])).toEqual(opciones.filter((o) => o !== '--help'))
   })
 
   it('«Skills y agentes» nombra cada skill y cada agente del plugin, y «Instalar» también', () => {

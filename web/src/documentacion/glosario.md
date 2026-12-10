@@ -5,7 +5,9 @@
 | Ancla | Una cifra pública con fuente, período y vencimiento, como el reparto entre celular y escritorio |
 | Arco | Una transición entre dos pasos de la cadena de uso |
 | Cadena de uso | El mapa de pasos que recorre una persona, con la probabilidad de cada salida. Es una cadena de Markov |
+| Candidato | Un lugar del código donde un flujo puede fallar. Lo marca el motor y el explorador dice si es una fricción |
 | Cita | La prueba de una afirmación: `archivo:línea` y el texto exacto de esas líneas |
+| Comprobación | Correr una fricción en un navegador, con y sin la condición que la provoca, para ver si ocurre |
 | Corrida | Una pregunta respondida, con todos sus archivos, en una carpeta |
 | Cota | Un tope para una combinación improbable, como un plan caro en un hogar de bajos ingresos |
 | Desenlace | Cómo termina el recorrido de una persona |

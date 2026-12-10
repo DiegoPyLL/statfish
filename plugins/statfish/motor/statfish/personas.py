@@ -80,23 +80,23 @@ def leer_personas(reg, m, t):
     for d in DIMENSIONES:
         vid = t.get(d)
         if not isinstance(vid, str) or not vid:
-            reg.error('[personas]', f'falta {d} = "<id de la variable>"')
+            reg.falta('[personas]', f'falta {d} = "<id de la variable>"')
             continue
         if vid not in m.var:
-            reg.error('[personas]', f'{d} = «{vid}», que no es una variable')
+            reg.falta('[personas]', f'{d} = «{vid}», que no es una variable')
             continue
         dims[d] = vid
     extras = []
     for vid in t.get('extras', []):
         if vid not in m.var:
-            reg.error('[personas]', f'extras: «{vid}» no es una variable')
+            reg.falta('[personas]', f'extras: «{vid}» no es una variable')
         else:
             extras.append(vid)
     depende = {}
     for k, deps in dict(t.get('depende', {})).items():
         a = _resolver(dims, m, k)
         if a is None:
-            reg.error('[personas.depende]', f'«{k}» no es una dimensión ni una variable')
+            reg.falta('[personas.depende]', f'«{k}» no es una dimensión ni una variable')
             continue
         if not isinstance(deps, list):
             reg.error('[personas.depende]', f'{k}: se espera una lista de dimensiones o variables')
@@ -105,7 +105,7 @@ def leer_personas(reg, m, t):
         for x in deps:
             b = _resolver(dims, m, x)
             if b is None:
-                reg.error('[personas.depende]', f'{k}: «{x}» no es una dimensión ni una variable')
+                reg.falta('[personas.depende]', f'{k}: «{x}» no es una dimensión ni una variable')
             else:
                 lista.append(b)
         depende[a] = lista
@@ -191,7 +191,7 @@ def leer_coherencia(reg, m, lista):
         for a in (e, dado):
             if a is not None:
                 for n in a.nombres - set(m.var):
-                    reg.error(donde, f'usa «{n}», que no es una variable')
+                    reg.falta(donde, f'usa «{n}», que no es una variable')
                 if a.parametros or a.distribuciones:
                     reg.error(donde, 'expr y dado solo usan variables del usuario')
         maximo, minimo = t.get('maximo'), t.get('minimo')
@@ -221,12 +221,12 @@ def leer_cumple(reg, m, tabla):
         return
     obj_var = (m.personas or {}).get('dims', {}).get('objetivo')
     if not obj_var:
-        reg.error('[cadena.cumple]', 'necesita [personas] con la dimensión objetivo')
+        reg.falta('[cadena.cumple]', 'necesita [personas] con la dimensión objetivo')
     soporte = set(m.var[obj_var].valores) if obj_var in m.var else set()
     for d, t in tabla.items():
         donde = f'[cadena.cumple] {d}'
         if d not in m.cadena['desenlaces']:
-            reg.error(donde, f'«{d}» no está en [cadena.desenlaces]')
+            reg.falta(donde, f'«{d}» no está en [cadena.desenlaces]')
         if not isinstance(t, dict) or set(t) - {'objetivo', 'ruta'}:
             reg.error(donde, 'se espera { objetivo = "…", ruta = "prevista" | "otra" }')
             continue

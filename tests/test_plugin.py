@@ -18,7 +18,7 @@ class Lanzadores(unittest.TestCase):
     def test_se_pueden_ejecutar(self):
         carpeta = os.path.join(PLUGIN, 'bin')
         nombres = sorted(os.listdir(carpeta))
-        self.assertEqual(nombres, ['statfish', 'statfish-render'])
+        self.assertEqual(nombres, ['statfish', 'statfish-comprobar', 'statfish-render'])
         for nombre in nombres:
             with self.subTest(nombre):
                 modo = os.stat(os.path.join(carpeta, nombre)).st_mode

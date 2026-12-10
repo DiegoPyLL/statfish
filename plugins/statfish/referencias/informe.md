@@ -117,6 +117,7 @@ id = "H-R9"
 regla = "R9"
 patron = "P-MISMO-TEXTO-DOS-DESTINOS"
 titulo = "«Cuéntanos tu proyecto» lleva al brief en un lugar y al formulario en otro"
+clase = "falla"                  # falla | confuso | funcion_que_falta | no_es_falla
 estado = "nuevo"                 # nuevo | confirmado | issue #77 | resuelto | descartado
 perfiles = ["S2"]
 commit = "76b713a"
@@ -132,6 +133,10 @@ cuerpo = '''
 - Si el hallazgo tiene `cuerpo`, `correr` escribe `salida/issues/<id>.md` con el título y el cuerpo
   resueltos. El issue se crea con ese archivo, por ejemplo `gh issue create --body-file`, **solo con la
   confirmación de quien corre la herramienta**.
+- `clase` es opcional y dice qué es el hallazgo: una falla, algo confuso, una función que falta o algo que no es una
+  falla. Lo último queda en el informe, pero no deja borrador.
+- Con [comprobación](comprobacion.md), el borrador cierra con la clase, «Cómo reproducirlo», qué debería pasar, qué pasa
+  y «Listo cuando». Los escribe el motor desde el guion: no los repitas en `cuerpo`.
 - Al reproducir en un commit nuevo, un hallazgo con evidencia vencida queda marcado como «posible arreglo,
   verificar».
 

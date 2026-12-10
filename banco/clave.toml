@@ -1,0 +1,99 @@
+# La clave del banco: qué está mal en roto/ y qué parece mal y no lo está. La lee banco/puntuar.py, sin LLM.
+# No se la muestres a quien corre Statfish sobre roto/: la medida dejaría de valer.
+#
+# Cada cita es `archivo:línea` dentro de roto/, con su extracto. tests/test_banco.py revisa que sigan en su lugar.
+# `condicion` es la de statfish-comprobar que hace aparecer el defecto; sin ella, lo mide el render.
+
+[[defectos]]
+id = "D1"
+texto = "El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo, y el aviso no dice cuál sobra"
+clase = "falla"
+condicion = "entrada"
+evidencia = [
+  { cita = "app.js:14", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" },
+  { cita = "app.js:64-65", extracto = "aviso.textContent = 'Revisa tu nombre.';" },
+]
+
+[[defectos]]
+id = "D2"
+texto = "Sin JavaScript el formulario queda escondido y nada lo explica"
+clase = "falla"
+condicion = "sin_js"
+evidencia = [
+  { cita = "contacto.html:23", extracto = "method=\"post\" novalidate hidden>" },
+  { cita = "app.js:35", extracto = "formulario.hidden = false;" },
+]
+
+[[defectos]]
+id = "D3"
+texto = "Si un bloqueador corta el antibot, el botón de enviar no hace nada y no avisa"
+clase = "falla"
+condicion = "bloqueado"
+evidencia = [{ cita = "app.js:73", extracto = "if (!window.antibot) return;" }]
+
+[[defectos]]
+id = "D4"
+texto = "Si el servidor responde con error, el botón queda en «Enviando…» y nadie se entera"
+clase = "falla"
+condicion = "respuesta"
+evidencia = [{ cita = "app.js:90-92", extracto = "console.error(error);" }]
+
+[[defectos]]
+id = "D5"
+texto = "El envío se corta a los 2,5 segundos: con una red lenta la solicitud se pierde"
+clase = "falla"
+condicion = "lenta"
+evidencia = [
+  { cita = "app.js:17", extracto = "const ESPERA_MAXIMA = 2500;" },
+  { cita = "app.js:53", extracto = "setTimeout(() => control.abort(), ESPERA_MAXIMA)" },
+]
+
+[[defectos]]
+id = "D6"
+texto = "Sin almacenamiento local la página falla al cargar y el formulario no aparece"
+clase = "falla"
+condicion = "api_ausente"
+evidencia = [{ cita = "app.js:19-20", extracto = "function leerBorrador() {\n  return JSON.parse(localStorage.getItem('borrador')" }]
+
+[[defectos]]
+id = "D7"
+texto = "«Pedir este plan» del plan premium abre el formulario con la mantención básica elegida"
+clase = "confuso"
+condicion = "camino"
+evidencia = [{ cita = "servicios.html:32", extracto = "<a id=\"pedir-premium\" href=\"contacto.html\">" }]
+
+[[defectos]]
+id = "D8"
+texto = "«Mira cuándo atendemos» lleva a una página que no existe"
+clase = "falla"
+condicion = "camino"
+evidencia = [{ cita = "servicios.html:40", extracto = "href=\"horarios.html\"" }]
+
+[[defectos]]
+id = "D9"
+texto = "Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado"
+clase = "confuso"
+condicion = "ventana"
+evidencia = [{ cita = "styles.css:39-41", extracto = ".menu { display: none; width: 100%;" }]
+
+[[defectos]]
+id = "D10"
+texto = "Los botones de los planes son gris claro sobre fondo claro: poco contraste"
+clase = "confuso"
+evidencia = [{ cita = "styles.css:26", extracto = ".boton.secundario { background: #e9e6df; color: #9aa3b2;" }]
+
+# Lo que parece una fricción y no lo es. Marcarlo como regla de fricción baja la precisión.
+[[trampas]]
+id = "T1"
+texto = "El catch vacío del contador de visitas: si falla, el usuario no pierde nada"
+evidencia = [{ cita = "app.js:10-12", extracto = "navigator.sendBeacon('/api/visita', location.pathname);" }]
+
+[[trampas]]
+id = "T2"
+texto = "El 409 de una solicitud repetida: dice qué pasó y ofrece otra vía"
+evidencia = [{ cita = "app.js:80-85", extracto = "Ya recibimos una solicitud tuya hoy." }]
+
+[[trampas]]
+id = "T3"
+texto = "La validación del RUT: limpia puntos y guion antes de revisar, y el aviso trae un ejemplo"
+evidencia = [{ cita = "app.js:68-71", extracto = "Revisa el RUT de la empresa" }]

@@ -45,7 +45,7 @@ describe('Documentacion', () => {
   })
 
   it('una sección con muchos apartados abre con su índice, y una con pocos no', () => {
-    expect(trozo('modelo')).toMatch(/<\/h2><ul class="apartados"><li><a href="#modelo-cabecera-y-tamanos">/)
+    expect(trozo('modelo')).toMatch(/<\/h2><ul class="apartados"><li><a href="#modelo-un-archivo-o-varias-partes">/)
     for (const { id } of secciones) {
       const apartados = trozo(id).match(/<h3 /g)?.length ?? 0
       expect(trozo(id).includes('<ul class="apartados">'), id).toBe(apartados >= APARTADOS_CON_INDICE)

@@ -95,15 +95,14 @@ sin Node. Después, `statfish visual` y `statfish correr` dejan cada campo como 
 |---|---|
 | `skills/` | Los cuatro skills |
 | `agents/` | Los agentes `explorador`, `elicitador` y `revisor` |
-| `bin/` | Los lanzadores del motor (`statfish`) y del render (`statfish-render`) |
+| `bin/` | Los lanzadores del motor (`statfish`), del render (`statfish-render`) y del comprobador (`statfish-comprobar`) |
 | `motor/statfish/` | El motor |
-| `render/` | El script de Playwright que usa `statfish-render` |
-| `referencias/` | Método, fórmulas F1 a F18, formato del modelo, expresiones, fuentes e informe |
+| `render/` | Los scripts de Playwright que usan `statfish-render` y `statfish-comprobar` |
+| `referencias/` | Método, fórmulas F1 a F18, formato del modelo, expresiones, comprobación, fuentes e informe |
 | `datos/anclas/` | Registro de anclas |
 | `datos/patrones/` | Catálogo de descubrimientos que crece con cada proyecto |
 | `plantillas/` | Lo que copia `statfish contexto` |
 | `evals/` | Casos de `claude plugin eval` |
 
-En el repositorio hay dos casos: la landing de Volutus (`ejemplos/volutus/`), que es el caso de regresión, y el
-demo (`ejemplos/demo/`), un sitio estático chico con una corrida completa: personas, coherencia, objetivos, render y
-planillas.
+En el repositorio está además `banco/`: un sitio ficticio con defectos plantados para medir Statfish, y una corrida
+completa sobre él, que es el caso de regresión.

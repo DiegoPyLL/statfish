@@ -5,7 +5,8 @@ import tempfile
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOTOR = os.path.join(RAIZ, 'plugins', 'statfish', 'motor')
-EJEMPLO = os.path.join(RAIZ, 'ejemplos', 'volutus')
+BANCO = os.path.join(RAIZ, 'banco')
+CORRIDA = os.path.join(BANCO, 'corrida')
 if MOTOR not in sys.path:
     sys.path.insert(0, MOTOR)
 

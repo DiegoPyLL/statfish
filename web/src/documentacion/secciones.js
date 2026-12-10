@@ -1,3 +1,4 @@
+import comprobacion from '../../../plugins/statfish/referencias/comprobacion.md?raw'
 import expresiones from '../../../plugins/statfish/referencias/expresiones.md?raw'
 import formatoModelo from '../../../plugins/statfish/referencias/formato-modelo.md?raw'
 import formulas from '../../../plugins/statfish/referencias/formulas.md?raw'
@@ -55,6 +56,7 @@ export const GRUPOS = [
       { id: 'comandos', nombre: 'Comandos', archivo: 'comandos.md', markdown: comandos },
       { id: 'modelo', nombre: 'modelo.toml', archivo: 'formato-modelo.md', markdown: formatoModelo },
       { id: 'expresiones', nombre: 'Expresiones', archivo: 'expresiones.md', markdown: expresiones },
+      { id: 'comprobacion', nombre: 'Comprobar fricciones', archivo: 'comprobacion.md', markdown: comprobacion },
       { id: 'informe', nombre: 'Informe y marcadores', archivo: 'informe.md', markdown: informe },
       { id: 'formulas', nombre: 'Fórmulas', archivo: 'formulas.md', markdown: formulas },
       { id: 'metodo', nombre: 'Método', archivo: 'metodo.md', markdown: metodo, omitir: ['Criterios del PoC'] },

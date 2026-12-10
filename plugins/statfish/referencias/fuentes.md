@@ -73,6 +73,9 @@ Todas se consultaron para el caso Volutus el 2026-11-20:
 - **Recorrido cognitivo con LLM.**
   - [Synthetic Cognitive Walkthrough](https://arxiv.org/pdf/2512.03568).
   - [GenderMag con agentes](https://dl.acm.org/doi/full/10.1145/3801978).
+- **Comprobar hallazgos en un navegador.**
+  - [Humanish](https://github.com/danielgwilson/humanish): un banco con defectos plantados y cada sospecha resuelta.
+  - [Gauntlet](https://github.com/jesposito/gauntlet): repetir cada hallazgo y clasificarlo.
 - **Código y agentes.**
   - [LocAgent](https://arxiv.org/abs/2503.09089).
   - [RepoGraph](https://github.com/ozyyshr/RepoGraph).

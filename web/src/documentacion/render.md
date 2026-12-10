@@ -53,7 +53,7 @@ Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que im
 }
 ```
 
-Los pasos sirven para pantallas que no tienen una dirección propia, como un menú abierto. Pueden ser `click`, `llenar`, `esperar` y `tecla`.
+Los pasos sirven para pantallas que no tienen una dirección propia, como un menú abierto. Pueden ser `click`, `llenar`, `elegir`, `esperar` y `tecla`.
 
 ## Abrir y medir
 
@@ -65,6 +65,8 @@ statfish visual statfish/2026-12-03-agendar
 ```
 
 La primera ruta es la del plugin: en un clon del repositorio, o en la carpeta donde lo instaló Claude Code. Un sitio estático no necesita servidor, porque `--url` también acepta una carpeta, como `file:///ruta/al/sitio/`.
+
+Antes de medir, el render espera a que la página deje de cambiar, hasta 10 segundos. Si una pantalla falla, sigue con las demás, y al final lista las que fallaron y sale con código 1.
 
 `statfish visual` resume la medida de cada elemento:
 

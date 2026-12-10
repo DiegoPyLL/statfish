@@ -20,7 +20,7 @@ La orden `statfish` solo existe dentro de Claude Code, con el plugin activo. En 
 
 ## La corrida no puede escribir sus archivos
 
-Si rechazas el permiso para escribir en `statfish/`, la corrida se detiene o intenta otros caminos y gasta más. Autoriza la escritura en esa carpeta al empezar. Statfish no escribe en ninguna otra.
+La corrida prueba si puede guardar antes de gastar, y se detiene si le niegas el permiso para escribir en `statfish/`. Autoriza la escritura en esa carpeta y vuelve a empezar. Statfish no escribe en ninguna otra.
 
 ## `las ramas suman 0.5, no 1`
 
@@ -68,6 +68,20 @@ Solo se puede reproducir una corrida terminada. Complétala con `statfish correr
 ## `no encuentro Playwright`
 
 El render necesita Playwright y no lo instala por su cuenta. El mensaje trae la orden exacta para tu sistema. También puedes seguir sin render: la corrida termina igual. Ver [Render de pantallas](render.md#instalar-playwright).
+
+## Una fricción sale `no_comprobable`
+
+El comprobador no pudo concluir nada, y el motivo dice por qué. Lo más común es que el flujo normal no llegue porque envía un formulario que el guion no simula:
+
+```text
+R4: no_comprobable · el flujo normal no llega: […]. Envía POST /api/solicitud y el guion no lo simula
+```
+
+Agrega esa respuesta en `simular`. Si el motivo es un selector, corrígelo en `pasos`. Ver [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+
+## `la comprobación dice que no ocurre, pero resta usuarios`
+
+El navegador mostró que la fricción no existe y el modelo la sigue contando. Quita esa rama del modelo. Si crees que el guion está mal, corrígelo y vuelve a comprobar.
 
 ## Un elemento sale con 0 % y en la pantalla se ve
 

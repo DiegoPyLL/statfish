@@ -6,6 +6,7 @@
 # regla = "R1"
 # patron = "P-NOMBRE-SOLO-LETRAS"
 # titulo = "…"
+# clase = "falla"                   # falla | confuso | funcion_que_falta | no_es_falla (esta no deja borrador)
 # estado = "nuevo"                  # nuevo | confirmado | issue #N | resuelto | descartado
 # perfiles = ["S1"]
 # commit = "abc1234"

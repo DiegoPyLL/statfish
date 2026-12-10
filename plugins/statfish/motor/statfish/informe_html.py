@@ -23,6 +23,7 @@ import json
 import math
 import re
 
+from . import comprobacion as COM
 from . import informe as INF
 from . import muestreo as MU
 from . import personas as P
@@ -216,7 +217,7 @@ def _primera_cita(item):
 # El informe
 # --------------------------------------------------------------------------------------------
 def generar(modelo, res, ctx, lectura, evidencia, hallazgos, usuarios, trazas, descubrimientos=None, inventario=None,
-            mapas=None, capturas=None):
+            mapas=None, capturas=None, comprobacion=None):
     """El texto de informe.html. Devuelve (texto, errores de marcadores).
 
     `mapas`: {(pantalla, ventana): datos de salida/visual}; `capturas`: las rutas render/<p>/<v>.png que existen.
@@ -351,9 +352,12 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, usuarios, trazas, d
     for rid, r in res['reglas'].items():
         regla = modelo.reglas.get(rid)
         citas = ', '.join(f'<code>{_e(e["cita"])}</code>' for e in (regla.evidencia[:2] if regla else []))
-        filas.append([_e(rid), _e(r['texto']), _e(util.mil(r['perdida'])), _e(util.mil(r['friccion'])), citas or '—'])
+        filas.append([_e(rid), _e(r['texto']), _e(util.mil(r['perdida'])), _e(util.mil(r['friccion'])), citas or '—'] +
+                     ([_e(COM.TEXTOS[COM.estado(comprobacion, rid)] if regla else '—')] if comprobacion else []))
     cuerpo = _tabla(['Regla', 'Qué pasa', 'Se pierden (de cada 1.000 llegadas)', 'Llegan con fricción (de cada 1.000)',
-                     'Evidencia'], filas, numericas=(2, 3), crudo=True)
+                     'Evidencia'] + (['¿Ocurre?'] if comprobacion else []), filas, numericas=(2, 3), crudo=True)
+    if comprobacion:
+        cuerpo += f'<p class="nota">{en_linea(INF.nota_comprobacion(comprobacion))}</p>'
     rob = res['robustez']
     reglas_rob = list(dict.fromkeys(list(rob['top3_perdida']) + list(rob['top3_friccion'])))
     reglas_rob.sort(key=lambda r: (-rob['top3_perdida'].get(r, 0), -rob['top3_friccion'].get(r, 0), r))

@@ -12,6 +12,7 @@ enteros, num para decimales y el texto tal cual.
 """
 import re
 
+from . import comprobacion as COM
 from . import personas as P
 from . import visual as VIS
 from . import util
@@ -192,7 +193,8 @@ def _dentro(c):
     return {True: 'sí', False: '**no**'}.get(c['dentro'], 'sin datos')
 
 
-def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, elicitacion, usuarios, trazas):
+def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, elicitacion, usuarios, trazas,
+            comprobacion=None):
     """El texto completo de informe.md. Devuelve (texto, errores de marcadores)."""
     espacio = dict(res)
     espacio['contexto'] = ctx
@@ -328,9 +330,13 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
     for rid, r in res['reglas'].items():
         regla = modelo.reglas.get(rid)
         filas.append([rid, r['texto'], util.mil(r['perdida']), util.mil(r['friccion']),
-                      _citas(regla.evidencia) if regla else '—'])
+                      _citas(regla.evidencia) if regla else '—'] +
+                     ([COM.TEXTOS[COM.estado(comprobacion, rid)] if regla else '—'] if comprobacion else []))
     w(_tabla(['Regla', 'Qué pasa', 'Se pierden (de cada 1.000 llegadas)', 'Llegan con fricción (de cada 1.000)',
-              'Evidencia'], filas))
+              'Evidencia'] + (['¿Ocurre?'] if comprobacion else []), filas))
+    if comprobacion:
+        w('')
+        w(nota_comprobacion(comprobacion))
 
     # Robustez
     rob = res['robustez']
@@ -582,17 +588,28 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
     return '\n'.join(L) + '\n', errores
 
 
-def issues(res, ctx, hallazgos):
-    """Borradores de issue: {id: texto} con los marcadores resueltos."""
+def nota_comprobacion(comp):
+    return (f'«¿Ocurre?» sale de `statfish-comprobar`: el flujo normal y el flujo con la condición, {comp["veces"]} '
+            'veces cada uno en un navegador. Confirma que el mecanismo existe, no con qué frecuencia.')
+
+
+def issues(res, ctx, hallazgos, comprobacion=None):
+    """Borradores de issue: {id: texto} con los marcadores resueltos.
+
+    Con comprobación o `clase`, cada borrador cierra con la clase del hallazgo, cómo reproducirlo y cuándo está listo.
+    Lo clasificado como `no_es_falla` no deja borrador.
+    """
     espacio = dict(res)
     espacio['contexto'] = ctx
     salida, errores = {}, []
     for h in hallazgos:
-        if not h.get('cuerpo'):
+        if not h.get('cuerpo') or h.get('clase') == 'no_es_falla':
             continue
         cuerpo, err = resolver(h['cuerpo'].strip(), espacio)
         errores += [f'hallazgo {h.get("id")}: {e}' for e in err]
         titulo, err = resolver(h.get('titulo', h.get('id', '')), espacio)
         errores += [f'hallazgo {h.get("id")}: {e}' for e in err]
-        salida[h['id']] = f'# {titulo}\n\n{cuerpo}\n'
+        cierre = COM.seccion_issue(comprobacion, h.get('regla'), h.get('clase')) \
+            if comprobacion or h.get('clase') else ''
+        salida[h['id']] = f'# {titulo}\n\n{cuerpo}\n' + (f'\n{cierre}\n' if cierre else '')
     return salida, errores
