@@ -14,6 +14,8 @@ from statfish import candidatos as CAN
 from statfish import cli
 from statfish import comprobacion as COM
 from statfish import corrida as CR
+from statfish import evidencia as EV
+from statfish import fuente as FU
 from statfish import inventario as INV
 from statfish import modelo as M
 
@@ -179,6 +181,47 @@ class Candidatos(unittest.TestCase):
         d = CAN.buscar(repo, INV.inventario(repo), flujo=['a.html'])
         self.assertEqual([c['cita'] for c in d['candidatos']], ['css/b.css:1', 'js/a.js:1'])
 
+    def test_flujo_sigue_los_tipos_en_swift(self):
+        repo = self._repo({
+            'App/Vista.swift': 'import SwiftUI\n\n// Más adelante: cobrar con ServicioPagos\nstruct Vista: View {\n'
+                               '    let servicio = ServicioCitas()\n    var body: some View { Text("Agendar") }\n}\n',
+            'App/ServicioCitas.swift': 'final class ServicioCitas {\n    func agendar() async {\n'
+                                       '        do { try await red() } catch { }\n    }\n}\n',
+            'App/ServicioPagos.swift': 'final class ServicioPagos {\n    func pagar() {\n'
+                                       '        do { try cobrar() } catch { }\n    }\n}\n'})
+        d = CAN.buscar(repo, INV.inventario(repo), flujo=['App/Vista.swift'])
+        self.assertEqual([c['cita'] for c in d['candidatos']], ['App/ServicioCitas.swift:3'])
+        self.assertEqual(d['resumen']['fuera_del_flujo'], 1)
+        self.assertEqual(d['seguimiento'], {'imports': [], 'tipos': ['swift'], 'sin_seguir': []})
+        self.assertIn('lenguajes seguidos: por tipos swift', CAN.resumen_texto(d))
+
+    def test_los_tipos_se_siguen_hasta_saltos_pasos(self):
+        cadena = 'ABCDEF'
+        textos = {f'{x}.swift': f'struct Tipo{x} {{\n    let siguiente = Tipo{y}()\n}}\n' for x, y in zip(cadena, cadena[1:])}
+        textos['F.swift'] = 'struct TipoF {}\n'
+        self.assertEqual(sorted(CAN.del_flujo(textos, ['A.swift'])), ['A.swift', 'B.swift', 'C.swift', 'D.swift'])
+        self.assertEqual(CAN.SALTOS, 3)
+
+    def test_que_declara_cada_lenguaje(self):
+        for ruta, declara, usa in (
+                ('a/Uso.kt', 'data class Pedido(val id: String)\nfun crearPedido(): Pedido = Pedido("1")\n',
+                 'val p = crearPedido()'),
+                ('a/Uso.java', 'public final class Pedido {\n    public static class Linea {}\n}\n', 'new Pedido.Linea()'),
+                ('a/Uso.cs', 'public sealed partial class Pedido { }\n', 'var p = new Pedido();'),
+                ('a/uso.go', 'package a\n\ntype Pedido struct{}\n\nfunc NuevoPedido() Pedido { return Pedido{} }\n',
+                 'p := NuevoPedido()'),
+                ('a/Uso.swift', '@MainActor\npublic final class Pedido {}\nextension Pedido { }\n', 'let p = Pedido()')):
+            with self.subTest(ruta):
+                ext = os.path.splitext(ruta)[1]
+                textos = {f'a/Declara{ext}': declara, ruta: usa, f'a/Otro{ext}': 'nada que ver'}
+                self.assertEqual(CAN._usa(textos)[ruta], [f'a/Declara{ext}'])
+                self.assertEqual(CAN._usa(textos)[f'a/Otro{ext}'], [])
+
+    def test_extension_de_un_tipo_ajeno_no_arrastra_nada(self):
+        textos = {'Estilo.swift': 'extension View {\n    func tarjeta() -> some View { self }\n}\n',
+                  'Vista.swift': 'struct Vista: View { var body: some View { Text("x") } }\n'}
+        self.assertEqual(CAN._usa(textos), {'Estilo.swift': [], 'Vista.swift': []})
+
     def test_un_archivo_sin_lote_va_al_que_lo_importa(self):
         textos = {'p/a.jsx': "import '../l/b'", 'l/b.js': "import './c'", 'l/c.js': '', 'l/suelto.js': ''}
         self.assertEqual(CAN.prestar(textos, {'p/a.jsx': 'L2'}), {'l/b.js': 'L2', 'l/c.js': 'L2'})
@@ -216,6 +259,112 @@ class Candidatos(unittest.TestCase):
     def test_avisa_los_lotes_que_faltan(self):
         from statfish import descubrimientos as DES
         self.assertEqual(DES.lotes_sin_entregar({'lotes': [{'id': 'L1'}, {'id': 'L2'}]}, [{'lote': 'L2'}]), ['L1'])
+
+
+class Comentarios(unittest.TestCase):
+    def test_quita_los_comentarios_y_deja_el_codigo(self):
+        for ruta, texto, queda, se_va in (
+                ('a.swift', 'let a = 1 // nota\n/* uno\ndos */ let b = 2', ['let a = 1', 'let b = 2'], ['nota', 'uno', 'dos']),
+                ('a.js', 'const u = "https://x.cl/a" // fin', ['"https://x.cl/a"'], ['fin']),
+                ('a.js', 'const t = `línea\n// sigue en el string`', ['// sigue en el string'], []),
+                ('a.html', '<!-- oculto -->\n<a href=https://x.cl>ir</a>', ['https://x.cl', 'ir'], ['oculto']),
+                ('a.py', 's = "# no"  # sí\nx = """\n# dentro\n"""', ['"# no"', '# dentro'], ['sí']),
+                ('a.sql', "ALTER TABLE m DROP NOT NULL; -- antes era obligatoria\nSELECT '--x'", ['DROP NOT NULL', "'--x'"],
+                 ['antes']),
+                ('a.yaml', 'url: http://x/#frag # nota', ['http://x/#frag'], ['nota']),
+                ('a.txt', '// sin sintaxis conocida', ['// sin sintaxis conocida'], [])):
+            with self.subTest(ruta=ruta, texto=texto):
+                c = FU.sin_comentarios(texto, ruta)
+                self.assertEqual((len(c), c.count('\n')), (len(texto), texto.count('\n')))
+                for x in queda:
+                    self.assertIn(x, c)
+                for x in se_va:
+                    self.assertNotIn(x, c)
+
+
+class RepoRelacionado(unittest.TestCase):
+    def setUp(self):
+        base = tempfile.mkdtemp(prefix='statfish-dos-repos-')
+        self.app, self.backend = os.path.join(base, 'app'), os.path.join(base, 'backend')
+        for ruta, texto in (
+                (os.path.join(self.app, 'Paso.swift'),
+                 'struct Paso {\n    // El paso exige una invitación\n    let negocio: String // obligatorio\n}\n'),
+                (os.path.join(self.backend, 'migraciones', '002_invitacion.sql'),
+                 '-- La invitación deja de ser obligatoria\nALTER TABLE miembros ALTER COLUMN invitacion DROP NOT NULL;\n')):
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            with open(ruta, 'w', encoding='utf-8') as f:
+                f.write(texto)
+        self.d = os.path.join(self.app, 'statfish', 'prueba')
+
+    def test_separar(self):
+        repos = {'': '/app', 'backend': '/backend'}
+        self.assertEqual(EV.separar('backend:db/x.sql:3', repos), ('backend', 'db/x.sql:3'))
+        self.assertEqual(EV.separar('otro:db/x.sql:3', repos), ('', 'otro:db/x.sql:3'))
+        self.assertEqual(EV.separar('db/x.sql:3', repos), ('', 'db/x.sql:3'))
+
+    def test_un_nombre_repetido_no_sirve_de_prefijo(self):
+        codigo, texto = correr('contexto', self.app, '--corrida', self.d, '--pregunta', '¿?',
+                               '--repo-relacionado', self.backend, '--repo-relacionado', self.backend)
+        self.assertEqual(codigo, 1)
+        self.assertIn('único', texto)
+
+    def test_una_friccion_citada_en_un_comentario_queda_marcada(self):
+        codigo, texto = correr('contexto', self.app, '--corrida', self.d, '--pregunta', '¿?',
+                               '--repo-relacionado', self.backend)
+        self.assertEqual(codigo, 0, texto)
+        self.assertIn('relacionado: backend', texto)
+        ctx = M.Corrida(self.d).contexto()
+        self.assertEqual([(r['nombre'], r['ruta']) for r in ctx['relacionados']], [('backend', '../../../backend')])
+        # R1 se apoya solo en un comentario de la app. La migración del backend dice otra cosa.
+        modelo = apoyo.JUGUETE.replace('evidencia = [{ cita = "a.js:2", extracto = "dos" }]',
+                                       'evidencia = [{ cita = "Paso.swift:2", extracto = "El paso exige una invitación" }]')
+        modelo = modelo.replace('soporte = [{ cita = "a.js:1", extracto = "uno" }]',
+                                'soporte = [{ cita = "Paso.swift:3", extracto = "let negocio: String" }]')
+        self.assertNotIn('a.js', modelo)
+        recorrido = """
+[[descartadas]]
+id = "N-INVITACION"
+texto = "El paso exige una invitación"
+por_que = "El backend ya no la exige"
+evidencia = [{ cita = "backend:migraciones/002_invitacion.sql:2", extracto = "ALTER COLUMN invitacion DROP NOT NULL" }]
+
+[[citas]]
+id = "codigo_y_comentario"
+evidencia = [{ cita = "Paso.swift:3", extracto = "let negocio: String // obligatorio" }]
+
+[[citas]]
+id = "comentario_del_backend"
+evidencia = [{ cita = "backend:migraciones/002_invitacion.sql:1", extracto = "deja de ser obligatoria" }]
+"""
+        for nombre, texto in (('modelo.toml', modelo), ('recorrido.toml', recorrido)):
+            with open(os.path.join(self.d, nombre), 'w', encoding='utf-8') as f:
+                f.write(texto)
+        ev = EV.verificar(M.Corrida(self.d))
+        cita = {c['cita']: c for c in ev['citas']}
+        self.assertEqual({k: (c['estado'], c.get('comentario', False)) for k, c in cita.items()}, {
+            'Paso.swift:2': ('vigente', True),
+            'Paso.swift:3': ('vigente', False),
+            'backend:migraciones/002_invitacion.sql:2': ('vigente', False),
+            'backend:migraciones/002_invitacion.sql:1': ('vigente', True)})
+        self.assertEqual(ev['solo_comentario'], 2)
+        self.assertEqual([r['nombre'] for r in ev['relacionados']], ['backend'])
+        codigo, texto = correr('evidencia', self.d)
+        self.assertEqual(codigo, 0, texto)
+        self.assertIn('⚠ Paso.swift:2', texto)
+        self.assertIn('relacionado backend', texto)
+        codigo, texto = correr('validar', self.d)
+        self.assertEqual(codigo, 0, texto)
+        self.assertIn('regla R1: es fricción y toda su evidencia es un comentario', texto)
+
+    def test_sin_el_repo_relacionado_sus_citas_no_se_verifican(self):
+        self.assertEqual(correr('contexto', self.app, '--corrida', self.d, '--pregunta', '¿?',
+                                '--repo-relacionado', self.backend)[0], 0)
+        with open(os.path.join(self.d, 'recorrido.toml'), 'w', encoding='utf-8') as f:
+            f.write('[[citas]]\nid = "x"\nevidencia = [{ cita = "backend:migraciones/002_invitacion.sql:2", '
+                    'extracto = "DROP NOT NULL" }]\n')
+        shutil.rmtree(self.backend)
+        c, = [c for c in EV.verificar(M.Corrida(self.d))['citas'] if c['cita'].startswith('backend:')]
+        self.assertEqual((c['estado'], c['motivo']), ('no_verificable', 'no se encontró el repo relacionado «backend»'))
 
 
 GUION = {'formato': 1, 'reglas': {'R1': {

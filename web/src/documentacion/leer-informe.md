@@ -10,7 +10,7 @@ Los ejemplos de esta sección vienen de Taller Brisa, un sitio de prueba. Las ci
 4. **Qué cambia si se arregla.** El efecto de cada arreglo sobre la misma población.
 5. **Qué supuesto conviene medir.** El dato que más movería el resultado si lo tuvieras.
 
-El resto del informe muestra de dónde salió todo: los perfiles, las pantallas, la coherencia, la cobertura y la evidencia.
+El resto del informe muestra de dónde salió todo: los perfiles, las pantallas, la coherencia, la cobertura y la evidencia. La coherencia dice si tres revisores leyeron las personas y cuántas marcas dejaron. Si dice «sin revisión de coherencia», nadie revisó si las combinaciones de personas tienen sentido.
 
 ## Las cuatro maneras de terminar
 

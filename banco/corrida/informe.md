@@ -6,7 +6,7 @@
 | Repositorio | `DiegoPyLL/statfish` @ `d0c4ad4` |
 | Fecha | 2026-12-10 |
 | País y público | CL · Personas y empresas de Santiago que necesitan mantener una bicicleta |
-| Semilla y motor | 20261210 · statfish 0.1.0 |
+| Semilla y motor | 20261210 · statfish 0.1.1 |
 | Población | 20.000 usuarios con desenlace exacto; 26 usuarios con traza |
 
 Todas las cifras **describen el modelo, no el mercado**: salen del código, de anclas públicas y de priors con rango. Su valor está en el orden y en la evidencia de cada fricción, no en el nivel exacto.
@@ -17,12 +17,12 @@ Todas las cifras **describen el modelo, no el mercado**: salen del código, de a
 
 **De cada 100 personas que llegan a Taller Brisa, 52,0 logran lo que vinieron a
 buscar** (de 43,6 a 66,7). Otras
-10,9 lo logran por WhatsApp. **20,6 de cada 100 se pierden
+10,8 lo logran por WhatsApp. **20,6 de cada 100 se pierden
 por el código** (de 13,4 a 30,2).
 
 **Las fricciones que más restan se ven en la portada.** El botón gris del plan premium lo encuentra el
 34 % en el celular (R10, 86,3 de cada
-1.000 llegadas), y el botón «Agendar» de la cabecera queda dentro del menú (R9, 50,7 de cada
+1.000 llegadas), y el botón «Agendar» de la cabecera queda dentro del menú (R9, 50,8 de cada
 1.000).
 
 **Las del envío pesan menos, pero son las que nadie ve.** Con un bloqueador, el botón no hace nada (R3,
@@ -42,7 +42,7 @@ solicitud pasan de 39,7 % a 39,4 %, pero la
 diferencia va de −2,1 a
 1,3 puntos: ni su signo es seguro. La pérdida por código baja
 porque parte de quienes oyeron algo malo ya no lo intentan. Más firme es qué se cuenta en contra: R10, con
-41,8 personas convencidas en contra de cada 1.000 llegadas, queda primera en el
+41,9 personas convencidas en contra de cada 1.000 llegadas, queda primera en el
 87 % de los sorteos, y R9 está entre las tres primeras en el
 85 %. Los supuestos del contagio son los menos informados del modelo.
 
@@ -59,12 +59,12 @@ sostiene el modelo es qué fricciones existen y cuánto cambia al arreglarlas, n
 | Envía la solicitud del plan premium | 3,42 |
 | Envía la cotización del plan empresa | 1,85 |
 | Ve el horario | 13,43 |
-| Escribe por WhatsApp por la mantención básica | 7,41 |
-| Escribe por WhatsApp por el plan premium | 2,42 |
+| Escribe por WhatsApp por la mantención básica | 7,39 |
+| Escribe por WhatsApp por el plan premium | 2,41 |
 | Escribe por WhatsApp por el plan empresa | 1,03 |
-| Se va por una fricción del código | 19,56 |
+| Se va por una fricción del código | 19,58 |
 | Cree que envió la solicitud, y no llegó | 1,05 |
-| Se va sin lograrlo, sin una fricción del código | 15,39 |
+| Se va sin lograrlo, sin una fricción del código | 15,40 |
 
 ## Métricas con intervalo
 
@@ -73,14 +73,14 @@ p5, p50 y p95 de 60 sorteos de todos los parámetros sobre 800 usuarios, con nú
 | Métrica | Modelo (p50) | p5 | p50 | p95 |
 |---|---|---|---|---|
 | Envía una solicitud por el formulario | 39,71 % | 29,48 % | 38,81 % | 57,69 % |
-| Escribe por WhatsApp | 10,86 % | 4,43 % | 9,28 % | 15,47 % |
-| Pérdida atribuible al código | 20,61 % | 13,42 % | 19,76 % | 30,18 % |
+| Escribe por WhatsApp | 10,83 % | 4,40 % | 9,26 % | 15,46 % |
+| Pérdida atribuible al código | 20,63 % | 13,43 % | 19,76 % | 30,24 % |
 
 ## Perfiles
 
 | Perfil | Quién | P(perfil) | p5–p95 | Envía una solicitud por el formulario | Pérdida atribuible al código | Regla que más pesa (por cada 1.000 del perfil) |
 |---|---|---|---|---|---|---|
-| P1 | Empresa con flota | 7,6 % | 2,2 % – 17,0 % | 29,00 % | 44,67 % | R10: 391,8 perdidos, 131,9 con fricción |
+| P1 | Empresa con flota | 7,6 % | 2,2 % – 17,0 % | 29,00 % | 44,96 % | R10: 392,8 perdidos, 130,9 con fricción |
 | P2 | Busca el plan premium | 14,2 % | 5,1 % – 25,8 % | 31,40 % | 44,60 % | R10: 397,3 perdidos, 150,9 con fricción |
 | P3 | Solo quiere el horario | 16,8 % | 6,0 % – 29,0 % | 0,00 % | 6,11 % | R8: 61,1 perdidos, 74,7 con fricción |
 | P4 | Celular o tablet | 39,1 % | 24,0 % – 51,7 % | 50,76 % | 21,52 % | R9: 129,0 perdidos, 85,9 con fricción |
@@ -104,8 +104,8 @@ Cada persona se clasifica según su propio objetivo (`[cadena.cumple]`): **logra
 
 | Perfil | Logra su objetivo | Lo logra por otra ruta | Termina en otro objetivo | No logra nada (omite) |
 |---|---|---|---|---|
-| Todas las llegadas | 52,0 % (43,6–66,7 %) | 10,9 % (4,4–15,5 %) | 1,2 % (0,2–3,6 %) | 36,0 % (25,1–45,4 %) |
-| P1 · Empresa con flota | 32,1 % (21,2–55,2 %) | 15,0 % (5,0–24,4 %) | 0,6 % (0,0–1,0 %) | 52,4 % (33,5–66,4 %) |
+| Todas las llegadas | 52,0 % (43,6–66,7 %) | 10,8 % (4,4–15,5 %) | 1,2 % (0,2–3,6 %) | 36,0 % (25,1–45,5 %) |
+| P1 · Empresa con flota | 32,1 % (21,2–55,2 %) | 14,6 % (5,0–24,3 %) | 0,6 % (0,0–1,0 %) | 52,7 % (33,6–67,7 %) |
 | P2 · Busca el plan premium | 23,4 % (12,7–49,2 %) | 16,6 % (7,4–24,9 %) | 8,0 % (1,9–17,5 %) | 52,0 % (33,0–65,3 %) |
 | P3 · Solo quiere el horario | 78,3 % (63,4–87,1 %) | 0,0 % (0,0–0,0 %) | 0,0 % (0,0–0,0 %) | 21,7 % (12,9–36,6 %) |
 | P4 · Celular o tablet | 50,8 % (34,1–69,7 %) | 13,2 % (4,6–19,8 %) | 0,0 % (0,0–0,0 %) | 36,0 % (23,5–50,0 %) |
@@ -114,7 +114,7 @@ Cada persona se clasifica según su propio objetivo (`[cadena.cumple]`): **logra
 | Objetivo | De cada 100 llegadas | Logra su objetivo | Lo logra por otra ruta | Termina en otro objetivo | No logra nada (omite) |
 |---|---|---|---|---|---|
 | agendar_basica | 61,80 | 53,8 % | 12,0 % | 0,0 % | 34,2 % |
-| plan_premium | 14,58 | 23,4 % | 16,6 % | 8,1 % | 51,9 % |
+| plan_premium | 14,58 | 23,4 % | 16,5 % | 8,1 % | 52,0 % |
 | plan_empresa | 6,49 | 28,5 % | 15,9 % | 0,0 % | 55,6 % |
 | saber_horario | 17,14 | 78,4 % | 0,0 % | 0,0 % | 21,6 % |
 
@@ -142,26 +142,26 @@ Cada persona sale con una opinión según cómo le fue y puede contarla. Cada ro
 | Métrica | Sin contagio | Con contagio (ronda 4) | p5–p95 con contagio (pp) | Diferencia (pp) | p5–p95 de la diferencia (pp) |
 |---|---|---|---|---|---|
 | Envía una solicitud por el formulario | 39,71 % | 39,41 % | 28,23 a 56,68 | −0,30 | −2,12 a 1,34 |
-| Escribe por WhatsApp | 10,86 % | 10,20 % | 4,36 a 13,87 | −0,66 | −1,83 a −0,07 |
-| Pérdida atribuible al código | 20,61 % | 19,40 % | 12,88 a 28,25 | −1,21 | −3,21 a −0,18 |
+| Escribe por WhatsApp | 10,83 % | 10,17 % | 4,33 a 13,87 | −0,66 | −1,82 a −0,07 |
+| Pérdida atribuible al código | 20,63 % | 19,42 % | 12,88 a 28,30 | −1,21 | −3,21 a −0,18 |
 | Logra su objetivo | 51,96 % | 51,35 % | 42,26 a 66,31 | −0,61 | — |
 
 ### Ronda a ronda
 
 | Ronda | Llega sin opinión | Llega con opinión favorable | Llega con opinión adversa | Envía una solicitud por el formulario | Pérdida atribuible al código |
 |---|---|---|---|---|---|
-| 0 | 100,0 % | 0,0 % | 0,0 % | 39,71 % | 20,61 % |
-| 1 | 76,5 % | 16,0 % | 7,5 % | 39,36 % | 19,35 % |
-| 2 | 77,3 % | 15,7 % | 7,0 % | 39,41 % | 19,41 % |
-| 3 | 77,3 % | 15,7 % | 7,0 % | 39,41 % | 19,40 % |
-| 4 | 77,3 % | 15,7 % | 7,0 % | 39,41 % | 19,40 % |
+| 0 | 100,0 % | 0,0 % | 0,0 % | 39,71 % | 20,63 % |
+| 1 | 76,5 % | 16,0 % | 7,5 % | 39,35 % | 19,36 % |
+| 2 | 77,3 % | 15,7 % | 7,0 % | 39,41 % | 19,43 % |
+| 3 | 77,3 % | 15,7 % | 7,0 % | 39,40 % | 19,42 % |
+| 4 | 77,3 % | 15,7 % | 7,0 % | 39,41 % | 19,42 % |
 
 ### Quién afecta a otros (F19)
 
 | Perfil | P(afecta a alguien) | Convence a favor (personas) | Convence en contra (personas) |
 |---|---|---|---|
-| Todas las llegadas | 16,9 % | 0,183 | 0,086 |
-| P1 · Empresa con flota | 26,8 % | 0,257 | 0,322 |
+| Todas las llegadas | 16,9 % | 0,182 | 0,087 |
+| P1 · Empresa con flota | 26,8 % | 0,255 | 0,324 |
 | P2 · Busca el plan premium | 19,1 % | 0,130 | 0,161 |
 | P3 · Solo quiere el horario | 15,4 % | 0,211 | 0,022 |
 | P4 · Celular o tablet | 16,5 % | 0,173 | 0,077 |
@@ -171,10 +171,10 @@ Cada persona sale con una opinión según cómo le fue y puede contarla. Cada ro
 
 | Regla | Qué pasa | Convence en contra (de cada 1.000 llegadas) | 1.ª en 60 sorteos | Entre las 3 primeras |
 |---|---|---|---|---|
-| R10 | Los botones de los planes son gris claro sobre fondo claro: poco contraste | 41,82 | 86,7 % | 98,3 % |
-| R9 | Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado | 18,34 | 8,3 % | 85,0 % |
+| R10 | Los botones de los planes son gris claro sobre fondo claro: poco contraste | 41,88 | 86,7 % | 98,3 % |
+| R9 | Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado | 18,40 | 8,3 % | 85,0 % |
 | R5 | El envío se corta a los 2,5 segundos, sin avisar | 7,03 | 1,7 % | 33,3 % |
-| R3 | Si un bloqueador corta el antibot, enviar no hace nada y no avisa | 6,57 | 3,3 % | 43,3 % |
+| R3 | Si un bloqueador corta el antibot, enviar no hace nada y no avisa | 6,60 | 3,3 % | 43,3 % |
 | R1 | El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo | 5,42 | 0,0 % | 21,7 % |
 | R8 | «Mira cuándo atendemos» lleva a una página que no existe | 3,78 | 0,0 % | 16,7 % |
 | R6 | Sin almacenamiento local la página falla al cargar y el formulario no aparece | 1,40 | 0,0 % | 0,0 % |
@@ -186,38 +186,38 @@ Cada persona sale con una opinión según cómo le fue y puede contarla. Cada ro
 | Escenario | Envía una solicitud por el formulario | Pérdida atribuible al código | Logra su objetivo |
 |---|---|---|---|
 | Hoy (modelo) | 39,25 % | 19,92 % | 51,04 % |
-| R1: el nombre admite guion, punto y apóstrofo | 40,55 % | 18,65 % | 52,32 % |
-| R2: sin JavaScript, un aviso lleva a WhatsApp | 39,27 % | 19,59 % | 51,06 % |
-| R3: sin antibot, la solicitud se envía igual | 42,06 % | 18,25 % | 53,82 % |
-| R4: un error del servidor avisa y deja reintentar | 39,57 % | 19,65 % | 51,36 % |
-| R5: el envío espera hasta 20 segundos | 42,29 % | 18,12 % | 54,05 % |
-| R6: el formulario funciona sin almacenamiento | 39,65 % | 19,62 % | 51,41 % |
+| R1: el nombre admite guion, punto y apóstrofo | 40,55 % | 18,66 % | 52,32 % |
+| R2: sin JavaScript, un aviso lleva a WhatsApp | 39,27 % | 19,60 % | 51,06 % |
+| R3: sin antibot, la solicitud se envía igual | 42,05 % | 18,26 % | 53,82 % |
+| R4: un error del servidor avisa y deja reintentar | 39,57 % | 19,66 % | 51,36 % |
+| R5: el envío espera hasta 20 segundos | 42,29 % | 18,13 % | 54,05 % |
+| R6: el formulario funciona sin almacenamiento | 39,65 % | 19,63 % | 51,41 % |
 | R7: el enlace del plan premium lleva el plan | 39,25 % | 19,92 % | 52,06 % |
-| R8: el enlace al horario abre la página correcta | 39,32 % | 18,98 % | 52,07 % |
-| R9: «Agendar» a la vista en el celular | 41,26 % | 15,40 % | 53,11 % |
-| R10: los botones de los planes con buen contraste | 41,50 % | 12,27 % | 53,40 % |
+| R8: el enlace al horario abre la página correcta | 39,31 % | 18,99 % | 52,07 % |
+| R9: «Agendar» a la vista en el celular | 41,26 % | 15,41 % | 53,11 % |
+| R10: los botones de los planes con buen contraste | 41,50 % | 12,28 % | 53,40 % |
 | Los diez arreglos juntos | 53,04 % | 0,00 % | 67,17 % |
 
 ### Qué supuesto del contagio conviene medir
 
 | Supuesto | Rango probado | μ* sobre envía una solicitud por el formulario (pp) | μ* sobre pérdida atribuible al código (pp) |
 |---|---|---|---|
-| `convence` | 15–50 % | 0,35 | 1,07 |
-| `alcance` | 15–50 % | 0,31 | 1,01 |
-| `cuenta_mala` | 20–60 % | 1,25 | 0,58 |
+| `convence` | 15–50 % | 0,36 | 1,07 |
+| `alcance` | 15–50 % | 0,31 | 1,02 |
+| `cuenta_mala` | 20–60 % | 1,26 | 0,58 |
 | `cuenta_buena` | 15–50 % | 0,91 | 0,44 |
 | `homofilia` | 50–85 % | 0,02 | 0,02 |
 
-Comprobación: la fórmula se comparó con una simulación de 1.500 personas por cohorte y 30 repeticiones (semilla s + 9). La mayor diferencia es de 1,7 errores estándar.
+Comprobación: la fórmula se comparó con una simulación de 1.500 personas por cohorte y 30 repeticiones (semilla s + 9). La mayor diferencia es de 1,4 errores estándar.
 
 ## Reglas
 
 | Regla | Qué pasa | Se pierden (de cada 1.000 llegadas) | Llegan con fricción (de cada 1.000) | Evidencia | ¿Ocurre? |
 |---|---|---|---|---|---|
-| R10 | Los botones de los planes son gris claro sobre fondo claro: poco contraste | 86,26 | 31,47 | `styles.css:26` | no se puede comprobar |
-| R9 | Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado | 50,69 | 33,76 | `styles.css:39-41` | comprobada |
+| R10 | Los botones de los planes son gris claro sobre fondo claro: poco contraste | 86,33 | 31,40 | `styles.css:26` | no se puede comprobar |
+| R9 | Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado | 50,78 | 33,68 | `styles.css:39-41` | comprobada |
 | R5 | El envío se corta a los 2,5 segundos, sin avisar | 18,40 | 11,37 | `app.js:17`, `app.js:52-53` | comprobada |
-| R3 | Si un bloqueador corta el antibot, enviar no hace nada y no avisa | 17,15 | 10,36 | `app.js:73`, `contacto.html:50` | comprobada |
+| R3 | Si un bloqueador corta el antibot, enviar no hace nada y no avisa | 17,20 | 10,32 | `app.js:73`, `contacto.html:50` | comprobada |
 | R1 | El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo | 14,07 | 12,42 | `app.js:14`, `app.js:64-65` | comprobada |
 | R8 | «Mira cuándo atendemos» lleva a una página que no existe | 10,38 | 12,69 | `servicios.html:40` | comprobada |
 | R7 | Desde «Servicios y planes», el plan premium abre el formulario con la mantención básica | 0,00 | 26,04 | `servicios.html:32` | comprobada |
@@ -248,10 +248,10 @@ En 60 sorteos de los parámetros: con qué frecuencia cada regla queda primera o
 
 | Supuesto | Rango probado | μ* sobre pérdida atribuible al código (pp) | σ | μ* sobre envía una solicitud por el formulario (pp) |
 |---|---|---|---|---|
-| `usa_whatsapp` | 12–40 % | 5,67 | 0,44 | 0,00 |
-| `visual_persistencia` | 70–95 % | 5,28 | 2,23 | 9,07 |
-| `red_lenta_movil` | 4–22 % | 3,99 | 0,44 | 6,53 |
-| `p_bloqueador` | 2–15 % | 3,02 | 0,63 | 5,18 |
+| `usa_whatsapp` | 12–40 % | 5,77 | 0,44 | 0,00 |
+| `visual_persistencia` | 70–95 % | 5,30 | 2,25 | 9,07 |
+| `red_lenta_movil` | 4–22 % | 4,00 | 0,46 | 6,53 |
+| `p_bloqueador` | 2–15 % | 3,04 | 0,65 | 5,18 |
 | `nombre_signos` | 3–10 % | 1,34 | 0,46 | 1,21 |
 | `visual_area` | 30–80 % | 0,89 | 0,80 | 1,80 |
 | `mult_tec_bajo` | 60–90 % | 0,21 | 0,14 | 3,07 |
@@ -262,15 +262,15 @@ Cada arreglo sobre la misma población de 4.000 usuarios.
 
 | Escenario | Envía una solicitud por el formulario | Pérdida atribuible al código | Logra su objetivo |
 |---|---|---|---|
-| Hoy (modelo) | 39,58 % | 21,16 % | 51,68 % |
-| R1: el nombre admite guion, punto y apóstrofo | 40,80 % | 19,87 % | 52,85 % |
-| R2: sin JavaScript, un aviso lleva a WhatsApp | 39,58 % | 20,83 % | 51,68 % |
-| R3: sin antibot, la solicitud se envía igual | 42,28 % | 19,46 % | 54,33 % |
-| R4: un error del servidor avisa y deja reintentar | 39,88 % | 20,89 % | 51,98 % |
-| R5: el envío espera hasta 20 segundos | 42,51 % | 19,33 % | 54,55 % |
-| R6: el formulario funciona sin almacenamiento | 39,96 % | 20,85 % | 52,03 % |
-| R7: el enlace del plan premium lleva el plan | 39,58 % | 21,16 % | 52,73 % |
-| R8: el enlace al horario abre la página correcta | 39,58 % | 20,18 % | 52,66 % |
+| Hoy (modelo) | 39,58 % | 21,17 % | 51,68 % |
+| R1: el nombre admite guion, punto y apóstrofo | 40,80 % | 19,88 % | 52,85 % |
+| R2: sin JavaScript, un aviso lleva a WhatsApp | 39,58 % | 20,84 % | 51,68 % |
+| R3: sin antibot, la solicitud se envía igual | 42,28 % | 19,47 % | 54,33 % |
+| R4: un error del servidor avisa y deja reintentar | 39,88 % | 20,90 % | 51,98 % |
+| R5: el envío espera hasta 20 segundos | 42,51 % | 19,34 % | 54,55 % |
+| R6: el formulario funciona sin almacenamiento | 39,96 % | 20,86 % | 52,03 % |
+| R7: el enlace del plan premium lleva el plan | 39,58 % | 21,17 % | 52,73 % |
+| R8: el enlace al horario abre la página correcta | 39,58 % | 20,19 % | 52,66 % |
 | R9: «Agendar» a la vista en el celular | 41,47 % | 16,22 % | 53,56 % |
 | R10: los botones de los planes con buen contraste | 41,45 % | 12,61 % | 53,54 % |
 | Los diez arreglos juntos | 52,14 % | 0,00 % | 66,26 % |
@@ -293,6 +293,8 @@ Restricciones duras: 1 revisadas sobre los 26 usuarios, 0 violaciones.
 
 ## Coherencia de las personas
 
+Revisión de coherencia: 3 jueces revisaron una muestra de las personas. Con el consenso de al menos 2 de 3, quedaron 3 marcas: 1 cota, 1 dependencia nueva, 1 descartada.
+
 Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la muestra pasa la cota por más de 3·√(p(1−p)/n).
 
 | Id | Qué dice | Cota | En la población | n | Dentro |
@@ -302,7 +304,7 @@ Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la m
 
 ## Evidencia
 
-72 citas (45 distintas) verificadas contra `10ce605`: 72 vigentes. Precisión automática: 100,0 %.
+72 citas (45 distintas) verificadas contra `48fe4d2`: 72 vigentes. Precisión automática: 100,0 %.
 
 ## Fuentes de los pesos
 
@@ -316,7 +318,7 @@ Parámetros y distribuciones por fuente: 49 priors elicitados, 1 anclas pública
 
 | Hallazgo | Regla | Estado | Perfiles | Resumen |
 |---|---|---|---|---|
-| H-R3 | R3 | nuevo | P1, P2, P4, P5 | 17,2 de cada 1.000 llegadas se pierden y 10,4 terminan en WhatsApp. |
+| H-R3 | R3 | nuevo | P1, P2, P4, P5 | 17,2 de cada 1.000 llegadas se pierden y 10,3 terminan en WhatsApp. |
 | H-R9 | R9 | nuevo | P4 | 129 de cada 1.000 personas que agendan desde el celular o una tablet se van por esto. |
 | H-R10 | R10 | nuevo | P1, P2 | En el celular, el botón del plan premium lo encuentra el 34 %. Con buen contraste, el 53 %. |
 

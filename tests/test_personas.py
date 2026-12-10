@@ -2,8 +2,10 @@
 cuatro categorías de objetivo, el CSV y el HTML."""
 import csv
 import io
+import json
 import os
 import shutil
+import tempfile
 import unittest
 
 import apoyo
@@ -294,6 +296,48 @@ class Inventario(unittest.TestCase):
         self.assertEqual([l['tokens'] for l in lotes], [90, 200])
         self.assertEqual(solo, ['b/z.js'])
 
+    def test_reconoce_las_pruebas(self):
+        for ruta, es in (
+                ('Tests/AppTests/LoginTests.swift', True), ('PonleTests/Flujo.swift', True),
+                ('AppUITests/Arranque.swift', True), ('src/test/java/app/PagoTest.java', True),
+                ('src/a.test.js', True), ('src/__tests__/a.js', True), ('e2e/alta.spec.ts', True),
+                ('test_pago.py', True), ('pkg/pago_test.go', True), ('spec/pago_spec.rb', True),
+                ('App.Tests/PagoTests.cs', True), ('src/Componente.stories.jsx', True),
+                ('App/Contest.swift', False), ('src/Contests/Lista.swift', False), ('src/latest/x.js', False),
+                ('tailwind.config.js', False), ('src/paginas/Alta.jsx', False), ('App/Vista.swift', False)):
+            with self.subTest(ruta):
+                self.assertEqual(INV.prioridad(ruta, INV.tipo_de(ruta), '') == INV.PRIORIDAD_PRUEBAS, es)
+
+    def test_las_pruebas_solo_ocupan_el_espacio_que_sobra(self):
+        archivos = [
+            {'ruta': 'a/x.html', 'prioridad': 0, 'tokens': 70},
+            {'ruta': 'b/y.js', 'prioridad': 4, 'tokens': 90},
+            {'ruta': 'Tests/t1.swift', 'prioridad': 6, 'tokens': 25},
+            {'ruta': 'Tests/t2.swift', 'prioridad': 6, 'tokens': 40},
+            {'ruta': 'Tests/t3.swift', 'prioridad': 6, 'tokens': 10},
+            {'ruta': 'Tests/t4.swift', 'prioridad': 6, 'tokens': 30},
+        ]
+        lotes, solo = INV.armar_lotes(archivos, presupuesto=100, max_lotes=8)
+        # Sobraban 30 tokens en L1 y 10 en L2: entran t1 y t3; t2 y t4 no caben y no abren un lote.
+        self.assertEqual([l['archivos'] for l in lotes],
+                         [['a/x.html', 'Tests/t1.swift'], ['b/y.js', 'Tests/t3.swift']])
+        self.assertEqual(solo, ['Tests/t2.swift', 'Tests/t4.swift'])
+        for l in lotes:
+            self.assertTrue(any(INV.PRUEBA.search(r) is None for r in l['archivos']), l['id'])
+
+    def test_el_resumen_dice_cuanto_de_las_pruebas_quedo_en_el_indice(self):
+        repo = tempfile.mkdtemp(prefix='statfish-repo-')
+        for ruta, n in (('src/paginas/Alta.jsx', 700), ('Tests/AltaTests.swift', 350), ('Tests/PagoTests.swift', 1400)):
+            os.makedirs(os.path.dirname(os.path.join(repo, ruta)), exist_ok=True)
+            with open(os.path.join(repo, ruta), 'w', encoding='utf-8') as f:
+                f.write('x\n' * n)
+        inv = INV.inventario(repo, presupuesto=1000, umbral_chico=0)
+        pr = inv['resumen']['pruebas']
+        self.assertEqual(pr, {'archivos': 2, 'tokens': 1000, 'tokens_en_lotes': 200, 'tokens_solo_indice': 800})
+        self.assertEqual([l['archivos'] for l in inv['lotes']], [['src/paginas/Alta.jsx', 'Tests/AltaTests.swift']])
+        self.assertIn('pruebas: 2 archivos, 1.000 tokens · 200 en lotes, solo en el espacio que sobra · '
+                      '800 solo en el índice', INV.resumen_texto(inv))
+
 
 class Descubrimientos(unittest.TestCase):
     def test_unir_deduplica_y_exige_evidencia(self):
@@ -430,6 +474,49 @@ class Revision(unittest.TestCase):
         self.assertEqual(len(REV.revisar_decisiones({'marcas': [{'muestra': 'M1', 'decision': 'otra'}]})), 2)
 
 
+class RevisionDeCoherencia(unittest.TestCase):
+    CONSENSO = {'jueces': 3, 'minimo': 2, 'marcas': [
+        {'id': 'M2', 'tipo': 'improbable', 'jueces': ['k1', 'k3'], 'dimensiones': ['objetivo'], 'razones': []},
+        {'id': 'M5', 'tipo': 'improbable', 'jueces': ['k2', 'k3'], 'dimensiones': ['edad'], 'razones': []}]}
+    DECISIONES = '[[marcas]]\nmuestra = "M2"\ndecision = "cota"\nreferencia = "C1"\n'
+
+    def _avisos(self, d):
+        corrida = M.Corrida(d)
+        return cli.validar(corrida, corrida.modelo(), n=200, sorteos=1)[1]
+
+    def test_sin_consenso_validar_avisa(self):
+        self.assertTrue(any(a.startswith('sin revisión de coherencia') for a in self._avisos(apoyo.escribir_corrida(PERSONAS))))
+
+    def test_sin_personas_no_hay_nada_que_revisar(self):
+        self.assertFalse(any('revisión de coherencia' in a for a in self._avisos(apoyo.escribir_corrida())))
+
+    def test_con_revision_el_informe_dice_cuantos_jueces_y_marcas(self):
+        d = apoyo.escribir_corrida(PERSONAS, extra={'descubrimientos/revision/consenso.json': json.dumps(self.CONSENSO),
+                                                    'descubrimientos/coherencia.toml': self.DECISIONES})
+        avisos = self._avisos(d)
+        self.assertFalse(any(a.startswith('sin revisión de coherencia') for a in avisos))
+        self.assertTrue(any('1 marcas sin decisión' in a and 'M5' in a for a in avisos))
+        self.assertEqual(cli.main(['correr', d, '--rapido']), 0)
+        frase = ('Revisión de coherencia: 3 jueces revisaron una muestra de las personas. Con el consenso de al menos 2 '
+                 'de 3, quedaron 2 marcas: 1 cota, 1 sin decisión.')
+        for nombre in ('informe.md', 'informe.html'):
+            with self.subTest(nombre), open(os.path.join(d, nombre), encoding='utf-8') as f:
+                texto = f.read()
+                self.assertIn(frase, texto)
+                self.assertNotIn('sin revisión de coherencia', texto)
+        shutil.rmtree(d, ignore_errors=True)
+
+    def test_la_frase(self):
+        self.assertEqual(REV.frase({'jueces': 3, 'minimo': 2, 'marcas': 0, 'decisiones': {}, 'sin_decision': []}),
+                         'Revisión de coherencia: 3 jueces revisaron una muestra de las personas. Con el consenso de al '
+                         'menos 2 de 3, no quedó ninguna marca.')
+        r = REV.resumen(self.CONSENSO, {'marcas': [{'muestra': 'M2', 'decision': 'cota', 'referencia': 'C1'},
+                                                   {'muestra': 'M5', 'decision': 'descartada'}]})
+        self.assertEqual(r, {'jueces': 3, 'minimo': 2, 'marcas': 2, 'decisiones': {'cota': 1, 'descartada': 1},
+                             'sin_decision': []})
+        self.assertTrue(REV.frase(r).endswith('quedaron 2 marcas: 1 cota, 1 descartada.'))
+
+
 class SalidasNuevas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -460,6 +547,13 @@ class SalidasNuevas(unittest.TestCase):
             self.assertRegex(s1[k], r'^[0-9.e-]+$', k)
         total = sum(float(s1[f'objetivo_{k}']) for k in P.CATEGORIAS)
         self.assertAlmostEqual(total, 1.0, places=4)
+
+    def test_el_informe_dice_que_no_hubo_revision_de_coherencia(self):
+        for nombre in ('informe.md', 'informe.html'):
+            with self.subTest(nombre):
+                texto = self._leer(nombre)
+                self.assertIn('Coherencia de las personas', texto)
+                self.assertIn('sin revisión de coherencia', texto)
 
     def test_usuarios_csv(self):
         filas = self._csv('usuarios.csv')

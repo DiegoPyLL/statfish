@@ -1,0 +1,64 @@
+{
+ "jueces": 3,
+ "minimo": 2,
+ "marcas": [
+  {
+   "id": "M38",
+   "jueces": [
+    "k1",
+    "k2",
+    "k3"
+   ],
+   "dimensiones": [
+    "nivel_socioeconomico",
+    "dispositivo",
+    "nivel_tecnologico",
+    "pantalla"
+   ],
+   "razones": [
+    "k1: Un hogar de NSE E con nivel tecnológico bajo que entra desde un computador de escritorio contradice el menor acceso a computador en ese nivel socioeconómico.",
+    "k2: Hogar de NSE E que entra desde un computador de escritorio (1366x768): el acceso a computador en hogares E es muy bajo y lo esperable es el celular; además persona de nivel tecnológico bajo.",
+    "k3: Un hogar NSE E con nivel tecnológico bajo que entra desde un escritorio de 1366x768 choca con el acceso a computador, que es mucho menor en NSE E; lo esperable sería celular."
+   ],
+   "tipo": "improbable"
+  },
+  {
+   "id": "M43",
+   "jueces": [
+    "k1",
+    "k3"
+   ],
+   "dimensiones": [
+    "nivel_tecnologico",
+    "edad",
+    "objetivo",
+    "cliente"
+   ],
+   "razones": [
+    "k1: Representa a una empresa con RUT y flota de 10 o más bicicletas, pero tiene nivel tecnológico bajo y 18-29 años; la combinación con la gestión de una flota de reparto es poco frecuente.",
+    "k3: Cotizar una flota exige RUT de empresa y al menos 10 bicicletas; una persona de 18-29 con nivel tecnológico bajo que gestiona eso es poco probable, aunque no imposible."
+   ],
+   "tipo": "improbable"
+  },
+  {
+   "id": "M45",
+   "jueces": [
+    "k1",
+    "k2",
+    "k3"
+   ],
+   "dimensiones": [
+    "cliente",
+    "necesidad",
+    "nivel_socioeconomico",
+    "objetivo"
+   ],
+   "razones": [
+    "k1: El cliente es una empresa, lo que supone RUT y flota, pero su necesidad es mantención regular, su objetivo solo saber el horario y es de NSE D con 18-29 años; no calza con un cliente empresa.",
+    "k2: El cliente es una empresa pero su objetivo es saber el horario y su necesidad es mantención regular, no flota; una empresa que entra por el taller sin necesidad de flota no tiene sentido (el plan de empresa exige RUT de empresa y al menos 10 bicicletas).",
+    "k3: Se declara cliente empresa (RUT, flota) pero su necesidad es mantencion_regular y su objetivo solo saber el horario, sin relación con la flota que define a ese cliente; es la única empresa sin necesidad de flota."
+   ],
+   "tipo": "improbable"
+  }
+ ]
+}

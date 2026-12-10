@@ -1,0 +1,12 @@
+{
+  "marcas": [
+    {"id": "M31", "tipo": "improbable", "dimensiones": ["nivel_socioeconomico", "edad", "objetivo", "cliente"],
+     "razon": "Cotizar una flota exige RUT de empresa y al menos 10 bicicletas; que quien lo hace sea de NSE D y tenga 18-29 años es raro, aunque podría ser un empleado."},
+    {"id": "M43", "tipo": "improbable", "dimensiones": ["nivel_tecnologico", "edad", "objetivo", "cliente"],
+     "razon": "Representa a una empresa con RUT y flota de 10 o más bicicletas, pero tiene nivel tecnológico bajo y 18-29 años; la combinación con la gestión de una flota de reparto es poco frecuente."},
+    {"id": "M45", "tipo": "improbable", "dimensiones": ["cliente", "necesidad", "nivel_socioeconomico", "objetivo"],
+     "razon": "El cliente es una empresa, lo que supone RUT y flota, pero su necesidad es mantención regular, su objetivo solo saber el horario y es de NSE D con 18-29 años; no calza con un cliente empresa."},
+    {"id": "M38", "tipo": "improbable", "dimensiones": ["nivel_socioeconomico", "dispositivo", "nivel_tecnologico"],
+     "razon": "Un hogar de NSE E con nivel tecnológico bajo que entra desde un computador de escritorio contradice el menor acceso a computador en ese nivel socioeconómico."}
+  ]
+}

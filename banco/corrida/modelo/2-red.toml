@@ -440,8 +440,10 @@ soporte = [{ cita = "index.html:40", extracto = "id=\"cta-premium\" href=\"conta
 id = "necesidad"
 valores = ["urgencia", "mantencion_regular", "flota"]
 soporte = [{ cita = "index.html:24", extracto = "Mantención en el día en Santiago." }]
+  # Una empresa, en este sitio, es una flota de reparto (index.html:45): su necesidad es la flota, venga por lo que
+  # venga. Sale de la revisión de coherencia (marca M45 en descubrimientos/coherencia.toml).
   [[variables.casos]]
-  si = "objetivo == 'plan_empresa'"
+  si = "objetivo == 'plan_empresa' or cliente == 'empresa'"
   valor = "'flota'"
   [[variables.casos]]
   si = "objetivo == 'agendar_basica'"
@@ -510,7 +512,7 @@ extras = ["cliente", "entrada"]
 [personas.depende]
 nivel_socioeconomico = ["cliente"]
 objetivo = ["nivel_socioeconomico", "cliente"]
-necesidad = ["objetivo"]
+necesidad = ["objetivo", "cliente"]
 nivel_tecnologico = ["edad", "nivel_socioeconomico"]
 dispositivo = ["nivel_socioeconomico"]
 pantalla = ["dispositivo"]

@@ -1,0 +1,10 @@
+{
+  "marcas": [
+    {"id": "M38", "tipo": "improbable", "dimensiones": ["nivel_socioeconomico", "nivel_tecnologico", "dispositivo"],
+     "razon": "Un hogar NSE E con nivel tecnológico bajo que entra desde un escritorio de 1366x768 choca con el acceso a computador, que es mucho menor en NSE E; lo esperable sería celular."},
+    {"id": "M43", "tipo": "improbable", "dimensiones": ["nivel_tecnologico", "edad", "objetivo", "cliente"],
+     "razon": "Cotizar una flota exige RUT de empresa y al menos 10 bicicletas; una persona de 18-29 con nivel tecnológico bajo que gestiona eso es poco probable, aunque no imposible."},
+    {"id": "M45", "tipo": "improbable", "dimensiones": ["cliente", "necesidad", "objetivo", "nivel_socioeconomico"],
+     "razon": "Se declara cliente empresa (RUT, flota) pero su necesidad es mantencion_regular y su objetivo solo saber el horario, sin relación con la flota que define a ese cliente; es la única empresa sin necesidad de flota."}
+  ]
+}

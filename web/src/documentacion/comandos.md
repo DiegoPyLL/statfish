@@ -20,10 +20,11 @@ statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pai
 | `--pais` | El país de las cifras públicas. Por defecto, `CL` |
 | `--publico` | A quién le habla el producto |
 | `--fecha` | La fecha de la corrida, `AAAA-MM-DD`. Por defecto, hoy |
+| `--repo-relacionado` | Otro repositorio que la corrida puede leer y citar, como el del backend. Se repite, una vez por repositorio. Sus citas llevan el nombre de su carpeta adelante, como `backend:migraciones/002.sql:14`, y su commit queda en `contexto.toml` |
 
 ## `inventario`
 
-Mide el repositorio y reparte la lectura en lotes, sin crear una corrida.
+Mide el repositorio y reparte la lectura en lotes, sin crear una corrida. Las pruebas se leen al final: entran en un lote solo si le sobra espacio, y si no quedan en el índice. El resumen dice cuántos de sus tokens quedaron fuera.
 
 ```bash
 statfish inventario .
@@ -38,7 +39,7 @@ statfish inventario .
 
 ## `escritura`
 
-Confirma que Claude Code y el motor pueden guardar en la corrida, antes de gastar tokens. Claude Code deja antes un archivo de prueba, `prueba-escritura.txt`, y esta orden lo revisa y lo borra.
+Confirma que Claude Code y el motor pueden guardar en la corrida, antes de gastar tokens. Claude Code deja antes un archivo de prueba, `prueba-escritura.txt`, y esta orden lo revisa y lo borra. La corrida la repite antes de escribir el modelo.
 
 ```bash
 statfish escritura <corrida>
@@ -54,7 +55,7 @@ statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
 
 | Opción | Qué hace |
 |---|---|
-| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás |
+| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. El resumen dice qué lenguajes siguió y cómo |
 | `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
 | `--repo` | La ruta del repositorio, si se movió |
 
@@ -98,7 +99,7 @@ statfish anclas --pais CL --corrida <corrida> --copiar
 
 ## `evidencia`
 
-Busca cada cita en el código y dice si sigue vigente, si se movió o si venció.
+Busca cada cita en el código y dice si sigue vigente, si se movió o si venció. Las de un repositorio relacionado las busca en ese repositorio. También marca las citas que son solo un comentario: un comentario dice lo que alguien creyó, no lo que hace el código, y `validar` avisa la fricción que no tiene otra evidencia.
 
 ```bash
 statfish evidencia <corrida>

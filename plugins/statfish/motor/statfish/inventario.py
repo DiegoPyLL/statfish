@@ -43,9 +43,17 @@ CARPETAS_SERVIDOR = {'api', 'server', 'servidor', 'functions', 'workers', 'backe
 CARPETAS_DATOS = {'migrations', 'migraciones', 'schema', 'schemas', 'esquema', 'prisma', 'db', 'database', 'models',
                   'modelos', 'supabase', 'drizzle'}
 FORMULARIO = re.compile(r'<form[\s>]|onSubmit|useForm|handleSubmit|FormData\(|type=["\']submit', re.I)
-# Prioridad de lectura: lo que define el flujo primero (0) y el contenido al final.
+# Pruebas: casi nunca dicen qué le pasa a un usuario. Es la única definición del motor (candidatos también la usa).
+# Las carpetas no distinguen mayúsculas; los nombres en CamelCase sí, para que Contest.swift o Contests/ no cuenten.
+PRUEBA = re.compile(
+    r'(?i:(^|/)(tests?|__tests__|e2e|cypress|specs?|fixtures|mocks?|__mocks__|stories|androidTest)/)'
+    r'|(^|/)[\w.]*(Tests|Specs)/'                                  # targets de Xcode y .NET: AppTests/, App.Tests/
+    r'|(?i:\.(test|spec|stories)\.\w+$|(^|/)test_\w+\.py$|_test\.(py|go|dart|exs?)$|_spec\.rb$)'
+    r'|\w(Tests?|Spec)\.(swift|kt|java|cs|scala)$')
+# Prioridad de lectura: lo que define el flujo primero (0), el contenido después y las pruebas al final.
 PRIORIDADES = {0: 'páginas y rutas', 1: 'formularios', 2: 'servidor y datos', 3: 'estilos y configuración',
-               4: 'componentes y código', 5: 'contenido'}
+               4: 'componentes y código', 5: 'contenido', 6: 'pruebas'}
+PRIORIDAD_PRUEBAS = 6
 
 
 def tokens(n_bytes):
@@ -93,6 +101,8 @@ def _excluido(ruta, tipo, n_bytes, lineas):
 
 
 def prioridad(ruta, tipo, texto):
+    if PRUEBA.search(ruta):
+        return PRIORIDAD_PRUEBAS
     partes = [p.lower() for p in ruta.split('/')[:-1]]
     if tipo == 'contenido':
         return 5
@@ -156,6 +166,9 @@ def armar_lotes(archivos, presupuesto=PRESUPUESTO_LOTE, max_lotes=MAX_LOTES):
 
     Se agrupa por (prioridad, carpeta) y se recorre en ese orden, después por ruta: lo que define el flujo entra
     primero y un explorador recibe archivos que se leen juntos. Lo que no cabe en `max_lotes` queda solo en el índice.
+
+    Las pruebas no abren lotes: cada una entra en el primer lote al que todavía le queda espacio, y si no cabe en
+    ninguno queda solo en el índice. Así ningún explorador recibe un lote de puras pruebas.
     """
     grupos = {}
     for x in archivos:
@@ -163,8 +176,16 @@ def armar_lotes(archivos, presupuesto=PRESUPUESTO_LOTE, max_lotes=MAX_LOTES):
     prio = {x['ruta']: x['prioridad'] for x in archivos}
     lotes, solo_indice = [], []
     actual = None
-    for _, xs in sorted(grupos.items()):
+    for (p, _), xs in sorted(grupos.items()):
         for x in sorted(xs, key=lambda y: y['ruta']):
+            if p == PRIORIDAD_PRUEBAS:
+                hueco = next((l for l in lotes if l['tokens'] + x['tokens'] <= presupuesto), None)
+                if hueco is None:
+                    solo_indice.append(x['ruta'])
+                else:
+                    hueco['archivos'].append(x['ruta'])
+                    hueco['tokens'] += x['tokens']
+                continue
             if actual is not None and actual['tokens'] + x['tokens'] <= presupuesto:
                 actual['archivos'].append(x['ruta'])
                 actual['tokens'] += x['tokens']
@@ -215,6 +236,7 @@ def inventario(repo, presupuesto=PRESUPUESTO_LOTE, max_lotes=MAX_LOTES, umbral_c
     for x in archivos:
         if x['excluido']:
             excluidos.setdefault(x['excluido'], []).append(x['ruta'])
+    pruebas = [x for x in legibles if x['prioridad'] == PRIORIDAD_PRUEBAS]
     return {
         'version': 1,
         'constantes': {'bytes_por_token': BYTES_POR_TOKEN, 'presupuesto_lote': presupuesto, 'max_lotes': max_lotes,
@@ -225,6 +247,9 @@ def inventario(repo, presupuesto=PRESUPUESTO_LOTE, max_lotes=MAX_LOTES, umbral_c
             'tokens': total, 'clase': cl, 'modo': modo, 'lotes': len(lotes),
             'tokens_en_lotes': sum(l['tokens'] for l in lotes),
             'tokens_solo_indice': sum(x['tokens'] for x in legibles if x['ruta'] in set(solo_indice)),
+            'pruebas': {'archivos': len(pruebas), 'tokens': sum(x['tokens'] for x in pruebas),
+                        'tokens_en_lotes': sum(x['tokens'] for x in pruebas if x['ruta'] in en_lote),
+                        'tokens_solo_indice': sum(x['tokens'] for x in pruebas if x['ruta'] in set(solo_indice))},
         },
         'prioridades': {str(k): v for k, v in PRIORIDADES.items()},
         'por_tipo': sumar(lambda x: x['tipo']),
@@ -258,6 +283,12 @@ def resumen_texto(inv):
                       f'{PRIORIDADES[l["prioridad"]]} · {carpetas}')
     if inv['solo_indice']:
         lineas.append(f'solo índice: {len(inv["solo_indice"])} archivos, {e(r["tokens_solo_indice"])} tokens')
+    pr = r.get('pruebas') or {}
+    if pr.get('archivos'):
+        lineas.append(f'pruebas: {pr["archivos"]} archivos, {e(pr["tokens"])} tokens'
+                      + (f' · {e(pr["tokens_en_lotes"])} en lotes, solo en el espacio que sobra · '
+                         f'{e(pr["tokens_solo_indice"])} solo en el índice' if r['modo'] == 'lotes'
+                         else ', al final de la lectura directa'))
     if inv['excluidos']:
         lineas.append('excluidos: ' + ', '.join(f'{k} {len(v)}' for k, v in inv['excluidos'].items()))
     return '\n'.join(lineas)

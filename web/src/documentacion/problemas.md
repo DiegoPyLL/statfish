@@ -20,7 +20,15 @@ La orden `statfish` solo existe dentro de Claude Code, con el plugin activo. En 
 
 ## La corrida no puede escribir sus archivos
 
-La corrida prueba si puede guardar antes de gastar, y se detiene si le niegas el permiso para escribir en `statfish/`. Autoriza la escritura en esa carpeta y vuelve a empezar. Statfish no escribe en ninguna otra.
+La corrida prueba si puede guardar antes de gastar, y otra vez antes de escribir el modelo. Se detiene si le niegas el permiso para escribir en `statfish/`. Autoriza la escritura en esa carpeta y vuelve a empezar. Statfish no escribe en ninguna otra.
+
+Si das el permiso al lanzar Claude Code, escribe la ruta absoluta de tu repositorio, con `//` adelante:
+
+```bash
+claude --allowedTools "Write(//ruta/a/tu-repo/statfish/**)"
+```
+
+Un permiso relativo, como `Write(statfish/**)`, se resuelve desde la carpeta en que está Claude Code en ese momento. Si cambia de carpeta, por ejemplo a la de la corrida, el mismo permiso apunta a otro lugar y cada escritura se niega, también la de los subagentes. El skill pide trabajar desde la raíz del repositorio, pero el permiso absoluto vale desde cualquier carpeta.
 
 ## `las ramas suman 0.5, no 1`
 

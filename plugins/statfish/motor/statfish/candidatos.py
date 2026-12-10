@@ -11,11 +11,13 @@ import json
 import os
 import re
 
+from . import fuente
+from . import inventario as INV
 from .modelo import parsear_cita
 
 ARCHIVO = 'descubrimientos/candidatos.json'
 TOPE_LOTE = 80            # candidatos por lote
-SALTOS = 3                # imports que se siguen desde un lote para dar lector a los archivos que no tienen
+SALTOS = 3                # imports, o tipos, que se siguen desde un lote o desde el flujo
 VECINAS = 3               # líneas de distancia a las que dos marcas del mismo tipo son una
 ALTO = 12                 # líneas que abarca un candidato como máximo
 LARGO_LINEA = 400         # una línea más larga es código generado
@@ -63,8 +65,9 @@ TIPOS = {
 _REGEX = {t: (re.compile(donde, re.I) if donde else None, re.compile(rx, re.I if t in ('aviso', 'limite', 'dependencia')
                                                                      else 0) if rx else None)
           for t, (_, donde, _, rx) in TIPOS.items()}
-_PRUEBA = re.compile(r'(^|/)(tests?|__tests__|e2e|cypress|spec|fixtures|mocks?|scripts|stories)/|'
-                     r'\.(test|spec|stories|config)\.\w+$|(^|/)test_\w+\.py$', re.I)
+# Además de las pruebas (inventario.PRUEBA), candidatos no mira lo que no corre en el producto: scripts y configuración.
+# El inventario sí los lee, porque la configuración trae, por ejemplo, los breakpoints.
+_AJENO = re.compile(r'(^|/)scripts/|\.config\.\w+$', re.I)
 _COMENTARIO = re.compile(r'^\s*(//|\*|/\*|#|<!--)')
 _IMPORT = re.compile(r'(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)["\']([^"\']+)["\']')
 # Lo que una página o una hoja de estilos carga sin un import de JavaScript: <script src>, <link href> y @import.
@@ -72,6 +75,34 @@ _CARGA = re.compile(r'(?:\b(?:src|href)=|@import\s+(?:url\()?)["\']([^"\'#?]+\.(
 _EXTENSIONES = ('', '.js', '.jsx', '.ts', '.tsx', '.mjs', '.vue', '.svelte', '.astro', '/index.js', '/index.jsx',
                 '/index.ts', '/index.tsx')
 _HREF = re.compile(r'\b(?:href|action)=["\']([^"\'#?]+\.html?)(?:[#?][^"\']*)?["\']', re.I)
+_POR_IMPORTS = {'js', 'jsx', 'ts', 'tsx', 'mjs', 'cjs', 'vue', 'svelte', 'astro', 'html', 'htm', 'css', 'scss', 'sass',
+                'less', 'pcss'}
+
+# Lenguajes donde un import nombra un módulo y no un archivo: se siguen los tipos. Cada archivo declara nombres (un
+# tipo, a cualquier sangría, o una función de nivel superior, en la columna 0), y otro archivo que nombra uno de ellos
+# lo usa. Cada patrón captura (palabra clave, nombre). Las familias no se mezclan: en un monorepo, el `User` de la app
+# iOS no es el de la de Android.
+_SWIFT = r'(?:(?:@\w+(?:\([^)\n]*\))?|public|private|fileprivate|internal|open|final|indirect|nonisolated|static)\s+)*'
+_JVM = r'(?:(?:public|private|protected|internal|abstract|final|open|sealed|data|enum|annotation|inner|static|value)\s+)*'
+_CS = r'(?:(?:public|private|protected|internal|static|sealed|abstract|partial|readonly|ref|unsafe|file)\s+)*'
+DECLARA = {
+    'swift': (('swift',), (
+        re.compile(r'^[ \t]*' + _SWIFT + r'(struct|class|enum|protocol|actor|extension|typealias)\s+([A-Za-z_]\w*)', re.M),
+        re.compile(r'^' + _SWIFT + r'(func)\s+([A-Za-z_]\w*)\s*[(<]', re.M))),
+    'jvm': (('kt', 'kts', 'java'), (
+        re.compile(r'^[ \t]*' + _JVM + r'(class|interface|object|enum|record|typealias)\s+([A-Za-z_]\w*)', re.M),
+        re.compile(r'^(?:(?:public|private|internal|suspend|inline)\s+)*(fun)\s+(?:<[^>\n]*>\s*)?([A-Za-z_]\w*)\s*\(',
+                   re.M))),
+    'cs': (('cs',), (
+        re.compile(r'^[ \t]*' + _CS + r'(class|struct|interface|enum|record)\s+([A-Za-z_]\w*)', re.M),)),
+    'go': (('go',), (
+        re.compile(r'^(type)\s+([A-Za-z_]\w*)', re.M),
+        re.compile(r'^(func)\s+([A-Za-z_]\w*)\s*[(\[]', re.M))),
+}
+_FAMILIA = {ext: fam for fam, (exts, _) in DECLARA.items() for ext in exts}
+_RESERVADAS = {'func', 'fun', 'var', 'let', 'val', 'case', 'class', 'struct', 'enum', 'interface', 'object', 'record',
+               'protocol', 'extension', 'actor', 'type'}
+_IDENT = re.compile(r'\b[A-Za-z_]\w*\b')
 
 
 def _rota(repo, ruta, linea):
@@ -144,39 +175,96 @@ def _importa(textos):
     return salida
 
 
-def del_flujo(textos, entradas):
-    """Los archivos del flujo: las entradas (archivos o carpetas) y todo lo que importan, directa o indirectamente."""
-    importa = _importa(textos)
-    pila = []
+def _extension(ruta):
+    return os.path.splitext(ruta)[1].lower().lstrip('.')
+
+
+def _usa(textos):
+    """Por cada archivo de un lenguaje de DECLARA, los archivos que declaran los nombres que usa.
+
+    Se leen sin comentarios: nombrar un servicio en un comentario no es usarlo. Un `extension X` cuenta solo si X se
+    declara en el repo: si no, `extension View` haría de cualquier vista de SwiftUI un usuario de ese archivo.
+    """
+    familia = {r: _FAMILIA.get(_extension(r)) for r in textos}
+    indice, extensiones, nombres = {}, [], {}
+    for r, t in textos.items():
+        fam = familia[r]
+        if fam is None:
+            continue
+        codigo = fuente.sin_comentarios(t, r)
+        for rx in DECLARA[fam][1]:
+            for clave, nombre in rx.findall(codigo):
+                if len(nombre) < 3 or nombre in _RESERVADAS:
+                    continue
+                if clave == 'extension':
+                    extensiones.append((fam, nombre, r))
+                else:
+                    indice.setdefault((fam, nombre), set()).add(r)
+        nombres[r] = set(_IDENT.findall(codigo))
+    for fam, nombre, r in extensiones:
+        if (fam, nombre) in indice:
+            indice[(fam, nombre)].add(r)
+    return {r: sorted({d for n in ns for d in indice.get((familia[r], n), ()) if d != r}) for r, ns in nombres.items()}
+
+
+def seguimiento(textos):
+    """Qué lenguajes del repo se siguen por imports, cuáles por tipos y cuáles no se siguen."""
+    exts = sorted({_extension(r) for r in textos} - {''})
+    return {'imports': [e for e in exts if e in _POR_IMPORTS], 'tipos': [e for e in exts if e in _FAMILIA],
+            'sin_seguir': [e for e in exts if e not in _POR_IMPORTS and e not in _FAMILIA]}
+
+
+def del_flujo(textos, entradas, importa=None, usa=None):
+    """Los archivos del flujo: las entradas (archivos o carpetas), todo lo que importan, directa o indirectamente, y lo
+    que usan por tipos, a lo más a SALTOS tipos de distancia."""
+    importa = _importa(textos) if importa is None else importa
+    usa = _usa(textos) if usa is None else usa
+    inicio = set()
     for e in entradas:
         limpia = os.path.normpath(e).replace(os.sep, '/')
         propios = [r for r in textos if r == limpia or r.startswith(limpia + '/')]
         if not propios:
             raise ValueError(f'--flujo: «{e}» no es un archivo ni una carpeta de código del repo')
-        pila += propios
-    visto = set(pila)
-    while pila:
-        for d in importa[pila.pop()]:
-            if d not in visto:
-                visto.add(d)
-                pila.append(d)
+        inicio.update(propios)
+    visto = set(inicio)
+
+    def cerrar(nivel):
+        """El nivel más todo lo que importa, sin límite."""
+        pila = list(nivel)
+        while pila:
+            for d in importa.get(pila.pop(), ()):
+                if d not in visto:
+                    visto.add(d)
+                    nivel.add(d)
+                    pila.append(d)
+        return nivel
+
+    nivel = cerrar(inicio)
+    for _ in range(SALTOS):
+        nuevos = {d for r in nivel for d in usa.get(r, ()) if d not in visto}
+        if not nuevos:
+            break
+        visto.update(nuevos)
+        nivel = cerrar(nuevos)
     return visto
 
 
-def prestar(textos, lote_de):
-    """El lote que lee cada archivo sin lote: el más cercano que lo importa, a lo más a SALTOS imports.
+def prestar(textos, lote_de, importa=None, usa=None):
+    """El lote que lee cada archivo sin lote: el más cercano que lo importa, o que usa sus tipos, a lo más a SALTOS.
 
     En un repo mediano, las páginas entran en un lote y los hooks o librerías que usan, no. Sin esto, sus candidatos no
     tendrían quién los lea.
     """
-    importa = _importa(textos)
+    importa = _importa(textos) if importa is None else importa
+    usa = _usa(textos) if usa is None else usa
+    deps = {r: importa.get(r, []) + usa.get(r, []) for r in textos}
     lector = {}
     frontera = [(r, l) for r, l in sorted(lote_de.items(), key=lambda kv: (orden_natural(str(kv[1])), kv[0])) if l]
     visto = {r for r, _ in frontera}
     for _ in range(SALTOS):
         siguiente = []
         for r, l in frontera:
-            for d in importa.get(r, []):
+            for d in deps.get(r, []):
                 if d not in visto:
                     visto.add(d)
                     lector[d] = l
@@ -193,14 +281,16 @@ def buscar(repo, inventario, tope=TOPE_LOTE, flujo=()):
     """
     encontrados, textos, datos = [], {}, {}
     for x in inventario['archivos']:
-        if x['excluido'] or x['tipo'] not in ('componente', 'plantilla', 'codigo', 'estilo') or _PRUEBA.search(x['ruta']):
+        if x['excluido'] or x['tipo'] not in ('componente', 'plantilla', 'codigo', 'estilo') or \
+                INV.PRUEBA.search(x['ruta']) or _AJENO.search(x['ruta']):
             continue
         with open(os.path.join(repo, x['ruta']), encoding='utf-8', errors='ignore') as f:
             textos[x['ruta']] = f.read()
         datos[x['ruta']] = x
-    dentro = del_flujo(textos, flujo) if flujo else set(textos)
+    importa, usa = _importa(textos), _usa(textos)
+    dentro = del_flujo(textos, flujo, importa, usa) if flujo else set(textos)
     otros = 0
-    lector = prestar(textos, {r: x.get('lote') for r, x in datos.items()})
+    lector = prestar(textos, {r: x.get('lote') for r, x in datos.items()}, importa, usa)
     for ruta, texto in textos.items():
         x = datos[ruta]
         grupos = de_archivo(repo, ruta, texto.split('\n'))
@@ -237,6 +327,7 @@ def buscar(repo, inventario, tope=TOPE_LOTE, flujo=()):
                     'fuera_del_tope': sum(fuera.values()),
                     'por_tipo': dict(sorted(por_tipo.items(), key=lambda kv: (-kv[1], kv[0])))},
         'tipos': {t: v[2] for t, v in TIPOS.items()},
+        'seguimiento': seguimiento(textos),
         'candidatos': salida,
         'fuera_del_tope': [{'lote': l, 'archivo': a, 'candidatos': n} for (l, a), n in sorted(fuera.items())],
     }
@@ -307,6 +398,11 @@ def resumen_texto(datos):
               + (f' · {r["fuera_del_tope"]} fuera del tope de {datos["tope_por_lote"]} por lote o sin lote'
                  if r['fuera_del_tope'] else '')]
     lineas.append('por tipo: ' + (', '.join(f'{t} {n}' for t, n in r['por_tipo'].items()) or '—'))
+    seg = datos.get('seguimiento') or {}
+    partes = [f'{nombre} {", ".join(seg[k])}' for k, nombre in (('imports', 'por imports'), ('tipos', 'por tipos'),
+                                                                  ('sin_seguir', 'sin seguir')) if seg.get(k)]
+    if partes:
+        lineas.append('lenguajes seguidos: ' + ' · '.join(partes))
     por_lote = {}
     for c in datos['candidatos']:
         por_lote.setdefault(c['lote'], []).append(c['id'])

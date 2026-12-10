@@ -1,0 +1,8 @@
+{
+  "marcas": [
+    {"id": "M45", "tipo": "improbable", "dimensiones": ["cliente", "objetivo", "necesidad"],
+     "razon": "El cliente es una empresa pero su objetivo es saber el horario y su necesidad es mantención regular, no flota; una empresa que entra por el taller sin necesidad de flota no tiene sentido (el plan de empresa exige RUT de empresa y al menos 10 bicicletas)."},
+    {"id": "M38", "tipo": "improbable", "dimensiones": ["nivel_socioeconomico", "dispositivo", "pantalla"],
+     "razon": "Hogar de NSE E que entra desde un computador de escritorio (1366x768): el acceso a computador en hogares E es muy bajo y lo esperable es el celular; además persona de nivel tecnológico bajo."}
+  ]
+}

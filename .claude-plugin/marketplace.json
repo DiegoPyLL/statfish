@@ -12,7 +12,7 @@
       "name": "statfish",
       "source": "./plugins/statfish",
       "description": "Simula usuarios a partir del código de un producto: red de perfiles, cadena de uso, cobertura por pares e informe reproducible.",
-      "version": "0.1.1"
+      "version": "0.1.2"
     }
   ]
 }
