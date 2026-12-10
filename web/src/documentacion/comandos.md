@@ -23,7 +23,7 @@ statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pai
 
 ## `inventario`
 
-Mide el repositorio y reparte la lectura en lotes, sin crear una corrida.
+Mide el repositorio y reparte la lectura en lotes, sin crear una corrida. Las pruebas se leen al final: entran en un lote solo si le sobra espacio, y si no quedan en el índice. El resumen dice cuántos de sus tokens quedaron fuera.
 
 ```bash
 statfish inventario .

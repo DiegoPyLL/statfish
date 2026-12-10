@@ -11,6 +11,7 @@ import json
 import os
 import re
 
+from . import inventario as INV
 from .modelo import parsear_cita
 
 ARCHIVO = 'descubrimientos/candidatos.json'
@@ -63,8 +64,9 @@ TIPOS = {
 _REGEX = {t: (re.compile(donde, re.I) if donde else None, re.compile(rx, re.I if t in ('aviso', 'limite', 'dependencia')
                                                                      else 0) if rx else None)
           for t, (_, donde, _, rx) in TIPOS.items()}
-_PRUEBA = re.compile(r'(^|/)(tests?|__tests__|e2e|cypress|spec|fixtures|mocks?|scripts|stories)/|'
-                     r'\.(test|spec|stories|config)\.\w+$|(^|/)test_\w+\.py$', re.I)
+# Además de las pruebas (inventario.PRUEBA), candidatos no mira lo que no corre en el producto: scripts y configuración.
+# El inventario sí los lee, porque la configuración trae, por ejemplo, los breakpoints.
+_AJENO = re.compile(r'(^|/)scripts/|\.config\.\w+$', re.I)
 _COMENTARIO = re.compile(r'^\s*(//|\*|/\*|#|<!--)')
 _IMPORT = re.compile(r'(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)["\']([^"\']+)["\']')
 # Lo que una página o una hoja de estilos carga sin un import de JavaScript: <script src>, <link href> y @import.
@@ -193,7 +195,8 @@ def buscar(repo, inventario, tope=TOPE_LOTE, flujo=()):
     """
     encontrados, textos, datos = [], {}, {}
     for x in inventario['archivos']:
-        if x['excluido'] or x['tipo'] not in ('componente', 'plantilla', 'codigo', 'estilo') or _PRUEBA.search(x['ruta']):
+        if x['excluido'] or x['tipo'] not in ('componente', 'plantilla', 'codigo', 'estilo') or \
+                INV.PRUEBA.search(x['ruta']) or _AJENO.search(x['ruta']):
             continue
         with open(os.path.join(repo, x['ruta']), encoding='utf-8', errors='ignore') as f:
             textos[x['ruta']] = f.read()

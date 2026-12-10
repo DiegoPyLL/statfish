@@ -4,6 +4,7 @@ import csv
 import io
 import os
 import shutil
+import tempfile
 import unittest
 
 import apoyo
@@ -293,6 +294,48 @@ class Inventario(unittest.TestCase):
         self.assertEqual([l['archivos'] for l in lotes], [['a/x.html', 'a/y.html'], ['c/w.css']])
         self.assertEqual([l['tokens'] for l in lotes], [90, 200])
         self.assertEqual(solo, ['b/z.js'])
+
+    def test_reconoce_las_pruebas(self):
+        for ruta, es in (
+                ('Tests/AppTests/LoginTests.swift', True), ('PonleTests/Flujo.swift', True),
+                ('AppUITests/Arranque.swift', True), ('src/test/java/app/PagoTest.java', True),
+                ('src/a.test.js', True), ('src/__tests__/a.js', True), ('e2e/alta.spec.ts', True),
+                ('test_pago.py', True), ('pkg/pago_test.go', True), ('spec/pago_spec.rb', True),
+                ('App.Tests/PagoTests.cs', True), ('src/Componente.stories.jsx', True),
+                ('App/Contest.swift', False), ('src/Contests/Lista.swift', False), ('src/latest/x.js', False),
+                ('tailwind.config.js', False), ('src/paginas/Alta.jsx', False), ('App/Vista.swift', False)):
+            with self.subTest(ruta):
+                self.assertEqual(INV.prioridad(ruta, INV.tipo_de(ruta), '') == INV.PRIORIDAD_PRUEBAS, es)
+
+    def test_las_pruebas_solo_ocupan_el_espacio_que_sobra(self):
+        archivos = [
+            {'ruta': 'a/x.html', 'prioridad': 0, 'tokens': 70},
+            {'ruta': 'b/y.js', 'prioridad': 4, 'tokens': 90},
+            {'ruta': 'Tests/t1.swift', 'prioridad': 6, 'tokens': 25},
+            {'ruta': 'Tests/t2.swift', 'prioridad': 6, 'tokens': 40},
+            {'ruta': 'Tests/t3.swift', 'prioridad': 6, 'tokens': 10},
+            {'ruta': 'Tests/t4.swift', 'prioridad': 6, 'tokens': 30},
+        ]
+        lotes, solo = INV.armar_lotes(archivos, presupuesto=100, max_lotes=8)
+        # Sobraban 30 tokens en L1 y 10 en L2: entran t1 y t3; t2 y t4 no caben y no abren un lote.
+        self.assertEqual([l['archivos'] for l in lotes],
+                         [['a/x.html', 'Tests/t1.swift'], ['b/y.js', 'Tests/t3.swift']])
+        self.assertEqual(solo, ['Tests/t2.swift', 'Tests/t4.swift'])
+        for l in lotes:
+            self.assertTrue(any(INV.PRUEBA.search(r) is None for r in l['archivos']), l['id'])
+
+    def test_el_resumen_dice_cuanto_de_las_pruebas_quedo_en_el_indice(self):
+        repo = tempfile.mkdtemp(prefix='statfish-repo-')
+        for ruta, n in (('src/paginas/Alta.jsx', 700), ('Tests/AltaTests.swift', 350), ('Tests/PagoTests.swift', 1400)):
+            os.makedirs(os.path.dirname(os.path.join(repo, ruta)), exist_ok=True)
+            with open(os.path.join(repo, ruta), 'w', encoding='utf-8') as f:
+                f.write('x\n' * n)
+        inv = INV.inventario(repo, presupuesto=1000, umbral_chico=0)
+        pr = inv['resumen']['pruebas']
+        self.assertEqual(pr, {'archivos': 2, 'tokens': 1000, 'tokens_en_lotes': 200, 'tokens_solo_indice': 800})
+        self.assertEqual([l['archivos'] for l in inv['lotes']], [['src/paginas/Alta.jsx', 'Tests/AltaTests.swift']])
+        self.assertIn('pruebas: 2 archivos, 1.000 tokens · 200 en lotes, solo en el espacio que sobra · '
+                      '800 solo en el índice', INV.resumen_texto(inv))
 
 
 class Descubrimientos(unittest.TestCase):
