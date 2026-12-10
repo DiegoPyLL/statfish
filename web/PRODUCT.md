@@ -20,7 +20,7 @@ Statfish es un plugin de Claude Code que simula usuarios a partir del código de
 
 Simula muchas personas en una sola tanda. Como MiroFish, responde con una población simulada; a diferencia de MiroFish, no le da un agente de lenguaje a cada persona. El LLM lee el código una vez y el motor sortea a todos: la población cuesta 0 tokens, la misma semilla da los mismos bytes y cada fricción apunta a una línea del código. Es «la alternativa de un solo agente a MiroFish» (README del repo).
 
-Fuente de la comparación: `docs/viabilidad.md` del repo statfish (tabla «MiroFish, la v0 de Volutus y Statfish»). MiroFish simula N agentes LLM durante R rondas y su costo escala con N × R; no es reproducible; tiene interacción social entre usuarios, que Statfish no tiene.
+Fuente de la comparación: `docs/viabilidad.md` del repo statfish (tabla «MiroFish, la v0 de Volutus y Statfish»). MiroFish simula N agentes LLM durante R rondas y su costo escala con N × R; no es reproducible; simula la interacción social con agentes que conversan. Statfish modela el boca a boca entre cohortes con una fórmula y supuestos declarados.
 
 ## Operating Context
 

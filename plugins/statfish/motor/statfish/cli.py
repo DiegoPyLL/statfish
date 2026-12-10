@@ -19,6 +19,7 @@
 import argparse
 import datetime
 import json
+import math
 import os
 import random
 import shutil
@@ -29,6 +30,7 @@ from . import cadena as C
 from . import calibracion as CAL
 from . import candidatos as CAN
 from . import comprobacion as COM
+from . import contagio as CT
 from . import contexto as CTX
 from . import corrida as CR
 from . import descubrimientos as DES
@@ -524,6 +526,9 @@ def validar(corrida, m, n=4000, sorteos=8):
     errores += e_comp
     avisos += a_comp
     no_ocurren = {r for r in (comp or {}).get('reglas', {}) if COM.estado(comp, r) == 'no_ocurre'}
+    ct = CT.Contagio(m, red, cad) if m.contagio else None
+    # Con contagio, la cadena se revisa con cada opinión previa que puede traer quien llega.
+    previas = CT.PREVIAS if ct and ct.lee else (None,)
 
     def anotar(lista, msg):
         if msg not in vistos:
@@ -553,40 +558,61 @@ def validar(corrida, m, n=4000, sorteos=8):
                 red.factores(u)
             except Exception as e:
                 anotar(errores, f'factores: {type(e).__name__}: {e}')
-            # Ramas de cada estado alcanzable.
-            try:
-                pila, visto = [cad.inicio], set()
-                cache = {}
-                while pila:
-                    s = pila.pop()
-                    if s in visto:
-                        continue
-                    visto.add(s)
-                    rs = cad.ramas(u, th, s, cache)
-                    total = sum(r[0] for r in rs)
-                    if abs(total - 1) > 1e-9:
-                        anotar(errores, f'estado {s[0]} ({nombre}): las ramas suman {total!r}, no 1')
-                    for r in rs:
-                        if r[0] < -1e-12 or r[0] > 1 + 1e-12:
-                            if nombre.startswith('sorteo'):
-                                negativos += 1
-                            else:
-                                anotar(errores, f'estado {s[0]} ({nombre}): probabilidad fuera de [0, 1]: {r[0]!r}')
-                        if r[3] and r[3] not in m.reglas:
-                            anotar(errores, f'estado {s[0]}: la regla «{r[3]}» no está en [[reglas]]')
-                        if r[1][0] != C.FIN and r[0] > 0:
-                            pila.append(r[1])
-                acum, por_regla = cad.evaluar(u, th)
-                if no_ocurren:
-                    for r, _ in COM.restan(comp, m, por_regla):
-                        anotar(errores, f'regla {r}: la comprobación dice que no ocurre, pero resta usuarios. Quita la '
-                                        'fricción del modelo o corrige el guion y vuelve a comprobar')
-                if abs(sum(acum.values()) - 1) > 1e-9:
-                    anotar(errores, f'cadena ({nombre}): los desenlaces de un usuario suman {sum(acum.values())!r}')
-            except (C.SinCaso, C.ErrorCadena) as e:
-                anotar(errores, f'cadena ({nombre}): {e}')
-            except Exception as e:
-                anotar(errores, f'cadena ({nombre}): {type(e).__name__}: {e}')
+            if ct is not None:
+                try:
+                    por, h, _ = ct.valores(u, th)
+                except Exception as e:
+                    anotar(errores, f'[contagio] ({nombre}): {type(e).__name__}: {e}')
+                    por, h = None, 0.0
+                for o, vals in zip(CT.OPINIONES, por or ()):
+                    for k, x in zip(CT.POR_OPINION, vals):
+                        malo = not math.isfinite(x) or x < -1e-12 or (k in CT.EN_0_1 and x > 1 + 1e-12)
+                        if malo and nombre.startswith('sorteo'):
+                            negativos += 1
+                        elif malo:
+                            anotar(errores, f'[contagio] {k} ({nombre}, opinión {o}): {x!r}, fuera de '
+                                            + ('[0, 1]' if k in CT.EN_0_1 else '[0, ∞)'))
+                if not 0 <= h <= 1:
+                    anotar(errores, f'[contagio] homofilia ({nombre}): {h!r}, fuera de [0, 1]')
+            for previa in previas:
+                uu = u if previa is None else {**u, CT.VARIABLE: previa}
+                con = '' if previa in (None, 'ninguna') else f', opinión previa {previa}'
+                # Ramas de cada estado alcanzable.
+                try:
+                    pila, visto = [cad.inicio], set()
+                    cache = {}
+                    while pila:
+                        s = pila.pop()
+                        if s in visto:
+                            continue
+                        visto.add(s)
+                        rs = cad.ramas(uu, th, s, cache)
+                        total = sum(r[0] for r in rs)
+                        if abs(total - 1) > 1e-9:
+                            anotar(errores, f'estado {s[0]} ({nombre}{con}): las ramas suman {total!r}, no 1')
+                        for r in rs:
+                            if r[0] < -1e-12 or r[0] > 1 + 1e-12:
+                                if nombre.startswith('sorteo'):
+                                    negativos += 1
+                                else:
+                                    anotar(errores, f'estado {s[0]} ({nombre}{con}): probabilidad fuera de [0, 1]: '
+                                                    f'{r[0]!r}')
+                            if r[3] and r[3] not in m.reglas:
+                                anotar(errores, f'estado {s[0]}: la regla «{r[3]}» no está en [[reglas]]')
+                            if r[1][0] != C.FIN and r[0] > 0:
+                                pila.append(r[1])
+                    acum, por_regla = cad.evaluar(uu, th)
+                    if no_ocurren:
+                        for r, _ in COM.restan(comp, m, por_regla):
+                            anotar(errores, f'regla {r}: la comprobación dice que no ocurre, pero resta usuarios. '
+                                            'Quita la fricción del modelo o corrige el guion y vuelve a comprobar')
+                    if abs(sum(acum.values()) - 1) > 1e-9:
+                        anotar(errores, f'cadena ({nombre}{con}): los desenlaces de un usuario suman '
+                                        f'{sum(acum.values())!r}')
+                except (C.SinCaso, C.ErrorCadena) as e:
+                    anotar(errores, f'cadena ({nombre}{con}): {e}')
+                except Exception as e:
+                    anotar(errores, f'cadena ({nombre}{con}): {type(e).__name__}: {e}')
     if negativos:
         avisos.append(f'con parámetros sorteados aparecen {negativos} probabilidades fuera de [0, 1]: '
                       'revisa las expresiones del tipo 1 − a − b')

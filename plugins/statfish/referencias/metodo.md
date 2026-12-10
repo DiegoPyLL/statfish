@@ -34,6 +34,7 @@ flowchart TB
 | 5. Flujos | Cadena de Markov de uso. La acción se sortea, la consecuencia sale del código y la percepción, de las 4 preguntas del recorrido cognitivo. | Los LLM aciertan el 11,86 % de las acciones reales y compran de más. El recorrido cognitivo con LLM encuentra problemas reales aunque no imite a una persona. | Whittaker y Thomason (1994); ShopCART (Lu et al. 2025); Wharton et al. |
 | 5. Objetivos | Cada desenlace se lee contra el objetivo del usuario: logra, otra ruta, otro objetivo u omite | Un contacto no es un éxito si la persona vino a otra cosa, y llegar por WhatsApp no es lo mismo que perderse. Separar las cuatro categorías muestra a quién le falla el flujo previsto. | — |
 | 5b. Comprobación | Un experimento de dos brazos en el navegador, el flujo normal y el flujo con la condición, tres veces cada uno y con un guion fijo | Que el código citado exista no prueba que la fricción ocurra. El brazo normal hace de control: sin él, un guion roto pasaría por fricción. Repetir separa lo que pasa siempre de lo inestable. | Gauntlet (repetir cada hallazgo y clasificarlo) |
+| 5c. Contagio (opcional) | Una cascada independiente entre cohortes: cada desenlace deja una opinión, quien la tiene puede contarla y quien llega después la trae como `opinion_previa`. Influencia y susceptibilidad por separado, homofilia explícita y un prior propio para lo bueno y para lo malo. F19 y F20 son exactas o de campo medio, y una simulación de agentes las comprueba en cada corrida | El boca a boca cambia quién llega y con qué idea, y eso lo puede leer la cadena. La cascada independiente da a cada persona una sola oportunidad de convencer a cada otra, con una probabilidad propia. Sin homofilia, el parecido entre quienes se hablan pasaría por contagio. | Kempe, Kleinberg y Tardos (2003); Aral y Walker (2012); Aral, Muchnik y Sundararajan (2009); East, Hammond y Wright (2007) |
 | 6. Usuarios | Primero la estructura (sorteo con semilla) y después el relato. Cobertura de pares con restricciones (AETG) y pesos p/q. | Cuanto más inventa el LLM sobre una persona, más se sesga. Entre el 50 y el 97 % de las fallas aparecen con uno o dos factores. | «LLM Generated Persona is a Promise with a Catch» (NeurIPS 2025); Kuhn y Wallace (2004), NIST |
 | 6. Resultados | Absorción exacta por usuario (F7), Monte Carlo sobre los parámetros (F9), Morris (F10), robustez del orden (F11), hipótesis como cambios de parámetros | Simular miles de usuarios con LLM para el agregado es caro y no reproducible. Morris primero, Sobol si hace falta. | Saltelli; JASSS 17(3):11 |
 | 7. Calibración | Beta-binomial y Dirichlet-multinomial con conteos sin datos personales (F14) | La diferencia entre prior y posterior mide cuánto dependía el resultado de los supuestos | — |
@@ -49,11 +50,14 @@ flowchart TB
 | Leer el repo entero sin índice | Caro, y no mejora el recall |
 | Dimensiones independientes entre sí | Salen personas sin sentido, como una de NSE bajo con el objetivo de una de NSE alto |
 | La moda de cada dimensión como ficha | Puede juntar pedazos de subgrupos distintos y describir a alguien que nadie es |
+| Que un LLM decida qué opina cada persona, como en un enjambre | Los agentes de lenguaje tienden al consenso y a la información correcta, aunque se les pida otra cosa (Chuang et al., 2024). Además, no es reproducible |
 | Un render por perfil | Muchas capturas y ningún mapa compartible. Con pocos tamaños que cubren la masa, cada usuario usa el más cercano de su dispositivo y su clase de breakpoint. |
 
 ## Qué se puede afirmar y qué no
 
 - **Con comprobación:** que la fricción ocurre en esas condiciones. No cuánta gente las tiene.
+- **Con contagio:** cuánto cambia el modelo si las opiniones circulan, con su intervalo, y qué fricción se cuenta más en
+  contra. No el tamaño del boca a boca real: cuánto se cuenta y cuánto convence son priors hasta calibrarlos.
 - **Sí:** qué fricciones existen (con evidencia), su **orden** y su robustez, quién las sufre, cuánto cambia
   el modelo si cambia el código (hipótesis) y qué supuesto conviene medir primero (Morris).
 - **No sin datos:** los niveles absolutos (cuántos contactan, cuántos se van). Salen de priors de intención

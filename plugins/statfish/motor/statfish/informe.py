@@ -322,6 +322,10 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
           'primera mirada encima, P(encuentra) de cada elemento del guion y una línea por cada pantalla de scroll. '
           'En `informe.html` están sobre cada captura, con un tooltip por elemento.')
 
+    if res.get('contagio'):
+        for linea in seccion_contagio(res, principales):
+            w(linea)
+
     # Reglas
     w('')
     w('## Reglas')
@@ -586,6 +590,83 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, relatos, anclas, el
                    res['textos_desenlaces'].get(t['desenlace'], t['desenlace']),
                    ' → '.join(p['accion'] for p in t['pasos'][1:])] for t in forz]))
     return '\n'.join(L) + '\n', errores
+
+
+def _iv_pp(par, d=2):
+    return '—' if not par else f'{util.pp(par[0], d)} a {util.pp(par[1], d)}'
+
+
+def tablas_contagio(res, principales):
+    """Las tablas de la sección de contagio, las mismas en informe.md y en informe.html: [(título, cabecera, filas)]."""
+    c = res['contagio']
+    tm = res['textos_metricas']
+    tablas = []
+    filas = [[tm[k], util.pct(x['sin'], 2), util.pct(x['con'], 2), _iv_pp(x.get('con_p5_p95')),
+              util.pp(x['diferencia']), _iv_pp(x.get('diferencia_p5_p95'))] for k, x in c['metricas'].items()]
+    if c.get('objetivos'):
+        ob = c['objetivos']
+        filas.append([P.TEXTOS_CATEGORIAS['logra'], util.pct(ob['sin']['logra'], 2), util.pct(ob['con']['logra'], 2),
+                      _iv_pp(ob.get('con_p5_p95', {}).get('logra')), util.pp(ob['con']['logra'] - ob['sin']['logra']),
+                      '—'])
+    tablas.append((None, ['Métrica', 'Sin contagio', f'Con contagio (ronda {c["rondas"]})', 'p5–p95 con contagio (pp)',
+                          'Diferencia (pp)', 'p5–p95 de la diferencia (pp)'], filas))
+    tablas.append(('Ronda a ronda', ['Ronda', 'Llega sin opinión', 'Llega con opinión favorable',
+                                      'Llega con opinión adversa'] + [tm[k] for k in principales],
+                   [[r['ronda']] + [util.pct(r['previa'][p]) for p in ('ninguna', 'favorable', 'adversa')] +
+                    [util.pct(r['metricas'][k], 2) for k in principales] for r in c['por_ronda']]))
+    af = c['afecta']
+    filas = [['Todas las llegadas', util.pct(af['p']), util.dec(af['favorable'], 3), util.dec(af['adversa'], 3)]]
+    filas += [[f'{s} · {res["perfiles"][s]["nombre"]}', util.pct(x['p']), util.dec(x['favorable'], 3),
+               util.dec(x['adversa'], 3)] for s, x in af['perfiles'].items() if s in res['perfiles']]
+    tablas.append(('Quién afecta a otros (F19)', ['Perfil', 'P(afecta a alguien)', 'Convence a favor (personas)',
+                                                  'Convence en contra (personas)'], filas))
+    textos_reglas = {r: x['texto'] for r, x in res['reglas'].items()}
+    rob = c.get('robustez')
+    tablas.append(('Qué se cuenta en contra', ['Regla', 'Qué pasa', 'Convence en contra (de cada 1.000 llegadas)'] +
+                   ([f'1.ª en {rob["n"]} sorteos', 'Entre las 3 primeras'] if rob else []),
+                   [[r, textos_reglas.get(r, 'Un desenlace adverso que ninguna regla explica' if r == 'sin_regla' else ''),
+                     util.mil(x['adversa'])] +
+                    ([util.pct(rob['top1'].get(r, 0)), util.pct(rob['top3'].get(r, 0))] if rob and r != 'sin_regla'
+                     else ['—', '—'] if rob else [])
+                    for r, x in c['reglas'].items()]))
+    if len(c['hipotesis']) > 1:
+        con_obj = any('objetivos' in h for h in c['hipotesis'].values())
+        tablas.append(('Hipótesis con contagio', ['Escenario'] + [tm[k] for k in principales] +
+                       (['Logra su objetivo'] if con_obj else []),
+                       [[h['texto']] + [util.pct(h['con'][k], 2) for k in principales] +
+                        ([util.pct(h['objetivos']['con']['logra'], 2)] if con_obj else [])
+                        for h in c['hipotesis'].values()]))
+    if c['morris']:
+        ms = [k for k in c['morris'][0] if k not in ('parametro', 'rango')]
+        tablas.append(('Qué supuesto del contagio conviene medir', ['Supuesto', 'Rango probado'] +
+                       [f'μ* sobre {tm.get(k, k).lower()} (pp)' for k in ms],
+                       [[f'`{f["parametro"]}`', f'{util.pct_corto(f["rango"][0])}–{util.pct_corto(f["rango"][1])} %'] +
+                        [util.pp(f[k]['mu_estrella']) for k in ms] for f in c['morris']]))
+    return tablas
+
+
+def textos_contagio(res):
+    """(introducción, comprobación): los dos párrafos de la sección, sin cifras escritas a mano."""
+    c = res['contagio']
+    intro = (f'Cada persona sale con una opinión según cómo le fue y puede contarla. Cada ronda llega una cohorte nueva '
+             f'que pudo oírla, y la cadena la lee como `opinion_previa`. La ronda 0 es el modelo sin contagio; aquí van '
+             f'{c["rondas"]} rondas (F20). Cuánto se cuenta y cuánto convence son supuestos con rango: la diferencia '
+             'describe el modelo, no el mercado.')
+    if not c['lee']:
+        intro += ' **La cadena no lee `opinion_previa`:** las opiniones se cuentan, pero no cambian lo que hace nadie.'
+    k = c['comprobacion']
+    comp = (f'Comprobación: la fórmula se comparó con una simulación de {util.entero(k["personas"])} personas por cohorte '
+            f'y {k["repeticiones"]} repeticiones (semilla s + 9). La mayor diferencia es de {util.dec(k["max_z"], 1)} '
+            'errores estándar' + ('.' if k['dentro'] else ': **pasa de 3, revisa el modelo de contagio.**'))
+    return intro, comp
+
+
+def seccion_contagio(res, principales):
+    intro, comp = textos_contagio(res)
+    L = ['', '## Opinión y contagio', '', intro]
+    for titulo, cab, filas in tablas_contagio(res, principales):
+        L += [''] + ([f'### {titulo}', ''] if titulo else []) + [_tabla(cab, filas)]
+    return L + ['', comp]
 
 
 def nota_comprobacion(comp):

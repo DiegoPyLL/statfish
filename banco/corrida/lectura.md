@@ -22,6 +22,15 @@ Con los diez arreglos juntos, la pérdida por código baja de {{hipotesis.base.p
 {{hipotesis.todos.perdida|pct}}, y quienes logran su objetivo suben de {{hipotesis.base.objetivos.logra|pct}} a
 {{hipotesis.todos.objetivos.logra|pct}}.
 
+**El boca a boca cambia poco el total, y no se sabe hacia dónde.** Con {{contagio.rondas}} rondas, quienes envían una
+solicitud pasan de {{contagio.metricas.solicitudes.sin|pct}} a {{contagio.metricas.solicitudes.con|pct}}, pero la
+diferencia va de {{contagio.metricas.solicitudes.diferencia_p5_p95.0|pp:1}} a
+{{contagio.metricas.solicitudes.diferencia_p5_p95.1|pp:1}} puntos: ni su signo es seguro. La pérdida por código baja
+porque parte de quienes oyeron algo malo ya no lo intentan. Más firme es qué se cuenta en contra: R10, con
+{{contagio.reglas.R10.adversa|mil:1}} personas convencidas en contra de cada 1.000 llegadas, queda primera en el
+{{contagio.robustez.top1.R10|pct:0}} de los sorteos, y R9 está entre las tres primeras en el
+{{contagio.robustez.top3.R9|pct:0}}. Los supuestos del contagio son los menos informados del modelo.
+
 ### Lo que el código no ve
 
 Quién llega, con qué intención, cuántos usan un bloqueador y cuánto tarda el servidor. Son priors ilustrativos: lo que

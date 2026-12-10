@@ -46,6 +46,12 @@ Mira dos columnas: cuánto baja la pérdida y cuánto sube el logro. No siempre 
 
 La sensibilidad (método de Morris) recorre cada supuesto de un extremo al otro de su rango. La columna `μ*` dice cuántos puntos mueve el resultado. El primero de la lista es el dato real que más te conviene conseguir, y [calibrar](calibrar.md) lo incorpora.
 
+## Opinión y contagio
+
+Aparece solo si la corrida declara `[contagio]`. Compara cada métrica sin boca a boca y después de varias rondas, con su intervalo. Si el intervalo de la diferencia cruza el cero, el modelo no sabe si el boca a boca ayuda o perjudica.
+
+La tabla «Qué se cuenta en contra» ordena las fricciones por cuántas personas convencen en contra, y dice con qué frecuencia cada una queda primera en los sorteos. Al final, una línea compara la fórmula con una simulación de personas una por una. Si pasa de 3 errores estándar, no uses esas cifras.
+
 ## Los perfiles
 
 Un perfil agrupa a personas que viven el producto de manera parecida. Su ficha muestra la combinación más representativa de género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla. Es siempre una persona que existe en la población simulada, no un promedio.

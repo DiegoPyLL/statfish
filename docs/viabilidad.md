@@ -84,7 +84,7 @@ Ese hueco es la diferencia de Statfish, y también su mayor incógnita.
 | El costo escala con | N × R | Nada (local) | El tamaño del código y los usuarios con relato; la población cuesta 0 |
 | Reproducible | No: dos corridas dan resultados distintos | Sí (semilla 20261017) | Sí (semilla 20261120) |
 | Probabilidad explícita | No | Sí | Sí, con intervalos |
-| Interacción entre usuarios | Sí: opinión, contagio | No | No |
+| Interacción entre usuarios | Sí: opinión, contagio | No | Desde diciembre de 2026, el boca a boca entre cohortes (`[contagio]`, F19 y F20) |
 | Trazabilidad | Del informe a las respuestas de los agentes | De la duda al texto de la página | De la fricción a `archivo:línea` |
 | Validación publicada | Ninguna. En la prueba de WPP (mayo de 2026), el enjambre dio lo mismo que una sola llamada al modelo. | Fidelidad, modelo nulo y sensibilidad | Fidelidad, robustez del orden, Morris y cobertura; falta la validación externa |
 | Responde mejor | «¿Cómo reaccionaría la gente a X?», en exploración | «¿Qué dudas de negocio frenan?» | «¿Quién no logra qué, en qué paso y por qué, y qué cambia si cambio el código?» |
@@ -193,7 +193,7 @@ en el PoC.
 | **Lo que solo existe en ejecución** | R4 (carrera de Turnstile) y R6 (WhatsApp en una app) dependen de tiempos y del dispositivo | Fase dinámica: Playwright contra un build local con correo y Turnstile simulados; confirmar en un dispositivo real |
 | **Explosión combinatoria** | 13 factores dan 514 pares | Cobertura por pares con restricciones; 3 a 6 factores donde haya interacción conocida; pesos p/q |
 | **Repositorios grandes** | Aquí bastó leer el 11 % | Índice estructural (tree-sitter, grafo tipo LocAgent) y lectura guiada por la pregunta; medir costo y recall en un repo grande |
-| **Sin interacción social** | No hay dinámica de opinión | Fuera de alcance; si hace falta, Statfish como generador de población para un MiroFish |
+| **Interacción social simple** | El boca a boca entre cohortes no es una red real | `[contagio]` con priors con rango y una simulación de agentes que comprueba la fórmula; para conversaciones, Statfish como generador de población para un MiroFish |
 | **Privacidad del código** | Se manda código a una API | Revisar secretos antes; retención mínima; opción local |
 | **Licencia** | MiroFish es AGPL-3.0 | No reutilizar su código: Statfish toma solo la idea. Si algún día se reutiliza, aceptar la AGPL. |
 | **Sin validación externa** | Ninguna en el caso | Contadores en el Worker; un repositorio con analítica para un backtest |

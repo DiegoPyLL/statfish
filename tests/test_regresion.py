@@ -88,6 +88,14 @@ class Corrida(unittest.TestCase):
         r = PU.puntuar(PU.marcas_de(self.corrida), PU.leer_clave())
         self.assertEqual((r['recall'], r['precision'], r['trampas'], r['sin_calce']), (1, 1, [], []))
 
+    def test_contagio(self):
+        c = self.res['contagio']
+        self.assertTrue(c['lee'])
+        self.assertEqual(len(c['por_ronda']), c['rondas'] + 1)
+        self.assertTrue(c['comprobacion']['dentro'], c['comprobacion']['max_z'])
+        self.assertEqual(next(iter(c['reglas'])), 'R10')
+        self.assertEqual(c['por_ronda'][0]['metricas'], self.res['metricas'])
+
     def test_no_guarda_rutas_de_la_maquina(self):
         for base, _, archivos in os.walk(apoyo.CORRIDA):
             for a in archivos:

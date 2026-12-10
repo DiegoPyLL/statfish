@@ -10,6 +10,7 @@ import os
 import re
 import tomllib
 
+from . import contagio as CT
 from . import expresiones as ex
 from . import personas as P
 from . import visual as VIS
@@ -23,7 +24,7 @@ CW_VALIDAS = ('sí', 'no', 'en parte')
 CLAVES = {
     'raiz': {'modelo', 'corrida', 'parametros', 'distribuciones', 'variables', 'restricciones', 'reglas',
              'cadena', 'estados', 'metricas', 'perfiles', 'factores', 'superficies', 'hipotesis',
-             'fidelidad', 'cobertura', 'sensibilidad', 'nombres', 'informe', 'personas', 'coherencia'},
+             'fidelidad', 'cobertura', 'sensibilidad', 'nombres', 'informe', 'personas', 'coherencia', 'contagio'},
     'modelo': {'nombre', 'descripcion', 'nota'},
     'corrida': {'semilla', 'uniformes', 'poblacion', 'representativos', 'sorteos_parametros',
                 'usuarios_incertidumbre', 'usuarios_hipotesis'},
@@ -52,6 +53,7 @@ CLAVES = {
     'caso_nombre': {'si', 'sorteos', 'plantilla'},
     'informe': {'titulo', 'metricas_principales'},
     'evidencia': {'cita', 'extracto'},
+    'contagio': CT.CLAVES,
 }
 
 CORRIDA_POR_DEFECTO = {
@@ -264,6 +266,7 @@ class Modelo:
         self.informe = {}
         self.personas = None
         self.visual = None
+        self.contagio = None
         self.coherencia = []
         self.cumple = {}
         self.avisos = []
@@ -370,6 +373,7 @@ def cargar_modelo(ruta, calibracion=None, parcial=False):
     P.revisar_dependencias(reg, m)
     P.leer_coherencia(reg, m, crudo.get('coherencia', []))
     P.leer_cumple(reg, m, crudo.get('cadena', {}).get('cumple'))
+    CT.leer(reg, m, crudo.get('contagio'))
     _leer_factores(reg, m, crudo.get('factores', []))
     _leer_superficies(reg, m, crudo.get('superficies', []))
     _leer_hipotesis(reg, m, crudo.get('hipotesis', []))
@@ -383,6 +387,7 @@ def cargar_modelo(ruta, calibracion=None, parcial=False):
     reg.claves('[informe]', inf, 'informe')
     m.informe = inf
     _revisar_referencias(reg, m)
+    CT.revisar_uso(reg, m)
     m.avisos = reg.avisos
     m.pendientes = reg.pendientes
     if reg.errores:
@@ -897,8 +902,13 @@ def _revisar_referencias(reg, m):
     desenlaces = set(m.cadena['desenlaces'])
     for e in m.estados.values():
         locales_estado = set(e.args) | {k for k, _ in e.locales}
+        previos = set(e.args)
         for k, a in e.locales:
             revisar(a, f'estado {e.id}')
+            if a is not None:
+                for n in sorted(a.nombres - atributos - previos):
+                    reg.falta(f'estado {e.id} (local {k})', _no_es(n, 'variable, argumento ni local anterior'))
+            previos.add(k)
         for _, pl in e.superficies:
             if pl:
                 _revisar_nombres_plantilla(reg, f'estado {e.id}', pl, atributos | set(e.args) | {k for k, _ in e.locales})
@@ -910,13 +920,13 @@ def _revisar_referencias(reg, m):
                 revisar(a, f'estado {e.id}')
                 if a is not None:
                     for n in a.nombres - atributos - locs:
-                        reg.falta(f'estado {e.id}', f'usa «{n}», que no es variable, argumento ni local')
+                        reg.falta(f'estado {e.id}', _no_es(n, 'variable, argumento ni local'))
             for r in c.ramas:
                 for a in [r.si, r.prob] + [x for _, x in r.con]:
                     revisar(a, r.donde)
                     if a is not None:
                         for n in a.nombres - atributos - locs:
-                            reg.falta(r.donde, f'usa «{n}», que no es variable, argumento ni local')
+                            reg.falta(r.donde, _no_es(n, 'variable, argumento ni local'))
                 for pl in [r.accion, r.arco, r.regla] + [p for _, p in r.superficies]:
                     if pl:
                         _revisar_nombres_plantilla(reg, r.donde, pl, atributos | locs)
@@ -993,6 +1003,11 @@ def _revisar_referencias(reg, m):
     for p in m.perfiles:
         if p['si'].nombres & relato:
             reg.aviso(f'perfil {p["id"]}', 'usa variables de relato')
+
+
+def _no_es(nombre, que):
+    pista = ': existe con [contagio]' if nombre == CT.VARIABLE else ''
+    return f'usa «{nombre}», que no es {que}{pista}'
 
 
 def _texto_plantilla(pl):

@@ -7,7 +7,7 @@
   "nombre": "Cristóbal Soto",
   "nuevos_pares": null,
   "logp": -8.173755536159986,
-  "huella": "bc3e866985ca",
+  "huella": "14f8df1f9191",
   "atributos": {
    "cliente": "persona",
    "nse": "C3",
@@ -26,7 +26,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -54,7 +55,12 @@
    "omite": 0.3345
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.16820929155692138,
+   "favorable": 0.1796886256531025,
+   "adversa": 0.07541859103395503
+  }
  },
  {
   "id": "U02",
@@ -64,7 +70,7 @@
   "nombre": "Cristóbal García-Huidobro",
   "nuevos_pares": null,
   "logp": -11.61188062921572,
-  "huella": "eb770ff7a333",
+  "huella": "2ad30071fdb5",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -83,7 +89,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -111,7 +118,12 @@
    "omite": 0.6321
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.16983669109557878,
+   "favorable": 0.0993382775445902,
+   "adversa": 0.15823706300710058
+  }
  },
  {
   "id": "U03",
@@ -121,7 +133,7 @@
   "nombre": "Gonzalo Sepúlveda",
   "nuevos_pares": null,
   "logp": -8.886488985890933,
-  "huella": "e687bc921647",
+  "huella": "d093a83049cc",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -140,7 +152,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -168,7 +181,12 @@
    "omite": 0.3917
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.10880734978384782,
+   "favorable": 0.16425091902713124,
+   "adversa": 0.0007669578186283514
+  }
  },
  {
   "id": "U04",
@@ -178,7 +196,7 @@
   "nombre": "Cargo Urbano Ltda.",
   "nuevos_pares": null,
   "logp": -11.36385135315901,
-  "huella": "1bf1fbea7657",
+  "huella": "9e7091796bbc",
   "atributos": {
    "cliente": "empresa",
    "nse": "D",
@@ -197,7 +215,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -225,7 +244,12 @@
    "omite": 0.6497
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.2945651772261004,
+   "favorable": 0.18916819057831352,
+   "adversa": 0.4460499869526835
+  }
  },
  {
   "id": "U05",
@@ -235,7 +259,7 @@
   "nombre": "Rocío Muñoz",
   "nuevos_pares": null,
   "logp": -12.774193999907455,
-  "huella": "780780b38014",
+  "huella": "53d555b63797",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -254,7 +278,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": true,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -282,7 +307,12 @@
    "omite": 0.34
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.11749920737136138,
+   "favorable": 0.1782,
+   "adversa": 0.0
+  }
  },
  {
   "id": "U06",
@@ -292,7 +322,7 @@
   "nombre": "Camila Soto",
   "nuevos_pares": null,
   "logp": -9.981471243639929,
-  "huella": "6958dd94cac6",
+  "huella": "5ac2d5bd6a3f",
   "atributos": {
    "cliente": "persona",
    "nse": "D",
@@ -311,7 +341,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -339,7 +370,12 @@
    "omite": 0.5625
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.18174001788241986,
+   "favorable": 0.11812628446428439,
+   "adversa": 0.1575017126190459
+  }
  },
  {
   "id": "U07",
@@ -349,7 +385,7 @@
   "nombre": "Felipe Soto",
   "nuevos_pares": null,
   "logp": -9.952105109998174,
-  "huella": "1a12e6548d24",
+  "huella": "549ff761eb7d",
   "atributos": {
    "cliente": "persona",
    "nse": "D",
@@ -368,7 +404,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -396,7 +433,12 @@
    "omite": 0.2492
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.13442021093242495,
+   "favorable": 0.20270844515842948,
+   "adversa": 0.0011540499514436206
+  }
  },
  {
   "id": "U08",
@@ -406,7 +448,7 @@
   "nombre": "Tomás Muñoz",
   "nuevos_pares": null,
   "logp": -10.82776167045005,
-  "huella": "889cb892e40b",
+  "huella": "2bc8b512f673",
   "atributos": {
    "cliente": "persona",
    "nse": "C3",
@@ -425,7 +467,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": true,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -453,7 +496,12 @@
    "omite": 0.5625
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.18174001788241984,
+   "favorable": 0.11812628446428439,
+   "adversa": 0.15750171261904589
+  }
  },
  {
   "id": "U09",
@@ -463,7 +511,7 @@
   "nombre": "Matías González",
   "nuevos_pares": null,
   "logp": -7.653845166688115,
-  "huella": "14f3aeea75b3",
+  "huella": "7b9e94f3f473",
   "atributos": {
    "cliente": "persona",
    "nse": "D",
@@ -482,7 +530,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -510,7 +559,12 @@
    "omite": 0.2647
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.16406524709959142,
+   "favorable": 0.19854327341159128,
+   "adversa": 0.05027906068930336
+  }
  },
  {
   "id": "U10",
@@ -520,7 +574,7 @@
   "nombre": "Camila O'Ryan",
   "nuevos_pares": null,
   "logp": -12.396619432182336,
-  "huella": "ef1d2b6444cb",
+  "huella": "abcd8472256e",
   "atributos": {
    "cliente": "persona",
    "nse": "C3",
@@ -539,7 +593,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -567,7 +622,12 @@
    "omite": 0.6295
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.1857160627507939,
+   "favorable": 0.1000360042472039,
+   "adversa": 0.18162208624181986
+  }
  },
  {
   "id": "U11",
@@ -577,7 +637,7 @@
   "nombre": "Andrés González",
   "nuevos_pares": 10,
   "logp": -19.311469932032573,
-  "huella": "08aee117a47d",
+  "huella": "a1f5b2831514",
   "atributos": {
    "cliente": "persona",
    "nse": "ABC1",
@@ -596,7 +656,8 @@
    "sin_js": true,
    "sin_almacenamiento": true,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -624,7 +685,12 @@
    "omite": 0.75
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.22253637759727538,
+   "favorable": 0.06749999999999999,
+   "adversa": 0.27
+  }
  },
  {
   "id": "U12",
@@ -634,7 +700,7 @@
   "nombre": "Cristóbal Sepúlveda",
   "nuevos_pares": 8,
   "logp": -13.989417330872175,
-  "huella": "5915e24ee75b",
+  "huella": "69abe9796df9",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -653,7 +719,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -681,7 +748,12 @@
    "omite": 0.2475
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.19271650299924042,
+   "favorable": 0.20317499999999997,
+   "adversa": 0.08910000000000001
+  }
  },
  {
   "id": "U13",
@@ -691,7 +763,7 @@
   "nombre": "Reparto Rápido SpA",
   "nuevos_pares": 8,
   "logp": -19.01623523438401,
-  "huella": "054dc8ceb866",
+  "huella": "d8c28ab53026",
   "atributos": {
    "cliente": "empresa",
    "nse": "C3",
@@ -710,7 +782,8 @@
    "sin_js": false,
    "sin_almacenamiento": true,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -738,7 +811,12 @@
    "omite": 0.75
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.313012916916905,
+   "favorable": 0.13499999999999998,
+   "adversa": 0.54
+  }
  },
  {
   "id": "U14",
@@ -748,7 +826,7 @@
   "nombre": "Francisca González",
   "nuevos_pares": 7,
   "logp": -16.91807529947613,
-  "huella": "cd253f8e5b32",
+  "huella": "2137539a9d1a",
   "atributos": {
    "cliente": "persona",
    "nse": "C3",
@@ -767,7 +845,8 @@
    "sin_js": false,
    "sin_almacenamiento": true,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -795,7 +874,12 @@
    "omite": 0.75
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.22253637759727538,
+   "favorable": 0.06749999999999999,
+   "adversa": 0.27
+  }
  },
  {
   "id": "U15",
@@ -805,7 +889,7 @@
   "nombre": "Andrés García-Huidobro",
   "nuevos_pares": 5,
   "logp": -19.703917555330385,
-  "huella": "a0c2f035ea47",
+  "huella": "bb6aed3f9b7e",
   "atributos": {
    "cliente": "persona",
    "nse": "E",
@@ -824,7 +908,8 @@
    "sin_js": true,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -852,7 +937,12 @@
    "omite": 0.2475
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.19271650299924042,
+   "favorable": 0.20317499999999997,
+   "adversa": 0.08910000000000001
+  }
  },
  {
   "id": "U16",
@@ -862,7 +952,7 @@
   "nombre": "Rodrigo Muñoz",
   "nuevos_pares": 4,
   "logp": -9.054501330614729,
-  "huella": "b6b6b2549aa9",
+  "huella": "c9092fffd100",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -881,7 +971,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -909,7 +1000,12 @@
    "omite": 0.1045
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.16049323552315498,
+   "favorable": 0.24178499999999994,
+   "adversa": 0.0016200000000000003
+  }
  },
  {
   "id": "U17",
@@ -919,7 +1015,7 @@
   "nombre": "Bici Express SpA",
   "nuevos_pares": 4,
   "logp": -12.07466328926751,
-  "huella": "0200376bb73e",
+  "huella": "b1efb8a520ce",
   "atributos": {
    "cliente": "empresa",
    "nse": "C2",
@@ -938,7 +1034,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": true,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -966,7 +1063,12 @@
    "omite": 0.775
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.28171162522521453,
+   "favorable": 0.12149999999999998,
+   "adversa": 0.4860000000000001
+  }
  },
  {
   "id": "U18",
@@ -976,7 +1078,7 @@
   "nombre": "Sebastián D'Alessandro",
   "nuevos_pares": 4,
   "logp": -24.515966192103818,
-  "huella": "086ac9a8fb77",
+  "huella": "8fb65c47fc25",
   "atributos": {
    "cliente": "persona",
    "nse": "E",
@@ -995,7 +1097,8 @@
    "sin_js": true,
    "sin_almacenamiento": false,
    "bloqueador": true,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -1023,7 +1126,12 @@
    "omite": 0.75
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.15688654447580824,
+   "favorable": 0.06749999999999999,
+   "adversa": 0.1704350708063003
+  }
  },
  {
   "id": "U19",
@@ -1033,7 +1141,7 @@
   "nombre": "Sebastián González",
   "nuevos_pares": 3,
   "logp": -14.051452721791627,
-  "huella": "37e5607d6deb",
+  "huella": "37829cc8009f",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -1052,7 +1160,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -1080,7 +1189,12 @@
    "omite": 0.7632
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.2107655077470752,
+   "favorable": 0.0639296456899897,
+   "adversa": 0.25571858275995885
+  }
  },
  {
   "id": "U20",
@@ -1090,7 +1204,7 @@
   "nombre": "Ruta Corta Ltda.",
   "nuevos_pares": 2,
   "logp": -13.03687693183093,
-  "huella": "6226781a7098",
+  "huella": "62598fa71b35",
   "atributos": {
    "cliente": "empresa",
    "nse": "ABC1",
@@ -1109,7 +1223,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -1137,7 +1252,12 @@
    "omite": 0.1782
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.20785810555617232,
+   "favorable": 0.44376659999999996,
+   "adversa": 0.004471200000000001
+  }
  },
  {
   "id": "U21",
@@ -1147,7 +1267,7 @@
   "nombre": "Delivery Sur Ltda.",
   "nuevos_pares": 2,
   "logp": -18.35863734597086,
-  "huella": "689c132bcf04",
+  "huella": "d582f7f1c1ce",
   "atributos": {
    "cliente": "empresa",
    "nse": "D",
@@ -1166,7 +1286,8 @@
    "sin_js": false,
    "sin_almacenamiento": true,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -1194,7 +1315,12 @@
    "omite": 0.2475
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.27106918605003977,
+   "favorable": 0.40634999999999993,
+   "adversa": 0.17820000000000003
+  }
  },
  {
   "id": "U22",
@@ -1204,7 +1330,7 @@
   "nombre": "Paula Díaz",
   "nuevos_pares": 1,
   "logp": -15.611279570186776,
-  "huella": "7837ee84f301",
+  "huella": "42465d543bfd",
   "atributos": {
    "cliente": "persona",
    "nse": "C2",
@@ -1223,7 +1349,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": true,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -1251,7 +1378,12 @@
    "omite": 0.775
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.20028273983754782,
+   "favorable": 0.06075,
+   "adversa": 0.24300000000000005
+  }
  },
  {
   "id": "U23",
@@ -1261,7 +1393,7 @@
   "nombre": "Catalina O'Ryan",
   "nuevos_pares": 1,
   "logp": -22.00178190575608,
-  "huella": "eaa6b8e96119",
+  "huella": "4c5947a978dd",
   "atributos": {
    "cliente": "persona",
    "nse": "ABC1",
@@ -1280,7 +1412,8 @@
    "sin_js": false,
    "sin_almacenamiento": true,
    "bloqueador": true,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -1308,7 +1441,12 @@
    "omite": 0.75
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.22253637759727538,
+   "favorable": 0.06749999999999999,
+   "adversa": 0.27
+  }
  },
  {
   "id": "U24",
@@ -1318,7 +1456,7 @@
   "nombre": "Matías Contreras",
   "nuevos_pares": 1,
   "logp": -10.419377557237564,
-  "huella": "0ff37a429281",
+  "huella": "60c277d247f5",
   "atributos": {
    "cliente": "persona",
    "nse": "C3",
@@ -1337,7 +1475,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": "<768",
@@ -1365,7 +1504,12 @@
    "omite": 0.2475
   },
   "coherencia": [],
-  "ventana": "360x800"
+  "ventana": "360x800",
+  "afecta": {
+   "p": 0.19271650299924042,
+   "favorable": 0.20317499999999997,
+   "adversa": 0.08910000000000001
+  }
  },
  {
   "id": "U25",
@@ -1375,7 +1519,7 @@
   "nombre": "Pedal Norte SpA",
   "nuevos_pares": 1,
   "logp": -12.215451551961792,
-  "huella": "956ccdbbc78b",
+  "huella": "c07f538f8671",
   "atributos": {
    "cliente": "empresa",
    "nse": "ABC1",
@@ -1394,7 +1538,8 @@
    "sin_js": false,
    "sin_almacenamiento": false,
    "bloqueador": false,
-   "red_lenta": true
+   "red_lenta": true,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -1422,7 +1567,12 @@
    "omite": 0.7575
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.3035678569461409,
+   "favorable": 0.13092642019820652,
+   "adversa": 0.5237056807928262
+  }
  },
  {
   "id": "U26",
@@ -1432,7 +1582,7 @@
   "nombre": null,
   "nuevos_pares": 1,
   "logp": -19.967506647934716,
-  "huella": "44164ea5da71",
+  "huella": "6a1f2d471dec",
   "atributos": {
    "cliente": "empresa",
    "nse": "D",
@@ -1451,7 +1601,8 @@
    "sin_js": true,
    "sin_almacenamiento": false,
    "bloqueador": true,
-   "red_lenta": false
+   "red_lenta": false,
+   "opinion_previa": "ninguna"
   },
   "factores": {
    "ventana": ">=768",
@@ -1479,6 +1630,11 @@
    "omite": 0.75
   },
   "coherencia": [],
-  "ventana": "1366x768"
+  "ventana": "1366x768",
+  "afecta": {
+   "p": 0.313012916916905,
+   "favorable": 0.13499999999999998,
+   "adversa": 0.54
+  }
  }
 ]

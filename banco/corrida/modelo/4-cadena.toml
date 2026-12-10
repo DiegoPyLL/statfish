@@ -29,19 +29,30 @@ whatsapp_empresa = { objetivo = "plan_empresa", ruta = "otra" }
 [[estados]]
 id = "llegada"
 nombre = "Llegada"
+# Con [contagio], quien llega puede traer la opinión de otro: si es adversa, puede no intentarlo.
+locales = { desiste = "p.desiste_si_adversa if opinion_previa == 'adversa' else 0.0" }
   [[estados.casos]]
   si = "entrada == 'servicios'"
     [[estados.casos.ramas]]
-    prob = "1.0"
+    prob = "1 - desiste"
     va = "servicios"
     accion = "entra por «Servicios y planes»"
 
+    [[estados.casos.ramas]]
+    prob = "desiste"
+    va = "FIN:abandono"
+    accion = "le hablaron mal del taller y no lo intenta"
+
   [[estados.casos]]
     [[estados.casos.ramas]]
-    prob = "1.0"
+    prob = "1 - desiste"
     va = "portada"
     accion = "entra por la portada"
 
+    [[estados.casos.ramas]]
+    prob = "desiste"
+    va = "FIN:abandono"
+    accion = "le hablaron mal del taller y no lo intenta"
 
 [[estados]]
 id = "portada"
@@ -50,6 +61,7 @@ superficies = ["/index.html"]
 [estados.locales]
 tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
 wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
+ayuda = "p.ayuda_si_favorable if opinion_previa == 'favorable' else 0.0"
 
   [[estados.casos]]
   si = "objetivo == 'saber_horario'"
@@ -68,7 +80,7 @@ wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
   # Cualquiera de los dos botones de agendar, medidos en el render (F16). Bajo 768 px el de la cabecera vale 0.
   [[estados.casos]]
   si = "objetivo == 'agendar_basica'"
-  locales = { vc = "v.inicio_r9.cta_cabecera if p.arreglo_r9 else v.inicio.cta_cabecera", vp = "v.inicio_r9.cta_portada if p.arreglo_r9 else v.inicio.cta_portada", q = "min(1, (1 - (1 - vc) * (1 - vp)) * tec)" }
+  locales = { vc = "v.inicio_r9.cta_cabecera if p.arreglo_r9 else v.inicio.cta_cabecera", vp = "v.inicio_r9.cta_portada if p.arreglo_r9 else v.inicio.cta_portada", q = "1 - (1 - min(1, (1 - (1 - vc) * (1 - vp)) * tec)) * (1 - ayuda)" }
     [[estados.casos.ramas]]
     prob = "q"
     va = "formulario"
@@ -99,7 +111,7 @@ wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
 
   [[estados.casos]]
   si = "objetivo == 'plan_premium'"
-  locales = { q = "min(1, (v.inicio_r10.cta_premium if p.arreglo_r10 else v.inicio.cta_premium) * tec)" }
+  locales = { q = "1 - (1 - min(1, (v.inicio_r10.cta_premium if p.arreglo_r10 else v.inicio.cta_premium) * tec)) * (1 - ayuda)" }
     [[estados.casos.ramas]]
     prob = "q"
     va = "formulario"
@@ -129,7 +141,7 @@ wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
 
 
   [[estados.casos]]
-  locales = { q = "min(1, (v.inicio_r10.cta_empresa if p.arreglo_r10 else v.inicio.cta_empresa) * tec)" }
+  locales = { q = "1 - (1 - min(1, (v.inicio_r10.cta_empresa if p.arreglo_r10 else v.inicio.cta_empresa) * tec)) * (1 - ayuda)" }
     [[estados.casos.ramas]]
     prob = "q"
     va = "formulario"

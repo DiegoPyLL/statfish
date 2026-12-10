@@ -347,6 +347,16 @@ def generar(modelo, res, ctx, lectura, evidencia, hallazgos, usuarios, trazas, d
         agregar('hallazgos', 'Hallazgos', _tabla(['Hallazgo', 'Regla', 'Estado', 'Perfiles', 'Qué y cuánto'], filas,
                                                   crudo=True))
 
+    # Opinión y contagio
+    if res.get('contagio'):
+        intro, comp = INF.textos_contagio(res)
+        cuerpo = ''
+        for titulo, cab, filas in INF.tablas_contagio(res, principales):
+            cifra = re.compile(r'^[\d−—]')
+            numericas = [j for j in range(1, len(cab)) if all(cifra.match(str(f[j])) for f in filas)]
+            cuerpo += (f'<h3>{_e(titulo)}</h3>' if titulo else '') + _tabla(cab, filas, numericas=numericas, md=True)
+        agregar('contagio', 'Opinión y contagio', cuerpo + f'<p class="nota">{en_linea(comp)}</p>', en_linea(intro))
+
     # Reglas y robustez
     filas = []
     for rid, r in res['reglas'].items():

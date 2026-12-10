@@ -14,6 +14,7 @@ Cada etapa deja archivos en la corrida y se cierra con una orden del motor. Una 
 | 4. Render, opcional | Playwright | Mide dónde queda cada botón en cada tamaño de pantalla | `render/`, `salida/visual/` |
 | 5. Cadena y objetivos | Claude Code | Describe el camino de cada objetivo, paso a paso | `modelo/` |
 | 5b. Comprobación, opcional | Playwright | Corre cada fricción en un navegador y dice si ocurre | `comprobacion/` |
+| 5c. Contagio, opcional | Claude Code | Describe cuánto cuenta cada persona su experiencia y qué cambia en quien la escucha | `modelo/` |
 | 6. Resultados | Motor | Sortea la población, calcula y escribe el informe | `informe.html`, `informe.md`, `salida/` |
 | 7. Calibración, opcional | Tú y el motor | Corrige los supuestos con conteos reales | `calibracion.toml` |
 

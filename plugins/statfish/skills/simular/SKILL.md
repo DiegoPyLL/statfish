@@ -1,6 +1,6 @@
 ---
 name: simular
-description: Simula usuarios de un producto a partir de su código para responder quién no logra qué, en qué paso y por qué, con cifras reproducibles. Mide el repo y reparte su lectura entre subagentes, deja lo descubierto en la corrida, arma personas coherentes (género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla), renderiza las pantallas con Playwright para medir qué tan fácil es encontrar cada botón, y calcula con el motor statfish, sin que un LLM muestree, quién logra su objetivo, quién va por otra ruta, quién termina en otro objetivo y quién lo omite. Termina en un informe HTML y dos CSV. Úsalo cuando pidan simular usuarios o personas sintéticas desde el código, encontrar fricciones de un flujo (contacto, registro, checkout, formularios), estimar qué cambia si se arregla algo, o correr Statfish en un repo.
+description: Simula usuarios de un producto a partir de su código para responder quién no logra qué, en qué paso y por qué, con cifras reproducibles. Mide el repo y reparte su lectura entre subagentes, deja lo descubierto en la corrida, arma personas coherentes (género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla), renderiza las pantallas con Playwright para medir qué tan fácil es encontrar cada botón, y calcula con el motor statfish, sin que un LLM muestree, y con el boca a boca entre usuarios si la pregunta lo pide, quién logra su objetivo, quién va por otra ruta, quién termina en otro objetivo y quién lo omite. Termina en un informe HTML y dos CSV. Úsalo cuando pidan simular usuarios o personas sintéticas desde el código, encontrar fricciones de un flujo (contacto, registro, checkout, formularios), estimar qué cambia si se arregla algo, o correr Statfish en un repo.
 argument-hint: "[pregunta de la corrida]"
 ---
 
@@ -22,7 +22,7 @@ o más y Playwright.
 | `../../referencias/metodo.md` | Por qué cada etapa, con su técnica y su fuente |
 | `../../referencias/formato-modelo.md` | El esquema de `modelo.toml`, con ejemplos: personas, coherencia, `cumple`, `v.` |
 | `../../referencias/expresiones.md` | Expresiones y plantillas permitidas |
-| `../../referencias/formulas.md` | F1 a F18, tal como las calcula el motor |
+| `../../referencias/formulas.md` | F1 a F20, tal como las calcula el motor |
 | `../../referencias/fuentes.md` | Registro de anclas y literatura |
 | `../../referencias/informe.md` | Marcadores, `lectura.md`, `hallazgos.toml`, issues, los CSV y el HTML |
 
@@ -66,6 +66,7 @@ Lleva una lista de tareas con las etapas. Cada una deja archivos en la corrida y
 | 4. Render y campos | `statfish pantallas` y `statfish-render` | `render/pantallas.json`, `render/guion.json`, `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish visual` |
 | 5. Cadena y objetivos | Tú | la cadena, `[cadena.cumple]` y ramas con `v.` | `statfish correr --rapido` |
 | 5b. Comprobación | `statfish-comprobar` | `comprobacion/guion.json`, `comprobacion/resultados.json` | `statfish validar` |
+| 5c. Contagio (opcional) | Tú | `[contagio]` y ramas que leen `opinion_previa` | `statfish validar` |
 | 6. Lectura y resultados | Tú y el motor | `lectura.md`, `hallazgos.toml`, `informe.md`, `informe.html`, `salida/*.csv` | `statfish correr`, `statfish reproducir` |
 
 ### 0. Pregunta, contexto e inventario
@@ -229,6 +230,19 @@ local y hay Playwright, compruébalo antes de escribir una conclusión. Pide con
 
 Esto confirma que el mecanismo existe, no cuánta gente lo sufre: la probabilidad sigue siendo un ancla o un prior. No
 cambies una `exito` ni una `salida` para que calce con lo que esperabas.
+
+### 5c. Opinión y contagio (opcional)
+
+Úsalo si la pregunta trata de reputación, recomendaciones o boca a boca, o si el usuario lo pide. Si no, sáltalo.
+
+1. En `modelo/6-contagio.toml`, declara `[contagio]` (ver `../../referencias/formato-modelo.md`): qué opinión deja cada
+   desenlace, cuánto se cuenta, a cuántos y cuánto convence. Lo bueno y lo malo llevan cada uno su prior, elicitado
+   como los demás: no supongas que lo malo se cuenta más.
+2. Haz que la cadena lea `opinion_previa` donde cambia algo: alguien a quien le hablaron mal puede no intentarlo, y
+   alguien a quien se lo recomendaron puede saber qué botón buscar. Cada efecto es un prior con rango.
+3. Corre `statfish validar`. Revisa la cadena con cada opinión previa.
+4. En la lectura, da la diferencia con y sin contagio **con su intervalo**. Si cruza el cero, dilo así. Cita qué fricción
+   se cuenta más en contra y su robustez. Si la comprobación con agentes pasa de 3 errores estándar, no uses las cifras.
 
 ### 6. Lectura y resultados
 

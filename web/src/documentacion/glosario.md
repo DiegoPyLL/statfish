@@ -8,6 +8,7 @@
 | Candidato | Un lugar del código donde un flujo puede fallar. Lo marca el motor y el explorador dice si es una fricción |
 | Cita | La prueba de una afirmación: `archivo:línea` y el texto exacto de esas líneas |
 | Comprobación | Correr una fricción en un navegador, con y sin la condición que la provoca, para ver si ocurre |
+| Contagio | El boca a boca entre quienes llegan: cada persona puede contar su experiencia y convencer a otras |
 | Corrida | Una pregunta respondida, con todos sus archivos, en una carpeta |
 | Cota | Un tope para una combinación improbable, como un plan caro en un hogar de bajos ingresos |
 | Desenlace | Cómo termina el recorrido de una persona |
@@ -18,6 +19,7 @@
 | Masa | La parte de la población que representa un perfil |
 | p10, p50 y p90 | Los percentiles de un supuesto. El p50 es el valor central, y entre p10 y p90 cae 8 de cada 10 veces |
 | P(encuentra) | La probabilidad de que una persona dé con un elemento en su pantalla |
+| Opinión previa | Lo que trae una persona por lo que le contaron: ninguna, favorable o adversa |
 | Perfil | Un grupo de personas que viven el producto de manera parecida |
 | Posterior | Un supuesto ya corregido con conteos reales |
 | Prior | Un supuesto con rango, antes de tener datos |
