@@ -1,4 +1,5 @@
 import { SITIO } from '../lib/meta.js'
+import MarcaGithub from './MarcaGithub.jsx'
 
 /** Las secciones de la portada, en el orden en que aparecen. */
 export const ANCLAS = [
@@ -8,32 +9,41 @@ export const ANCLAS = [
   ['preguntas', 'Preguntas'],
 ]
 
+/** El logo: Óscar entero, sobre negro, a 2x y 3x de los 44 px que ocupa. */
+export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x', ancho: 88, alto: 53 }
+
 /**
- * La foto del pie: otro óscar, de color natural, de Wikimedia Commons. Su
- * licencia, CC BY-SA 3.0, pide nombrar al autor, enlazar la licencia y decir
- * qué se cambió; el epígrafe lo hace. La procedencia de cada archivo está en su
- * `.webp.json`.
+ * La foto del pie: otro óscar, de color natural, de Wikimedia Commons,
+ * reescalado, con el detalle realzado y recortado del fondo, para que el título
+ * del pie pase por detrás. Cada ancho va en AVIF y en WebP, con alfa. Su
+ * licencia, CC BY-SA 3.0, pide nombrar al autor, enlazar la licencia y decir qué
+ * se cambió; el crédito lo hace. La procedencia de cada archivo está en su
+ * `.json`.
  */
 export const FOTO_PIE = {
-  variantes: [
-    ['/astronotus-pie-800.webp', 800],
-    ['/astronotus-pie-1600.webp', 1600],
-  ],
+  anchos: [800, 1200, 1600],
   ancho: 1600,
-  alto: 1066,
-  alt: 'Un pez óscar de color natural, gris con jaspeado naranja, de perfil sobre fondo negro',
+  alto: 1228,
+  alt: 'Un pez óscar de color natural, gris con jaspeado naranja, que entra por la esquina y tapa el final del título',
   autor: 'Jón Helgi Jónsson',
   fuente: 'https://commons.wikimedia.org/wiki/File:Astronotus_ocellatus.jpg',
   licencia: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.es'],
-  cambios: 'reducida y con el negro ajustado',
+  cambios: 'reescalada con Real-ESRGAN, con el detalle realzado y recortada del fondo',
 }
+
+/** Lo que ocupa la foto del pie: hasta 64rem desde 64rem de ancho, y todo el ancho debajo. */
+export const TAMANOS_PIE = '(min-width: 64rem) 64rem, 100vw'
+
+const variantesPie = (formato) =>
+  FOTO_PIE.anchos.map((ancho) => `/astronotus-pie-${ancho}.${formato} ${ancho}w`).join(', ')
 
 /**
  * El marco de todas las páginas: el salto al contenido, la cabecera fija con el
- * logo (la foto de Óscar), la navegación y la acción de instalar siempre a la
- * vista, el `main` y el pie: el llamado a instalar, la foto de un óscar y su
- * crédito. Las anclas apuntan a la portada para que funcionen también desde la
- * 404; «Instalar» y «dos comandos» llevan a la ficha de la portada.
+ * logo, la navegación y la acción de instalar siempre a la vista, el `main` y el
+ * pie: el llamado a instalar, con el óscar recortado por delante del título, y
+ * su crédito. Las anclas apuntan a la portada para que funcionen también desde
+ * la 404; «Instalar» y «dos comandos» llevan a la pantalla de instalar. Cada
+ * enlace al repositorio lleva la marca de GitHub.
  */
 export default function Pagina({ children }) {
   return (
@@ -43,7 +53,7 @@ export default function Pagina({ children }) {
       </a>
       <header className="cabecera">
         <a className="marca" href="/">
-          <img src="/oscar-logo.webp" width="128" height="82" alt="" />
+          <img src={LOGO.src} srcSet={LOGO.srcSet} width={LOGO.ancho} height={LOGO.alto} alt="" />
           {SITIO.nombre}
         </a>
         <nav className="navegacion" aria-label="Principal">
@@ -53,7 +63,8 @@ export default function Pagina({ children }) {
             </a>
           ))}
           <a className="externo" href={SITIO.repositorio}>
-            GitHub
+            <MarcaGithub />
+            <span className="externo-texto">GitHub</span>
           </a>
           <a className="instalar" href="/#instalar">
             Instalar
@@ -62,8 +73,21 @@ export default function Pagina({ children }) {
       </header>
       <main id="contenido">{children}</main>
       <footer className="pie">
+        <h2>Pon a Óscar a investigar tu repo</h2>
+        <picture className="pie-foto">
+          <source type="image/avif" srcSet={variantesPie('avif')} sizes={TAMANOS_PIE} />
+          <img
+            src={`/astronotus-pie-${FOTO_PIE.anchos[0]}.webp`}
+            srcSet={variantesPie('webp')}
+            sizes={TAMANOS_PIE}
+            width={FOTO_PIE.ancho}
+            height={FOTO_PIE.alto}
+            alt={FOTO_PIE.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
         <div className="pie-texto">
-          <h2>Pon a Óscar a investigar tu repo</h2>
           <p className="pie-invitacion">
             Se instala con <a href="/#instalar">dos comandos</a>. Después le haces una pregunta y el informe queda en tu
             repositorio.
@@ -77,20 +101,12 @@ export default function Pagina({ children }) {
           </p>
           <div className="pie-fila">
             <span>{`© ${new Date().getFullYear()} ${SITIO.nombre}`}</span>
-            <a href={SITIO.repositorio}>Código en GitHub</a>
+            <a className="con-marca" href={SITIO.repositorio}>
+              <MarcaGithub />
+              Código en GitHub
+            </a>
           </div>
         </div>
-        <img
-          className="pie-foto"
-          src={FOTO_PIE.variantes[0][0]}
-          srcSet={FOTO_PIE.variantes.map(([ruta, ancho]) => `${ruta} ${ancho}w`).join(', ')}
-          sizes="(min-width: 64rem) 48rem, 100vw"
-          width={FOTO_PIE.ancho}
-          height={FOTO_PIE.alto}
-          alt={FOTO_PIE.alt}
-          loading="lazy"
-          decoding="async"
-        />
       </footer>
     </>
   )

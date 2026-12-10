@@ -1,20 +1,25 @@
 /**
  * Las viñetas de «Cómo funciona»: un dibujo por paso de lo que pasa en la
- * corrida de ejemplo. Son tarjetas como la ficha (superficie, cabeza y pie) y
- * cada una recibe lo que muestra, para no repetir cifras de la página.
+ * corrida de ejemplo. Son tarjetas como la ficha (cabeza y pie) y cada una
+ * recibe lo que muestra, para no repetir cifras de la página. Cada una es una
+ * escena (`data-escena`, lib/revelar.js): la primera vez que se ve, cuenta su
+ * paso con su propio tiempo.
  */
 
-/** La pregunta, escrita en Claude Code, y lo que pasa justo después. */
+/**
+ * La pregunta, escrita en Claude Code, y lo que pasa justo después. `--letras`
+ * es su largo: la escena la teclea de a una letra.
+ */
 export function VinetaPregunta({ pregunta }) {
   return (
-    <figure className="ficha vineta">
+    <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <span>Claude Code</span>
         <span>tu repositorio</span>
       </figcaption>
       <div className="vineta-cuerpo">
         <p className="prompt">
-          <code>{pregunta}</code>
+          <code style={{ '--letras': pregunta.length }}>{pregunta}</code>
         </p>
         <p className="vineta-sigue">
           <code>statfish:explorador</code> empieza a leer el repositorio
@@ -33,7 +38,7 @@ export function VinetaPregunta({ pregunta }) {
 export function VinetaCodigo({ friccion, desde, lineas }) {
   const [archivo, linea] = friccion.evidencia.split(':')
   return (
-    <figure className="ficha vineta">
+    <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <code>{archivo}</code>
         <span>ejemplo</span>
@@ -63,7 +68,7 @@ export function VinetaCodigo({ friccion, desde, lineas }) {
 export function VinetaPoblacion({ semilla, grupos }) {
   const personas = grupos.flatMap(({ marca, personas }) => Array(personas).fill(marca))
   return (
-    <figure className="ficha vineta">
+    <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <span>{`De cada ${personas.length} personas`}</span>
         <span>{`semilla ${semilla}`}</span>
@@ -91,7 +96,7 @@ export function VinetaPoblacion({ semilla, grupos }) {
 /** La carpeta que deja la corrida, con lo que trae cada archivo y el resultado de reproducirla. */
 export function VinetaInforme({ carpeta, archivos, reproducida }) {
   return (
-    <figure className="ficha vineta">
+    <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <code>{carpeta}</code>
         <span>ejemplo</span>

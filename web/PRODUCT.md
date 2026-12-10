@@ -44,10 +44,10 @@ Fuente de la comparación: `docs/viabilidad.md` del repo statfish (tabla «MiroF
 ## Brand Commitments
 
 - Nombre: Statfish.
-- Investigador: Óscar, un pez óscar albino. Óscar es quien hace las investigaciones; habla como un colega, sin chistes ni exclamaciones.
-- Óscar se muestra siempre con la foto de referencia (original en `../docs/marca/oscar.png`, la marca compartida del monorepo; el sitio publica sus recortes `public/oscar-lamina.webp` y `public/oscar-logo.webp`), sin redibujarlo en SVG ni ilustración.
-- Logo: la lámina, la foto completa de Óscar sobre su fondo negro.
-- Pie: otro óscar, de color natural, en la foto «Astronotus ocellatus» de Jón Helgi Jónsson (Wikimedia Commons, CC BY-SA 3.0), por decisión del usuario. No es Óscar y no lo reemplaza; va con su crédito a la vista.
+- Investigador: Óscar, un pez óscar de cuerpo perla con jaspeado naranja y manchas negras. Óscar es quien hace las investigaciones; habla como un colega, sin chistes ni exclamaciones.
+- Óscar se muestra siempre con su foto de referencia, de Daniel Franco en Pexels (original en `../docs/marca/oscar-pexels-15431850.jpg`; el sitio publica sus recortes `public/oscar-*.avif` y `.webp`, el logo `public/oscar-logo-*.webp`, el favicon y `og.png`), sin redibujarlo en SVG ni ilustración. El Óscar albino anterior (`../docs/marca/oscar.png`) queda como historia, por decisión del usuario.
+- Logo: Óscar entero sobre su fondo negro.
+- Pie: otro óscar, de color natural, en la foto «Astronotus ocellatus» de Jón Helgi Jónsson (Wikimedia Commons, CC BY-SA 3.0), reescalado, con el detalle realzado y recortado del fondo para que el título del pie pase por detrás, por decisión del usuario. No es Óscar y no lo reemplaza; va con su crédito a la vista.
 - Paleta medida en la foto: noche `#000000`, perla `#eae1ca`, naranja `#d86925`, aleta `#7a777b`; rojo del ojo `#c2412b`, avivado para alertas. En la página, los textos sobre fondo usan variantes de estos tonos que pasan el contraste AA en cada tema.
 - Voz: frases cortas, cada número con su intervalo, español de Chile, coma decimal y punto de miles.
 - Guía de identidad: `../docs/marca/identidad.html`.

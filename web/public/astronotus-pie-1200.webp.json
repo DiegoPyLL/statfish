@@ -1,0 +1,4 @@
+{
+  "prompt": "Origen: «Astronotus ocellatus», foto de Jón Helgi Jónsson (Amything) en Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Astronotus_ocellatus.jpg, con licencia CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Cambios: reducida de 3457 × 2304 a 1728 px, reescalada ×4 con Real-ESRGAN x4plus (ONNX, en CPU) y llevada a 2400 px, mezclada al 60 % con el original al mismo tamaño y con una máscara de enfoque suave (radio 1,4, 45 %) para realzar el detalle sin perder la textura; recortada del fondo con BiRefNet (rembg, birefnet-general-lite), recorte 420,80 a 2400,1600, casi negro aplastado a #000 y reducida a 1200 px de ancho. WebP calidad 72 con alfa. La copia conserva la licencia CC BY-SA 3.0.",
+  "createdAt": "2026-12-10T01:22:40.000Z"
+}

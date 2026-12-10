@@ -11,13 +11,16 @@ import Inicio, {
   COMPARACION,
   CORRIDA,
   DESENLACES,
+  FOTO_OSCAR,
   FRICCIONES,
   PASOS,
   PERDIDA,
   POBLACION,
   PREGUNTAS,
+  TAMANOS_OSCAR,
 } from '../../src/paginas/Inicio.jsx'
 import NoEncontrada from '../../src/paginas/NoEncontrada.jsx'
+import { leerPublico, medidas } from '../imagenes.js'
 
 describe.each([
   ['Inicio', Inicio],
@@ -27,7 +30,7 @@ describe.each([
 
   it('tiene un único h1, el de su portada', () => {
     expect(html.match(/<h1[ >]/g)).toHaveLength(1)
-    expect(html).toMatch(/<section class="portada"><h1>[^<]+<\/h1>/)
+    expect(html).toMatch(/<section class="portada[^"]*"[^>]*><h1>[^<]+<\/h1>/)
   })
 
   it('va dentro del marco de la página: salto, main y pie', () => {
@@ -48,31 +51,58 @@ describe.each([
 describe('Inicio', () => {
   const html = renderToStaticMarkup(<Inicio />)
 
-  const portada = html.slice(html.indexOf('<section class="portada">'), html.indexOf('</section>'))
+  const portada = html.slice(html.indexOf('<section class="portada'), html.indexOf('</section>'))
+  const instalar = html.slice(html.indexOf('<section class="instalar'), html.indexOf('id="metodo"'))
 
-  it('ordena la portada como se ve: qué es, Óscar, cómo empezar bajo Óscar y las cifras', () => {
-    const orden = ['<h1>', 'class="bajada"', 'class="lamina"', 'class="ficha"', 'class="cifras"'].map((marca) =>
-      portada.indexOf(marca),
+  it('es un recorrido: cada tramo tiene su id y su nombre para el botón «siguiente», en el orden de la página', () => {
+    const tramos = [...html.matchAll(/ id="([\w-]+)" data-guia="([^"]+)"/g)].map(([, id, nombre]) => [id, nombre])
+    expect(tramos).toEqual([
+      ['inicio', 'Inicio'],
+      ['instalar', 'Instalar'],
+      ['metodo', 'Cómo funciona'],
+      ['informe', 'El informe'],
+      ['enjambre', 'La comparación'],
+      ['preguntas', 'Preguntas'],
+    ])
+  })
+
+  it('cada tramo es una pantalla que centra su contenido, salvo «Cómo funciona», que es el mazo', () => {
+    const pantallas = [...html.matchAll(/<section class="([^"]*\bpantalla\b[^"]*)" id="([\w-]+)"/g)].map(([, , id]) => id)
+    expect(pantallas).toEqual(['inicio', 'instalar', 'informe', 'enjambre', 'preguntas'])
+    expect(html).toContain('<section class="seccion metodo" id="metodo"')
+  })
+
+  it('trae el botón «siguiente» oculto, rumbo a la pantalla de instalar: el script lo muestra y lo mueve', () => {
+    expect(html).toContain(
+      '<a class="siguiente" href="#instalar" hidden=""><span class="siguiente-texto">Instalar</span></a></main>',
     )
+  })
+
+  it('ordena la portada como se ve: qué es y Óscar; después, cómo empezar y las cifras', () => {
+    const orden = ['<h1>', 'class="bajada"', 'class="lamina"'].map((marca) => portada.indexOf(marca))
     expect(orden.every((posicion) => posicion > 0)).toBe(true)
     expect([...orden].sort((a, b) => a - b)).toEqual(orden)
+    expect(instalar.indexOf('class="ficha"')).toBeLessThan(instalar.indexOf('class="cifras"'))
   })
 
   it('dice en la bajada qué es Statfish antes de nombrar a Óscar', () => {
     expect(portada).toMatch(/<p class="bajada">Un plugin de Claude Code que lee tu repositorio y simula a miles de personas/)
   })
 
-  it('pone en la portada todo lo que hace falta para empezar: instalar y la primera pregunta', () => {
-    for (const comando of [...COMANDOS, USO]) expect(portada).toContain(`data-copiar="${comando.replaceAll('"', '&quot;')}"`)
+  it('pone en la pantalla de instalar todo lo que hace falta para empezar: instalar y la primera pregunta', () => {
+    for (const comando of [...COMANDOS, USO]) expect(instalar).toContain(`data-copiar="${comando.replaceAll('"', '&quot;')}"`)
   })
 
-  it('resume en la portada tres cifras, cada una destacada y con su texto', () => {
+  it('resume bajo la ficha tres cifras, cada una destacada y con su texto', () => {
     expect(CIFRAS).toHaveLength(3)
-    for (const [cifra, texto] of CIFRAS) expect(portada).toContain(`<li><strong>${cifra}</strong> ${texto}</li>`)
+    for (const [cifra, texto] of CIFRAS) expect(instalar).toContain(`<li><strong>${cifra}</strong> ${texto}</li>`)
   })
 
-  it('muestra la ficha una sola vez, en la portada, y es el destino de «Instalar»', () => {
-    expect(portada).toContain('<div class="ficha" id="instalar"')
+  it('muestra la ficha una sola vez, y su pantalla es el destino de «Instalar», nombrada por el título de la ficha', () => {
+    expect(html).toContain(
+      '<section class="instalar pantalla" id="instalar" data-guia="Instalar" aria-labelledby="ficha-instalar-titulo"><div class="ficha" id="ficha-instalar"',
+    )
+    expect(html).toContain('<span id="ficha-instalar-titulo">Instalar y usar</span>')
     expect(html.match(/class="ficha" id=/g)).toHaveLength(1)
     expect(html.match(/data-copiar=/g)).toHaveLength(COMANDOS.length + 1)
   })
@@ -88,31 +118,40 @@ describe('Inicio', () => {
     expect([...orden].sort((a, b) => a - b)).toEqual(orden)
   })
 
-  it('muestra a Óscar con la foto real, con medidas y descripción', () => {
-    expect(html).toMatch(/<img src="\/oscar-lamina\.webp" width="554" height="330" alt="Óscar, un pez óscar albino[^"]+"/)
-  })
+  const variantes = (formato) => FOTO_OSCAR.anchos.map((ancho) => `/oscar-${ancho}.${formato} ${ancho}w`).join(', ')
 
-  it('la copia que se enfoca al cargar es la misma foto, decorativa y justo después de la real', () => {
-    expect(html).toContain(
-      'fetchPriority="high"/><img class="velo" src="/oscar-lamina.webp" width="554" height="330" alt="" aria-hidden="true"/></div>',
+  it('muestra a Óscar en AVIF y, si no, en WebP, con medidas, descripción y prioridad: es lo primero que se ve', () => {
+    expect(portada).toContain(
+      `<figure class="lamina"><picture class="lamina-foto"><source type="image/avif" srcSet="${variantes('avif')}" sizes="${TAMANOS_OSCAR}"/><img src="/oscar-960.webp" srcSet="${variantes('webp')}" sizes="${TAMANOS_OSCAR}" width="${FOTO_OSCAR.ancho}" height="${FOTO_OSCAR.alto}" alt="${FOTO_OSCAR.alt}" fetchPriority="high"/></picture>`,
     )
+    expect(FOTO_OSCAR.alt).toMatch(/^Óscar, un pez óscar/)
+    expect(TAMANOS_OSCAR).toBe('(min-width: 64rem) 42vw, calc(100vw - 2.5rem)')
   })
 
-  it('muestra a Óscar limpio, sin nada encima de la foto, y con su especie en el epígrafe', () => {
+  it('muestra a Óscar limpio, sin nada encima de la foto, con su especie y el crédito de la foto en el epígrafe', () => {
     const lamina = html.slice(html.indexOf('<figure class="lamina">'), html.indexOf('</figure>'))
-    expect(lamina.match(/<img /g)).toHaveLength(2)
+    expect(lamina.match(/<img /g)).toHaveLength(1)
     expect(lamina).not.toMatch(/<span/)
-    expect(lamina).toContain('<figcaption>Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish</figcaption>')
+    expect(lamina).toContain(
+      `<figcaption>Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish · Foto: <a href="${FOTO_OSCAR.fuente}">${FOTO_OSCAR.autor}</a>, Pexels</figcaption>`,
+    )
+    expect(FOTO_OSCAR.fuente).toMatch(/^https:\/\/www\.pexels\.com\/photo\/[\w-]+\/$/)
+  })
+
+  it('el titular no se anima ni espera nada: es lo que se lee de inmediato', () => {
+    expect(portada).toMatch(/<h1>Simula miles de usuarios desde tu código, en una tanda\.<\/h1>/)
   })
 
   it('destaca la comparación con un enjambre: es la única sección en panel', () => {
-    expect(html).toContain('<section class="seccion destacada" id="enjambre"')
-    expect(html.match(/class="seccion destacada"/g)).toHaveLength(1)
+    expect(html).toContain('<section class="seccion destacada pantalla" id="enjambre"')
+    expect(html.match(/class="seccion destacada[ "]/g)).toHaveLength(1)
   })
 
   it('el gráfico y las fricciones del informe son hijos de la sección, para ubicarse en su grilla', () => {
-    const informe = html.slice(html.indexOf('<section class="seccion informe" id="informe"'), html.indexOf('id="enjambre"'))
-    expect(informe).toMatch(/<\/p><figure class="grafico">[\s\S]*<\/figure><div class="fricciones">[\s\S]*<\/ul><\/div><\/section>/)
+    const informe = html.slice(html.indexOf('<section class="seccion informe pantalla" id="informe"'), html.indexOf('id="enjambre"'))
+    expect(informe).toMatch(
+      /<\/p><figure class="grafico" data-escena="">[\s\S]*<\/figure><div class="fricciones">[\s\S]*<\/ul><\/div><\/section>/,
+    )
     expect(html.match(/class="[^"]*\binforme\b/g)).toEqual(['class="seccion informe'])
   })
 
@@ -160,12 +199,20 @@ describe('Inicio', () => {
 
   it('acompaña cada paso con su viñeta, después de su texto', () => {
     const metodo = html.slice(html.indexOf('id="metodo"'), html.indexOf('id="informe"'))
-    expect(metodo.match(/<li><div class="paso-texto">/g)).toHaveLength(PASOS.length)
-    expect(metodo.match(/<\/div><figure class="ficha vineta">/g)).toHaveLength(PASOS.length)
+    expect(metodo.match(/<li style="--i:\d"><div class="paso-texto">/g)).toHaveLength(PASOS.length)
+    expect(metodo.match(/<\/div><figure class="ficha vineta" data-escena="">/g)).toHaveLength(PASOS.length)
+  })
+
+  it('apila los pasos como un mazo: cada tarjeta sabe su lugar, de 0 a 3', () => {
+    expect([...html.matchAll(/<li style="--i:(\d+)">/g)].map(([, i]) => Number(i))).toEqual([0, 1, 2, 3])
+  })
+
+  it('cada viñeta y el gráfico son escenas: cuentan lo suyo la primera vez que se ven', () => {
+    expect(html.match(/data-escena=""/g)).toHaveLength(PASOS.length + 1)
   })
 
   it('las viñetas cuentan la corrida de ejemplo: la pregunta, la fricción, la población y el informe', () => {
-    expect(html).toContain(`<code>${CORRIDA.pregunta.replaceAll('"', '&quot;')}</code>`)
+    expect(html).toContain(`<code style="--letras:${CORRIDA.pregunta.length}">${CORRIDA.pregunta.replaceAll('"', '&quot;')}</code>`)
     expect(html).toContain(`<span class="friccion-id">R3 · src/index.html:18</span>`)
     expect(html).toContain(`<span>semilla ${CORRIDA.semilla}</span>`)
     expect(html).toContain(`<code>${CORRIDA.carpeta}</code>`)
@@ -247,7 +294,7 @@ describe('Inicio', () => {
 
   it('enlaza cada sección del menú y la acción de instalar a un id que existe', () => {
     for (const [id] of ANCLAS) expect(html).toMatch(new RegExp(`<section class="seccion[ \\w]*" id="${id}"`))
-    expect(html).toContain('<div class="ficha" id="instalar"')
+    expect(html).toContain('<section class="instalar pantalla" id="instalar"')
   })
 
   it('no repite ids', () => {
@@ -261,8 +308,44 @@ describe('Inicio', () => {
     }
   })
 
+  it('cada variante de cada imagen existe, mide el ancho que declara y guarda la proporción de su etiqueta', () => {
+    const etiquetas = [...html.matchAll(/<picture[^>]*>(.*?)<\/picture>|<img [^>]*>/g)].map(([etiqueta]) => etiqueta)
+    expect(etiquetas.length).toBeGreaterThan(0)
+    for (const etiqueta of etiquetas) {
+      const [, ancho, alto] = etiqueta.match(/ width="(\d+)" height="(\d+)"/).map(Number)
+      const conjuntos = [...etiqueta.matchAll(/srcSet="([^"]+)"/g)].map(([, conjunto]) => conjunto)
+      for (const [ruta, descriptor] of conjuntos.flatMap((c) => c.split(', ').map((v) => v.split(' ')))) {
+        const [real, realAlto] = medidas(leerPublico(ruta))
+        if (descriptor.endsWith('w')) expect(real, ruta).toBe(Number.parseInt(descriptor))
+        expect(Math.abs(realAlto / real - alto / ancho), ruta).toBeLessThan(0.01)
+      }
+    }
+  })
+
   it('no afirma una licencia que el repositorio no declara', () => {
     expect(html.toLowerCase()).not.toMatch(/open source|código abierto|gratis/)
+  })
+})
+
+describe('fotos de Óscar', () => {
+  // La foto es lo primero que se ve: su peso en AVIF entra en el presupuesto del LCP.
+  const PESO_MAXIMO = { 640: 20 * 1024, 800: 25 * 1024, 960: 35 * 1024, 1200: 50 * 1024, 1440: 70 * 1024 }
+  const archivos = FOTO_OSCAR.anchos.flatMap((ancho) => ['avif', 'webp'].map((formato) => [`/oscar-${ancho}.${formato}`, ancho]))
+
+  it.each(FOTO_OSCAR.anchos)('en AVIF, la de %i pesa lo presupuestado', (ancho) => {
+    expect(leerPublico(`/oscar-${ancho}.avif`).length).toBeLessThan(PESO_MAXIMO[ancho])
+  })
+
+  it.each(archivos)('%s guarda su procedencia: la foto de Pexels, su autor y sus cambios', (ruta, ancho) => {
+    const { prompt } = JSON.parse(leerPublico(`${ruta}.json`).toString('utf8'))
+    expect(prompt).toContain(FOTO_OSCAR.fuente)
+    expect(prompt).toContain(FOTO_OSCAR.autor)
+    expect(prompt).toContain(`${ancho} px`)
+  })
+
+  it('la más grande es la que declara las medidas de la etiqueta', () => {
+    expect(FOTO_OSCAR.anchos.at(-1)).toBe(FOTO_OSCAR.ancho)
+    expect(medidas(leerPublico(`/oscar-${FOTO_OSCAR.ancho}.avif`))).toEqual([FOTO_OSCAR.ancho, FOTO_OSCAR.alto])
   })
 })
 
@@ -277,11 +360,11 @@ describe('NoEncontrada', () => {
 describe('index.html', () => {
   const plantilla = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
 
-  it('precarga las dos fuentes de la primera pantalla, que existen en public/', () => {
+  it('precarga solo las dos fuentes de la primera pantalla, que existen en public/', () => {
     const rutas = [
       ...plantilla.matchAll(/<link rel="preload" href="\/([^"]+)" as="font" type="font\/woff2" crossorigin \/>/g),
     ].map(([, ruta]) => ruta)
-    expect(rutas).toEqual(['fonts/archivo-latin.woff2', 'fonts/jetbrains-mono-latin.woff2'])
+    expect(rutas).toEqual(['fonts/newsreader-latin.woff2', 'fonts/hanken-grotesk-latin.woff2'])
     for (const ruta of rutas) expect(statSync(new URL(`../../public/${ruta}`, import.meta.url)).isFile()).toBe(true)
   })
 })

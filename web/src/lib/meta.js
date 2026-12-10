@@ -27,7 +27,7 @@ export const SITIO = {
     ancho: 1200,
     alto: 630,
     tipo: 'image/png',
-    alt: 'Óscar, el pez óscar albino que investiga para Statfish, sobre fondo negro junto al nombre del plugin',
+    alt: 'Óscar, el pez óscar naranja y perla que investiga para Statfish, sobre fondo negro junto al nombre del plugin',
   },
 }
 

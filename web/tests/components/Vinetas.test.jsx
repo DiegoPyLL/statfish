@@ -9,11 +9,18 @@ describe('VinetaPregunta', () => {
   const html = pinta(<VinetaPregunta pregunta={'/statfish:simular "¿Quién <no> logra & paga?"'} />)
 
   it('es una ficha con su título en el epígrafe', () => {
-    expect(html).toMatch(/^<figure class="ficha vineta"><figcaption class="ficha-cabeza"><span>Claude Code<\/span>/)
+    expect(html).toMatch(/^<figure class="ficha vineta" data-escena=""><figcaption class="ficha-cabeza"><span>Claude Code<\/span>/)
   })
 
-  it('escribe la pregunta tras el prompt de Claude Code, escapada', () => {
-    expect(html).toContain('<p class="prompt"><code>/statfish:simular &quot;¿Quién &lt;no&gt; logra &amp; paga?&quot;</code></p>')
+  it('escribe la pregunta tras el prompt de Claude Code, escapada, con su largo para teclearla', () => {
+    expect(html).toContain(
+      '<p class="prompt"><code style="--letras:45">/statfish:simular &quot;¿Quién &lt;no&gt; logra &amp; paga?&quot;</code></p>',
+    )
+  })
+
+  it('el largo es el de la pregunta, letra por letra', () => {
+    expect(pinta(<VinetaPregunta pregunta="" />)).toContain('<code style="--letras:0"></code>')
+    expect(pinta(<VinetaPregunta pregunta={'¿x'.repeat(500)} />)).toContain('--letras:1000')
   })
 
   it('dice qué pasa después: el explorador empieza a leer', () => {
@@ -87,6 +94,19 @@ describe('VinetaPoblacion', () => {
 
   it('avisa que son medianas y dónde están sus rangos', () => {
     expect(html).toContain('<p class="ficha-pie">Las medianas del ejemplo; sus rangos están en el informe.</p>')
+  })
+})
+
+describe('las cuatro viñetas', () => {
+  it('son escenas: cada una cuenta su paso la primera vez que se ve', () => {
+    const friccion = { id: 'R1', texto: 'x', evidencia: 'a.html:1' }
+    const vinetas = [
+      <VinetaPregunta key="p" pregunta="p" />,
+      <VinetaCodigo key="c" friccion={friccion} desde={1} lineas={[[0, 'x']]} />,
+      <VinetaPoblacion key="o" semilla="1" grupos={[]} />,
+      <VinetaInforme key="i" carpeta="c/" archivos={[]} reproducida="r" />,
+    ]
+    for (const vineta of vinetas) expect(pinta(vineta)).toMatch(/^<figure class="ficha vineta" data-escena="">/)
   })
 })
 

@@ -1,7 +1,8 @@
 import './styles/main.css'
 
 import { activarCopiado } from './lib/copiar.js'
-import { revelarIntervalos } from './lib/revelar.js'
+import { activarGuia } from './lib/guia.js'
+import { revelarEscenas } from './lib/revelar.js'
 
 if (import.meta.env.DEV) {
   // En dev el root llega vacío: React pinta la página en el navegador. En
@@ -11,4 +12,5 @@ if (import.meta.env.DEV) {
 }
 
 activarCopiado()
-revelarIntervalos()
+revelarEscenas()
+activarGuia()

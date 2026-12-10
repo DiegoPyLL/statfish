@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs'
-
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import Pagina, { ANCLAS, FOTO_PIE } from '../../src/components/Pagina.jsx'
+import Pagina, { ANCLAS, FOTO_PIE, LOGO, TAMANOS_PIE } from '../../src/components/Pagina.jsx'
 import { SITIO } from '../../src/lib/meta.js'
+import { leerPublico, medidas, tieneAlfa } from '../imagenes.js'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -34,9 +33,9 @@ describe('Pagina', () => {
     expect(html).toContain('<main id="contenido"><p>contenido</p></main>')
   })
 
-  it('lleva el logo, la lámina de Óscar, con sus medidas y el nombre como texto del enlace', () => {
+  it('lleva el logo, Óscar entero, a 2x y 3x, con sus medidas y el nombre como texto del enlace', () => {
     expect(html).toContain(
-      `<a class="marca" href="/"><img src="/oscar-logo.webp" width="128" height="82" alt=""/>${SITIO.nombre}</a>`,
+      `<a class="marca" href="/"><img src="/oscar-logo-88.webp" srcSet="/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x" width="88" height="53" alt=""/>${SITIO.nombre}</a>`,
     )
   })
 
@@ -46,23 +45,26 @@ describe('Pagina', () => {
     expect(html).toContain(`<nav class="navegacion" aria-label="Principal">${enlaces}`)
   })
 
-  it('cierra la navegación con el repositorio y la acción de instalar, siempre a la vista', () => {
-    expect(html).toContain(
-      `<a class="externo" href="${SITIO.repositorio}">GitHub</a><a class="instalar" href="/#instalar">Instalar</a></nav>`,
-    )
-  })
-
-  it('termina con el pie: el llamado a instalar, el crédito, el año actual, el nombre del sitio, el repositorio y, al final, la foto', () => {
-    expect(renderToStaticMarkup(<Pagina />)).toMatch(
+  it('cierra la navegación con GitHub, con su marca y su nombre, y la acción de instalar, siempre a la vista', () => {
+    expect(html).toMatch(
       new RegExp(
-        `<footer class="pie"><div class="pie-texto"><h2>[^<]+</h2><p class="pie-invitacion">.+</p><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a href="${SITIO.repositorio}">[^<]+</a></div></div><img class="pie-foto" [^>]+/></footer>$`,
+        `<a class="externo" href="${SITIO.repositorio}"><svg class="marca-github"[^>]*>.*?</svg><span class="externo-texto">GitHub</span></a><a class="instalar" href="/#instalar">Instalar</a></nav>`,
       ),
     )
   })
 
-  it('invita a instalar desde el pie y lleva a los dos comandos de la portada', () => {
+  it('termina con el pie: el título, la foto y, después, la invitación, el crédito, el año actual y el repositorio', () => {
+    expect(renderToStaticMarkup(<Pagina />)).toMatch(
+      new RegExp(
+        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-invitacion">.+</p><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a class="con-marca" href="${SITIO.repositorio}"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub</a></div></div></footer>$`,
+      ),
+    )
+  })
+
+  it('invita a instalar desde el pie y lleva a la pantalla de instalar', () => {
+    expect(html).toContain('<h2>Pon a Óscar a investigar tu repo</h2>')
     expect(html).toContain(
-      '<h2>Pon a Óscar a investigar tu repo</h2><p class="pie-invitacion">Se instala con <a href="/#instalar">dos comandos</a>. Después le haces una pregunta y el informe queda en tu repositorio.</p>',
+      '<p class="pie-invitacion">Se instala con <a href="/#instalar">dos comandos</a>. Después le haces una pregunta y el informe queda en tu repositorio.</p>',
     )
   })
 
@@ -75,12 +77,13 @@ describe('Pagina', () => {
     expect(html).not.toMatch(/<link rel="preload"[^>]*astronotus/)
   })
 
-  it('ofrece la foto del pie en cada ancho, de menor a mayor, y la más chica como respaldo', () => {
-    const anchos = FOTO_PIE.variantes.map(([, ancho]) => ancho)
-    expect(anchos).toEqual([...anchos].sort((a, b) => a - b))
-    expect(html).toContain(`src="${FOTO_PIE.variantes[0][0]}"`)
-    expect(html).toContain(`srcSet="${FOTO_PIE.variantes.map(([ruta, ancho]) => `${ruta} ${ancho}w`).join(', ')}"`)
-    expect(html).toContain('sizes="(min-width: 64rem) 48rem, 100vw"')
+  it('ofrece la foto del pie en AVIF y, si no, en WebP, en cada ancho de menor a mayor', () => {
+    expect(FOTO_PIE.anchos).toEqual([...FOTO_PIE.anchos].sort((a, b) => a - b))
+    const variantes = (formato) => FOTO_PIE.anchos.map((ancho) => `/astronotus-pie-${ancho}.${formato} ${ancho}w`).join(', ')
+    expect(html).toContain(
+      `<picture class="pie-foto"><source type="image/avif" srcSet="${variantes('avif')}" sizes="${TAMANOS_PIE}"/><img src="/astronotus-pie-${FOTO_PIE.anchos[0]}.webp" srcSet="${variantes('webp')}" sizes="${TAMANOS_PIE}"`,
+    )
+    expect(TAMANOS_PIE).toBe('(min-width: 64rem) 64rem, 100vw')
   })
 
   it('acredita la foto del pie como pide su licencia: autor, fuente, licencia y cambios', () => {
@@ -89,6 +92,7 @@ describe('Pagina', () => {
     )
     expect(FOTO_PIE.fuente).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[\w.]+$/)
     expect(FOTO_PIE.licencia[1]).toMatch(/^https:\/\/creativecommons\.org\/licenses\/by-sa\/3\.0\//)
+    expect(FOTO_PIE.cambios).toMatch(/reescalada.*recortada del fondo/)
   })
 
   it('tiene una sola cabecera, un solo main y un solo pie', () => {
@@ -98,33 +102,43 @@ describe('Pagina', () => {
   })
 })
 
-// Ancho y alto de un WebP con pérdida simple (fragmento VP8), el formato de las fotos del sitio.
-const medidasWebp = (bytes) => {
-  expect(bytes.toString('ascii', 0, 4)).toBe('RIFF')
-  expect(bytes.toString('ascii', 8, 16)).toBe('WEBPVP8 ')
-  return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff]
-}
-
 describe('fotos del pie', () => {
-  // El presupuesto de peso de cada ancho: la foto es la imagen más pesada del sitio y va al final.
-  const PESO_MAXIMO = { 800: 50 * 1024, 1600: 160 * 1024 }
+  // El presupuesto de peso de cada ancho en AVIF: la foto va al final y diferida.
+  const PESO_MAXIMO = { 800: 40 * 1024, 1200: 75 * 1024, 1600: 120 * 1024 }
+  const archivos = FOTO_PIE.anchos.flatMap((ancho) => ['avif', 'webp'].map((formato) => [`/astronotus-pie-${ancho}.${formato}`, ancho, formato]))
 
-  it.each(FOTO_PIE.variantes)('%s existe, mide su ancho con la proporción declarada y pesa lo presupuestado', (ruta, ancho) => {
-    const bytes = readFileSync(new URL(`../../public${ruta}`, import.meta.url))
-    const [real, alto] = medidasWebp(bytes)
+  it.each(archivos)('%s existe, mide su ancho con la proporción declarada y guarda el alfa del recorte', (ruta, ancho) => {
+    const bytes = leerPublico(ruta)
+    const [real, alto] = medidas(bytes)
     expect(real).toBe(ancho)
     expect(Math.abs(alto - (ancho * FOTO_PIE.alto) / FOTO_PIE.ancho)).toBeLessThanOrEqual(1)
-    expect(bytes.length).toBeLessThan(PESO_MAXIMO[ancho])
+    expect(tieneAlfa(bytes)).toBe(true)
   })
 
-  it.each(FOTO_PIE.variantes)('%s guarda su procedencia: autor, fuente y licencia', (ruta) => {
-    const { prompt } = JSON.parse(readFileSync(new URL(`../../public${ruta}.json`, import.meta.url), 'utf8'))
+  it.each(FOTO_PIE.anchos)('en AVIF, la de %i pesa lo presupuestado', (ancho) => {
+    expect(leerPublico(`/astronotus-pie-${ancho}.avif`).length).toBeLessThan(PESO_MAXIMO[ancho])
+  })
+
+  it.each(archivos)('%s guarda su procedencia: autor, fuente, licencia y cada cambio', (ruta) => {
+    const { prompt } = JSON.parse(leerPublico(`${ruta}.json`).toString('utf8'))
     expect(prompt).toContain(FOTO_PIE.autor)
     expect(prompt).toContain(FOTO_PIE.fuente)
     expect(prompt).toContain('CC BY-SA 3.0')
+    expect(prompt).toMatch(/Real-ESRGAN.*BiRefNet/)
   })
 
   it('la más grande es la que declara las medidas de la etiqueta', () => {
-    expect(FOTO_PIE.variantes.at(-1)[1]).toBe(FOTO_PIE.ancho)
+    expect(FOTO_PIE.anchos.at(-1)).toBe(FOTO_PIE.ancho)
+  })
+})
+
+describe('logo', () => {
+  it.each([
+    ['/oscar-logo-88.webp', 88],
+    ['/oscar-logo-132.webp', 132],
+  ])('%s existe, mide %i de ancho y la proporción del logo', (ruta, ancho) => {
+    const [real, alto] = medidas(leerPublico(ruta))
+    expect(real).toBe(ancho)
+    expect(Math.abs(alto - (ancho * LOGO.alto) / LOGO.ancho)).toBeLessThanOrEqual(1)
   })
 })

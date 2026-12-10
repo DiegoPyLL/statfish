@@ -1,4 +1,4 @@
 {
-  "prompt": "Origen: el PNG incrustado es la foto de referencia de Óscar (../docs/marca/oscar.png), recorte 44,56 a 512,524 reducido a 64 x 64, sobre un cuadrado negro con esquinas de 12. El logo en lámina, sin redibujar.",
-  "createdAt": "2026-12-09T17:54:00.000Z"
+  "prompt": "Origen: foto de Daniel Franco en Pexels, https://www.pexels.com/photo/close-up-of-oscar-fish-15431850/ (5301 × 3534), con la licencia de Pexels, https://www.pexels.com/license/ (uso libre, con cambios permitidos). Copia del original en ../docs/marca/oscar-pexels-15431850.jpg. El PNG incrustado es el pez entero (recorte 1351,1040 a 3970,2609) reducido a 62 px de ancho, centrado en un cuadrado negro de 64 x 64 con esquinas de 12.",
+  "createdAt": "2026-12-10T01:21:35.000Z"
 }

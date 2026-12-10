@@ -42,7 +42,9 @@ describe('Ficha', () => {
   })
 
   it('enlaza el repositorio y nombra el requisito de Python', () => {
-    expect(html).toContain(`<a href="${SITIO.repositorio}">Ver el código en GitHub</a>`)
+    expect(html).toMatch(
+      new RegExp(`<a class="con-marca" href="${SITIO.repositorio}"><svg class="marca-github"[^>]*>.*?</svg>Ver el código en GitHub</a>`),
+    )
     expect(html).toContain('Requiere Python 3.11 o más.')
   })
 

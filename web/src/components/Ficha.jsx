@@ -1,4 +1,5 @@
 import { SITIO } from '../lib/meta.js'
+import MarcaGithub from './MarcaGithub.jsx'
 
 export const COMANDOS = ['claude plugin marketplace add DiegoPyLL/statfish', 'claude plugin install statfish@statfish']
 export const USO = '/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"'
@@ -7,8 +8,8 @@ export const USO = '/statfish:simular "¿Quién no logra contactar, en qué paso
  * La ficha con todo lo que hace falta para empezar: los dos comandos que
  * instalan el plugin y el primero que se usa, cada uno con su botón de copiar
  * (lo activa lib/copiar.js). El de uso va con su propio prompt, porque se
- * escribe en Claude Code y no en la terminal. `id` es el de la ficha, el
- * destino del botón «Instalar» de la cabecera; su título lleva `id-titulo`.
+ * escribe en Claude Code y no en la terminal. `id` es el de la ficha; su título
+ * lleva `id-titulo` y nombra también la pantalla que la contiene.
  */
 export default function Ficha({ id }) {
   return (
@@ -30,7 +31,11 @@ export default function Ficha({ id }) {
       </ol>
       <p className="ficha-pie">
         Los dos primeros van en la terminal; el tercero, en Claude Code dentro de tu repo. Requiere Python 3.11 o
-        más. <a href={SITIO.repositorio}>Ver el código en GitHub</a>
+        más.{' '}
+        <a className="con-marca" href={SITIO.repositorio}>
+          <MarcaGithub />
+          Ver el código en GitHub
+        </a>
       </p>
       <p className="oculto" role="status" />
     </div>

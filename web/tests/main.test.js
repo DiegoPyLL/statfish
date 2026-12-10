@@ -35,20 +35,22 @@ describe('main', () => {
     expect(writeText).toHaveBeenCalledWith('x')
   })
 
-  it('en producción deja las bandas del gráfico esperando a entrar en pantalla', async () => {
+  it('en producción deja cada escena esperando a entrar en pantalla y activa el botón «siguiente»', async () => {
     vi.stubEnv('DEV', false)
     const observar = vi.fn()
     vi.stubGlobal(
       'IntersectionObserver',
       class {
         observe = observar
-        disconnect() {}
+        unobserve() {}
       },
     )
-    document.body.innerHTML = '<figure class="grafico"></figure>'
+    document.body.innerHTML =
+      '<section id="a" data-guia="A"><figure class="grafico" data-escena=""></figure></section><section id="b" data-guia="B"></section><a class="siguiente" hidden><span class="siguiente-texto"></span></a>'
     await import('../src/main.js')
     const grafico = document.querySelector('.grafico')
-    expect(grafico.dataset.intervalos).toBe('cerrados')
+    expect(grafico.dataset.escena).toBe('espera')
     expect(observar).toHaveBeenCalledWith(grafico)
+    for (const tramo of document.querySelectorAll('[data-guia]')) expect(observar).toHaveBeenCalledWith(tramo)
   })
 })

@@ -14,9 +14,29 @@ export const COMPARACION = [
 ]
 
 /**
- * Las tres cifras al pie de la portada. Cada una resume una frase que la página
- * ya dice: el paso 3 (población a 0 tokens), la entrada de la comparación (un
- * solo agente) y el paso 4 (misma semilla, mismos bytes).
+ * La foto de Óscar en la portada: un óscar de Pexels sobre negro de estudio,
+ * recortado con margen parejo y con el casi negro aplastado a #000, así se funde
+ * con la página. Cada ancho va en AVIF y en WebP; la procedencia de cada
+ * archivo está en su `.json`.
+ */
+export const FOTO_OSCAR = {
+  anchos: [640, 800, 960, 1200, 1440],
+  ancho: 1440,
+  alto: 857,
+  alt: 'Óscar, un pez óscar de cuerpo perla con jaspeado naranja y manchas negras, de perfil sobre fondo negro',
+  autor: 'Daniel Franco',
+  fuente: 'https://www.pexels.com/photo/close-up-of-oscar-fish-15431850/',
+}
+
+/** Lo que ocupa la foto: su columna desde 64rem (algo menos de la mitad de la pantalla) y el ancho del texto debajo. */
+export const TAMANOS_OSCAR = '(min-width: 64rem) 42vw, calc(100vw - 2.5rem)'
+
+const variantesOscar = (formato) => FOTO_OSCAR.anchos.map((ancho) => `/oscar-${ancho}.${formato} ${ancho}w`).join(', ')
+
+/**
+ * Las tres cifras bajo la ficha. Cada una resume una frase que la página ya
+ * dice: el paso 3 (población a 0 tokens), la entrada de la comparación (un solo
+ * agente) y el paso 4 (misma semilla, mismos bytes).
  */
 export const CIFRAS = [
   ['40.000', 'personas cuestan 0 tokens'],
@@ -169,31 +189,49 @@ function Desenlace({ nombre, p50, p10, p90, perdida = false }) {
   )
 }
 
+/**
+ * La portada es un recorrido, como el de PonleNota: cada tramo con `data-guia`
+ * es una idea, y casi todos son una pantalla que centra su contenido en el alto
+ * visible (`.pantalla`). «Cómo funciona» es un tramo largo: sus pasos son un
+ * mazo de tarjetas que se apilan al bajar, cada una con su `--i`. El botón
+ * «siguiente» (lib/guia.js) lleva de un tramo al que sigue.
+ */
 export default function Inicio() {
   return (
     <Pagina>
-      <section className="portada">
+      <section className="portada pantalla" id="inicio" data-guia="Inicio">
         <h1>Simula miles de usuarios desde tu código, en una tanda.</h1>
         <p className="bajada">
           Un plugin de Claude Code que lee tu repositorio y simula a miles de personas usando tu producto: quién no
           logra qué, en qué paso y por qué, con la línea de código que lo causa.
         </p>
         <figure className="lamina">
-          <div className="lamina-foto">
+          <picture className="lamina-foto">
+            <source type="image/avif" srcSet={variantesOscar('avif')} sizes={TAMANOS_OSCAR} />
             <img
-              src="/oscar-lamina.webp"
-              width="554"
-              height="330"
-              alt="Óscar, un pez óscar albino de cuerpo perla con jaspeado naranja y ojo rojo, fotografiado sobre fondo negro"
+              src="/oscar-960.webp"
+              srcSet={variantesOscar('webp')}
+              sizes={TAMANOS_OSCAR}
+              width={FOTO_OSCAR.ancho}
+              height={FOTO_OSCAR.alto}
+              alt={FOTO_OSCAR.alt}
               fetchPriority="high"
             />
-            <img className="velo" src="/oscar-lamina.webp" width="554" height="330" alt="" aria-hidden="true" />
-          </div>
+          </picture>
           <figcaption>
-            Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish
+            Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish · Foto:{' '}
+            <a href={FOTO_OSCAR.fuente}>{FOTO_OSCAR.autor}</a>, Pexels
           </figcaption>
         </figure>
-        <Ficha id="instalar" />
+      </section>
+
+      <section
+        className="instalar pantalla"
+        id="instalar"
+        data-guia="Instalar"
+        aria-labelledby="ficha-instalar-titulo"
+      >
+        <Ficha id="ficha-instalar" />
         <ul className="cifras">
           {CIFRAS.map(([cifra, texto]) => (
             <li key={cifra}>
@@ -203,15 +241,15 @@ export default function Inicio() {
         </ul>
       </section>
 
-      <section className="seccion" id="metodo" aria-labelledby="metodo-titulo">
+      <section className="seccion metodo" id="metodo" data-guia="Cómo funciona" aria-labelledby="metodo-titulo">
         <h2 id="metodo-titulo">Cómo funciona</h2>
         <p className="entrada">
           Una corrida tiene ocho etapas; resumidas, son cuatro. El modelo de lenguaje solo lee el código: el sorteo y
           las cifras son del motor.
         </p>
         <ol className="pasos">
-          {PASOS.map(({ quien, titulo, texto, detalle, vineta }) => (
-            <li key={titulo}>
+          {PASOS.map(({ quien, titulo, texto, detalle, vineta }, i) => (
+            <li key={titulo} style={{ '--i': i }}>
               <div className="paso-texto">
                 <p className="paso-quien">{quien}</p>
                 <h3>{titulo}</h3>
@@ -224,14 +262,19 @@ export default function Inicio() {
         </ol>
       </section>
 
-      <section className="seccion informe" id="informe" aria-labelledby="informe-titulo">
+      <section
+        className="seccion informe pantalla"
+        id="informe"
+        data-guia="El informe"
+        aria-labelledby="informe-titulo"
+      >
         <h2 id="informe-titulo">Lo que trae el informe</h2>
         <p className="entrada">
           Una corrida de ejemplo sobre Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un
           caso real. El informe dice cuántos logran su objetivo, cuántos se pierden por el código y qué fricción pesa
           más.
         </p>
-        <figure className="grafico">
+        <figure className="grafico" data-escena="">
           <h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>
           <p className="grafico-guia">
             De cada 100 personas que llegan. El punto es el valor más probable (la mediana); la banda, el rango probable
@@ -267,7 +310,12 @@ export default function Inicio() {
         </div>
       </section>
 
-      <section className="seccion destacada" id="enjambre" aria-labelledby="enjambre-titulo">
+      <section
+        className="seccion destacada pantalla"
+        id="enjambre"
+        data-guia="La comparación"
+        aria-labelledby="enjambre-titulo"
+      >
         <h2 id="enjambre-titulo">¿Por qué no un enjambre de agentes?</h2>
         <p className="entrada">
           Simuladores como MiroFish le dan un agente de lenguaje a cada persona y lo hacen decidir en cada ronda.
@@ -298,7 +346,7 @@ export default function Inicio() {
         </p>
       </section>
 
-      <section className="seccion" id="preguntas" aria-labelledby="preguntas-titulo">
+      <section className="seccion pantalla" id="preguntas" data-guia="Preguntas" aria-labelledby="preguntas-titulo">
         <h2 id="preguntas-titulo">Preguntas</h2>
         <dl className="preguntas">
           {PREGUNTAS.map(([pregunta, respuesta]) => (
@@ -309,6 +357,10 @@ export default function Inicio() {
           ))}
         </dl>
       </section>
+
+      <a className="siguiente" href="#instalar" hidden>
+        <span className="siguiente-texto">Instalar</span>
+      </a>
     </Pagina>
   )
 }
