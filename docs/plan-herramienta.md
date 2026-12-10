@@ -479,7 +479,7 @@ Lo que la implementación cambió o agregó, y por qué:
 - **Requiere Python 3.11 o más,** por `tomllib`. Se probó con 3.15.
 - **Sin commit ni push:** hasta subirlo, `claude plugin marketplace add DiegoPyLL/statfish` no encuentra el plugin.
   Mientras tanto se instala desde un clon local.
-- **Licencia por decidir:** `plugin.json` dice `UNLICENSED` (todos los derechos reservados) como marcador.
+- **Resuelto: la licencia es MIT,** en `LICENSE` y en `plugin.json` (10-12-2026).
 - **Fase dinámica, en parte resuelta:** desde la fase 8, Playwright renderiza cada pantalla y mide dónde queda cada
   elemento, si se ve y si algo lo tapa (F16). Lo que solo existe en ejecución, como la carrera de Turnstile, sigue
   modelado como prior.

@@ -77,3 +77,15 @@ pnpm build                    # HTML prerenderizado en web/dist/
 
 La web se publica desde `web/dist/`: en el hosting, el directorio raíz del proyecto es `web`. Para trabajar su
 diseño con las skills, abre Claude Code en `web/` (o usa `/cd web`), que es donde se cargan.
+
+## Licencia
+
+El código y la documentación van con licencia [MIT](LICENSE). No cubre lo que es de terceros, que conserva la suya:
+
+| Qué | Licencia |
+|---|---|
+| Fotos de Óscar (`web/public/oscar-*`, `favicon.svg`, `og.png`, `docs/marca/oscar-pexels-15431850.jpg`) | [Licencia de Pexels](https://www.pexels.com/license/), foto de Daniel Franco |
+| Foto del óscar del pie (`web/public/astronotus-pie-*`) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es), de Jón Helgi Jónsson en Wikimedia Commons |
+| Foto anterior de Óscar (`docs/marca/oscar.png`) | Origen y derechos por confirmar: no la reutilices |
+| Fuentes (`web/public/fonts/`) | SIL Open Font License 1.1 |
+| Skills `impeccable` y `emil` (submódulos) y `auditoria` (`web/.agents/skills/auditoria/`) | La de cada proyecto |

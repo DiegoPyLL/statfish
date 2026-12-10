@@ -38,7 +38,7 @@ Fuente de la comparación: `docs/viabilidad.md` del repo statfish (tabla «MiroF
 - Motor sin dependencias, sin red. Fórmulas F1 a F18 documentadas.
 - Cifras presentadas como prior con intervalo, nunca como pronóstico.
 - Sin interacción social entre usuarios simulados (fuera de alcance).
-- Repositorio público en GitHub: https://github.com/DiegoPyLL/statfish. Licencia declarada: `UNLICENSED`. No afirmar «open source» ni «gratis».
+- Repositorio público en GitHub: https://github.com/DiegoPyLL/statfish. Licencia: MIT, salvo las fotos, las fuentes y las skills de terceros (ver el README de la raíz). No afirmar «gratis»: correrlo consume tokens de Claude Code.
 - Dominio del sitio: sin decidir.
 
 ## Brand Commitments
