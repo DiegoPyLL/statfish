@@ -103,14 +103,15 @@ Escríbela entera cada vez.
    usuario qué permiso falta. Recomiéndale uno con ruta absoluta, `Write(//<ruta absoluta del repo>/statfish/**)`,
    con `//` adelante: uno relativo deja de valer en cuanto cambia el directorio actual. Una corrida anterior perdió el
    modelo entero por seguir de largo.
-4. Busca los candidatos a fricción desde las entradas del flujo de la pregunta (las páginas o endpoints donde empieza;
-   el motor sigue sus imports):
+4. Busca los candidatos a fricción desde las entradas del flujo de la pregunta (las páginas, vistas o endpoints donde
+   empieza). El motor sigue sus imports y, en Swift, Kotlin, Java, C# y Go, los tipos que nombran, hasta 3 pasos:
 
    ```bash
    statfish candidatos statfish/2026-12-10-contacto --flujo src/pages/Contacto.jsx api/contacto.js
    ```
 
-   Si dice que quedaron lugares fuera del tope, acota `--flujo` o sube `--tope`.
+   Si dice que quedaron lugares fuera del tope, acota `--flujo` o sube `--tope`. Si un lenguaje del flujo sale
+   «sin seguir», pasa tú sus archivos en `--flujo`.
 5. Lee solo el resumen que imprime cada orden. La clase decide la etapa 1:
    - **chico** (menos de 60 k tokens): lees tú los archivos del índice y saltas a la etapa 2, escribiendo tú mismo
      un lote `descubrimientos/lotes/L1.json` con el formato del explorador, incluida tu respuesta a cada candidato;

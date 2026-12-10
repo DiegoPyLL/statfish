@@ -181,6 +181,47 @@ class Candidatos(unittest.TestCase):
         d = CAN.buscar(repo, INV.inventario(repo), flujo=['a.html'])
         self.assertEqual([c['cita'] for c in d['candidatos']], ['css/b.css:1', 'js/a.js:1'])
 
+    def test_flujo_sigue_los_tipos_en_swift(self):
+        repo = self._repo({
+            'App/Vista.swift': 'import SwiftUI\n\n// Más adelante: cobrar con ServicioPagos\nstruct Vista: View {\n'
+                               '    let servicio = ServicioCitas()\n    var body: some View { Text("Agendar") }\n}\n',
+            'App/ServicioCitas.swift': 'final class ServicioCitas {\n    func agendar() async {\n'
+                                       '        do { try await red() } catch { }\n    }\n}\n',
+            'App/ServicioPagos.swift': 'final class ServicioPagos {\n    func pagar() {\n'
+                                       '        do { try cobrar() } catch { }\n    }\n}\n'})
+        d = CAN.buscar(repo, INV.inventario(repo), flujo=['App/Vista.swift'])
+        self.assertEqual([c['cita'] for c in d['candidatos']], ['App/ServicioCitas.swift:3'])
+        self.assertEqual(d['resumen']['fuera_del_flujo'], 1)
+        self.assertEqual(d['seguimiento'], {'imports': [], 'tipos': ['swift'], 'sin_seguir': []})
+        self.assertIn('lenguajes seguidos: por tipos swift', CAN.resumen_texto(d))
+
+    def test_los_tipos_se_siguen_hasta_saltos_pasos(self):
+        cadena = 'ABCDEF'
+        textos = {f'{x}.swift': f'struct Tipo{x} {{\n    let siguiente = Tipo{y}()\n}}\n' for x, y in zip(cadena, cadena[1:])}
+        textos['F.swift'] = 'struct TipoF {}\n'
+        self.assertEqual(sorted(CAN.del_flujo(textos, ['A.swift'])), ['A.swift', 'B.swift', 'C.swift', 'D.swift'])
+        self.assertEqual(CAN.SALTOS, 3)
+
+    def test_que_declara_cada_lenguaje(self):
+        for ruta, declara, usa in (
+                ('a/Uso.kt', 'data class Pedido(val id: String)\nfun crearPedido(): Pedido = Pedido("1")\n',
+                 'val p = crearPedido()'),
+                ('a/Uso.java', 'public final class Pedido {\n    public static class Linea {}\n}\n', 'new Pedido.Linea()'),
+                ('a/Uso.cs', 'public sealed partial class Pedido { }\n', 'var p = new Pedido();'),
+                ('a/uso.go', 'package a\n\ntype Pedido struct{}\n\nfunc NuevoPedido() Pedido { return Pedido{} }\n',
+                 'p := NuevoPedido()'),
+                ('a/Uso.swift', '@MainActor\npublic final class Pedido {}\nextension Pedido { }\n', 'let p = Pedido()')):
+            with self.subTest(ruta):
+                ext = os.path.splitext(ruta)[1]
+                textos = {f'a/Declara{ext}': declara, ruta: usa, f'a/Otro{ext}': 'nada que ver'}
+                self.assertEqual(CAN._usa(textos)[ruta], [f'a/Declara{ext}'])
+                self.assertEqual(CAN._usa(textos)[f'a/Otro{ext}'], [])
+
+    def test_extension_de_un_tipo_ajeno_no_arrastra_nada(self):
+        textos = {'Estilo.swift': 'extension View {\n    func tarjeta() -> some View { self }\n}\n',
+                  'Vista.swift': 'struct Vista: View { var body: some View { Text("x") } }\n'}
+        self.assertEqual(CAN._usa(textos), {'Estilo.swift': [], 'Vista.swift': []})
+
     def test_un_archivo_sin_lote_va_al_que_lo_importa(self):
         textos = {'p/a.jsx': "import '../l/b'", 'l/b.js': "import './c'", 'l/c.js': '', 'l/suelto.js': ''}
         self.assertEqual(CAN.prestar(textos, {'p/a.jsx': 'L2'}), {'l/b.js': 'L2', 'l/c.js': 'L2'})

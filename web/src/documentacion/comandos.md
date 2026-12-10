@@ -55,7 +55,7 @@ statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
 
 | Opción | Qué hace |
 |---|---|
-| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás |
+| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. El resumen dice qué lenguajes siguió y cómo |
 | `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
 | `--repo` | La ruta del repositorio, si se movió |
 
