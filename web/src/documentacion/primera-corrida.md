@@ -23,7 +23,7 @@ También puedes pedirlo con tus palabras. Claude Code usa el skill cuando le pid
 ## Lo que te va a preguntar
 
 - **El país y el público,** si el código no los deja claros. De ahí salen las cifras públicas que se usan, como el reparto entre celular y escritorio.
-- **Permiso para escribir** en la carpeta `statfish/` de tu repositorio. Es el único lugar donde escribe, y sin ese permiso la corrida no puede avanzar.
+- **Permiso para escribir** en la carpeta `statfish/` de tu repositorio. Es el único lugar donde escribe, y sin ese permiso la corrida no puede avanzar. Si lo das con `--allowedTools`, usa la ruta absoluta, como explica [La corrida no puede escribir sus archivos](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
 - **Si quieres el render,** la dirección donde corre tu producto y tu autorización para instalar Playwright si falta. Puedes decir que no: la corrida sigue, con supuestos en lugar de medidas.
 
 ## Cuánto tarda y cuánto cuesta

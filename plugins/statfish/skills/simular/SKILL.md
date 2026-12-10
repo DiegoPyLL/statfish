@@ -15,7 +15,7 @@ falla muestreando y prediciendo acciones (ver `../../referencias/metodo.md`).
 El render y la comprobación usan `"${CLAUDE_SKILL_DIR}/../../bin/statfish-render"` y `…/statfish-comprobar`, con Node 18
 o más y Playwright.
 
-**Referencias.** Cárgalas al llegar a la etapa que las usa:
+**Referencias.** Cárgalas al llegar a la etapa que las usa, por su ruta y sin `cd` (ver la regla 10):
 
 | Archivo | Para qué |
 |---|---|
@@ -54,10 +54,16 @@ instalado: no lo busques junto a él.
 9. **Guarda a medida que avanzas.** Lo que solo está en tu contexto se pierde si la sesión se corta o si te niegan una
    escritura. Escribe cada parte del modelo apenas la tengas. Si una escritura falla, detente y dilo: no sigas
    gastando en algo que no se puede guardar.
+10. **Trabaja desde la raíz del repo, sin `cd`.** Un permiso con ruta relativa, como `Write(statfish/**)`, se resuelve
+    desde el directorio actual. Después de un `cd` a la corrida o a la carpeta del plugin apunta a otro lugar, y cada
+    escritura se niega, también la de los subagentes. Pasa a cada orden la ruta de la corrida desde la raíz y lee las
+    referencias por su ruta completa, sin moverte.
 
 ## Etapas
 
 Lleva una lista de tareas con las etapas. Cada una deja archivos en la corrida y se cierra con un comando del motor.
+En las órdenes, `<corrida>` es la ruta de la corrida desde la raíz del repo, por ejemplo `statfish/2026-12-10-contacto`.
+Escríbela entera cada vez.
 
 | Etapa | Quién | Deja | Se cierra con |
 |---|---|---|---|
@@ -76,10 +82,10 @@ Lleva una lista de tareas con las etapas. Cada una deja archivos en la corrida y
 
 1. Acuerda la pregunta en una frase: quién no logra qué, en qué paso y por qué. Si llega como argumento
    (`$ARGUMENTS`), úsala. Pregunta el país y el público si no son obvios.
-2. Crea la corrida:
+2. Crea la corrida desde la raíz del repo:
 
    ```bash
-   statfish contexto <repo> --slug <slug> --pregunta "…" --pais CL --publico "…"
+   statfish contexto . --slug contacto --pregunta "…" --pais CL --publico "…"
    ```
 
    Deja `contexto.toml` (stack, commit, cambios locales), las plantillas y `descubrimientos/inventario.json`: líneas,
@@ -87,12 +93,14 @@ Lleva una lista de tareas con las etapas. Cada una deja archivos en la corrida y
    la evidencia queda atada a un commit.
 3. **Comprueba que puedes escribir, antes de gastar.** Con Write, deja `<corrida>/prueba-escritura.txt` con el texto
    `ok` y corre `statfish escritura <corrida>`. Si te niegan el Write o el comando falla, **detente aquí**: dile al
-   usuario qué permiso falta. Una corrida anterior perdió el modelo entero por seguir de largo.
+   usuario qué permiso falta. Recomiéndale uno con ruta absoluta, `Write(//<ruta absoluta del repo>/statfish/**)`,
+   con `//` adelante: uno relativo deja de valer en cuanto cambia el directorio actual. Una corrida anterior perdió el
+   modelo entero por seguir de largo.
 4. Busca los candidatos a fricción desde las entradas del flujo de la pregunta (las páginas o endpoints donde empieza;
    el motor sigue sus imports):
 
    ```bash
-   statfish candidatos <corrida> --flujo src/pages/Contacto.jsx api/contacto.js
+   statfish candidatos statfish/2026-12-10-contacto --flujo src/pages/Contacto.jsx api/contacto.js
    ```
 
    Si dice que quedaron lugares fuera del tope, acota `--flujo` o sube `--tope`.
@@ -128,32 +136,35 @@ guarda tú el JSON que pega.
 
 ### 3. Personas y modelo
 
-0. **Escribe el modelo por partes,** en `modelo/`: por ejemplo `1-cabecera.toml`, `2-red.toml`, `3-reglas.toml`,
+0. **Antes de escribir el modelo, vuelve a probar la escritura:** deja otra vez `<corrida>/prueba-escritura.txt` y corre
+   `statfish escritura <corrida>`. El modelo es lo que más cuesta rehacer, y desde la etapa 0 pudo cambiar el
+   directorio actual o el permiso. Si falla, detente igual que en la etapa 0.
+1. **Escribe el modelo por partes,** en `modelo/`: por ejemplo `1-cabecera.toml`, `2-red.toml`, `3-reglas.toml`,
    `4-cadena.toml` y `5-analisis.toml`. El motor las une por orden de nombre y deja de mirar `modelo.toml`, que es la
    plantilla. Después de cada parte corre `statfish validar <corrida> --parcial`: revisa lo escrito y lista lo que falta.
    Un modelo chico también puede ir entero en `modelo.toml`.
-1. **Variables.** Declara cada variable con su soporte (`valores`, del código) y su evidencia.
+2. **Variables.** Declara cada variable con su soporte (`valores`, del código) y su evidencia.
    Marca `relato = true` en las que el código no usa: no pueden tocar el flujo.
-2. **`[personas]`.** Di qué variable cumple cada dimensión: `genero`, `edad`, `nivel_socioeconomico`,
+3. **`[personas]`.** Di qué variable cumple cada dimensión: `genero`, `edad`, `nivel_socioeconomico`,
    `nivel_tecnologico`, `ubicacion`, `objetivo` (sus valores son los ids de `objetivos.toml`), `necesidad`,
    `dispositivo` y `pantalla` (valores `ANCHOxALTO` en px CSS; el motor deriva `ancho` y `alto`). Cada perfil lleva
    `texto`.
-3. **Coherencia por construcción.** En `[personas.depende]`, declara de qué depende cada dimensión (por ejemplo,
+4. **Coherencia por construcción.** En `[personas.depende]`, declara de qué depende cada dimensión (por ejemplo,
    `objetivo = ["nivel_socioeconomico", "edad"]`). `validar` exige que los casos de la variable lean esas
    dependencias. Lo imposible va en `[[restricciones]]` y lo improbable en `[[coherencia]]` (F18), con los
    `requisitos` de `objetivos.toml` como evidencia.
-4. **Nivel tecnológico.** Modula los parámetros de conducta con multiplicadores que son priors con rango:
+5. **Nivel tecnológico.** Modula los parámetros de conducta con multiplicadores que son priors con rango:
    `q = min(1, p.encuentra * (p.mult_tec_bajo if nivel_tecnologico == 'bajo' else 1))`.
-5. **Anclas.** Corre `statfish anclas --pais <país> --corrida <corrida> --copiar`. Si una falta o venció, consulta
+6. **Anclas.** Corre `statfish anclas --pais <país> --corrida <corrida> --copiar`. Si una falta o venció, consulta
    la fuente pública (su `plantilla_url`) y guarda la copia en `anclas/`. Para las personas sirven, por ejemplo:
    grupos socioeconómicos (AIM, CASEN), población por sexo, edad y región (INE), habilidades digitales por edad y
    resolución de pantalla por plataforma (StatCounter).
-6. **Sin ancla: K = 5 elicitaciones independientes.** Lanza el agente `statfish:elicitador` cinco veces, en
+7. **Sin ancla: K = 5 elicitaciones independientes.** Lanza el agente `statfish:elicitador` cinco veces, en
    paralelo, con el mismo mensaje y sin respuestas previas: el contexto, y por cada parámetro y distribución su id,
    su definición exacta (de quién, condicionado a qué) y su evidencia. Lo único que cambia es la ruta donde cada uno
    guarda su respuesta, de `elicitacion/k1.json` a `k5.json`. Después corre `statfish elicitar combinar <corrida> --toml`. Si una divergencia de
    Jensen-Shannon supera 0,05, revisa la definición o busca un ancla.
-7. Corre `statfish validar <corrida>` hasta que no haya errores.
+8. Corre `statfish validar <corrida>` hasta que no haya errores.
 
 ### 3b. Revisión de coherencia
 
