@@ -361,18 +361,34 @@ describe('Inicio', () => {
     expect(html).toContain(
       `<h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>`,
     )
-    expect([logra.p50, logra.p10, logra.p90]).toEqual([47.2, 29.8, 67.8])
+    expect([logra.p50, logra.p5, logra.p95]).toEqual([47.2, 29.8, 67.8])
   })
 
-  it('da cada cifra de fricción con su intervalo', () => {
-    for (const { cifra } of FRICCIONES) expect(cifra).toMatch(/\(de [\d.,]+ a [\d.,]+\)$/)
+  // Las cifras de Taller Brisa, con la semilla 20261203: el valor del modelo y
+  // el p5 y el p95 de sus 100 sorteos de los supuestos.
+  it('da los desenlaces y la pérdida de la corrida de ejemplo, de p5 a p95', () => {
+    expect([...DESENLACES, PERDIDA].map(({ p50, p5, p95 }) => [p50, p5, p95])).toEqual([
+      [47.2, 29.8, 67.8],
+      [12.8, 4.8, 21.7],
+      [3.2, 0.7, 6.2],
+      [36.7, 24.8, 51.1],
+      [21.5, 10, 35.4],
+    ])
+    expect(html).toContain('el rango probable (de p5 a p95)')
+  })
+
+  it('da cada fricción con la pérdida de la corrida de ejemplo, de p5 a p95', () => {
+    expect(FRICCIONES.map(({ id, cifra }) => [id, cifra])).toEqual([
+      ['R4', '105,6 de cada 1.000 llegadas se van (de 23,9 a 205,9)'],
+      ['R3', '93,5 de cada 1.000 llegadas se van (de 35,2 a 165,2)'],
+    ])
   })
 
   it('dibuja cada desenlace con su mediana, su banda y una descripción en texto', () => {
-    for (const { p50, p10, p90 } of [...DESENLACES, PERDIDA]) {
-      expect(p10).toBeLessThanOrEqual(p50)
-      expect(p50).toBeLessThanOrEqual(p90)
-      expect(p10).toBeLessThan(p90)
+    for (const { p50, p5, p95 } of [...DESENLACES, PERDIDA]) {
+      expect(p5).toBeLessThanOrEqual(p50)
+      expect(p50).toBeLessThanOrEqual(p95)
+      expect(p5).toBeLessThan(p95)
     }
     expect(html).toContain('<span class="desenlace-valor">47,2</span>')
     expect(html).toContain('aria-label="47,2, de 29,8 a 67,8"')
@@ -383,8 +399,8 @@ describe('Inicio', () => {
   it('cada banda sabe dónde cae su mediana, para abrirse desde ahí', () => {
     const medianas = [...html.matchAll(/--mediana:([\d.]+)%/g)].map(([, valor]) => Number(valor))
     expect(medianas).toHaveLength(DESENLACES.length + 1)
-    ;[...DESENLACES, PERDIDA].forEach(({ p50, p10, p90 }, i) => {
-      expect(medianas[i]).toBeCloseTo(((p50 - p10) / (p90 - p10)) * 100, 10)
+    ;[...DESENLACES, PERDIDA].forEach(({ p50, p5, p95 }, i) => {
+      expect(medianas[i]).toBeCloseTo(((p50 - p5) / (p95 - p5)) * 100, 10)
     })
   })
 

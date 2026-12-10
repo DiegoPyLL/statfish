@@ -3,8 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { GRUPOS } from '../../src/documentacion/secciones.js'
+import { decimal } from '../../src/lib/formato.js'
 import { leerDocumento } from '../../src/lib/markdown.js'
 import { SITIO } from '../../src/lib/meta.js'
+import { DESENLACES } from '../../src/paginas/Inicio.jsx'
 
 const PLUGIN = new URL('../../../plugins/statfish/', import.meta.url)
 const leer = (ruta) => readFileSync(new URL(ruta, PLUGIN), 'utf8')
@@ -111,6 +113,11 @@ describe('las guías', () => {
   const guias = secciones.filter(({ markdown }) => !carpeta('referencias').some((a) => leer(`referencias/${a}`) === markdown))
   // La prosa, sin los bloques de código ni el código en línea.
   const prosa = (markdown) => markdown.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '')
+
+  it('«Leer el informe» da los desenlaces con las mismas cifras que la portada', () => {
+    const cifras = [...seccion('leer-informe').markdown.matchAll(/\| ([\d,]+ \(de [\d,]+ a [\d,]+\)) \|$/gm)].map(([, c]) => c)
+    expect(cifras).toEqual(DESENLACES.map(({ p50, p5, p95 }) => `${decimal(p50)} (de ${decimal(p5)} a ${decimal(p95)})`))
+  })
 
   it('son las que se escriben en esta carpeta', () => {
     expect(guias).toHaveLength(secciones.length - carpeta('referencias').length)

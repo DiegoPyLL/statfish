@@ -2420,8 +2420,8 @@ html:has(.documentacion) {
     transition-delay: 550ms;
   }
 
-  /* Las bandas del gráfico esperan cerradas en su mediana y se abren hasta p10
-   * y p90: primero se ve la cifra y después su incertidumbre. */
+  /* Las bandas del gráfico esperan cerradas en su mediana y se abren hasta p5
+   * y p95: primero se ve la cifra y después su incertidumbre. */
   [data-escena] .banda {
     clip-path: inset(-1px round 4px);
     transition: clip-path 800ms var(--salida);

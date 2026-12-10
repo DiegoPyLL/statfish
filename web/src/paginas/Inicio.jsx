@@ -47,30 +47,30 @@ export const CIFRAS = [
 ]
 
 /**
- * Desenlaces de la corrida de ejemplo, de cada 100 llegadas. Cifras
- * ilustrativas. `marca` es cómo se dibuja cada persona en la viñeta de la
- * población.
+ * Desenlaces de la corrida de ejemplo, de cada 100 llegadas, con su intervalo de
+ * p5 a p95, como en el informe. Cifras ilustrativas. `marca` es cómo se dibuja
+ * cada persona en la viñeta de la población.
  */
 export const DESENLACES = [
-  { nombre: 'Logra por la ruta prevista', marca: 'prevista', p50: 47.2, p10: 29.8, p90: 67.8 },
-  { nombre: 'Logra por otra ruta', marca: 'otra-ruta', p50: 12.8, p10: 6.1, p90: 21.4 },
-  { nombre: 'Termina en otro objetivo', marca: 'otro-objetivo', p50: 3.2, p10: 1, p90: 7.5 },
-  { nombre: 'Se va sin nada', marca: 'sin-nada', p50: 36.7, p10: 20.4, p90: 55.3 },
+  { nombre: 'Logra por la ruta prevista', marca: 'prevista', p50: 47.2, p5: 29.8, p95: 67.8 },
+  { nombre: 'Logra por otra ruta', marca: 'otra-ruta', p50: 12.8, p5: 4.8, p95: 21.7 },
+  { nombre: 'Termina en otro objetivo', marca: 'otro-objetivo', p50: 3.2, p5: 0.7, p95: 6.2 },
+  { nombre: 'Se va sin nada', marca: 'sin-nada', p50: 36.7, p5: 24.8, p95: 51.1 },
 ]
-export const PERDIDA = { nombre: 'Se pierde por el código', p50: 21.5, p10: 10, p90: 35.4 }
+export const PERDIDA = { nombre: 'Se pierde por el código', p50: 21.5, p5: 10, p95: 35.4 }
 
 export const FRICCIONES = [
   {
     id: 'R4',
     texto: 'Los botones de los planes tienen poco contraste.',
     evidencia: 'src/planes.html:42',
-    cifra: '105,6 de cada 1.000 llegadas se van (de 61,2 a 158,4)',
+    cifra: '105,6 de cada 1.000 llegadas se van (de 23,9 a 205,9)',
   },
   {
     id: 'R3',
     texto: 'Bajo 768 px, el botón de agendar queda dentro del menú colapsado.',
     evidencia: 'src/index.html:18',
-    cifra: '93,5 de cada 1.000 llegadas se van (de 48,7 a 141,0)',
+    cifra: '93,5 de cada 1.000 llegadas se van (de 35,2 a 165,2)',
   },
 ]
 
@@ -276,17 +276,17 @@ export const PREGUNTAS = [
  * Una fila del gráfico. `--mediana` es la posición de la mediana dentro de la
  * banda: desde ahí se abre la banda al entrar en pantalla (lib/revelar.js).
  */
-function Desenlace({ nombre, p50, p10, p90, perdida = false }) {
+function Desenlace({ nombre, p50, p5, p95, perdida = false }) {
   const banda = {
-    left: porcentaje(p10),
-    width: porcentaje(p90 - p10),
-    '--mediana': porcentaje(((p50 - p10) / (p90 - p10)) * 100),
+    left: porcentaje(p5),
+    width: porcentaje(p95 - p5),
+    '--mediana': porcentaje(((p50 - p5) / (p95 - p5)) * 100),
   }
   return (
     <li className={perdida ? 'perdida' : undefined}>
       <span className="desenlace-nombre">{nombre}</span>
       <span className="desenlace-valor">{decimal(p50)}</span>
-      <span className="regla" role="img" aria-label={`${decimal(p50)}, de ${decimal(p10)} a ${decimal(p90)}`}>
+      <span className="regla" role="img" aria-label={`${decimal(p50)}, de ${decimal(p5)} a ${decimal(p95)}`}>
         <span className="banda" style={banda} />
         <span className="punto" style={{ left: porcentaje(p50) }} />
       </span>
@@ -386,8 +386,8 @@ export default function Inicio() {
         <figure className="grafico" data-escena="">
           <h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>
           <p className="grafico-guia">
-            Cifras por cada 100 personas que llegan. El punto marca la mediana y la banda, el rango probable (de p10 a
-            p90).
+            Cifras por cada 100 personas que llegan. El punto marca la mediana y la banda, el rango probable (de p5 a
+            p95).
           </p>
           <ol className="desenlaces">
             {DESENLACES.map((desenlace) => (

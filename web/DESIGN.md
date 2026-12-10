@@ -260,7 +260,7 @@ Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1.
 - **Noche** (`color-fondo`, #000000): la página entera, el `theme-color`, el fondo de las viñetas dentro de las tarjetas del mazo, el botón «siguiente» y la capa que se desvanece sobre Óscar mientras entra nadando.
 - **Superficie** (`color-superficie`, #0e0d10): el fondo de la ficha, del gráfico y de las tarjetas del mazo, y el anillo de recorte del punto del gráfico.
 - **Línea** (`color-linea`, #3d3b40): reglas de 1px y bordes de tarjetas, de la cabecera, del botón GitHub y del botón «siguiente».
-- **Aleta** (`color-aleta`, #7a777b): la banda p10–p90 (4,39:1 sobre la superficie), las personas que no logran su objetivo y el prompt `$` de la terminal. **No es texto sobre la superficie**: ahí no llega a 4,5:1.
+- **Aleta** (`color-aleta`, #7a777b): la banda p5–p95 (4,39:1 sobre la superficie), las personas que no logran su objetivo y el prompt `$` de la terminal. **No es texto sobre la superficie**: ahí no llega a 4,5:1.
 - **Perla** (`color-texto`, #eae1ca): el texto principal (16,12:1 sobre la noche), el texto de cada paso del mazo y el botón Copiar al pasar el cursor o al confirmar.
 - **Perla apagada** (`color-texto-secundario`, #a9a395): bajada, entradas, notas, quién hace cada paso, su detalle técnico, respuestas, ejes y pie (8,36:1 sobre la noche).
 - **Tinta** (`color-tinta`, #141316): el texto sobre el naranja y sobre la perla (14,21:1).
@@ -382,7 +382,7 @@ El ícono `mark-github` de Primer Octicons (MIT), en SVG en línea y en el color
 - **Enlaces que salen del sitio** (GitHub, Pexels, Wikimedia y la licencia): se abren en otra pestaña con `EnlaceExterno` (`target="_blank"`, `rel="noopener"`), que lo avisa en texto oculto, «(se abre en otra pestaña)», para los lectores de pantalla. Las anclas y los enlaces internos se quedan en la misma pestaña, para no partir el recorrido.
 
 ### Fila de desenlace
-El gráfico de intervalos: la mediana en `dato` y una regla con la banda p10–p90 en aleta y el punto de la mediana en naranja. La fila de pérdida pasa a `color-perdida`.
+El gráfico de intervalos: la mediana en `dato` y una regla con la banda p5–p95 en aleta y el punto de la mediana en naranja. La fila de pérdida pasa a `color-perdida`.
 
 ## Documentación
 
@@ -442,7 +442,7 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 | El perfil | primero la base; a los 400 y 550 ms llegan, uno tras otro, los rasgos que sumó la búsqueda |
 | La población | el motor sortea fila por fila (`steps(10)`, 800 ms); después, la leyenda |
 | Las listas | las filas se escriben una tras otra (0, 70, 130, 180 y 220 ms) y después aparece el pie: los descubrimientos, la coherencia, el render y el informe |
-| El gráfico | cada banda nace en su mediana y se abre hasta p10 y p90 en 800 ms, fila por fila |
+| El gráfico | cada banda nace en su mediana y se abre hasta p5 y p95 en 800 ms, fila por fila |
 
 ## Imágenes
 

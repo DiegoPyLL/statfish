@@ -34,7 +34,7 @@ export const SITIO = {
 export const PAGINAS = {
   '/': {
     archivo: 'index.html',
-    actualizada: '09-12-2026',
+    actualizada: '10-12-2026',
     titulo: 'Statfish: simula a tus usuarios desde el código',
     descripcion:
       'Plugin de Claude Code que lee tu repo y simula a miles de usuarios en una sola tanda: quién no logra qué, en qué paso y por qué, con cifras reproducibles.',
