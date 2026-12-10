@@ -67,6 +67,8 @@ _PRUEBA = re.compile(r'(^|/)(tests?|__tests__|e2e|cypress|spec|fixtures|mocks?|s
                      r'\.(test|spec|stories|config)\.\w+$|(^|/)test_\w+\.py$', re.I)
 _COMENTARIO = re.compile(r'^\s*(//|\*|/\*|#|<!--)')
 _IMPORT = re.compile(r'(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)["\']([^"\']+)["\']')
+# Lo que una página o una hoja de estilos carga sin un import de JavaScript: <script src>, <link href> y @import.
+_CARGA = re.compile(r'(?:\b(?:src|href)=|@import\s+(?:url\()?)["\']([^"\'#?]+\.(?:js|mjs|jsx|ts|tsx|css|scss))["\'?#]', re.I)
 _EXTENSIONES = ('', '.js', '.jsx', '.ts', '.tsx', '.mjs', '.vue', '.svelte', '.astro', '/index.js', '/index.jsx',
                 '/index.ts', '/index.tsx')
 _HREF = re.compile(r'\b(?:href|action)=["\']([^"\'#?]+\.html?)(?:[#?][^"\']*)?["\']', re.I)
@@ -122,7 +124,7 @@ def _destino(ruta, importado, rutas):
     if importado.startswith('.'):
         bases = [os.path.normpath(os.path.join(os.path.dirname(ruta), importado))]
     elif importado[:2] in ('@/', '~/'):
-        bases = [importado[2:], f'src/{importado[2:]}', f'app/{importado[2:]}']
+        bases = [importado[2:], f'src/{importado[2:]}', f'app/{importado[2:]}', f'public/{importado[2:]}']
     else:
         return None
     for b in bases:
@@ -134,7 +136,12 @@ def _destino(ruta, importado, rutas):
 
 def _importa(textos):
     rutas = set(textos)
-    return {r: [d for d in (_destino(r, i, rutas) for i in _IMPORT.findall(t)) if d] for r, t in textos.items()}
+    salida = {}
+    for r, t in textos.items():
+        # Una ruta sin «./» en un src es relativa a la página; con «/», a la raíz del sitio (que suele ser public/).
+        cargas = [f'./{c}' if c[0] not in './~@' else f'@{c}' if c[0] == '/' else c for c in _CARGA.findall(t)]
+        salida[r] = [d for d in (_destino(r, i, rutas) for i in _IMPORT.findall(t) + cargas) if d]
+    return salida
 
 
 def del_flujo(textos, entradas):

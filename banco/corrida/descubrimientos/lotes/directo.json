@@ -1,0 +1,500 @@
+{
+ "lote": "directo",
+ "leidos": [
+  "app.js",
+  "contacto.html",
+  "gracias.html",
+  "horario.html",
+  "index.html",
+  "servicios.html",
+  "styles.css",
+  "taller.svg"
+ ],
+ "candidatos": [
+  {
+   "id": "C1",
+   "respuesta": "sin_friccion",
+   "motivo": "Es el contador de visitas: si falla, el usuario no pierde nada"
+  },
+  {
+   "id": "C2",
+   "respuesta": "regla",
+   "motivo": "El patrón del nombre rechaza guion, punto y apóstrofo, y la espera máxima es de 2,5 segundos. El del RUT no molesta: se limpia antes"
+  },
+  {
+   "id": "C3",
+   "respuesta": "regla",
+   "motivo": "Lee el borrador sin protegerse: si no hay almacenamiento, se detiene toda la página"
+  },
+  {
+   "id": "C4",
+   "respuesta": "sin_friccion",
+   "motivo": "Guarda el borrador. Si no hay almacenamiento, la página ya falló antes, en la línea 20"
+  },
+  {
+   "id": "C5",
+   "respuesta": "regla",
+   "motivo": "El plan solo llega por la dirección, y el enlace del plan premium en «Servicios y planes» no lo lleva"
+  },
+  {
+   "id": "C6",
+   "respuesta": "regla",
+   "motivo": "Corta el envío a los 2,5 segundos"
+  },
+  {
+   "id": "C7",
+   "respuesta": "regla",
+   "motivo": "Rechaza el nombre con «Revisa tu nombre», sin decir qué sobra"
+  },
+  {
+   "id": "C8",
+   "respuesta": "sin_friccion",
+   "motivo": "El RUT se acepta con o sin puntos, y el aviso trae un ejemplo"
+  },
+  {
+   "id": "C9",
+   "respuesta": "regla",
+   "motivo": "Si el antibot no cargó, el envío termina ahí sin avisar"
+  },
+  {
+   "id": "C10",
+   "respuesta": "sin_friccion",
+   "motivo": "Solo corre si el antibot cargó. El botón se apaga mientras envía"
+  },
+  {
+   "id": "C11",
+   "respuesta": "sin_friccion",
+   "motivo": "Dice que ya hay una solicitud de hoy, ofrece WhatsApp y vuelve a prender el botón"
+  },
+  {
+   "id": "C12",
+   "respuesta": "regla",
+   "motivo": "Con un error del servidor salta al catch, que no avisa ni prende el botón"
+  },
+  {
+   "id": "C13",
+   "respuesta": "regla",
+   "motivo": "El error solo va a la consola"
+  },
+  {
+   "id": "C14",
+   "respuesta": "regla",
+   "motivo": "El formulario nace escondido y solo el JavaScript lo muestra"
+  },
+  {
+   "id": "C15",
+   "respuesta": "sin_friccion",
+   "motivo": "Es el lugar de los avisos, con role=\"alert\""
+  },
+  {
+   "id": "C16",
+   "respuesta": "sin_friccion",
+   "motivo": "Es la otra vía de contacto y se abre en otra pestaña a propósito"
+  },
+  {
+   "id": "C17",
+   "respuesta": "regla",
+   "motivo": "Es un script de otro sitio: un bloqueador puede cortarlo"
+  },
+  {
+   "id": "C18",
+   "respuesta": "sin_friccion",
+   "motivo": "Es la otra vía de contacto"
+  },
+  {
+   "id": "C19",
+   "respuesta": "regla",
+   "motivo": "La página horarios.html no existe: la correcta es horario.html"
+  },
+  {
+   "id": "C20",
+   "respuesta": "sin_friccion",
+   "motivo": "Es la otra vía de contacto"
+  },
+  {
+   "id": "C21",
+   "respuesta": "sin_friccion",
+   "motivo": "Solo hace valer el atributo hidden. Lo que esconde es el formulario, en contacto.html (C14)"
+  },
+  {
+   "id": "C22",
+   "respuesta": "sin_friccion",
+   "motivo": "El botón «Menú» no hace falta en un computador: el menú ya está a la vista"
+  },
+  {
+   "id": "C23",
+   "respuesta": "regla",
+   "motivo": "Bajo 768 px el menú se esconde con el botón «Agendar» adentro"
+  }
+ ],
+ "producto": [
+  {
+   "campo": "nombre",
+   "valor": "Taller Brisa",
+   "evidencia": [
+    {
+     "cita": "index.html:11",
+     "extracto": "<a class=\"logo\" href=\"index.html\">Taller Brisa</a>"
+    }
+   ]
+  },
+  {
+   "campo": "propuesta",
+   "valor": "Mantención de bicicletas en el día en Santiago, con retiro a domicilio para planes premium y flotas",
+   "evidencia": [
+    {
+     "cita": "index.html:24",
+     "extracto": "Mantención en el día en Santiago. Retiro a domicilio para planes premium y flotas de empresa."
+    }
+   ]
+  },
+  {
+   "campo": "idioma",
+   "valor": "es-CL",
+   "evidencia": [
+    {
+     "cita": "index.html:2",
+     "extracto": "<html lang=\"es-CL\">"
+    }
+   ]
+  }
+ ],
+ "marca": [
+  {
+   "campo": "color_acento",
+   "valor": "#b93a14",
+   "evidencia": [
+    {
+     "cita": "styles.css:4",
+     "extracto": "--acento: #b93a14;"
+    }
+   ]
+  },
+  {
+   "campo": "tono",
+   "valor": "cercano, de tú",
+   "evidencia": [
+    {
+     "cita": "contacto.html:47",
+     "extracto": "¿Prefieres conversar?"
+    }
+   ]
+  }
+ ],
+ "objetivos": [
+  {
+   "id": "agendar_basica",
+   "texto": "Agendar una mantención básica de $15.000",
+   "entrada": "/",
+   "exito": "solicitud recibida",
+   "rutas": [
+    "formulario",
+    "whatsapp"
+   ],
+   "requisitos": [
+    {
+     "texto": "Pagar $15.000",
+     "evidencia": [
+      {
+       "cita": "index.html:33",
+       "extracto": "<p class=\"precio\">$15.000</p>"
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "index.html:26",
+     "extracto": "id=\"cta-agendar-portada\" href=\"contacto.html?plan=basica\""
+    }
+   ]
+  },
+  {
+   "id": "plan_premium",
+   "texto": "Contratar el plan premium anual de $189.000",
+   "entrada": "/",
+   "exito": "solicitud recibida",
+   "rutas": [
+    "formulario",
+    "whatsapp"
+   ],
+   "requisitos": [
+    {
+     "texto": "Pagar $189.000 al año",
+     "evidencia": [
+      {
+       "cita": "index.html:38",
+       "extracto": "<p class=\"precio\">$189.000 al año</p>"
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "index.html:40",
+     "extracto": "id=\"cta-premium\" href=\"contacto.html?plan=premium\">Suscribirme</a>"
+    }
+   ]
+  },
+  {
+   "id": "plan_empresa",
+   "texto": "Cotizar la mantención de una flota",
+   "entrada": "/",
+   "exito": "solicitud recibida",
+   "rutas": [
+    "formulario",
+    "whatsapp"
+   ],
+   "requisitos": [
+    {
+     "texto": "RUT de empresa y al menos 10 bicicletas",
+     "evidencia": [
+      {
+       "cita": "index.html:44-45",
+       "extracto": "Para flotas de reparto. Requiere RUT de empresa."
+      }
+     ]
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "index.html:46",
+     "extracto": "id=\"cta-empresa\" href=\"contacto.html?plan=empresa\">Cotizar flota</a>"
+    }
+   ]
+  },
+  {
+   "id": "saber_horario",
+   "texto": "Saber cuándo atiende el taller",
+   "entrada": "/servicios.html",
+   "exito": "ve el horario",
+   "rutas": [
+    "menu",
+    "enlace"
+   ],
+   "evidencia": [
+    {
+     "cita": "horario.html:22",
+     "extracto": "<h1>Cuándo atendemos</h1>"
+    }
+   ]
+  }
+ ],
+ "pantallas": [
+  {
+   "id": "inicio",
+   "ruta": "/index.html",
+   "texto": "Portada con los tres planes",
+   "elementos": [
+    {
+     "id": "cta_cabecera",
+     "selector": "#cta-agendar-cabecera",
+     "texto": "Agendar"
+    },
+    {
+     "id": "cta_portada",
+     "selector": "#cta-agendar-portada",
+     "texto": "Agendar mantención básica"
+    },
+    {
+     "id": "cta_premium",
+     "selector": "#cta-premium",
+     "texto": "Suscribirme"
+    },
+    {
+     "id": "cta_empresa",
+     "selector": "#cta-empresa",
+     "texto": "Cotizar flota"
+    }
+   ],
+   "evidencia": [
+    {
+     "cita": "index.html:26",
+     "extracto": "id=\"cta-agendar-portada\""
+    }
+   ]
+  }
+ ],
+ "reglas": [
+  {
+   "texto": "El nombre solo admite letras y espacios, y el aviso no dice qué carácter sobra",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "app.js:14",
+     "extracto": "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;"
+    },
+    {
+     "cita": "app.js:64-65",
+     "extracto": "aviso.textContent = 'Revisa tu nombre.';"
+    }
+   ]
+  },
+  {
+   "texto": "Sin JavaScript el formulario queda escondido y nada lo explica",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "contacto.html:23",
+     "extracto": "method=\"post\" novalidate hidden>"
+    }
+   ]
+  },
+  {
+   "texto": "Si el antibot no carga, enviar no hace nada y no avisa",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "app.js:73",
+     "extracto": "if (!window.antibot) return;"
+    },
+    {
+     "cita": "contacto.html:50",
+     "extracto": "<script src=\"https://antibot.example/api.js\" async></script>"
+    }
+   ]
+  },
+  {
+   "texto": "Si el servidor responde con error, el botón queda en «Enviando…» y no hay aviso",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "app.js:86-91",
+     "extracto": "if (!respuesta.ok) throw new Error(`respuesta ${respuesta.status}`);"
+    }
+   ]
+  },
+  {
+   "texto": "El envío se corta a los 2,5 segundos",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "app.js:17",
+     "extracto": "const ESPERA_MAXIMA = 2500;"
+    },
+    {
+     "cita": "app.js:52-53",
+     "extracto": "setTimeout(() => control.abort(), ESPERA_MAXIMA)"
+    }
+   ]
+  },
+  {
+   "texto": "Sin almacenamiento local la página falla al cargar y el formulario no aparece",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "app.js:20",
+     "extracto": "return JSON.parse(localStorage.getItem('borrador') || '{}');"
+    }
+   ]
+  },
+  {
+   "texto": "Desde «Servicios y planes», el enlace del plan premium no lleva el plan elegido",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "servicios.html:32",
+     "extracto": "<a id=\"pedir-premium\" href=\"contacto.html\">"
+    },
+    {
+     "cita": "app.js:42-43",
+     "extracto": "const pedido = new URLSearchParams(location.search).get('plan');"
+    }
+   ]
+  },
+  {
+   "texto": "«Mira cuándo atendemos» lleva a una página que no existe",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "servicios.html:40",
+     "extracto": "href=\"horarios.html\""
+    }
+   ]
+  },
+  {
+   "texto": "Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "styles.css:39-41",
+     "extracto": ".menu { display: none; width: 100%;"
+    }
+   ]
+  },
+  {
+   "texto": "Los botones de los planes son gris claro sobre fondo claro",
+   "friccion": true,
+   "evidencia": [
+    {
+     "cita": "styles.css:26",
+     "extracto": ".boton.secundario { background: #e9e6df; color: #9aa3b2;"
+    }
+   ]
+  },
+  {
+   "texto": "El RUT de empresa admite puntos y guion, y el aviso trae un ejemplo",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "app.js:68-70",
+     "extracto": "aviso.textContent = 'Revisa el RUT de la empresa: son 8 o 9 caracteres, como 76.123.456-7.';"
+    }
+   ]
+  },
+  {
+   "texto": "Una solicitud repetida en el día recibe un aviso con otra vía",
+   "friccion": false,
+   "evidencia": [
+    {
+     "cita": "app.js:80-81",
+     "extracto": "Ya recibimos una solicitud tuya hoy."
+    }
+   ]
+  }
+ ],
+ "entorno": [
+  {
+   "id": "breakpoint_menu",
+   "texto": "Bajo 768 px el menú se cierra",
+   "valores": [
+    "<768",
+    ">=768"
+   ],
+   "evidencia": [
+    {
+     "cita": "styles.css:39",
+     "extracto": "@media (max-width: 767px) {"
+    }
+   ]
+  },
+  {
+   "id": "javascript",
+   "texto": "El formulario solo aparece con JavaScript",
+   "valores": [
+    "con",
+    "sin"
+   ],
+   "evidencia": [
+    {
+     "cita": "app.js:35",
+     "extracto": "formulario.hidden = false;"
+    }
+   ]
+  }
+ ],
+ "audiencia": [
+  {
+   "texto": "Personas con una bicicleta y empresas con flotas de reparto, en Santiago",
+   "evidencia": [
+    {
+     "cita": "index.html:45",
+     "extracto": "Para flotas de reparto."
+    }
+   ]
+  }
+ ],
+ "pendientes": [
+  "La respuesta de /api/solicitud no está en el sitio: no se sabe cuánto tarda ni con qué frecuencia falla"
+ ]
+}

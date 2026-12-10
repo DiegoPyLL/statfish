@@ -1,0 +1,186 @@
+# Qué respondió cada explorador por cada candidato.
+# Lo escribe `statfish descubrimientos`; no se edita a mano.
+
+[[candidatos]]
+id = "C1"
+lugar = "app.js:12"
+tipos = ["captura"]
+respuesta = "sin_friccion"
+motivo = "Es el contador de visitas: si falla, el usuario no pierde nada"
+lote = "directo"
+
+[[candidatos]]
+id = "C2"
+lugar = "app.js:14-17"
+tipos = ["validacion", "espera"]
+respuesta = "regla"
+motivo = "El patrón del nombre rechaza guion, punto y apóstrofo, y la espera máxima es de 2,5 segundos. El del RUT no molesta: se limpia antes"
+lote = "directo"
+
+[[candidatos]]
+id = "C3"
+lugar = "app.js:20"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "Lee el borrador sin protegerse: si no hay almacenamiento, se detiene toda la página"
+lote = "directo"
+
+[[candidatos]]
+id = "C4"
+lugar = "app.js:24"
+tipos = ["dependencia"]
+respuesta = "sin_friccion"
+motivo = "Guarda el borrador. Si no hay almacenamiento, la página ya falló antes, en la línea 20"
+lote = "directo"
+
+[[candidatos]]
+id = "C5"
+lugar = "app.js:42"
+tipos = ["estado_url"]
+respuesta = "regla"
+motivo = "El plan solo llega por la dirección, y el enlace del plan premium en «Servicios y planes» no lo lleva"
+lote = "directo"
+
+[[candidatos]]
+id = "C6"
+lugar = "app.js:52-53"
+tipos = ["espera"]
+respuesta = "regla"
+motivo = "Corta el envío a los 2,5 segundos"
+lote = "directo"
+
+[[candidatos]]
+id = "C7"
+lugar = "app.js:64"
+tipos = ["validacion"]
+respuesta = "regla"
+motivo = "Rechaza el nombre con «Revisa tu nombre», sin decir qué sobra"
+lote = "directo"
+
+[[candidatos]]
+id = "C8"
+lugar = "app.js:69"
+tipos = ["validacion"]
+respuesta = "sin_friccion"
+motivo = "El RUT se acepta con o sin puntos, y el aviso trae un ejemplo"
+lote = "directo"
+
+[[candidatos]]
+id = "C9"
+lugar = "app.js:73"
+tipos = ["si_falta"]
+respuesta = "regla"
+motivo = "Si el antibot no cargó, el envío termina ahí sin avisar"
+lote = "directo"
+
+[[candidatos]]
+id = "C10"
+lugar = "app.js:75-76"
+tipos = ["dependencia", "bloqueo"]
+respuesta = "sin_friccion"
+motivo = "Solo corre si el antibot cargó. El botón se apaga mientras envía"
+lote = "directo"
+
+[[candidatos]]
+id = "C11"
+lugar = "app.js:80-82"
+tipos = ["error_http", "limite", "bloqueo"]
+respuesta = "sin_friccion"
+motivo = "Dice que ya hay una solicitud de hoy, ofrece WhatsApp y vuelve a prender el botón"
+lote = "directo"
+
+[[candidatos]]
+id = "C12"
+lugar = "app.js:86-88"
+tipos = ["error_http", "salida", "bloqueo"]
+respuesta = "regla"
+motivo = "Con un error del servidor salta al catch, que no avisa ni prende el botón"
+lote = "directo"
+
+[[candidatos]]
+id = "C13"
+lugar = "app.js:90"
+tipos = ["captura"]
+respuesta = "regla"
+motivo = "El error solo va a la consola"
+lote = "directo"
+
+[[candidatos]]
+id = "C14"
+lugar = "contacto.html:23"
+tipos = ["sin_js"]
+respuesta = "regla"
+motivo = "El formulario nace escondido y solo el JavaScript lo muestra"
+lote = "directo"
+
+[[candidatos]]
+id = "C15"
+lugar = "contacto.html:44"
+tipos = ["aviso"]
+respuesta = "sin_friccion"
+motivo = "Es el lugar de los avisos, con role=\"alert\""
+lote = "directo"
+
+[[candidatos]]
+id = "C16"
+lugar = "contacto.html:48"
+tipos = ["salida"]
+respuesta = "sin_friccion"
+motivo = "Es la otra vía de contacto y se abre en otra pestaña a propósito"
+lote = "directo"
+
+[[candidatos]]
+id = "C17"
+lugar = "contacto.html:50"
+tipos = ["dependencia"]
+respuesta = "regla"
+motivo = "Es un script de otro sitio: un bloqueador puede cortarlo"
+lote = "directo"
+
+[[candidatos]]
+id = "C18"
+lugar = "index.html:52"
+tipos = ["salida"]
+respuesta = "sin_friccion"
+motivo = "Es la otra vía de contacto"
+lote = "directo"
+
+[[candidatos]]
+id = "C19"
+lugar = "servicios.html:40"
+tipos = ["enlace_roto"]
+respuesta = "regla"
+motivo = "La página horarios.html no existe: la correcta es horario.html"
+lote = "directo"
+
+[[candidatos]]
+id = "C20"
+lugar = "servicios.html:44"
+tipos = ["salida"]
+respuesta = "sin_friccion"
+motivo = "Es la otra vía de contacto"
+lote = "directo"
+
+[[candidatos]]
+id = "C21"
+lugar = "styles.css:9"
+tipos = ["oculto"]
+respuesta = "sin_friccion"
+motivo = "Solo hace valer el atributo hidden. Lo que esconde es el formulario, en contacto.html (C14)"
+lote = "directo"
+
+[[candidatos]]
+id = "C22"
+lugar = "styles.css:17"
+tipos = ["oculto"]
+respuesta = "sin_friccion"
+motivo = "El botón «Menú» no hace falta en un computador: el menú ya está a la vista"
+lote = "directo"
+
+[[candidatos]]
+id = "C23"
+lugar = "styles.css:41"
+tipos = ["oculto"]
+respuesta = "regla"
+motivo = "Bajo 768 px el menú se esconde con el botón «Agendar» adentro"
+lote = "directo"

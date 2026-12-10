@@ -1,0 +1,14 @@
+# Lo del entorno que el código distingue: breakpoints, @media, preferencias.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[entorno]]
+id = "breakpoint_menu"
+texto = "Bajo 768 px el menú se cierra"
+valores = ["<768", ">=768"]
+evidencia = [{ cita = "styles.css:39", extracto = "@media (max-width: 767px) {" }]
+
+[[entorno]]
+id = "javascript"
+texto = "El formulario solo aparece con JavaScript"
+valores = ["con", "sin"]
+evidencia = [{ cita = "app.js:35", extracto = "formulario.hidden = false;" }]

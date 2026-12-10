@@ -1,0 +1,101 @@
+{
+ "formato": 1,
+ "guion": "614b554c35d1e2b34011a4eabf6219fbfe15bcbcdc84056a1b83d5c75f9824c7",
+ "veces": 3,
+ "reglas": {
+  "R1": {
+   "estado": "comprobada",
+   "condicion": "entrada",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. Ve «Revisa tu nombre.»",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R2": {
+   "estado": "comprobada",
+   "condicion": "sin_js",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede escribir en #nombre: está, pero no se ve. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R3": {
+   "estado": "comprobada",
+   "condicion": "bloqueado",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R4": {
+   "estado": "comprobada",
+   "condicion": "respuesta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R5": {
+   "estado": "comprobada",
+   "condicion": "lenta",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R6": {
+   "estado": "comprobada",
+   "condicion": "api_ausente",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede escribir en #nombre: está, pero no se ve. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R7": {
+   "estado": "comprobada",
+   "condicion": "camino",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no llega, aunque hizo todos los pasos. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R8": {
+   "estado": "comprobada",
+   "condicion": "camino",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "llega a /horarios.html, que responde 404. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R9": {
+   "estado": "comprobada",
+   "condicion": "ventana",
+   "normal_llega": 3,
+   "condicion_llega": 0,
+   "observado": "no se puede hacer clic en #cta-agendar-cabecera: está, pero no se ve. No ve ningún aviso",
+   "envios_bloqueados": [
+    "POST /api/visita"
+   ]
+  },
+  "R10": {
+   "estado": "no_comprobable",
+   "motivo": "es el contraste de un botón: lo mide el render, no un flujo"
+  }
+ }
+}

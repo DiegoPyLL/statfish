@@ -53,9 +53,9 @@ def _err(msg):
     print(f'statfish: {msg}', file=sys.stderr)
 
 
-def _cargar(corrida):
+def _cargar(corrida, parcial=False):
     try:
-        return corrida.modelo()
+        return corrida.modelo(parcial=parcial)
     except M.ErrorModelo as e:
         _err('el modelo tiene errores:')
         for x in e.errores:
@@ -285,7 +285,7 @@ def cmd_descubrimientos(a):
 def cmd_pantallas(a):
     """Elige los tamaños que se renderizan y escribe render/pantallas.json (y el guion, si falta)."""
     corrida = M.Corrida(a.corrida)
-    m = _cargar(corrida)
+    m = _cargar(corrida, parcial=True)      # solo hace falta la red: la cadena se escribe después del render
     if not m.personas or 'dispositivo' not in m.personas['dims'] or 'ancho' not in m.var:
         _err('statfish pantallas necesita dispositivo y pantalla en [personas]')
         return 1
@@ -297,7 +297,11 @@ def cmd_pantallas(a):
         return 1
     tactiles = {x.strip() for x in a.tactil.split(',') if x.strip()} if a.tactil else None
     rng = random.Random(m.corrida['semilla'] + CR.SEMILLA_PANTALLAS)
-    datos, avisos = VIS.elegir_tamanos(m, R.Red(m), M.theta_p50(m), rng, a.n, a.cobertura, cortes, tactiles)
+    try:
+        datos, avisos = VIS.elegir_tamanos(m, R.Red(m), M.theta_p50(m), rng, a.n, a.cobertura, cortes, tactiles)
+    except KeyError as e:
+        _err(f'a la red le falta {e}: revisa `statfish validar <corrida> --parcial`')
+        return 1
     CR.escribir(corrida.ruta('render', 'pantallas.json'), M.json_estable(datos))
     escritos = ['render/pantallas.json']
     ruta_guion = corrida.ruta('render', 'guion.json')
@@ -449,7 +453,7 @@ def cmd_anclas(a):
         print(f'\n{len(vencidas)} anclas vencidas: consúltalas de nuevo con su plantilla de URL antes de usarlas.')
     if a.corrida:
         corrida = M.Corrida(a.corrida)
-        m = _cargar(corrida)
+        m = _cargar(corrida, parcial=True)
         usadas = m.anclas_usadas()
         propias = corrida.anclas()
         print(f'\nLa corrida usa {len(usadas)} anclas:')

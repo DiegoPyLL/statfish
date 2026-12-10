@@ -91,6 +91,18 @@ class Parcial(unittest.TestCase):
         self.assertEqual(codigo, 1)
         self.assertIn('suman', texto)
 
+    def test_pantallas_y_anclas_no_esperan_a_la_cadena(self):
+        from test_personas import PERSONAS
+        red = PERSONAS[:PERSONAS.index('[[reglas]]')]
+        personas = PERSONAS[PERSONAS.index('[personas]'):]
+        personas = personas[:personas.index('\n[[')]
+        d = corrida_por_partes({'modelo/1-red.toml': red if '[personas]' in red else red + personas})
+        self.assertEqual(correr('validar', d, '--parcial')[0], 0)
+        codigo, texto = correr('pantallas', d)
+        self.assertEqual(codigo, 0, texto)
+        self.assertTrue(os.path.exists(os.path.join(d, 'render', 'pantallas.json')))
+        self.assertEqual(correr('anclas', '--corrida', d)[0], 0)
+
     def test_completo_se_valida_entero(self):
         roto = apoyo.JUGUETE.replace('prob = "f * 0.5"\n  va = "reintento"', 'prob = "f * 0.6"\n  va = "reintento"')
         codigo, texto = correr('validar', apoyo.escribir_corrida(roto), '--parcial')
@@ -158,6 +170,14 @@ class Candidatos(unittest.TestCase):
         self.assertEqual(d['resumen']['fuera_del_flujo'], 1)
         with self.assertRaises(ValueError):
             CAN.buscar(repo, INV.inventario(repo), flujo=['src/no-esta.js'])
+
+    def test_flujo_sigue_lo_que_carga_una_pagina(self):
+        repo = self._repo({
+            'a.html': '<link rel="stylesheet" href="css/a.css"><script src="/js/a.js?v=2"></script>',
+            'css/a.css': '@import "b.css";', 'css/b.css': '.menu { display: none; }', 'js/a.js': 'try { x() } catch {}',
+            'js/otro.js': 'try { x() } catch {}'})
+        d = CAN.buscar(repo, INV.inventario(repo), flujo=['a.html'])
+        self.assertEqual([c['cita'] for c in d['candidatos']], ['css/b.css:1', 'js/a.js:1'])
 
     def test_un_archivo_sin_lote_va_al_que_lo_importa(self):
         textos = {'p/a.jsx': "import '../l/b'", 'l/b.js': "import './c'", 'l/c.js': '', 'l/suelto.js': ''}

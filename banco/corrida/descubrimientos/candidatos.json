@@ -1,0 +1,263 @@
+{
+ "version": 1,
+ "tope_por_lote": 80,
+ "flujo": [
+  "contacto.html",
+  "index.html",
+  "servicios.html"
+ ],
+ "resumen": {
+  "encontrados": 25,
+  "fuera_del_flujo": 2,
+  "candidatos": 23,
+  "fuera_del_tope": 0,
+  "por_tipo": {
+   "dependencia": 4,
+   "salida": 4,
+   "bloqueo": 3,
+   "oculto": 3,
+   "validacion": 3,
+   "captura": 2,
+   "error_http": 2,
+   "espera": 2,
+   "aviso": 1,
+   "enlace_roto": 1,
+   "estado_url": 1,
+   "limite": 1,
+   "si_falta": 1,
+   "sin_js": 1
+  }
+ },
+ "tipos": {
+  "error_http": "una respuesta 4xx o 5xx, o el código que la revisa",
+  "captura": "un error capturado: puede perderse en silencio",
+  "aviso": "un aviso de error que ve el usuario",
+  "espera": "una espera, un tope de tiempo o una cuenta regresiva",
+  "validacion": "una validación que puede rechazar lo que escribe el usuario",
+  "limite": "un límite de uso o un estado que impide seguir",
+  "si_falta": "si falta un dato, no muestra o no hace nada, y no avisa",
+  "salida": "una salida del sitio: otra pestaña, otra app u otro dominio",
+  "dependencia": "algo que puede faltar: un script ajeno, un permiso o una API del navegador",
+  "estado_url": "un estado que viaja entre páginas y se puede perder",
+  "sin_js": "algo que no existe hasta que corre el JavaScript",
+  "bloqueo": "un control que se apaga o un paso que no avanza",
+  "oculto": "algo que se esconde en algún tamaño de pantalla",
+  "enlace_roto": "un enlace interno a una página que no está en el repo"
+ },
+ "candidatos": [
+  {
+   "id": "C1",
+   "lote": "directo",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "app.js:12",
+   "extracto": "} catch {}"
+  },
+  {
+   "id": "C2",
+   "lote": "directo",
+   "tipos": [
+    "validacion",
+    "espera"
+   ],
+   "cita": "app.js:14-17",
+   "extracto": "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;"
+  },
+  {
+   "id": "C3",
+   "lote": "directo",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "app.js:20",
+   "extracto": "return JSON.parse(localStorage.getItem('borrador') || '{}');"
+  },
+  {
+   "id": "C4",
+   "lote": "directo",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "app.js:24",
+   "extracto": "localStorage.setItem('borrador', JSON.stringify(datos));"
+  },
+  {
+   "id": "C5",
+   "lote": "directo",
+   "tipos": [
+    "estado_url"
+   ],
+   "cita": "app.js:42",
+   "extracto": "const pedido = new URLSearchParams(location.search).get('plan');"
+  },
+  {
+   "id": "C6",
+   "lote": "directo",
+   "tipos": [
+    "espera"
+   ],
+   "cita": "app.js:52-53",
+   "extracto": "const control = new AbortController();"
+  },
+  {
+   "id": "C7",
+   "lote": "directo",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "app.js:64",
+   "extracto": "if (!NOMBRE_VALIDO.test(formulario.nombre.value.trim())) {"
+  },
+  {
+   "id": "C8",
+   "lote": "directo",
+   "tipos": [
+    "validacion"
+   ],
+   "cita": "app.js:69",
+   "extracto": "if (plan.value === 'empresa' && !RUT_VALIDO.test(rut)) {"
+  },
+  {
+   "id": "C9",
+   "lote": "directo",
+   "tipos": [
+    "si_falta"
+   ],
+   "cita": "app.js:73",
+   "extracto": "if (!window.antibot) return;"
+  },
+  {
+   "id": "C10",
+   "lote": "directo",
+   "tipos": [
+    "dependencia",
+    "bloqueo"
+   ],
+   "cita": "app.js:75-76",
+   "extracto": "datos.set('token', window.antibot.token());"
+  },
+  {
+   "id": "C11",
+   "lote": "directo",
+   "tipos": [
+    "error_http",
+    "limite",
+    "bloqueo"
+   ],
+   "cita": "app.js:80-82",
+   "extracto": "if (respuesta.status === 409) {"
+  },
+  {
+   "id": "C12",
+   "lote": "directo",
+   "tipos": [
+    "error_http",
+    "salida",
+    "bloqueo"
+   ],
+   "cita": "app.js:86-88",
+   "extracto": "if (!respuesta.ok) throw new Error(`respuesta ${respuesta.status}`);"
+  },
+  {
+   "id": "C13",
+   "lote": "directo",
+   "tipos": [
+    "captura"
+   ],
+   "cita": "app.js:90",
+   "extracto": "} catch (error) {"
+  },
+  {
+   "id": "C14",
+   "lote": "directo",
+   "tipos": [
+    "sin_js"
+   ],
+   "cita": "contacto.html:23",
+   "extracto": "<form id=\"formulario\" class=\"formulario\" action=\"/api/solicitud\" method=\"post\" novalidate hidden>"
+  },
+  {
+   "id": "C15",
+   "lote": "directo",
+   "tipos": [
+    "aviso"
+   ],
+   "cita": "contacto.html:44",
+   "extracto": "<p class=\"aviso\" id=\"aviso\" role=\"alert\"></p>"
+  },
+  {
+   "id": "C16",
+   "lote": "directo",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "contacto.html:48",
+   "extracto": "<a class=\"whatsapp\" id=\"whatsapp-formulario\" href=\"https://wa.me/56900000000\" target=\"_blank\" rel=\"noopener\">Escríbenos por WhatsApp</a></p>"
+  },
+  {
+   "id": "C17",
+   "lote": "directo",
+   "tipos": [
+    "dependencia"
+   ],
+   "cita": "contacto.html:50",
+   "extracto": "<script src=\"https://antibot.example/api.js\" async></script>"
+  },
+  {
+   "id": "C18",
+   "lote": "directo",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "index.html:52",
+   "extracto": "<a class=\"whatsapp\" id=\"whatsapp\" href=\"https://wa.me/56900000000\" target=\"_blank\" rel=\"noopener\">Escríbenos por WhatsApp</a>"
+  },
+  {
+   "id": "C19",
+   "lote": "directo",
+   "tipos": [
+    "enlace_roto"
+   ],
+   "cita": "servicios.html:40",
+   "extracto": "<p>¿Prefieres venir? <a id=\"ver-horario\" href=\"horarios.html\">Mira cuándo atendemos</a>.</p>"
+  },
+  {
+   "id": "C20",
+   "lote": "directo",
+   "tipos": [
+    "salida"
+   ],
+   "cita": "servicios.html:44",
+   "extracto": "<a class=\"whatsapp\" id=\"whatsapp\" href=\"https://wa.me/56900000000\" target=\"_blank\" rel=\"noopener\">Escríbenos por WhatsApp</a>"
+  },
+  {
+   "id": "C21",
+   "lote": "directo",
+   "tipos": [
+    "oculto"
+   ],
+   "cita": "styles.css:9",
+   "extracto": "[hidden] { display: none !important; }"
+  },
+  {
+   "id": "C22",
+   "lote": "directo",
+   "tipos": [
+    "oculto"
+   ],
+   "cita": "styles.css:17",
+   "extracto": ".menu-boton { display: none; }"
+  },
+  {
+   "id": "C23",
+   "lote": "directo",
+   "tipos": [
+    "oculto"
+   ],
+   "cita": "styles.css:41",
+   "extracto": ".menu { display: none; width: 100%; flex-direction: column; align-items: flex-start; }"
+  }
+ ],
+ "fuera_del_tope": []
+}

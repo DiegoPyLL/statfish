@@ -1,0 +1,53 @@
+# Hallazgos del caso de regresión. El sitio es ficticio: no hay issues que crear. Las cifras van con marcadores.
+
+[[hallazgos]]
+id = "H-R3"
+regla = "R3"
+clase = "falla"
+titulo = "Con un bloqueador, «Enviar solicitud» no hace nada"
+estado = "nuevo"
+perfiles = ["P1", "P2", "P4", "P5"]
+evidencia = [{ cita = "app.js:73", extracto = "if (!window.antibot) return;" }]
+resumen = "{{reglas.R3.perdida|mil:1}} de cada 1.000 llegadas se pierden y {{reglas.R3.friccion|mil:1}} terminan en WhatsApp."
+cuerpo = '''
+## Qué pasa
+
+El formulario espera un script antibot de otro sitio (`contacto.html:50`). Si un bloqueador lo corta, el envío termina en `app.js:73` sin avisar: la persona presiona el botón y no cambia nada.
+
+## Impacto (cifras del modelo, no del mercado)
+
+{{reglas.R3.perdida|mil:1}} de cada 1.000 llegadas se van por esto. Con el arreglo, la pérdida total baja de {{hipotesis.base.perdida|pct}} a {{hipotesis.r3.perdida|pct}}.
+
+## Propuesta (para discutir, no implementada)
+
+Enviar la solicitud igual, marcada para que el servidor la revise.
+'''
+
+[[hallazgos]]
+id = "H-R9"
+regla = "R9"
+clase = "confuso"
+titulo = "En el celular, «Agendar» de la cabecera queda dentro del menú"
+estado = "nuevo"
+perfiles = ["P4"]
+evidencia = [{ cita = "styles.css:39-41", extracto = ".menu { display: none; width: 100%;" }]
+resumen = "{{perfiles.P4.reglas.R9.perdida|mil:0}} de cada 1.000 personas que agendan desde el celular o una tablet se van por esto."
+cuerpo = '''
+## Qué pasa
+
+Bajo 768 px el menú se cierra (`styles.css:39-41`) y el botón «Agendar» queda adentro. Sin abrir «Menú», el único botón a la vista es el de la portada, que encuentra el {{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}.
+
+## Propuesta (para discutir, no implementada)
+
+Dejar el botón fuera del menú. Medido en el render, en el celular lo encontraría el {{visual.pantallas.inicio_r9.360x800.cta_cabecera.encuentra|pct:0}}.
+'''
+
+[[hallazgos]]
+id = "H-R10"
+regla = "R10"
+clase = "confuso"
+titulo = "Los botones de los planes casi no se distinguen del fondo"
+estado = "nuevo"
+perfiles = ["P1", "P2"]
+evidencia = [{ cita = "styles.css:26", extracto = ".boton.secundario { background: #e9e6df; color: #9aa3b2;" }]
+resumen = "En el celular, el botón del plan premium lo encuentra el {{visual.pantallas.inicio.360x800.cta_premium.encuentra|pct:0}}. Con buen contraste, el {{visual.pantallas.inicio_r10.360x800.cta_premium.encuentra|pct:0}}."

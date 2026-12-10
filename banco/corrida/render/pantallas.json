@@ -1,0 +1,71 @@
+{
+ "formato": 1,
+ "n": 4000,
+ "cobertura_pedida": 0.6,
+ "cobertura": 1.0,
+ "breakpoints": [
+  768
+ ],
+ "tamanos": [
+  {
+   "ventana": "1366x768",
+   "ancho": 1366,
+   "alto": 768,
+   "dispositivo": "escritorio",
+   "tactil": false,
+   "clase": "≥768",
+   "motivos": [
+    "el más chico"
+   ],
+   "masa": 0.3895
+  },
+  {
+   "ventana": "360x800",
+   "ancho": 360,
+   "alto": 800,
+   "dispositivo": "movil",
+   "tactil": true,
+   "clase": "<768",
+   "motivos": [
+    "el más chico",
+    "masa"
+   ],
+   "masa": 0.60325
+  },
+  {
+   "ventana": "768x1024",
+   "ancho": 768,
+   "alto": 1024,
+   "dispositivo": "tablet",
+   "tactil": true,
+   "clase": "≥768",
+   "motivos": [
+    "el más chico"
+   ],
+   "masa": 0.00725
+  }
+ ],
+ "perfiles": {
+  "P1": {
+   "n": 342,
+   "cubierta": 1.0
+  },
+  "P2": {
+   "n": 589,
+   "cubierta": 1.0
+  },
+  "P3": {
+   "n": 680,
+   "cubierta": 1.0
+  },
+  "P4": {
+   "n": 1541,
+   "cubierta": 1.0
+  },
+  "P5": {
+   "n": 848,
+   "cubierta": 1.0
+  }
+ },
+ "sin_cubrir": []
+}

@@ -58,6 +58,7 @@ claude --plugin-dir ./plugins/statfish            # probar el plugin sin instala
 claude plugin validate ./ --strict                # marketplace
 claude plugin validate ./plugins/statfish --strict
 cd tests && python3 -m unittest                   # unos 10 s; con Playwright en la caché de Statfish, suma el navegador
+STATFISH_LENTO=1 python3 -m unittest              # comprueba además los dos sitios del banco en Chromium (2 min)
 plugins/statfish/bin/statfish reproducir banco/corrida
 claude plugin eval ./plugins/statfish --scaffold --allow-tools Bash --runs 1 --no-publish
 ```

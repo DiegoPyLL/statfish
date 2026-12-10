@@ -1,0 +1,12 @@
+# La marca: tono, colores, tipografías y logo.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[marca]]
+campo = "color_acento"
+valor = "#b93a14"
+evidencia = [{ cita = "styles.css:4", extracto = "--acento: #b93a14;" }]
+
+[[marca]]
+campo = "tono"
+valor = "cercano, de tú"
+evidencia = [{ cita = "contacto.html:47", extracto = "¿Prefieres conversar?" }]

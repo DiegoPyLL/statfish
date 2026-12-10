@@ -1,0 +1,453 @@
+# La cadena de uso: qué puede hacer cada persona en cada paso, y qué le responde el código.
+[cadena]
+inicio = "llegada"
+atribuibles = ["abandono_por_friccion", "perdida_silenciosa", "solicitud_basica", "solicitud_premium", "solicitud_empresa",
+               "ve_horario", "whatsapp_basica", "whatsapp_premium", "whatsapp_empresa"]
+perdida = ["abandono_por_friccion", "perdida_silenciosa"]
+
+[cadena.desenlaces]
+solicitud_basica = "Envía la solicitud de mantención básica"
+solicitud_premium = "Envía la solicitud del plan premium"
+solicitud_empresa = "Envía la cotización del plan empresa"
+ve_horario = "Ve el horario"
+whatsapp_basica = "Escribe por WhatsApp por la mantención básica"
+whatsapp_premium = "Escribe por WhatsApp por el plan premium"
+whatsapp_empresa = "Escribe por WhatsApp por el plan empresa"
+abandono_por_friccion = "Se va por una fricción del código"
+perdida_silenciosa = "Cree que envió la solicitud, y no llegó"
+abandono = "Se va sin lograrlo, sin una fricción del código"
+
+[cadena.cumple]
+solicitud_basica = { objetivo = "agendar_basica", ruta = "prevista" }
+solicitud_premium = { objetivo = "plan_premium", ruta = "prevista" }
+solicitud_empresa = { objetivo = "plan_empresa", ruta = "prevista" }
+ve_horario = { objetivo = "saber_horario", ruta = "prevista" }
+whatsapp_basica = { objetivo = "agendar_basica", ruta = "otra" }
+whatsapp_premium = { objetivo = "plan_premium", ruta = "otra" }
+whatsapp_empresa = { objetivo = "plan_empresa", ruta = "otra" }
+
+[[estados]]
+id = "llegada"
+nombre = "Llegada"
+  [[estados.casos]]
+  si = "entrada == 'servicios'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "servicios"
+    accion = "entra por «Servicios y planes»"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "portada"
+    accion = "entra por la portada"
+
+
+[[estados]]
+id = "portada"
+nombre = "Portada (/index.html)"
+superficies = ["/index.html"]
+[estados.locales]
+tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
+wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
+
+  [[estados.casos]]
+  si = "objetivo == 'saber_horario'"
+  locales = { q = "min(1, p.encuentra_menu * tec)" }
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "FIN:ve_horario"
+    accion = "toca «Horario» en el menú"
+
+    [[estados.casos.ramas]]
+    prob = "1 - q"
+    va = "FIN:abandono"
+    accion = "no da con el horario y se va"
+
+
+  # Cualquiera de los dos botones de agendar, medidos en el render (F16). Bajo 768 px el de la cabecera vale 0.
+  [[estados.casos]]
+  si = "objetivo == 'agendar_basica'"
+  locales = { vc = "v.inicio_r9.cta_cabecera if p.arreglo_r9 else v.inicio.cta_cabecera", vp = "v.inicio_r9.cta_portada if p.arreglo_r9 else v.inicio.cta_portada", q = "min(1, (1 - (1 - vc) * (1 - vp)) * tec)" }
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "formulario"
+    con = { plan = "'basica'" }
+    accion = "toca el botón de agendar"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * wa"
+    va = "whatsapp"
+    accion = "no encuentra el botón de agendar y escribe por WhatsApp"
+    arco = "no encuentra el botón y escribe"
+    regla = "{'' if ancho >= 768 or p.arreglo_r9 else 'R9'}"
+
+    [[estados.casos.ramas]]
+    si = "not (ancho >= 768 or p.arreglo_r9)"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono_por_friccion"
+    accion = "no encuentra el botón de agendar y se va"
+    regla = "R9"
+
+    [[estados.casos.ramas]]
+    si = "ancho >= 768 or p.arreglo_r9"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono"
+    accion = "no encuentra el botón de agendar y se va"
+    arco = "no encuentra el botón y se va, sin fricción"
+
+
+  [[estados.casos]]
+  si = "objetivo == 'plan_premium'"
+  locales = { q = "min(1, (v.inicio_r10.cta_premium if p.arreglo_r10 else v.inicio.cta_premium) * tec)" }
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "formulario"
+    con = { plan = "'premium'" }
+    accion = "toca «Suscribirme»"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * wa"
+    va = "whatsapp"
+    accion = "no encuentra el botón de su plan y escribe por WhatsApp"
+    arco = "no encuentra el botón y escribe"
+    regla = "{'' if p.arreglo_r10 else 'R10'}"
+
+    [[estados.casos.ramas]]
+    si = "not (p.arreglo_r10)"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono_por_friccion"
+    accion = "no encuentra el botón de su plan y se va"
+    regla = "R10"
+
+    [[estados.casos.ramas]]
+    si = "p.arreglo_r10"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono"
+    accion = "no encuentra el botón de su plan y se va"
+    arco = "no encuentra el botón y se va, sin fricción"
+
+
+  [[estados.casos]]
+  locales = { q = "min(1, (v.inicio_r10.cta_empresa if p.arreglo_r10 else v.inicio.cta_empresa) * tec)" }
+    [[estados.casos.ramas]]
+    prob = "q"
+    va = "formulario"
+    con = { plan = "'empresa'" }
+    accion = "toca «Cotizar flota»"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - q) * wa"
+    va = "whatsapp"
+    accion = "no encuentra el botón de su plan y escribe por WhatsApp"
+    arco = "no encuentra el botón y escribe"
+    regla = "{'' if p.arreglo_r10 else 'R10'}"
+
+    [[estados.casos.ramas]]
+    si = "not (p.arreglo_r10)"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono_por_friccion"
+    accion = "no encuentra el botón de su plan y se va"
+    regla = "R10"
+
+    [[estados.casos.ramas]]
+    si = "p.arreglo_r10"
+    prob = "(1 - q) * (1 - wa)"
+    va = "FIN:abandono"
+    accion = "no encuentra el botón de su plan y se va"
+    arco = "no encuentra el botón y se va, sin fricción"
+
+
+[[estados]]
+id = "servicios"
+nombre = "Servicios y planes (/servicios.html)"
+superficies = ["/servicios.html"]
+
+  [[estados.casos]]
+  si = "objetivo == 'saber_horario'"
+  locales = { roto = "0.0 if p.arreglo_r8 else p.usa_enlace_horario" }
+    [[estados.casos.ramas]]
+    prob = "roto * p.vuelve_por_menu"
+    va = "FIN:ve_horario"
+    accion = "«Mira cuándo atendemos» da un error: vuelve y usa el menú"
+    regla = "R8"
+
+    [[estados.casos.ramas]]
+    prob = "roto * (1 - p.vuelve_por_menu)"
+    va = "FIN:abandono_por_friccion"
+    accion = "«Mira cuándo atendemos» da un error y se va"
+    regla = "R8"
+
+    [[estados.casos.ramas]]
+    prob = "1 - roto"
+    va = "FIN:ve_horario"
+    accion = "abre el horario"
+
+
+  [[estados.casos]]
+  si = "objetivo == 'plan_premium' and not p.arreglo_r7"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "plan_perdido"
+    accion = "toca «Pedir este plan»: el formulario abre con la mantención básica"
+    regla = "R7"
+
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "formulario"
+    con = { plan = "'empresa' if objetivo == 'plan_empresa' else ('premium' if objetivo == 'plan_premium' else 'basica')" }
+    accion = "toca el enlace de su plan"
+
+
+[[estados]]
+id = "plan_perdido"
+nombre = "Formulario con otro plan"
+superficies = ["/contacto.html"]
+[estados.locales]
+nota = "min(1, p.nota_plan * (p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)))"
+  [[estados.ramas]]
+  prob = "nota"
+  va = "formulario"
+  con = { plan = "'premium'" }
+  accion = "lo nota y elige el plan premium"
+
+  [[estados.ramas]]
+  prob = "1 - nota"
+  va = "formulario"
+  con = { plan = "'basica'" }
+  accion = "no lo nota y sigue con la mantención básica"
+
+
+[[estados]]
+id = "formulario"
+args = ["plan"]
+nombre = "Formulario (plan {plan})"
+superficies = ["/contacto.html"]
+[estados.locales]
+wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
+completa = "min(1, p.completa_formulario * (p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)))"
+
+  [[estados.casos]]
+  si = "sin_js and not p.arreglo_r2"
+    [[estados.casos.ramas]]
+    prob = "wa"
+    va = "whatsapp"
+    accion = "no hay formulario y escribe por WhatsApp"
+    regla = "R2"
+
+    [[estados.casos.ramas]]
+    prob = "1 - wa"
+    va = "FIN:abandono_por_friccion"
+    accion = "no hay formulario y se va"
+    regla = "R2"
+
+
+  [[estados.casos]]
+  si = "sin_js"
+    [[estados.casos.ramas]]
+    prob = "p.reintenta"
+    va = "whatsapp"
+    accion = "lee el aviso y escribe por WhatsApp"
+
+    [[estados.casos.ramas]]
+    prob = "1 - p.reintenta"
+    va = "FIN:abandono"
+    accion = "lee el aviso y se va"
+
+
+  [[estados.casos]]
+  si = "sin_almacenamiento and not p.arreglo_r6"
+    [[estados.casos.ramas]]
+    prob = "wa"
+    va = "whatsapp"
+    accion = "no hay formulario y escribe por WhatsApp"
+    regla = "R6"
+
+    [[estados.casos.ramas]]
+    prob = "1 - wa"
+    va = "FIN:abandono_por_friccion"
+    accion = "no hay formulario y se va"
+    regla = "R6"
+
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "completa"
+    va = "envio"
+    con = { plan = "plan" }
+    accion = "completa el formulario y envía"
+
+    [[estados.casos.ramas]]
+    prob = "1 - completa"
+    va = "FIN:abandono"
+    accion = "deja el formulario a medias"
+
+
+[[estados]]
+id = "envio"
+args = ["plan", "nombre_ok"]
+por_defecto = { nombre_ok = false }
+nombre = "Envío"
+superficies = ["POST /api/solicitud"]
+[estados.locales]
+wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
+resuelve = "min(1, p.resuelve_nombre * (p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)))"
+corta = "1.0 if red_lenta and not p.arreglo_r5 else 0.0"
+
+  [[estados.casos]]
+  si = "nombre_con_signos and not nombre_ok and not p.arreglo_r1"
+    [[estados.casos.ramas]]
+    prob = "resuelve"
+    va = "envio"
+    con = { plan = "plan", nombre_ok = "True" }
+    accion = "«Revisa tu nombre»: lo escribe sin signos"
+    regla = "R1"
+
+    [[estados.casos.ramas]]
+    prob = "1 - resuelve"
+    va = "FIN:abandono_por_friccion"
+    accion = "«Revisa tu nombre»: no entiende qué cambiar y se va"
+    regla = "R1"
+
+
+  [[estados.casos]]
+  si = "bloqueador and not p.arreglo_r3"
+    [[estados.casos.ramas]]
+    prob = "wa"
+    va = "whatsapp"
+    accion = "presiona enviar, no pasa nada y escribe por WhatsApp"
+    regla = "R3"
+
+    [[estados.casos.ramas]]
+    prob = "1 - wa"
+    va = "FIN:abandono_por_friccion"
+    accion = "presiona enviar, no pasa nada y se va"
+    regla = "R3"
+
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    si = "not p.arreglo_r4"
+    prob = "p.falla_servidor"
+    va = "sin_respuesta"
+    accion = "el servidor falla y el botón queda en «Enviando…»"
+    regla = "R4"
+
+    [[estados.casos.ramas]]
+    si = "p.arreglo_r4"
+    prob = "p.falla_servidor"
+    va = "tras_aviso"
+    accion = "el servidor falla y ve el aviso"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - p.falla_servidor) * corta"
+    va = "sin_respuesta"
+    accion = "la red tarda y el envío se corta"
+    regla = "R5"
+
+    [[estados.casos.ramas]]
+    prob = "(1 - p.falla_servidor) * (1 - corta)"
+    va = "recibida"
+    con = { plan = "plan" }
+    accion = "envía la solicitud"
+
+
+[[estados]]
+id = "sin_respuesta"
+nombre = "Botón en «Enviando…»"
+[estados.locales]
+wa = "p.usa_whatsapp_urgencia if necesidad == 'urgencia' else p.usa_whatsapp"
+  [[estados.ramas]]
+  prob = "wa"
+  va = "whatsapp"
+  accion = "escribe por WhatsApp"
+
+  [[estados.ramas]]
+  prob = "(1 - wa) * p.cree_enviado"
+  va = "FIN:perdida_silenciosa"
+  accion = "cree que se envió y se va"
+
+  [[estados.ramas]]
+  prob = "(1 - wa) * (1 - p.cree_enviado)"
+  va = "FIN:abandono_por_friccion"
+  accion = "se cansa de esperar y se va"
+
+
+[[estados]]
+id = "tras_aviso"
+nombre = "Aviso de error"
+  [[estados.ramas]]
+  si = "objetivo == 'agendar_basica'"
+  prob = "p.reintenta"
+  va = "FIN:solicitud_basica"
+  accion = "vuelve a enviar y llega"
+
+  [[estados.ramas]]
+  si = "objetivo == 'plan_premium'"
+  prob = "p.reintenta"
+  va = "FIN:solicitud_premium"
+  accion = "vuelve a enviar y llega"
+
+  [[estados.ramas]]
+  si = "objetivo not in ('agendar_basica', 'plan_premium')"
+  prob = "p.reintenta"
+  va = "FIN:solicitud_empresa"
+  accion = "vuelve a enviar y llega"
+
+  [[estados.ramas]]
+  prob = "1 - p.reintenta"
+  va = "whatsapp"
+  accion = "escribe por WhatsApp"
+
+
+[[estados]]
+id = "recibida"
+args = ["plan"]
+nombre = "Solicitud recibida"
+superficies = ["/gracias.html"]
+  [[estados.casos]]
+  si = "plan == 'basica'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:solicitud_basica"
+    accion = "recibe la confirmación de la mantención básica"
+
+  [[estados.casos]]
+  si = "plan == 'premium'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:solicitud_premium"
+    accion = "recibe la confirmación del plan premium"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:solicitud_empresa"
+    accion = "recibe la confirmación del plan empresa"
+
+
+[[estados]]
+id = "whatsapp"
+nombre = "WhatsApp"
+superficies = ["WhatsApp"]
+  [[estados.casos]]
+  si = "objetivo == 'agendar_basica'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:whatsapp_basica"
+    accion = "pregunta por la mantención básica"
+
+  [[estados.casos]]
+  si = "objetivo == 'plan_premium'"
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:whatsapp_premium"
+    accion = "pregunta por el plan premium"
+
+  [[estados.casos]]
+    [[estados.casos.ramas]]
+    prob = "1.0"
+    va = "FIN:whatsapp_empresa"
+    accion = "pregunta por el plan empresa"

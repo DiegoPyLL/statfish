@@ -1,0 +1,128 @@
+# Lo que fija el código: las fricciones, lo imposible y lo improbable.
+
+[[reglas]]
+id = "R1"
+texto = "El nombre solo admite letras y espacios: rechaza guion, punto y apóstrofo"
+friccion = true
+patron = "P-NOMBRE-SOLO-LETRAS"
+cw = ["sí", "sí", "en parte", "sí"]
+nota_cw = "El aviso «Revisa tu nombre» no dice qué carácter sobra."
+evidencia = [
+  { cita = "app.js:14", extracto = "const NOMBRE_VALIDO = /^[A-Za-zÁÉÍÓÚáéíóúÑñ ]+$/;" },
+  { cita = "app.js:64-65", extracto = "aviso.textContent = 'Revisa tu nombre.';" },
+]
+
+[[reglas]]
+id = "R2"
+texto = "Sin JavaScript el formulario queda escondido y nada lo explica"
+friccion = true
+cw = ["sí", "no", "no", "no"]
+nota_cw = "La página muestra el título y el enlace a WhatsApp, pero no el formulario."
+evidencia = [
+  { cita = "contacto.html:23", extracto = "method=\"post\" novalidate hidden>" },
+]
+
+[[reglas]]
+id = "R3"
+texto = "Si un bloqueador corta el antibot, enviar no hace nada y no avisa"
+friccion = true
+cw = ["sí", "sí", "sí", "no"]
+nota_cw = "Presiona «Enviar solicitud» y no cambia nada."
+evidencia = [
+  { cita = "app.js:73", extracto = "if (!window.antibot) return;" },
+  { cita = "contacto.html:50", extracto = "<script src=\"https://antibot.example/api.js\" async></script>" },
+]
+
+[[reglas]]
+id = "R4"
+texto = "Si el servidor responde con error, el botón queda en «Enviando…» y no hay aviso"
+friccion = true
+cw = ["sí", "sí", "sí", "no"]
+nota_cw = "El error solo va a la consola."
+evidencia = [
+  { cita = "app.js:86-91", extracto = "if (!respuesta.ok) throw new Error(`respuesta ${respuesta.status}`);" },
+]
+
+[[reglas]]
+id = "R5"
+texto = "El envío se corta a los 2,5 segundos, sin avisar"
+friccion = true
+cw = ["sí", "sí", "sí", "no"]
+nota_cw = "Con una red lenta el botón queda en «Enviando…» y la solicitud no se envió."
+evidencia = [
+  { cita = "app.js:17", extracto = "const ESPERA_MAXIMA = 2500;" },
+  { cita = "app.js:52-53", extracto = "setTimeout(() => control.abort(), ESPERA_MAXIMA)" },
+]
+
+[[reglas]]
+id = "R6"
+texto = "Sin almacenamiento local la página falla al cargar y el formulario no aparece"
+friccion = true
+cw = ["sí", "no", "no", "no"]
+nota_cw = "Ve lo mismo que sin JavaScript: no hay formulario ni aviso."
+evidencia = [
+  { cita = "app.js:20", extracto = "return JSON.parse(localStorage.getItem('borrador') || '{}');" },
+]
+
+[[reglas]]
+id = "R7"
+texto = "Desde «Servicios y planes», el plan premium abre el formulario con la mantención básica"
+friccion = true
+patron = "P-ESTADO-PERDIDO-ENTRE-PAGINAS"
+cw = ["sí", "sí", "en parte", "en parte"]
+nota_cw = "El formulario sí dice «Vas a pedir: Mantención básica», pero hay que leerlo."
+evidencia = [
+  { cita = "servicios.html:32", extracto = "<a id=\"pedir-premium\" href=\"contacto.html\">" },
+]
+
+[[reglas]]
+id = "R8"
+texto = "«Mira cuándo atendemos» lleva a una página que no existe"
+friccion = true
+cw = ["sí", "sí", "sí", "no"]
+nota_cw = "Ve un error 404 sin enlaces."
+evidencia = [
+  { cita = "servicios.html:40", extracto = "href=\"horarios.html\"" },
+]
+
+[[reglas]]
+id = "R9"
+texto = "Bajo 768 px el botón «Agendar» de la cabecera queda dentro del menú cerrado"
+friccion = true
+cw = ["sí", "en parte", "sí", "sí"]
+nota_cw = "No se ve hasta abrir «Menú». Queda el de la portada, debajo de la foto."
+evidencia = [
+  { cita = "styles.css:39-41", extracto = ".menu { display: none; width: 100%;" },
+]
+
+[[reglas]]
+id = "R10"
+texto = "Los botones de los planes son gris claro sobre fondo claro: poco contraste"
+friccion = true
+cw = ["sí", "no", "sí", "sí"]
+nota_cw = "El botón casi no se distingue del fondo."
+evidencia = [
+  { cita = "styles.css:26", extracto = ".boton.secundario { background: #e9e6df; color: #9aa3b2;" },
+]
+
+[[restricciones]]
+texto = "El plan empresa exige RUT de empresa"
+expr = "objetivo != 'plan_empresa' or cliente == 'empresa'"
+evidencia = [{ cita = "index.html:45", extracto = "Para flotas de reparto. Requiere RUT de empresa." }]
+
+[[coherencia]]
+id = "C1"
+texto = "Con NSE D o E, casi nadie busca el plan premium de $189.000"
+expr = "objetivo == 'plan_premium'"
+dado = "nse in ('D', 'E')"
+maximo = 0.06
+fuente = "prior:elicitacion"
+evidencia = [{ cita = "index.html:38", extracto = "<p class=\"precio\">$189.000 al año</p>" }]
+
+[[coherencia]]
+id = "C2"
+texto = "Con NSE D o E, la mayoría navega desde el celular"
+expr = "dispositivo == 'movil'"
+dado = "nse in ('D', 'E')"
+minimo = 0.60
+fuente = "prior:elicitacion"

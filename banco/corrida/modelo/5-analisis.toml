@@ -1,0 +1,215 @@
+# Cómo se mira el resultado: métricas, perfiles, cobertura, sensibilidad, hipótesis y nombres.
+
+[[metricas]]
+id = "solicitudes"
+texto = "Envía una solicitud por el formulario"
+expr = "solicitud_basica + solicitud_premium + solicitud_empresa"
+
+[[metricas]]
+id = "whatsapp"
+texto = "Escribe por WhatsApp"
+expr = "whatsapp_basica + whatsapp_premium + whatsapp_empresa"
+
+[[metricas]]
+id = "perdida"
+texto = "Pérdida atribuible al código"
+expr = "abandono_por_friccion + perdida_silenciosa"
+
+[[perfiles]]
+id = "P1"
+nombre = "Empresa con flota"
+texto = "Una empresa de reparto que quiere mantener su flota y busca cotizar el plan empresa."
+si = "cliente == 'empresa'"
+
+[[perfiles]]
+id = "P2"
+nombre = "Busca el plan premium"
+texto = "Una persona que pedalea a diario y quiere el plan anual con retiro a domicilio."
+si = "objetivo == 'plan_premium'"
+
+[[perfiles]]
+id = "P3"
+nombre = "Solo quiere el horario"
+texto = "Prefiere ir al taller y quiere saber cuándo atiende."
+si = "objetivo == 'saber_horario'"
+
+[[perfiles]]
+id = "P4"
+nombre = "Celular o tablet"
+texto = "Necesita una mantención básica y entra desde el celular o una tablet."
+si = "dispositivo != 'escritorio'"
+
+[[perfiles]]
+id = "P5"
+nombre = "Escritorio"
+texto = "Necesita una mantención básica y entra desde un computador."
+si = "True"
+
+[[factores]]
+id = "ventana"
+expr = "'<768' if ancho < 768 else '>=768'"
+
+[[factores]]
+id = "nivel_tec"
+expr = "nivel_tec"
+
+[[factores]]
+id = "objetivo"
+expr = "objetivo"
+
+[[factores]]
+id = "entrada"
+expr = "entrada"
+
+[[factores]]
+id = "entorno"
+expr = "'sin_js' if sin_js else ('sin_almacenamiento' if sin_almacenamiento else ('bloqueador' if bloqueador else ('red_lenta' if red_lenta else 'normal')))"
+
+[[superficies]]
+id = "/index.html"
+clase = "página"
+
+[[superficies]]
+id = "/servicios.html"
+clase = "página"
+
+[[superficies]]
+id = "/contacto.html"
+clase = "formulario"
+
+[[superficies]]
+id = "/gracias.html"
+clase = "página"
+
+[[superficies]]
+id = "POST /api/solicitud"
+clase = "envío"
+
+[[superficies]]
+id = "WhatsApp"
+clase = "salida"
+
+[cobertura]
+candidatos_universo = 12000
+candidatos_por_vuelta = 800
+universo_arcos = 4000
+
+[cobertura.aplanada.parametros]
+p_empresa = 0.3
+entra_servicios = 0.5
+nombre_signos = 0.3
+p_sin_js = 0.2
+p_bloqueador = 0.25
+p_sin_almacenamiento = 0.2
+red_lenta_movil = 0.4
+red_lenta_fija = 0.4
+falla_servidor = 0.2
+
+[cobertura.aplanada.distribuciones]
+nse = "uniforme"
+objetivo_base = "uniforme"
+
+[sensibilidad]
+parametros = ["visual_persistencia", "visual_area", "p_bloqueador", "red_lenta_movil", "nombre_signos", "usa_whatsapp", "mult_tec_bajo"]
+metricas = ["solicitudes", "perdida"]
+ordenar_por = "perdida"
+trayectorias = 5
+usuarios = 400
+
+[[hipotesis]]
+id = "r1"
+texto = "R1: el nombre admite guion, punto y apóstrofo"
+cambios = { arreglo_r1 = true }
+
+[[hipotesis]]
+id = "r2"
+texto = "R2: sin JavaScript, un aviso lleva a WhatsApp"
+cambios = { arreglo_r2 = true }
+
+[[hipotesis]]
+id = "r3"
+texto = "R3: sin antibot, la solicitud se envía igual"
+cambios = { arreglo_r3 = true }
+
+[[hipotesis]]
+id = "r4"
+texto = "R4: un error del servidor avisa y deja reintentar"
+cambios = { arreglo_r4 = true }
+
+[[hipotesis]]
+id = "r5"
+texto = "R5: el envío espera hasta 20 segundos"
+cambios = { arreglo_r5 = true }
+
+[[hipotesis]]
+id = "r6"
+texto = "R6: el formulario funciona sin almacenamiento"
+cambios = { arreglo_r6 = true }
+
+[[hipotesis]]
+id = "r7"
+texto = "R7: el enlace del plan premium lleva el plan"
+cambios = { arreglo_r7 = true }
+
+[[hipotesis]]
+id = "r8"
+texto = "R8: el enlace al horario abre la página correcta"
+cambios = { arreglo_r8 = true }
+
+[[hipotesis]]
+id = "r9"
+texto = "R9: «Agendar» a la vista en el celular"
+cambios = { arreglo_r9 = true }
+
+[[hipotesis]]
+id = "r10"
+texto = "R10: los botones de los planes con buen contraste"
+cambios = { arreglo_r10 = true }
+
+[[hipotesis]]
+id = "todos"
+texto = "Los diez arreglos juntos"
+cambios = { arreglo_r1 = true, arreglo_r2 = true, arreglo_r3 = true, arreglo_r4 = true, arreglo_r5 = true, arreglo_r6 = true, arreglo_r7 = true, arreglo_r8 = true, arreglo_r9 = true, arreglo_r10 = true }
+
+[nombres.listas]
+mujer = ["Camila", "Javiera", "Francisca", "Constanza", "Valentina", "Daniela", "Paula", "Fernanda", "Catalina", "Rocío"]
+hombre = ["Matías", "Sebastián", "Diego", "Felipe", "Cristóbal", "Nicolás", "Rodrigo", "Gonzalo", "Andrés", "Tomás"]
+otro = ["Alex", "Ariel", "Dominique", "René", "Sasha", "Cris"]
+apellido = ["González", "Muñoz", "Rojas", "Díaz", "Pérez", "Soto", "Contreras", "Silva", "Martínez", "Sepúlveda"]
+apellido_signos = ["O'Ryan", "D'Alessandro", "D'Etigny", "Ruiz-Tagle", "García-Huidobro", "Pérez-Cotapos"]
+empresa = ["Reparto Rápido SpA", "Delivery Sur Ltda.", "Bici Express SpA", "Cargo Urbano Ltda.", "Pedal Norte SpA", "Ruta Corta Ltda."]
+
+[[nombres.casos]]
+si = "cliente == 'empresa'"
+sorteos = ["e:empresa"]
+plantilla = "{e}"
+
+[[nombres.casos]]
+si = "genero == 'mujer' and nombre_con_signos"
+sorteos = ["n:mujer", "a:apellido_signos"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'hombre' and nombre_con_signos"
+sorteos = ["n:hombre", "a:apellido_signos"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "nombre_con_signos"
+sorteos = ["n:otro", "a:apellido_signos"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'mujer'"
+sorteos = ["n:mujer", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "genero == 'hombre'"
+sorteos = ["n:hombre", "a:apellido"]
+plantilla = "{n} {a}"
+
+[[nombres.casos]]
+si = "True"
+sorteos = ["n:otro", "a:apellido"]
+plantilla = "{n} {a}"

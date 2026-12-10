@@ -1,0 +1,9 @@
+# Las pantallas: ruta, cómo llegar y elementos clave con su selector.
+# Lo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.
+
+[[pantallas]]
+id = "inicio"
+texto = "Portada con los tres planes"
+elementos = [{ id = "cta_cabecera", selector = "#cta-agendar-cabecera", texto = "Agendar" }, { id = "cta_portada", selector = "#cta-agendar-portada", texto = "Agendar mantención básica" }, { id = "cta_premium", selector = "#cta-premium", texto = "Suscribirme" }, { id = "cta_empresa", selector = "#cta-empresa", texto = "Cotizar flota" }]
+ruta = "/index.html"
+evidencia = [{ cita = "index.html:26", extracto = "id=\"cta-agendar-portada\"" }]

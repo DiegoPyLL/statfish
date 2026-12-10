@@ -207,7 +207,7 @@ async function renderizar(contexto, base, dir, t, p) {
     const datos = {
       formato: FORMATO,
       pantalla: p.id,
-      url,
+      url: url.startsWith('file:') ? String(p.ruta) : url,   // una ruta local delataría las carpetas de quien la corrió
       ventana: { ancho: t.ancho, alto: t.alto, dispositivo: t.dispositivo, tactil: !!t.tactil },
       ...(p.estilo ? { estilo: String(p.estilo) } : {}),
       pagina: m.pagina,

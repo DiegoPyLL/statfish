@@ -1,0 +1,27 @@
+# Contexto de la corrida: lo escribe `statfish contexto` (determinista).
+
+[corrida]
+pregunta = "¿Quién no logra agendar, contratar un plan o saber el horario, en qué paso y por qué?"
+pais = "CL"
+publico = "Personas y empresas de Santiago que necesitan mantener una bicicleta"
+fecha = 2026-12-10
+
+[repo]
+nombre = "DiegoPyLL/statfish"
+ruta = "../roto"
+commit = "d0c4ad4ea60f28a8b46204574b54cbaa8f8b7bad"
+commit_corto = "d0c4ad4"
+cambios_locales = false
+
+[stack]
+rasgos = ["almacenamiento-local", "post-nativo", "sin-analitica", "whatsapp"]
+formularios = 1
+paginas = 0
+origin_trial = false
+idioma = "es-CL"
+archivos = 8
+
+[stack.lenguajes]
+html = 5
+css = 1
+js = 1

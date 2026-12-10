@@ -1,0 +1,6 @@
+# Bitácora de la exploración: qué leyó cada lote y qué dejó pendiente.
+
+[[lotes]]
+lote = "directo"
+leidos = ["app.js", "contacto.html", "gracias.html", "horario.html", "index.html", "servicios.html", "styles.css", "taller.svg"]
+pendientes = ["La respuesta de /api/solicitud no está en el sitio: no se sabe cuánto tarda ni con qué frecuencia falla"]

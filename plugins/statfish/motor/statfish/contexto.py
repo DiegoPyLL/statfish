@@ -158,7 +158,7 @@ def detectar(repo):
 
 def armar_contexto(repo, corrida_dir, pregunta, pais, publico, fecha):
     commit = _git(repo, 'rev-parse', 'HEAD') or ''
-    sucio = bool(_git(repo, 'status', '--porcelain'))
+    sucio = bool(_git(repo, 'status', '--porcelain', '--', '.'))   # solo lo que se analiza
     return {
         'corrida': {'pregunta': pregunta, 'pais': pais, 'publico': publico, 'fecha': fecha},
         'repo': {'nombre': nombre_repo(repo),
