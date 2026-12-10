@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { GRUPOS } from '../../src/documentacion/secciones.js'
 import { leerDocumento } from '../../src/lib/markdown.js'
+import { SITIO } from '../../src/lib/meta.js'
 
 const PLUGIN = new URL('../../../plugins/statfish/', import.meta.url)
 const leer = (ruta) => readFileSync(new URL(ruta, PLUGIN), 'utf8')
@@ -92,6 +93,10 @@ describe('la documentación sigue al plugin', () => {
     const patrones = carpeta('datos/patrones').filter((archivo) => archivo.startsWith('P-'))
     const listados = [...seccion('ampliar').markdown.matchAll(/^\| `(P-[\w-]+)` \|/gm)].map(([, id]) => `${id}.toml`)
     expect(listados.sort()).toEqual(patrones.sort())
+  })
+
+  it('la web anuncia la versión del plugin', () => {
+    expect(SITIO.version).toBe(JSON.parse(leer('.claude-plugin/plugin.json')).version)
   })
 
   it('declara la licencia del plugin', () => {
