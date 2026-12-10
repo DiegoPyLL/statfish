@@ -41,7 +41,7 @@ const variantesOscar = (formato) => FOTO_OSCAR.anchos.map((ancho) => `/oscar-${a
  * agente) y el paso 8 (misma semilla, mismos bytes).
  */
 export const CIFRAS = [
-  ['Tú definies la cantidad de usuarios', 'y lo mejor es que te caben en la ventana de uso'],
+  ['Tú defines la cantidad de usuarios', 'y lo mejor es que te caben en la ventana de uso'],
   ['1 agente', 'lee el código, asigna perfiles y probabilidades y el motor sortea'],
   ['Modelo determinista', 'siempre llegará al mismo resultado'],
 ]
