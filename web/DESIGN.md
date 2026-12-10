@@ -74,6 +74,7 @@ typography:
     lineHeight: 1
 rounded:
   radio-boton: "0.5rem"
+  radio-panel: "1.5rem"
   radio: "0.75rem"
   pildora: "999px"
   circulo: "50%"
@@ -157,6 +158,11 @@ components:
   pie-invitacion:
     textColor: "{colors.color-texto-secundario}"
     typography: "{typography.t-entrada}"
+  panel-comparacion:
+    backgroundColor: "{colors.color-acento}"
+    textColor: "{colors.color-tinta}"
+    rounded: "{rounded.radio-panel}"
+    padding: "clamp(1.25rem, 4vw, 3rem)"
   enlace:
     textColor: "{colors.color-acento}"
   pregunta:
@@ -236,7 +242,9 @@ Una paleta medida en la foto de Óscar. Todos los pares de texto y fondo superan
 ### Named Rules
 **La Regla de la Noche Única.** Hay un solo tema. La página es la noche de la foto en tema claro y en oscuro, y declara `color-scheme: dark`. Es una decisión de marca: un fondo que cambiara con el tema dejaría ver el borde de la foto. Ningún bloque redefine los tokens.
 
-**La Regla del Jaspeado.** El naranja es acción y dato: el botón Copiar, los enlaces, los números, la mediana y el foco. Nunca es fondo de sección ni decoración.
+**La Regla del Jaspeado.** El naranja es acción y dato: el botón Copiar, los enlaces, los números, la mediana y el foco. Es fondo una sola vez, en el panel de la comparación (03), y nunca es decoración.
+
+**La Regla del Panel Naranja.** La comparación con un enjambre es el argumento que convence, y es la única sección en un panel: fondo naranja, radio `radio-panel` y todo en tinta (5,26:1), con el número, el título, la entrada, la tabla y la nota. Sobre el naranja no hay un gris legible, así que la jerarquía se hace con peso, no con color. La selección de texto dentro del panel se invierte: tinta de fondo y naranja de letra.
 
 **La Regla del Ojo Rojo.** `color-perdida` marca solo lo que se pierde. Nunca decora ni señala una acción.
 
@@ -255,7 +263,7 @@ Una paleta medida en la foto de Óscar. Todos los pares de texto y fondo superan
 ### Hierarchy
 - **Display, `portada`** (700, clamp(3rem, 1.2rem + 6vw, 6.5rem), 0.95, −0.045em): el h1, centrado, máximo 20ch y balanceado, en tres líneas en escritorio. Es lo más grande de la página y le da a la portada su presencia; no pasa de 6.5rem para que Óscar entre en el primer pantallazo.
 - **Headline, `t-h2`** (700, clamp(2.25rem, 1.2rem + 4vw, 4.5rem), 1, −0.04em): títulos de sección y el llamado a instalar del pie; máximo 16ch (12ch en el pie), balanceados.
-- **Cifra, `cifra`** (700, clamp(2rem, 1.4rem + 2.4vw, 3.5rem), 1, −0.04em): las tres cifras de la portada.
+- **Cifra, `cifra`** (token `--t-cifra`; 700, clamp(2rem, 1.4rem + 2.4vw, 3.5rem), 1, −0.04em): las tres cifras de la portada y, desde 64rem, el título del panel de la comparación.
 - **Title, `t-h3`** (600, clamp(1.25rem, 1rem + 1vw, 1.75rem), 1.25, −0.02em): pasos del método, título del gráfico y de las fricciones.
 - **Entrada, `t-entrada`** (400, clamp(1.125rem, 1rem + 0.4vw, 1.375rem), 1.5): bajada (40ch), entradas de sección (46ch) y la invitación del pie (40ch), en perla apagada.
 - **Body, `t-cuerpo`** (400, 1.0625rem, 1.6): texto corrido y celdas de la comparación.
@@ -278,9 +286,10 @@ Una columna de 82rem (`ancho`) centrada con `--margen`, que es el mayor entre `e
 - **Orden de las secciones:** primero lo que el visitante necesita entender, después lo que lo convence: Cómo funciona (01), Lo que trae el informe (02), la comparación con un enjambre (03), Preguntas (04) y el pie, con el llamado a instalar. «Instalar» y «dos comandos» llevan a la ficha de la portada (`#instalar`), la única con los comandos.
 - **Cifras desde 40rem:** tres columnas con regla vertical entre ellas; debajo, apiladas con regla horizontal.
 - **Encabezado de sección:** el número en `indice` naranja sobre una regla `linea` que cruza la columna, con 2rem debajo.
+- **Panel de la comparación:** dentro de la columna, con `seccion` encima y relleno clamp(1.25rem, 4vw, 3rem); su número va sin regla encima, porque el borde del panel ya separa. Desde 64rem cabe en una sola vista (552px de alto con Archivo entre 1366 y 1920 de ancho, 563px a 1280): relleno de 2.5rem y dos columnas, 5fr y 7fr; a la izquierda, el número, el título en `cifra`, la entrada y la nota abajo; a la derecha, la tabla en `t-nota` con renglones de 0.875rem. Bajo 64rem, una columna, con la tabla apilada en el teléfono.
 - **Secciones desde 64rem:** 7fr y 5fr con 3rem entre columnas. El h2 va a la izquierda; a la derecha, la entrada alineada a su pie (los dos con 3.5rem debajo) El resto, también las preguntas, ocupa las dos columnas.
 - **Pasos del método:** bajo 64rem, el número y el texto arriba y la viñeta debajo, a todo el ancho (máximo 40rem, como la ficha). Desde 64rem, cada paso va en una fila: el número (3rem), el texto (5fr) y la viñeta (6fr), con 3rem entre texto y viñeta.
-- **Informe desde 64rem:** 7fr y 5fr con 3rem entre columnas.
+- **Informe desde 64rem:** 7fr y 5fr con 3rem entre columnas, sin huecos, para caber en una vista de 1366 × 768. A la izquierda, el h2 y, 2rem debajo, el gráfico; a la derecha, la entrada arriba y las fricciones al pie, con su última regla a la altura del borde inferior del gráfico. Bajo 64rem, todo en una columna, con las fricciones 3rem bajo el gráfico.
 - **Pie:** el llamado a instalar, el crédito y la fila del año; al final, la foto pegada al borde derecho y al de abajo (ver «Navigation»).
 - **Ficha:** el botón sube al renglón del comando cuando la ficha mide 28rem o más (consulta de contenedor); si no, queda debajo.
 - **Desde 40rem:** las filas de desenlace usan 12rem, 3.5rem y el resto, alineadas con el eje.
@@ -294,14 +303,14 @@ Una columna de 82rem (`ancho`) centrada con `--margen`, que es el mayor entre `e
 
 ## Elevation & Depth
 
-El sistema es plano. No hay sombras, desenfoques permanentes, vidrio ni degradados; un brillo detrás de Óscar dejaría ver el borde rectangular de la foto. La profundidad la dan dos materiales: la noche y la superficie con su borde `linea`. El único `box-shadow` es el anillo de recorte del punto del gráfico (0 0 0 2px de la superficie), que separa el punto de la banda.
+El sistema es plano. No hay sombras, desenfoques permanentes, vidrio ni degradados; un brillo detrás de Óscar dejaría ver el borde rectangular de la foto. La profundidad la dan tres materiales: la noche, la superficie con su borde `linea` y el panel naranja de la comparación. El único `box-shadow` es el anillo de recorte del punto del gráfico (0 0 0 2px de la superficie), que separa el punto de la banda.
 
 ### Named Rules
 **La Regla de la Perla Puntual.** La perla no es fondo de ningún bloque: solo del salto al contenido y del botón Copiar al pasar el cursor o al confirmar.
 
 ## Shapes
 
-Radios suaves: 0.75rem (`radio`) en las tarjetas, 0.5rem (`radio-boton`) en el botón Copiar y en el salto, La píldora (`pildora`) es solo para los botones GitHub e Instalar de la cabecera. Círculos (`circulo`) para los números de paso y el punto del gráfico. La banda del gráfico tiene extremos redondos de 4px. Bordes de 1px. La foto de Óscar va rectangular, sin máscara ni contorno.
+Radios suaves: 0.75rem (`radio`) en las tarjetas, 0.5rem (`radio-boton`) en el botón Copiar y en el salto, y 1.5rem (`radio-panel`) en el panel naranja de la comparación. La píldora (`pildora`) es solo para los botones GitHub e Instalar de la cabecera. Círculos (`circulo`) para los números de paso y el punto del gráfico. La banda del gráfico tiene extremos redondos de 4px. Bordes de 1px. La foto de Óscar va rectangular, sin máscara ni contorno.
 
 ## Components
 
@@ -342,10 +351,10 @@ Cada paso lleva su viñeta, que dibuja lo que pasa en la corrida de ejemplo:
 - **El informe:** la carpeta en la cabeza y cada archivo con lo que trae (nombre en monoespaciada, descripción en `t-mini` perla apagada); al pie, el resultado de reproducir.
 
 ### Fila de desenlace
-El gráfico de intervalos dentro de su tarjeta. Cada fila lleva el nombre en `t-nota`, la mediana en `dato` alineada a la derecha y una regla de 1px `linea` con la banda p10–p90 en aleta (0.5rem de alto) y el punto de la mediana en naranja (0.75rem, con anillo de recorte de la superficie). La fila de pérdida se separa 1.25rem con una línea perla apagada y pasa cifra y punto a `color-perdida`. El eje 0, 50 y 100 va en monoespaciada `t-mini`. La primera vez que el gráfico entra en pantalla (40 % visible), cada banda nace en su mediana y se abre hasta p10 y p90 con `clip-path` en 800ms con `--salida`, fila por fila a 0, 70, 130, 180 y 220ms. Sin JavaScript, impreso o con movimiento reducido, las bandas están abiertas desde el principio.
+El gráfico de intervalos dentro de su tarjeta. Cada fila (relleno de 0.875rem arriba y abajo; 0.625rem desde 64rem) lleva el nombre en `t-nota`, la mediana en `dato` alineada a la derecha y una regla de 1px `linea` con la banda p10–p90 en aleta (0.5rem de alto) y el punto de la mediana en naranja (0.75rem, con anillo de recorte de la superficie). La fila de pérdida se separa 1.25rem con una línea perla apagada y pasa cifra y punto a `color-perdida`. El eje 0, 50 y 100 va en monoespaciada `t-mini`. La primera vez que el gráfico entra en pantalla (40 % visible), cada banda nace en su mediana y se abre hasta p10 y p90 con `clip-path` en 800ms con `--salida`, fila por fila a 0, 70, 130, 180 y 220ms. Sin JavaScript, impreso o con movimiento reducido, las bandas están abiertas desde el principio.
 
 ### Tabla de comparación
-Sin fondos ni líneas verticales: renglones de 1px `linea`, relleno 1.5rem 1.5rem 1.5rem 0. Encabezados en `t-mini` 600 perla apagada; el de Statfish, en naranja. La columna del enjambre va en perla apagada y la de Statfish en perla. Bajo 48rem cada fila se apila con el rótulo de cada celda.
+Vive en el panel naranja (ver «La Regla del Panel Naranja»), así que todo va en tinta. Sin fondos ni líneas verticales: renglones de 1px tinta, relleno 1.5rem 1.5rem 1.5rem 0. Encabezados en `t-mini` 600. Los aspectos van en 600, el enjambre en 400 y Statfish en 600: la columna de Statfish se distingue por el peso. Bajo 48rem cada fila se apila con el rótulo de cada celda, en `t-mini` 400.
 
 ### Preguntas
 Una lista de definiciones (`dl`) con cada respuesta a la vista, sin nada que abrir. Cada par lleva una regla superior de 1px `linea` y relleno 1.5rem 0; la pregunta va en 1.125rem 600 perla y la respuesta debajo, en perla apagada, máximo 60ch. Desde 48rem, dos columnas.

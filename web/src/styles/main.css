@@ -47,8 +47,10 @@
   --seccion: clamp(4.5rem, 10vw, 9rem);
   --radio: 0.75rem;
   --radio-boton: 0.5rem;
+  --radio-panel: 1.5rem;
   --t-h2: clamp(2.25rem, 1.2rem + 4vw, 4.5rem);
   --t-h3: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --t-cifra: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
   --t-entrada: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
   --t-cuerpo: 1.0625rem;
   --t-nota: 0.9375rem;
@@ -348,7 +350,7 @@ section[id],
   display: block;
   margin-bottom: 0.25rem;
   color: var(--color-texto);
-  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  font-size: var(--t-cifra);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -553,7 +555,7 @@ main {
 .comparacion th,
 .comparacion td {
   padding: 1.5rem 1.5rem 1.5rem 0;
-  border-bottom: 1px solid var(--color-linea);
+  border-bottom: 1px solid var(--color-tinta);
   text-align: left;
   vertical-align: top;
 }
@@ -561,13 +563,8 @@ main {
 .comparacion thead th {
   padding-top: 0;
   padding-bottom: 1rem;
-  color: var(--color-texto-secundario);
   font-size: var(--t-mini);
   font-weight: 600;
-}
-
-.comparacion thead th:last-child {
-  color: var(--color-acento);
 }
 
 .comparacion tbody th {
@@ -575,14 +572,37 @@ main {
   font-weight: 600;
 }
 
-.comparacion td:first-of-type {
-  color: var(--color-texto-secundario);
+/* Sobre el naranja no hay un gris legible: la columna de Statfish se distingue
+ * por el peso, no por el color. */
+.comparacion td:last-child {
+  font-weight: 600;
 }
 
-.informe {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
+/* La comparación es el argumento que convence: va en un panel naranja, el
+ * único de la página, con todo en tinta (5,26:1): el número, el título, la
+ * entrada, la tabla y la nota. */
+.seccion.destacada {
+  margin: var(--seccion) var(--margen) 0;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--radio-panel);
+  background: var(--color-acento);
+  color: var(--color-tinta);
+}
+
+.destacada::before {
+  padding-top: 0;
+  border-top: 0;
+  color: var(--color-tinta);
+}
+
+.destacada .entrada,
+.destacada .nota {
+  color: var(--color-tinta);
+}
+
+.destacada ::selection {
+  background: var(--color-tinta);
+  color: var(--color-acento);
 }
 
 .pasos {
@@ -917,6 +937,10 @@ main {
   justify-content: space-between;
 }
 
+.fricciones {
+  margin-top: 3rem;
+}
+
 .fricciones ul {
   margin: 1.25rem 0 0;
   padding: 0;
@@ -1048,9 +1072,34 @@ main {
     margin-bottom: 3.5rem;
   }
 
+  /* El gráfico sube bajo el título, al lado de la entrada, y las fricciones
+   * cierran a su pie: sin huecos, la sección cabe en una vista de 1366 × 768. */
   .informe {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: start;
+    grid-template-rows: repeat(3, auto) 1fr;
+  }
+
+  .informe > h2 {
+    grid-area: 2 / 1;
+    margin-bottom: 2rem;
+  }
+
+  .informe > .entrada {
+    grid-area: 2 / 2 / 4 / 3;
+    align-self: start;
+    margin-bottom: 2rem;
+  }
+
+  .grafico {
+    grid-area: 3 / 1 / 5 / 2;
+  }
+
+  .fricciones {
+    grid-area: 4 / 2;
+    align-self: end;
+  }
+
+  .desenlaces li {
+    padding: 0.625rem 0;
   }
 
   /* Cada paso a lo ancho: el número, el texto y su viñeta, con 3rem entre el
@@ -1061,6 +1110,55 @@ main {
 
   .pasos .vineta {
     grid-column: 4;
+  }
+
+  /* El panel cabe en una sola vista: a la izquierda, el número, el título, la
+   * entrada y la nota (abajo); a la derecha, la tabla, con renglones más
+   * apretados y en t-nota. */
+  .seccion.destacada {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(3, auto) 1fr;
+    padding: 2.5rem;
+  }
+
+  .destacada::before {
+    grid-area: 1 / 1;
+    margin-bottom: 1rem;
+  }
+
+  /* El título baja al tamaño de las cifras de la portada para caber en una
+   * vista de 1366 × 768. */
+  .destacada > h2 {
+    grid-area: 2 / 1;
+    margin-bottom: 1.25rem;
+    font-size: var(--t-cifra);
+  }
+
+  .destacada > .entrada {
+    grid-area: 3 / 1;
+    align-self: start;
+    margin-bottom: 1.25rem;
+  }
+
+  .destacada > .nota {
+    grid-area: 4 / 1;
+    align-self: end;
+    margin: 0;
+  }
+
+  .destacada > .comparacion {
+    grid-area: 1 / 2 / 5 / 3;
+    font-size: var(--t-nota);
+  }
+
+  .comparacion th,
+  .comparacion td {
+    padding: 0.875rem 1.25rem 0.875rem 0;
+  }
+
+  .comparacion thead th {
+    padding-top: 0;
+    padding-bottom: 0.75rem;
   }
 
   /* El texto a la izquierda, al pie, y el óscar en la esquina, mirándolo. */
@@ -1106,7 +1204,7 @@ main {
     display: grid;
     gap: 0.5rem;
     padding: 1.25rem 0;
-    border-bottom: 1px solid var(--color-linea);
+    border-bottom: 1px solid var(--color-tinta);
   }
 
   .comparacion th,
@@ -1124,7 +1222,6 @@ main {
 
   .comparacion td::before {
     content: attr(data-l);
-    color: var(--color-texto-secundario);
     font-size: var(--t-mini);
     font-weight: 400;
   }

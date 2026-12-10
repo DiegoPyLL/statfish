@@ -224,52 +224,50 @@ export default function Inicio() {
         </ol>
       </section>
 
-      <section className="seccion" id="informe" aria-labelledby="informe-titulo">
+      <section className="seccion informe" id="informe" aria-labelledby="informe-titulo">
         <h2 id="informe-titulo">Lo que trae el informe</h2>
         <p className="entrada">
           Una corrida de ejemplo sobre Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un
           caso real. El informe dice cuántos logran su objetivo, cuántos se pierden por el código y qué fricción pesa
           más.
         </p>
-        <div className="informe">
-          <figure className="grafico">
-            <h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>
-            <p className="grafico-guia">
-              De cada 100 personas que llegan. El punto es el valor más probable (la mediana); la banda, el rango
-              probable (de p10 a p90).
-            </p>
-            <ol className="desenlaces">
-              {DESENLACES.map((desenlace) => (
-                <Desenlace key={desenlace.nombre} {...desenlace} />
-              ))}
-              <Desenlace {...PERDIDA} perdida />
-            </ol>
-            <div className="eje" aria-hidden="true">
-              <span className="eje-marcas">
-                <span>0</span>
-                <span>50</span>
-                <span>100</span>
-              </span>
-            </div>
-          </figure>
-          <div className="fricciones">
-            <h3>Las fricciones que más pesan</h3>
-            <ul>
-              {FRICCIONES.map(({ id, texto, evidencia, cifra }) => (
-                <li key={id}>
-                  <span className="friccion-id">{id}</span>
-                  <p>{texto}</p>
-                  <p className="friccion-dato">
-                    <code>{evidencia}</code> {cifra}
-                  </p>
-                </li>
-              ))}
-            </ul>
+        <figure className="grafico">
+          <h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>
+          <p className="grafico-guia">
+            De cada 100 personas que llegan. El punto es el valor más probable (la mediana); la banda, el rango probable
+            (de p10 a p90).
+          </p>
+          <ol className="desenlaces">
+            {DESENLACES.map((desenlace) => (
+              <Desenlace key={desenlace.nombre} {...desenlace} />
+            ))}
+            <Desenlace {...PERDIDA} perdida />
+          </ol>
+          <div className="eje" aria-hidden="true">
+            <span className="eje-marcas">
+              <span>0</span>
+              <span>50</span>
+              <span>100</span>
+            </span>
           </div>
+        </figure>
+        <div className="fricciones">
+          <h3>Las fricciones que más pesan</h3>
+          <ul>
+            {FRICCIONES.map(({ id, texto, evidencia, cifra }) => (
+              <li key={id}>
+                <span className="friccion-id">{id}</span>
+                <p>{texto}</p>
+                <p className="friccion-dato">
+                  <code>{evidencia}</code> {cifra}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="seccion" id="enjambre" aria-labelledby="enjambre-titulo">
+      <section className="seccion destacada" id="enjambre" aria-labelledby="enjambre-titulo">
         <h2 id="enjambre-titulo">¿Por qué no un enjambre de agentes?</h2>
         <p className="entrada">
           Simuladores como MiroFish le dan un agente de lenguaje a cada persona y lo hacen decidir en cada ronda.

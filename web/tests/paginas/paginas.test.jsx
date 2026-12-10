@@ -105,6 +105,17 @@ describe('Inicio', () => {
     expect(lamina).toContain('<figcaption>Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish</figcaption>')
   })
 
+  it('destaca la comparación con un enjambre: es la única sección en panel', () => {
+    expect(html).toContain('<section class="seccion destacada" id="enjambre"')
+    expect(html.match(/class="seccion destacada"/g)).toHaveLength(1)
+  })
+
+  it('el gráfico y las fricciones del informe son hijos de la sección, para ubicarse en su grilla', () => {
+    const informe = html.slice(html.indexOf('<section class="seccion informe" id="informe"'), html.indexOf('id="enjambre"'))
+    expect(informe).toMatch(/<\/p><figure class="grafico">[\s\S]*<\/figure><div class="fricciones">[\s\S]*<\/ul><\/div><\/section>/)
+    expect(html.match(/class="[^"]*\binforme\b/g)).toEqual(['class="seccion informe'])
+  })
+
   it('compara con un enjambre fila por fila, con encabezados de fila y de columna', () => {
     expect(html.match(/<th scope="row">/g)).toHaveLength(COMPARACION.length)
     expect(html.match(/<th scope="col">/g)).toHaveLength(3)
@@ -235,7 +246,7 @@ describe('Inicio', () => {
   })
 
   it('enlaza cada sección del menú y la acción de instalar a un id que existe', () => {
-    for (const [id] of ANCLAS) expect(html).toContain(`<section class="seccion" id="${id}"`)
+    for (const [id] of ANCLAS) expect(html).toMatch(new RegExp(`<section class="seccion[ \\w]*" id="${id}"`))
     expect(html).toContain('<div class="ficha" id="instalar"')
   })
 

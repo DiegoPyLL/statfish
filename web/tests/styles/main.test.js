@@ -90,6 +90,39 @@ describe('tokens de color', () => {
     expect(css).toMatch(/\.navegacion \.instalar\s*\{[^}]*background:\s*var\(--color-acento\);\s*color:\s*var\(--color-tinta\)/)
   })
 
+  it('el panel de la comparación lleva todo en tinta sobre naranja, también sus reglas y la selección', () => {
+    expect(css).toMatch(/\.seccion\.destacada\s*\{[^}]*border-radius:\s*var\(--radio-panel\);\s*background:\s*var\(--color-acento\);\s*color:\s*var\(--color-tinta\)/)
+    expect(css).toMatch(/\.destacada::before\s*\{[^}]*color:\s*var\(--color-tinta\)/)
+    expect(css).toMatch(/\.destacada \.entrada,\s*\.destacada \.nota\s*\{\s*color:\s*var\(--color-tinta\)/)
+    expect(css).toMatch(/\.destacada ::selection\s*\{\s*background:\s*var\(--color-tinta\);\s*color:\s*var\(--color-acento\)/)
+    const tabla = [...css.matchAll(/\.comparacion[^{]*\{([^}]*)\}/g)].map(([, cuerpo]) => cuerpo).join('')
+    expect(tabla).not.toMatch(/--color-(linea|texto-secundario|acento|texto)\b/)
+  })
+
+  it('desde 64rem el panel cabe en una vista: el texto a la izquierda y la tabla a la derecha', () => {
+    const escritorio = css.match(/@media \(min-width: 64rem\)\s*\{([\s\S]*?)\n\}/)[1]
+    expect(escritorio).toMatch(/\.seccion\.destacada\s*\{\s*grid-template-columns:\s*minmax\(0, 5fr\) minmax\(0, 7fr\);/)
+    expect(escritorio).toMatch(/\.destacada > \.comparacion\s*\{\s*grid-area:\s*1 \/ 2 \/ 5 \/ 3;/)
+    expect(escritorio).toMatch(/\.destacada > h2\s*\{[^}]*font-size:\s*var\(--t-cifra\)/)
+    for (const area of ['::before\\s*\\{\\s*grid-area:\\s*1 \\/ 1', ' > h2\\s*\\{\\s*grid-area:\\s*2 \\/ 1', ' > \\.entrada\\s*\\{\\s*grid-area:\\s*3 \\/ 1', ' > \\.nota\\s*\\{\\s*grid-area:\\s*4 \\/ 1']) {
+      expect(escritorio).toMatch(new RegExp(`\\.destacada${area}`))
+    }
+  })
+
+  it('desde 64rem el gráfico del informe sube bajo el título y las fricciones cierran a su pie, al lado de la entrada', () => {
+    const escritorio = css.match(/@media \(min-width: 64rem\)\s*\{([\s\S]*?)\n\}/)[1]
+    expect(escritorio).toMatch(/\.informe\s*\{\s*grid-template-rows:\s*repeat\(3, auto\) 1fr;/)
+    expect(escritorio).toMatch(/\.informe > h2\s*\{\s*grid-area:\s*2 \/ 1;/)
+    expect(escritorio).toMatch(/\.informe > \.entrada\s*\{\s*grid-area:\s*2 \/ 2 \/ 4 \/ 3;\s*align-self:\s*start;/)
+    expect(escritorio).toMatch(/\.grafico\s*\{\s*grid-area:\s*3 \/ 1 \/ 5 \/ 2;/)
+    expect(escritorio).toMatch(/\.fricciones\s*\{\s*grid-area:\s*4 \/ 2;\s*align-self:\s*end;/)
+  })
+
+  it('bajo 64rem las fricciones van debajo del gráfico, separadas 3rem', () => {
+    const base = css.slice(0, css.indexOf('@media'))
+    expect(base).toMatch(/\.fricciones\s*\{\s*margin-top:\s*3rem;\s*\}/)
+  })
+
   it('el llamado a instalar del pie lleva su título en perla sobre la noche', () => {
     expect(css).toMatch(/\.pie h2\s*\{[^}]*color:\s*var\(--color-texto\)/)
     expect(css).toMatch(/\.pie\s*\{[^}]*color:\s*var\(--color-texto-secundario\)/)
