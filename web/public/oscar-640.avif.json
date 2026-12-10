@@ -1,4 +1,4 @@
 {
-  "prompt": "Origen: foto de Daniel Franco en Pexels, https://www.pexels.com/photo/close-up-of-oscar-fish-15431850/ (5301 × 3534), con la licencia de Pexels, https://www.pexels.com/license/ (uso libre, con cambios permitidos). Copia del original en ../docs/marca/oscar-pexels-15431850.jpg. Cambios: recorte 1291,1008 a 4030,2639 (el pez con margen parejo), casi negro aplastado a #000 con una rampa de luminancia de 4 a 12 y reducida a 640 px de ancho. AVIF calidad 52.",
-  "createdAt": "2026-12-10T01:21:35.000Z"
+  "prompt": "Origen: foto de Daniel Franco en Pexels, https://www.pexels.com/photo/close-up-of-oscar-fish-15431850/ (5301 × 3534), con la licencia de Pexels, https://www.pexels.com/license/ (uso libre, con cambios permitidos). Copia del original en ../docs/marca/oscar-pexels-15431850.jpg. Cambios: el pez recortado del fondo con BiRefNet (rembg, birefnet-general-lite), casi negro aplastado a #000 con una rampa de luminancia de 4 a 12, recorte 1291,1008 a 4030,2639 (el pez con margen parejo) y reducida en premultiplicado a 640 px de ancho. AVIF calidad 50, con alfa.",
+  "createdAt": "2026-12-10T13:20:00.000Z"
 }

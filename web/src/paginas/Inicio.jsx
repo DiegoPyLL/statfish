@@ -1,29 +1,30 @@
+import EnlaceExterno from '../components/EnlaceExterno.jsx'
 import Ficha from '../components/Ficha.jsx'
 import Pagina from '../components/Pagina.jsx'
-import { VinetaCodigo, VinetaInforme, VinetaPoblacion, VinetaPregunta } from '../components/Vinetas.jsx'
+import { VinetaLista, VinetaLotes, VinetaPerfil, VinetaPoblacion, VinetaPregunta } from '../components/Vinetas.jsx'
 import { decimal, porcentaje } from '../lib/formato.js'
 
 /** La comparación con un enjambre, según el análisis de viabilidad del proyecto. */
 export const COMPARACION = [
-  ['Quién decide cada paso', 'Un agente de lenguaje por persona, en cada ronda', 'Una cadena de uso sorteada con semilla; el agente solo lee el código'],
-  ['El costo crece con', 'Personas por rondas', 'El tamaño del código; la población cuesta 0 tokens'],
+  ['Quién decide cada paso', 'Un agente de lenguaje por persona, en cada ronda', 'Una cadena de uso sorteada con semilla, y el agente solo lee el código'],
+  ['El costo crece con', 'Personas por rondas', 'El tamaño del código, y la población cuesta 0 tokens'],
   ['Dos corridas con lo mismo', 'Dan resultados distintos', 'Dan los mismos bytes'],
   ['Probabilidades', 'No las declara', 'Explícitas, con su intervalo'],
   ['De dónde sale un hallazgo', 'De las respuestas de los agentes', 'De una línea del código, con archivo:línea'],
-  ['Interacción entre usuarios', 'Sí: opinión y contagio', 'No; queda fuera de alcance'],
+  ['Interacción entre usuarios', 'Sí, opinión y contagio', 'No, queda como integración a futuro'],
 ]
 
 /**
- * La foto de Óscar en la portada: un óscar de Pexels sobre negro de estudio,
- * recortado con margen parejo y con el casi negro aplastado a #000, así se funde
- * con la página. Cada ancho va en AVIF y en WebP; la procedencia de cada
- * archivo está en su `.json`.
+ * La foto de Óscar en la portada: un óscar de Pexels, fotografiado sobre negro
+ * de estudio y recortado del fondo, con margen parejo. Sin su rectángulo negro
+ * puede entrar nadando sin tapar nada. Cada ancho va en AVIF y en WebP, con alfa;
+ * la procedencia de cada archivo está en su `.json`.
  */
 export const FOTO_OSCAR = {
   anchos: [640, 800, 960, 1200, 1440],
   ancho: 1440,
   alto: 857,
-  alt: 'Óscar, un pez óscar de cuerpo perla con jaspeado naranja y manchas negras, de perfil sobre fondo negro',
+  alt: 'Óscar, un pez óscar de cuerpo perla con jaspeado naranja y manchas negras, de perfil',
   autor: 'Daniel Franco',
   fuente: 'https://www.pexels.com/photo/close-up-of-oscar-fish-15431850/',
 }
@@ -35,13 +36,13 @@ const variantesOscar = (formato) => FOTO_OSCAR.anchos.map((ancho) => `/oscar-${a
 
 /**
  * Las tres cifras bajo la ficha. Cada una resume una frase que la página ya
- * dice: el paso 3 (población a 0 tokens), la entrada de la comparación (un solo
- * agente) y el paso 4 (misma semilla, mismos bytes).
+ * dice: el paso 7 (población a 0 tokens), la entrada de la comparación (un solo
+ * agente) y el paso 8 (misma semilla, mismos bytes).
  */
 export const CIFRAS = [
-  ['40.000', 'personas cuestan 0 tokens'],
-  ['1 agente', 'lee el código; el motor sortea'],
-  ['Mismos bytes', 'con la misma semilla'],
+  ['Tú definies la cantidad de usuarios', 'y lo mejor es que te caben en la ventana de uso'],
+  ['1 agente', 'lee el código, asigna perfiles y probabilidades y el motor sortea'],
+  ['Modelo determinista', 'siempre llegará al mismo resultado'],
 ]
 
 /**
@@ -88,27 +89,95 @@ export const CORRIDA = {
 }
 
 /**
- * Las líneas del archivo de la fricción R3 alrededor de su línea, como
- * `[sangría, texto]`. Código ilustrativo del sitio de ejemplo.
+ * Los lotes en que la corrida de ejemplo reparte la lectura del código, cada
+ * uno con sus archivos y lo que encontró su explorador. Cada hallazgo
+ * es `[categoría, lo que dice, archivo:línea]` y describe el producto, no un
+ * error.
  */
-export const CODIGO = {
-  friccion: FRICCIONES.find(({ id }) => id === 'R3'),
-  desde: 15,
-  lineas: [
-    [0, '<nav class="menu">'],
-    [2, '<button>Menú</button>'],
-    [2, '<div class="colapsable">'],
-    [4, '<a href="/agendar">Agendar</a>'],
-    [2, '</div>'],
+export const LOTES = [
+  {
+    id: 'L1',
+    archivos: ['src/index.html', 'src/planes.html'],
+    hallazgos: [
+      ['objetivos', 'mantención básica, plan premium y plan empresa', 'src/planes.html:30'],
+      ['pantallas', 'la portada y el formulario, con sus botones', 'src/index.html:18'],
+      ['audiencia', 'ciclistas de Santiago y flotas de reparto', 'src/index.html:9'],
+    ],
+  },
+  {
+    id: 'L2',
+    archivos: ['src/app.js'],
+    hallazgos: [['reglas', 'el nombre no admite guion ni apóstrofo', 'src/app.js:12']],
+  },
+  {
+    id: 'L3',
+    archivos: ['src/estilos.css'],
+    hallazgos: [['entorno', 'bajo 768 px, el menú se colapsa', 'src/estilos.css:88']],
+  },
+]
+
+/** Los lotes, unidos por el motor: un archivo por categoría, como los escribe `statfish descubrimientos`. */
+export const DESCUBRIMIENTOS = {
+  titulo: 'descubrimientos/',
+  filas: LOTES.flatMap(({ hallazgos }) => hallazgos.map(([categoria, texto]) => [`${categoria}.toml`, texto])),
+  pie: 'statfish evidencia: todas las citas siguen vigentes en el commit.',
+}
+
+/**
+ * Un perfil del ejemplo: la base de nueve rasgos, en su combinación más común,
+ * y los rasgos que sumó la búsqueda en el código, cada uno con su cita.
+ */
+export const PERFIL = {
+  nombre: 'Perfil: celular o tablet',
+  base: [
+    ['Género', 'hombre'],
+    ['Edad', '18 a 29'],
+    ['Nivel socioeconómico', 'D'],
+    ['Nivel tecnológico', 'medio'],
+    ['Ubicación', 'sur de Santiago'],
+    ['Objetivo', 'mantención básica'],
+    ['Necesidad', 'urgencia'],
+    ['Dispositivo', 'celular'],
+    ['Pantalla', '360 × 800'],
   ],
+  sumados: [
+    ['Quién pide', 'una persona', 'src/app.js:14'],
+    ['Nombre con guion o apóstrofo', 'no', 'src/app.js:12'],
+  ],
+}
+
+/** Las reglas que mantienen coherentes a las personas del ejemplo. */
+export const COHERENCIA = {
+  titulo: 'modelo.toml',
+  filas: [
+    ['restricción', 'sin RUT de empresa, nadie cotiza el plan empresa'],
+    ['dependencia', 'el objetivo depende del nivel socioeconómico'],
+    ['cota', 'con NSE D o E, pocos buscan el plan premium'],
+    ['revisores', 'cuenta lo que marcan dos de tres'],
+  ],
+  pie: 'Cada marca de los revisores se vuelve una de estas reglas.',
+}
+
+/**
+ * Lo que mide el render en un celular: los botones de las fricciones R3 y R4,
+ * con su selector.
+ */
+export const RENDER = {
+  titulo: 'render/inicio/360x800',
+  filas: [
+    ['#cta-agendar-portada', 'a la vista'],
+    ['#cta-agendar-cabecera', 'no se ve: queda dentro del menú'],
+    ['#cta-premium', 'se ve, con poco contraste'],
+  ],
+  pie: 'De ahí sale P(encuentra) de cada botón, en la pantalla de cada persona.',
 }
 
 /** Las mismas medianas de los desenlaces, en personas enteras de cada 100. */
 export const POBLACION = DESENLACES.map(({ nombre, marca, p50 }) => ({ nombre, marca, personas: Math.round(p50) }))
 
 /**
- * Los cuatro pasos de una corrida, en orden y en palabras simples, cada uno con
- * quién lo hace y su viñeta. `detalle` guarda lo técnico aparte, para quien
+ * Las ocho etapas de una corrida, en orden y en palabras simples, cada una con
+ * quién la hace y su viñeta. `detalle` guarda lo técnico aparte, para quien
  * quiera saber cómo funciona por dentro.
  */
 export const PASOS = [
@@ -116,21 +185,56 @@ export const PASOS = [
     quien: 'Tú, en Claude Code',
     titulo: 'Le haces una pregunta',
     texto: 'Dentro de tu repositorio escribes lo que quieres saber. No necesitas datos de tus usuarios.',
+    detalle: 'Un repositorio chico se lee entero. En uno grande, primero las rutas, los formularios y los estilos.',
     vineta: <VinetaPregunta pregunta={CORRIDA.pregunta} />,
   },
   {
     quien: 'Claude Code lee',
-    titulo: 'Lee tu código',
+    titulo: 'Explora tu código por lotes',
     texto:
-      'Recorre el repositorio por lotes y anota pantallas, objetivos y reglas. Cada fricción llega con su archivo:línea.',
-    detalle: 'Si el sitio corre, el render mide qué se ve en cada tamaño de pantalla.',
-    vineta: <VinetaCodigo {...CODIGO} />,
+      'Un explorador por lote, en paralelo, recorre pantallas, formularios, estilos y configuración. Cada hallazgo llega con su archivo:línea.',
+    detalle: 'Sin cita no hay regla: lo que no trae evidencia no entra al modelo.',
+    vineta: <VinetaLotes lotes={LOTES} />,
+  },
+  {
+    quien: 'El motor une',
+    titulo: 'Junta lo descubierto',
+    texto:
+      'Une los lotes en un mapa de tu producto: sus objetivos, sus pantallas, sus reglas y a quién le habla. De ahí salen los perfiles.',
+    detalle: 'statfish evidencia comprueba que cada cita siga vigente en tu commit.',
+    vineta: <VinetaLista {...DESCUBRIMIENTOS} />,
+  },
+  {
+    quien: 'Claude Code declara, el motor calcula',
+    titulo: 'Arma los perfiles desde tu código',
+    texto:
+      'Cada perfil parte de una base de nueve rasgos, de la edad a la pantalla. La búsqueda en tu código le suma los que tu producto distingue.',
+    detalle:
+      'Cada rasgo sale de una fuente pública, como el INE o StatCounter, o de cinco estimaciones independientes con rango.',
+    vineta: <VinetaPerfil {...PERFIL} />,
+  },
+  {
+    quien: 'Claude Code revisa',
+    titulo: 'Revisa que cada persona tenga sentido',
+    texto:
+      'Lo que tu código impide no pasa y lo improbable queda con un tope, para que ninguna persona simulada sea una combinación imposible.',
+    detalle:
+      'Tres revisores, cada uno por su cuenta, marcan combinaciones raras en una muestra. No cambian cifras: cada marca se vuelve una regla.',
+    vineta: <VinetaLista {...COHERENCIA} />,
+  },
+  {
+    quien: 'El render mide, si tu sitio corre',
+    titulo: 'Mira qué se ve en cada pantalla',
+    texto:
+      'Abre tu producto con Playwright en los tamaños que cubren a la mayoría y mide qué botones se ven, cuáles se tapan y cuáles quedan bajo el pliegue.',
+    detalle: 'Es opcional y pide permiso antes de instalar nada. Sin render, encontrar un botón queda como un supuesto con rango.',
+    vineta: <VinetaLista {...RENDER} />,
   },
   {
     quien: 'El motor sortea, sin LLM',
     titulo: 'Simula a miles de personas',
     texto:
-      'Un motor en Python arma perfiles y caminos y sortea la población con una semilla. 40.000 personas cuestan 0 tokens.',
+      'Claude Code traza desde tu código el camino de cada objetivo, y el motor sortea con una semilla a las personas que lo recorren. 40.000 personas cuestan 0 tokens.',
     detalle: 'Por dentro: una red bayesiana de perfiles, P(perfil), y una cadena de Markov de uso, P(flujo | perfil).',
     vineta: <VinetaPoblacion semilla={CORRIDA.semilla} grupos={POBLACION} />,
   },
@@ -140,7 +244,7 @@ export const PASOS = [
     texto:
       'Queda en tu repositorio, en HTML y Markdown, con dos planillas y un manifiesto. La misma semilla da los mismos bytes.',
     detalle: 'statfish reproducir recalcula la corrida sin Claude Code ni ningún LLM.',
-    vineta: <VinetaInforme {...CORRIDA} />,
+    vineta: <VinetaLista titulo={CORRIDA.carpeta} filas={CORRIDA.archivos} pie={CORRIDA.reproducida} />,
   },
 ]
 
@@ -220,7 +324,7 @@ export default function Inicio() {
           </picture>
           <figcaption>
             Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish · Foto:{' '}
-            <a href={FOTO_OSCAR.fuente}>{FOTO_OSCAR.autor}</a>, Pexels
+            <EnlaceExterno href={FOTO_OSCAR.fuente}>{FOTO_OSCAR.autor}</EnlaceExterno>, Pexels
           </figcaption>
         </figure>
       </section>
@@ -244,10 +348,10 @@ export default function Inicio() {
       <section className="seccion metodo" id="metodo" data-guia="Cómo funciona" aria-labelledby="metodo-titulo">
         <h2 id="metodo-titulo">Cómo funciona</h2>
         <p className="entrada">
-          Una corrida tiene ocho etapas; resumidas, son cuatro. El modelo de lenguaje solo lee el código: el sorteo y
-          las cifras son del motor.
+          Una corrida pasa por ocho etapas, de tu pregunta al informe. El modelo de lenguaje lee el código y describe
+          probabilidades. El sorteo y las cifras son del motor.
         </p>
-        <ol className="pasos">
+        <ol className="pasos" style={{ '--pasos': PASOS.length }}>
           {PASOS.map(({ quien, titulo, texto, detalle, vineta }, i) => (
             <li key={titulo} style={{ '--i': i }}>
               <div className="paso-texto">
@@ -260,6 +364,10 @@ export default function Inicio() {
             </li>
           ))}
         </ol>
+        <p className="nota">
+          Hay una etapa más, opcional: si tienes conteos reales sin datos personales, <code>/statfish:calibrar</code>{' '}
+          corrige los supuestos y muestra cuánto dependía de ellos cada cifra.
+        </p>
       </section>
 
       <section
@@ -277,8 +385,8 @@ export default function Inicio() {
         <figure className="grafico" data-escena="">
           <h3>En el ejemplo, 47,2 de cada 100 logran su objetivo por la ruta prevista (de 29,8 a 67,8)</h3>
           <p className="grafico-guia">
-            De cada 100 personas que llegan. El punto es el valor más probable (la mediana); la banda, el rango probable
-            (de p10 a p90).
+            Cifras por cada 100 personas que llegan. El punto marca la mediana y la banda, el rango probable (de p10 a
+            p90).
           </p>
           <ol className="desenlaces">
             {DESENLACES.map((desenlace) => (

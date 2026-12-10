@@ -6,7 +6,7 @@
  * comportamiento.
  */
 export const TEXTOS = { listo: 'Copiar', hecho: 'Copiado', fallo: 'Selecciónalo' }
-export const AVISOS = { hecho: 'Comando copiado.', fallo: 'No se pudo copiar; el comando quedó seleccionado.' }
+export const AVISOS = { hecho: 'Comando copiado.', fallo: 'No se pudo copiar. El comando quedó seleccionado.' }
 export const DURACION = 2000
 
 const temporizadores = new WeakMap()

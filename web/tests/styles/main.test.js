@@ -82,6 +82,23 @@ describe('tokens de color', () => {
     expect(contraste(color('texto-secundario'), color('superficie'))).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('el texto de las tarjetas va un paso más grande que el de las viñetas, cada tamaño desde un token', () => {
+    expect(tokens['t-paso']).toBe('clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)')
+    expect(css).toMatch(/\.pasos h3\s*\{\s*font-size:\s*var\(--t-paso\);/)
+    expect(css).toMatch(/\.paso-texto p\s*\{[^}]*font-size:\s*var\(--t-entrada\);/)
+    expect(css).toMatch(/\.paso-texto \.paso-quien\s*\{[^}]*font-size:\s*var\(--t-nota\);/)
+    expect(css).toMatch(/\.paso-texto \.detalle\s*\{[^}]*font-size:\s*var\(--t-cuerpo\);/)
+    // El título de una tarjeta queda entre el de un bloque y una cifra.
+    const medidas = (nombre) => tokens[nombre].match(/[\d.]+rem/g).map(parseFloat)
+    const [h3Min, , h3Max] = medidas('t-h3')
+    const [pasoMin, , pasoMax] = medidas('t-paso')
+    const [cifraMin, , cifraMax] = medidas('t-cifra')
+    expect(pasoMin).toBeGreaterThan(h3Min)
+    expect(pasoMin).toBeLessThan(cifraMin)
+    expect(pasoMax).toBeGreaterThan(h3Max)
+    expect(pasoMax).toBeLessThan(cifraMax)
+  })
+
   it('las personas de la población se distinguen de su ficha (3:1, WCAG 1.4.11), con contraste alto también', () => {
     expect(css).toMatch(/\.ficha\s*\{[^}]*background:\s*var\(--color-superficie\)/)
     expect(css).toMatch(/\.persona\s*\{[^}]*border:\s*2px solid var\(--color-acento\)[^}]*forced-color-adjust:\s*none/)
@@ -89,9 +106,21 @@ describe('tokens de color', () => {
     for (const marca of ['acento', 'aleta']) expect(contraste(color(marca), color('superficie'))).toBeGreaterThanOrEqual(3)
   })
 
-  it('la línea de la fricción se marca con el rojo de lo que se pierde, también en texto y no solo con color', () => {
-    expect(css).toMatch(/\.codigo \.marcada \.codigo-numero\s*\{\s*color:\s*var\(--color-perdida\)/)
-    expect(css).toMatch(/\.codigo \.marcada code\s*\{[^}]*text-decoration-style:\s*wavy;\s*text-decoration-color:\s*var\(--color-perdida\)/)
+  it('cada lote lleva su barra en naranja a continuación de sus archivos, y sus hallazgos nunca usan el rojo de lo que se pierde', () => {
+    expect(css).toMatch(/\.lote-cabeza::after\s*\{[^}]*flex:\s*1 0 2rem;\s*height:\s*2px;\s*background:\s*var\(--color-acento\)/)
+    for (const [regla] of sinComentarios.matchAll(/[^{}]*\.(?:lotes?|lote-[\w-]+|hallazgos)\b[^{}]*\{[^}]*\}/g)) {
+      expect(regla, regla).not.toContain('--color-perdida')
+    }
+  })
+
+  it('cada hallazgo pone su categoría y su cita en un renglón, y lo que dice debajo, a todo el ancho', () => {
+    expect(css).toMatch(/\.hallazgos div\s*\{[^}]*flex-wrap:\s*wrap;\s*justify-content:\s*space-between;\s*align-items:\s*baseline;/)
+    expect(css).toMatch(/\.hallazgos dt \+ dd\s*\{\s*order:\s*1;\s*flex-basis:\s*100%;/)
+  })
+
+  it('la cabeza de una ficha baja su etiqueta al renglón siguiente si no cabe, sin cortar palabras', () => {
+    expect(css).toMatch(/\.ficha-cabeza\s*\{\s*display:\s*flex;\s*flex-wrap:\s*wrap;\s*justify-content:\s*space-between;/)
+    expect(sinComentarios).not.toMatch(/\.ficha-cabeza[^{]*\{[^}]*overflow-wrap:\s*anywhere/)
   })
 
   it('el botón de copiar y el de instalar llevan tinta sobre naranja', () => {
@@ -158,8 +187,9 @@ describe('uso de los tokens', () => {
   })
 
   // Las fija cada elemento en su style: la mediana de cada banda, el lugar de
-  // cada tarjeta del mazo y el largo de la pregunta que se teclea.
-  const PROPIAS = ['mediana', 'i', 'letras']
+  // cada tarjeta del mazo, cuántas tarjetas tiene y el largo de la pregunta
+  // que se teclea. La escena de los lotes fija el ritmo de cada carril.
+  const PROPIAS = ['mediana', 'i', 'letras', 'pasos', 'lectura']
 
   it('toda variable que se usa está definida', () => {
     const usadas = [...reglas.matchAll(/var\(--([\w-]+)\)/g)].map(([, nombre]) => nombre)
@@ -242,13 +272,43 @@ describe('movimiento', () => {
     expect(sinComentarios).not.toMatch(/filter|blur\(/)
   })
 
-  it('la foto de Óscar nunca se anima: se encienden las luces con una capa de noche que solo existe en el bloque de movimiento', () => {
-    expect(css).not.toMatch(/\.lamina-foto img\s*\{[^}]*animation/)
+  it('la foto de Óscar nunca se desvanece: se pinta desde el primer cuadro y las luces se encienden con una capa de noche', () => {
     expect(css.replace(MOVIMIENTO, '')).not.toMatch(/\.lamina-foto::after/)
     expect(css.match(MOVIMIENTO)[0]).toMatch(
       /\.lamina-foto::after\s*\{\s*content:\s*'';\s*position:\s*absolute;\s*inset:\s*0;\s*background:\s*var\(--color-fondo\);\s*opacity:\s*0;\s*pointer-events:\s*none;\s*animation:\s*encender 1100ms var\(--salida\) backwards;/,
     )
     expect(propiedades(cuadros('encender'))).toEqual(new Set(['opacity']))
+    // Lo que mueve la foto o su marco solo la mueve: ninguno toca su opacidad.
+    expect(propiedades(cuadros('llegar'))).toEqual(new Set(['transform', 'animation-timing-function']))
+    expect(propiedades(cuadros('flotar'))).toEqual(new Set(['transform']))
+    expect(css).not.toMatch(/\.lamina-foto(?: img)?\s*\{[^}]*opacity/)
+  })
+
+  it('al cargar, Óscar entra nadando: se mueve el marco, sube desde abajo a la izquierda, sin pisar el texto, y se asienta', () => {
+    const movimiento = css.match(MOVIMIENTO)[0]
+    expect(movimiento).toMatch(/\n {2}\.lamina-foto\s*\{\s*animation:\s*llegar 1400ms var\(--nado\) backwards;\s*\}/)
+    const llegar = cuadros('llegar')
+    expect(llegar).toMatch(/from\s*\{\s*transform:\s*translate\(-2rem, 1\.25rem\) rotate\(-4deg\) scale\(0\.94\);/)
+    expect(llegar).toMatch(/55%\s*\{\s*transform:\s*translate\(-0\.25rem, 0\) rotate\(1\.5deg\) scale\(1\);\s*animation-timing-function:\s*ease-in-out;/)
+    // El nado frena menos que la salida: se ve el recorrido, no un salto.
+    expect(tokens.nado).toBe('cubic-bezier(0.33, 1, 0.68, 1)')
+    // Termina donde la foto está quieta: sin cuadro final, llega a su lugar.
+    expect(llegar).not.toMatch(/\bto\s*\{|100%/)
+    // El corrimiento no pasa del hueco mínimo entre columnas.
+    expect(css).toMatch(/column-gap:\s*clamp\(2rem, 4vw, 4\.5rem\);/)
+  })
+
+  it('ya en su lugar, Óscar flota sin fin, despacio y poco, y solo después de llegar', () => {
+    expect(css.match(MOVIMIENTO)[0]).toMatch(/\.lamina-foto img\s*\{\s*animation:\s*flotar 8s ease-in-out 1400ms infinite alternate;/)
+    expect(cuadros('flotar')).toMatch(/^\s*to\s*\{\s*transform:\s*translateY\(-0\.375rem\) rotate\(-0\.75deg\);\s*\}\s*$/)
+  })
+
+  it('el Óscar del logo se acomoda junto al nombre cuando el de la portada ya llegó', () => {
+    expect(css.match(MOVIMIENTO)[0]).toMatch(/\.marca img\s*\{\s*animation:\s*acomodarse 900ms var\(--nado\) 700ms backwards;/)
+    const acomodarse = cuadros('acomodarse')
+    expect(acomodarse).toMatch(/from\s*\{\s*opacity:\s*0;\s*transform:\s*translateX\(-1rem\) rotate\(-10deg\) scale\(0\.9\);/)
+    expect(acomodarse).toMatch(/60%\s*\{\s*opacity:\s*1;\s*transform:\s*translateX\(0\.125rem\) rotate\(4deg\) scale\(1\);\s*animation-timing-function:\s*ease-in-out;/)
+    expect(propiedades(acomodarse)).toEqual(new Set(['opacity', 'transform', 'animation-timing-function']))
   })
 
   it('los bloques entran con el scroll solo donde hay líneas de tiempo de scroll y sin movimiento reducido', () => {
@@ -282,8 +342,15 @@ describe('movimiento', () => {
     const scroll = css.match(SCROLL)[1]
     expect(scroll).toMatch(/\.pasos\s*\{\s*view-timeline:\s*--mazo block;/)
     expect(scroll).toMatch(/\.pasos > li:not\(:last-child\)\s*\{\s*animation:\s*apilar linear both;\s*animation-timeline:\s*--mazo;/)
-    expect(scroll).toMatch(/animation-range:\s*exit-crossing calc\(var\(--i\) \* 25%\) exit-crossing calc\(var\(--i\) \* 25% \+ 25%\)/)
-    expect(cuadros('apilar')).toMatch(/transform:\s*scale\(calc\(1 - \(3 - var\(--i\)\) \* 0\.03\)\)/)
+    // La lista se parte en `--pasos` tramos iguales, uno por tarjeta, en la tarjeta y en su capa de noche.
+    expect(
+      scroll.match(
+        /animation-range:\s*exit-crossing calc\(var\(--i\) \* 100% \/ var\(--pasos\)\) exit-crossing calc\(\(var\(--i\) \+ 1\) \* 100% \/ var\(--pasos\)\);/g,
+      ),
+    ).toHaveLength(2)
+    expect(scroll).not.toMatch(/exit-crossing calc\([^)]*25%/)
+    // Cada tarjeta encima la achica 1,5 %: con ocho, la del fondo queda al 89,5 %.
+    expect(cuadros('apilar')).toMatch(/transform:\s*scale\(calc\(1 - \(var\(--pasos\) - 1 - var\(--i\)\) \* 0\.015\)\)/)
     expect(cuadros('apagar')).toMatch(/opacity:\s*0\.45/)
   })
 
@@ -300,12 +367,26 @@ describe('movimiento', () => {
     for (const espera of [
       "[data-escena='espera'] .banda",
       "[data-escena='espera'] .personas",
-      "[data-escena='espera'] .marcada code",
-      "[data-escena='espera'] .archivos div",
+      "[data-escena='espera'] .lote-cabeza::after",
+      "[data-escena='espera'] .hallazgos div",
+      "[data-escena='espera'] .vineta-lista div",
+      "[data-escena='espera'] .sumados div",
       "[data-escena='espera'] .prompt code",
     ]) {
       expect(movimiento).toContain(espera)
     }
+  })
+
+  it('los lotes se leen a la vez, cada uno a su ritmo, y lo que encontró llega cuando se llena su barra', () => {
+    const movimiento = css.match(MOVIMIENTO)[0]
+    const ritmos = [...movimiento.matchAll(/\.lotes > li[^{]*\{\s*--lectura:\s*(\d+)ms;/g)].map(([, ms]) => Number(ms))
+    expect(new Set(ritmos).size).toBe(3)
+    expect(movimiento).toMatch(/\[data-escena='espera'\] \.lote-cabeza::after\s*\{\s*transform:\s*scaleX\(0\);/)
+    expect(movimiento).toMatch(/\[data-escena='vista'\] \.lote-cabeza::after\s*\{\s*transition:\s*transform var\(--lectura\) linear;/)
+    expect(movimiento).toMatch(/\[data-escena='vista'\] \.hallazgos div\s*\{\s*transition:\s*opacity 300ms var\(--salida\) var\(--lectura\),/)
+    // El pie llega después del lote más lento y de su último hallazgo.
+    const pie = Number(movimiento.match(/\.lotes \+ \.ficha-pie\s*\{\s*transition:\s*opacity 400ms var\(--salida\) (\d+)ms;/)[1])
+    expect(pie).toBeGreaterThanOrEqual(Math.max(...ritmos) + 200)
   })
 
   it('la pregunta se teclea de a una letra y solo donde cabe en una línea', () => {
@@ -313,6 +394,25 @@ describe('movimiento', () => {
       /@container \(min-width: 28rem\)\s*\{\s*\[data-escena='espera'\] \.prompt code\s*\{\s*clip-path:\s*inset\(0 100% 0 0\);\s*\}\s*\[data-escena='vista'\] \.prompt code\s*\{\s*clip-path:\s*inset\(0\);\s*transition:\s*clip-path 1100ms steps\(var\(--letras\), end\);/,
     )
     expect(css).toMatch(/\.prompt code\s*\{\s*justify-self:\s*start;/)
+  })
+
+  it('el perfil se arma: los rasgos que sumó la búsqueda llegan después de la base, uno tras otro', () => {
+    const movimiento = css.match(MOVIMIENTO)[0]
+    expect(movimiento).toMatch(/\[data-escena='espera'\] \.sumados div\s*\{\s*opacity:\s*0;\s*transform:\s*translateY\(0\.25rem\);/)
+    expect(movimiento).toMatch(
+      /\[data-escena='vista'\] \.sumados div\s*\{\s*transition:\s*opacity 300ms var\(--salida\) 400ms,\s*transform 300ms var\(--salida\) 400ms;/,
+    )
+    expect(movimiento).toMatch(/\[data-escena='vista'\] \.sumados div \+ div\s*\{\s*transition-delay:\s*550ms;/)
+  })
+
+  it('la base del perfil va en dos columnas y, donde la ficha es ancha, en tres', () => {
+    expect(css).toMatch(/\.rasgos\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/)
+    expect(css).toMatch(/@container \(min-width: 26rem\)\s*\{\s*\.rasgos\s*\{\s*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/)
+    expect(css).toMatch(/\.sumados\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\);/)
+  })
+
+  it('cada rasgo sumado lleva un «+» naranja, el color de la acción y el dato', () => {
+    expect(css).toMatch(/\.sumados dt::before\s*\{[^}]*color:\s*var\(--color-acento\);/)
   })
 
   it('la población se sortea fila por fila: diez pasos, uno por fila', () => {
@@ -392,6 +492,24 @@ describe('accesibilidad y adaptación', () => {
     expect(pantalla).toMatch(/scroll-snap-align:\s*start;\s*scroll-margin-bottom:\s*calc\(100svh - 100lvh\);/)
   })
 
+  it('se llega a «Cómo funciona» como a una pantalla: encaja en su comienzo, con el aire de arriba de una pantalla', () => {
+    expect(css).toMatch(/\n\.seccion\.metodo\s*\{\s*padding-top:\s*var\(--pantalla-relleno\);\s*scroll-snap-align:\s*start;\s*\}/)
+    // Va después de .seccion, que le daba el relleno de --seccion, para mandar sobre él.
+    expect(css.indexOf('\n.seccion.metodo {')).toBeGreaterThan(css.indexOf('\n.seccion {'))
+    expect(css).toMatch(/\n\.seccion\s*\{[^}]*padding:\s*var\(--seccion\) var\(--margen\) 0;/)
+  })
+
+  it('en una laptop baja, los títulos de todas las secciones se achican, también el de «Cómo funciona», para que su primera tarjeta entre', () => {
+    const [, bajo] = css.match(/@media \(min-width: 64rem\) and \(max-height: 56rem\)\s*\{([\s\S]*?)\n\}/)
+    expect(bajo).toMatch(/\.seccion::before\s*\{\s*margin-bottom:\s*1\.25rem;/)
+    expect(bajo).toMatch(/\.seccion > h2\s*\{\s*margin-bottom:\s*2rem;\s*font-size:\s*var\(--t-cifra\);/)
+    expect(bajo).toMatch(/\.metodo > \.entrada\s*\{\s*margin-bottom:\s*2rem;/)
+    // Y las tarjetas bajan de 24rem a 21rem de alto mínimo: la primera cabe sobre el botón «siguiente».
+    expect(css).toMatch(/\.pasos > li\s*\{[^}]*min-height:\s*24rem;/)
+    expect(bajo).toMatch(/\.pasos > li\s*\{\s*min-height:\s*21rem;/)
+    expect(bajo).not.toMatch(/\.seccion\.pantalla/)
+  })
+
   it('el botón «siguiente» es fijo, de ancho fijo, y no se ve hasta que el script lo muestra, desde 48rem', () => {
     const siguiente = css.match(/\n\.siguiente\s*\{([^}]*)\}/)[1]
     expect(siguiente).toMatch(/position:\s*fixed;/)
@@ -403,8 +521,10 @@ describe('accesibilidad y adaptación', () => {
 
   it('el mazo se apila con sticky, cada tarjeta un poco más abajo, solo donde una tarjeta cabe en la ventana', () => {
     expect(css).toMatch(
-      /@media \(min-height: 46rem\), \(min-width: 64rem\) and \(min-height: 34rem\)\s*\{[\s\S]*?\.pasos > li\s*\{\s*position:\s*sticky;\s*top:\s*calc\(var\(--cabecera\) \+ 1rem \+ var\(--i\) \* 0\.75rem\);/,
+      /@media \(min-width: 48rem\) and \(min-height: 60rem\), \(min-width: 64rem\) and \(min-height: 40rem\)\s*\{[\s\S]*?\.pasos > li\s*\{\s*position:\s*sticky;\s*top:\s*calc\(var\(--cabecera\) \+ 1rem \+ var\(--i\) \* 0\.5rem\);/,
     )
+    // En el teléfono las tarjetas miden más que la ventana: ninguna regla sin ancho mínimo las fija.
+    expect(sinComentarios).not.toMatch(/@media \(min-height: [\d.]+rem\)[,\s{]/)
     expect(css).toMatch(/\.pasos > li\s*\{[^}]*border-radius:\s*var\(--radio-panel\);\s*background:\s*var\(--color-superficie\);/)
   })
 
@@ -418,8 +538,15 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(/\.preguntas dd\s*\{[^}]*color:\s*var\(--color-texto-secundario\)/)
   })
 
-  it('los números de sección, de paso y los prompts son decorativos: los lectores de pantalla no los leen', () => {
-    for (const regla of ['.seccion::before', '.pasos > li::before', '.ficha-pasos li::before', '.ficha-pasos .uso::before', '.prompt::before']) {
+  it('los números de sección, de paso, los prompts y los «+» de los rasgos son decorativos: los lectores de pantalla no los leen', () => {
+    for (const regla of [
+      '.seccion::before',
+      '.pasos > li::before',
+      '.ficha-pasos li::before',
+      '.ficha-pasos .uso::before',
+      '.prompt::before',
+      '.sumados dt::before',
+    ]) {
       const cuerpo = css.match(new RegExp(`${regla.replaceAll('.', '\\.')}\\s*\\{([^}]*)\\}`))[1]
       const [respaldo, callado] = [...cuerpo.matchAll(/content:\s*([^;]+);/g)].map(([, valor]) => valor)
       expect(callado, regla).toBe(`${respaldo} / ''`)
@@ -434,7 +561,7 @@ describe('accesibilidad y adaptación', () => {
 
   it('la foto del pie va pegada al borde derecho y al de abajo, donde corta al pez, y por delante del final del título', () => {
     expect(css).toMatch(/\.pie\s*\{[^}]*grid-template-columns:\s*var\(--margen\) calc\(var\(--t-pie\) \* 5\) minmax\(0, 1fr\);/)
-    expect(css).toMatch(/\.pie-foto\s*\{\s*grid-area:\s*1 \/ 3 \/ 3 \/ 4;\s*width:\s*min\(calc\(100% \+ var\(--t-pie\) \* 0\.8\), 64rem\);\s*margin:\s*0 0 0 calc\(var\(--t-pie\) \* -0\.8\);/)
+    expect(css).toMatch(/\.pie-foto\s*\{\s*grid-area:\s*1 \/ 3 \/ 3 \/ 4;\s*width:\s*min\(calc\(100% \+ var\(--t-pie\) \* 0\.6\), 64rem\);\s*margin:\s*0 0 0 calc\(var\(--t-pie\) \* -0\.6\);/)
     expect(css).toMatch(/\.pie h2\s*\{\s*grid-area:\s*2 \/ 2 \/ 3 \/ 4;/)
     expect(css).toMatch(/\.pie-texto\s*\{\s*grid-area:\s*1 \/ 2;/)
     expect(css).toMatch(/\.pie-foto\s*\{\s*grid-area:\s*1 \/ 3 \/ 3 \/ 4;/)
@@ -450,7 +577,7 @@ describe('accesibilidad y adaptación', () => {
   it('bajo 64rem el texto del pie va arriba y el título abajo, con el pez montado sobre su última línea', () => {
     expect(css).toMatch(/\.pie-texto\s*\{\s*grid-row:\s*1;/)
     expect(css).toMatch(/\.pie h2\s*\{\s*grid-row:\s*2;/)
-    expect(css).toMatch(/\.pie-foto\s*\{[^}]*grid-row:\s*3;[^}]*margin-top:\s*-22vw;/)
+    expect(css).toMatch(/\.pie-foto\s*\{[^}]*grid-row:\s*3;[^}]*margin-top:\s*calc\(2rem - 25vw\);/)
   })
 
   it('Óscar se mide por el alto que queda, para que la portada quepa en su pantalla, con alternativa a svh', () => {

@@ -222,10 +222,10 @@ El usuario debe entender el estado en menos de 10 segundos. Mostrar primero los 
 
 Las animaciones deben comunicar información, no decorar. El detalle de cada una está en [`DESIGN.md`](../../DESIGN.md#movimiento) y la decisión, en el [ADR 0001](../architecture/decisions/0001-portada-guiada-mazo-y-movimiento.md).
 
-* **Duración:** 150–300 ms en lo que responde a una acción (presionar, copiar, pasar el cursor); hasta 1100 ms en lo que se ve una vez por visita y explica algo (la carga de la portada, la escena de una viñeta).
+* **Duración:** 150–300 ms en lo que responde a una acción (presionar, copiar, pasar el cursor); hasta 1400 ms en lo que se ve una vez por visita y explica algo (Óscar que entra nadando, la escena de una viñeta). La única animación sin fin es Óscar que flota: lenta (8 s), corta (0.375rem) y solo con `transform`.
 * **Dos relojes:** la entrada de cada bloque va atada al scroll, y termina cuando su pantalla encaja; lo que cuenta cada escena corre con su propio tiempo, la primera vez que se ve.
 * Animar sobre todo `transform` y `opacity`, que no fuerzan reflow. `clip-path` se usa solo en regiones acotadas (una regla, un título, una viñeta, el panel). **Ningún `filter` se anima**: desenfocar una foto grande bloqueaba el hilo principal en un teléfono.
-* El titular no se anima nunca: es el candidato a LCP.
+* El titular no se anima nunca, y la foto de Óscar se mueve pero nunca se desvanece: son los candidatos a LCP y se pintan desde el primer cuadro.
 * Respetar `prefers-reduced-motion`: todo vive en un solo bloque, y fuera de él la página sale quieta y completa.
 * Ninguna animación puede provocar layout shift ni desplazamiento lateral.
 
@@ -233,7 +233,7 @@ Las animaciones deben comunicar información, no decorar. El detalle de cada una
 
 ## 15. Imágenes e ilustraciones
 
-Fotografía de óscares (*Astronotus ocellatus*) sobre negro de estudio, con el negro de fondo llevado a #000 para que se funda con la página: Óscar, el investigador de Statfish, en la portada y como marca; otro óscar, recortado del fondo, en el pie. Sin ilustraciones ni íconos propios: la única marca de terceros es la de GitHub, junto a cada enlace al repositorio. La procedencia y la licencia de cada archivo viven en su `.json` de `public/`.
+Fotografía de óscares (*Astronotus ocellatus*) sobre negro de estudio, recortados del fondo para que naden por la página sin un borde: Óscar, el investigador de Statfish, en la portada y como marca; otro óscar en el pie. Sin ilustraciones ni íconos propios: la única marca de terceros es la de GitHub, junto a cada enlace al repositorio. La procedencia y la licencia de cada archivo viven en su `.json` de `public/`.
 
 Evitar fotografía corporativa genérica de banco de imágenes. Las ilustraciones son minimalistas y coherentes con la paleta.
 

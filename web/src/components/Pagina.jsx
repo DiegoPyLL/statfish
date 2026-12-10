@@ -1,4 +1,5 @@
 import { SITIO } from '../lib/meta.js'
+import EnlaceExterno from './EnlaceExterno.jsx'
 import MarcaGithub from './MarcaGithub.jsx'
 
 /** Las secciones de la portada, en el orden en que aparecen. */
@@ -9,7 +10,7 @@ export const ANCLAS = [
   ['preguntas', 'Preguntas'],
 ]
 
-/** El logo: Óscar entero, sobre negro, a 2x y 3x de los 44 px que ocupa. */
+/** El logo: Óscar entero, recortado del fondo, a 2x y 3x de los 44 px que ocupa. */
 export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x', ancho: 88, alto: 53 }
 
 /**
@@ -28,7 +29,7 @@ export const FOTO_PIE = {
   autor: 'Jón Helgi Jónsson',
   fuente: 'https://commons.wikimedia.org/wiki/File:Astronotus_ocellatus.jpg',
   licencia: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.es'],
-  cambios: 'reescalada con Real-ESRGAN, con el detalle realzado y recortada del fondo',
+  cambios: 'Se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo',
 }
 
 /** Lo que ocupa la foto del pie: hasta 64rem desde 64rem de ancho, y todo el ancho debajo. */
@@ -43,7 +44,8 @@ const variantesPie = (formato) =>
  * pie: el llamado a instalar, con el óscar recortado por delante del título, y
  * su crédito. Las anclas apuntan a la portada para que funcionen también desde
  * la 404; «Instalar» y «dos comandos» llevan a la pantalla de instalar. Cada
- * enlace al repositorio lleva la marca de GitHub.
+ * enlace al repositorio lleva la marca de GitHub, y todo enlace que sale del
+ * sitio se abre en otra pestaña (EnlaceExterno).
  */
 export default function Pagina({ children }) {
   return (
@@ -62,10 +64,10 @@ export default function Pagina({ children }) {
               {texto}
             </a>
           ))}
-          <a className="externo" href={SITIO.repositorio}>
+          <EnlaceExterno className="externo" href={SITIO.repositorio}>
             <MarcaGithub />
             <span className="externo-texto">GitHub</span>
-          </a>
+          </EnlaceExterno>
           <a className="instalar" href="/#instalar">
             Instalar
           </a>
@@ -94,17 +96,17 @@ export default function Pagina({ children }) {
           </p>
           <p className="pie-credito">
             {'Foto: un óscar de color natural, de '}
-            <a href={FOTO_PIE.fuente}>{FOTO_PIE.autor}</a>
+            <EnlaceExterno href={FOTO_PIE.fuente}>{FOTO_PIE.autor}</EnlaceExterno>
             {' en Wikimedia Commons, con licencia '}
-            <a href={FOTO_PIE.licencia[1]}>{FOTO_PIE.licencia[0]}</a>
-            {`; ${FOTO_PIE.cambios}.`}
+            <EnlaceExterno href={FOTO_PIE.licencia[1]}>{FOTO_PIE.licencia[0]}</EnlaceExterno>
+            {`. ${FOTO_PIE.cambios}.`}
           </p>
           <div className="pie-fila">
             <span>{`© ${new Date().getFullYear()} ${SITIO.nombre}`}</span>
-            <a className="con-marca" href={SITIO.repositorio}>
+            <EnlaceExterno className="con-marca" href={SITIO.repositorio}>
               <MarcaGithub />
               Código en GitHub
-            </a>
+            </EnlaceExterno>
           </div>
         </div>
       </footer>

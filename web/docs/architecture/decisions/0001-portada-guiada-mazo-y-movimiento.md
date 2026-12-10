@@ -49,4 +49,6 @@ El botón «siguiente» (`lib/guia.js`) sigue el tramo que cruza la línea media
 
 **En contra:** el mazo y el encaje suman reglas de CSS. En Safari 18 y Firefox no hay entradas atadas al scroll, aunque la página queda completa y quieta. La tipografía libre se parece a la de Claude, pero no es la misma.
 
+**Nota posterior (10-12-2026):** Óscar, en la portada y en el logo, pasó a ir recortado del fondo con BiRefNet, y ahora entra nadando al cargar. La capa de noche se quedó: va pegada al marco que nada, así la foto se sigue pintando desde el primer cuadro y nunca se desvanece (Lighthouse en móvil: 100, con LCP 1,3 s, TBT 0 y CLS 0). «Cómo funciona», que era el único tramo sin encaje, encaja ahora en su comienzo.
+
 **Coste de revertir:** medio. El movimiento vive en un solo bloque del CSS y en dos módulos chicos. Las pantallas son clases sobre las secciones.

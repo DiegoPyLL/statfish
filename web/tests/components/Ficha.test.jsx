@@ -29,7 +29,7 @@ describe('Ficha', () => {
   it('marca el renglón de uso, que se escribe en Claude Code y no en la terminal', () => {
     expect(html.match(/<li class="uso">/g)).toHaveLength(1)
     expect(html.match(/<li>/g)).toHaveLength(COMANDOS.length)
-    expect(html).toContain('Los dos primeros van en la terminal; el tercero, en Claude Code dentro de tu repo.')
+    expect(html).toContain('Los dos primeros van en la terminal y el tercero, en Claude Code dentro de tu repo.')
   })
 
   it('lleva el id recibido, para que «Instalar» salte a ella, y se nombra por su título', () => {
@@ -41,9 +41,11 @@ describe('Ficha', () => {
     expect(html).toContain(`<span>Versión ${SITIO.version}</span>`)
   })
 
-  it('enlaza el repositorio y nombra el requisito de Python', () => {
+  it('enlaza el repositorio en otra pestaña y nombra el requisito de Python', () => {
     expect(html).toMatch(
-      new RegExp(`<a class="con-marca" href="${SITIO.repositorio}"><svg class="marca-github"[^>]*>.*?</svg>Ver el código en GitHub</a>`),
+      new RegExp(
+        `<a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Ver el código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a>`,
+      ),
     )
     expect(html).toContain('Requiere Python 3.11 o más.')
   })

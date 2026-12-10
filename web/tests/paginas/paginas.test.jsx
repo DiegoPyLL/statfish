@@ -7,20 +7,24 @@ import { COMANDOS, USO } from '../../src/components/Ficha.jsx'
 import { ANCLAS } from '../../src/components/Pagina.jsx'
 import Inicio, {
   CIFRAS,
-  CODIGO,
+  COHERENCIA,
   COMPARACION,
   CORRIDA,
+  DESCUBRIMIENTOS,
   DESENLACES,
   FOTO_OSCAR,
   FRICCIONES,
+  LOTES,
   PASOS,
   PERDIDA,
+  PERFIL,
   POBLACION,
   PREGUNTAS,
+  RENDER,
   TAMANOS_OSCAR,
 } from '../../src/paginas/Inicio.jsx'
 import NoEncontrada from '../../src/paginas/NoEncontrada.jsx'
-import { leerPublico, medidas } from '../imagenes.js'
+import { leerPublico, medidas, tieneAlfa } from '../imagenes.js'
 
 describe.each([
   ['Inicio', Inicio],
@@ -37,6 +41,23 @@ describe.each([
     expect(html).toContain('href="#contenido"')
     expect(html).toContain('<main id="contenido">')
     expect(html).toContain('<footer class="pie">')
+  })
+
+  it('no usa punto y coma en el texto ni en los textos alternativos', () => {
+    const alternativos = [...html.matchAll(/ alt="([^"]*)"/g)].map(([, alt]) => alt)
+    const texto = [html.replace(/<[^>]*>/g, ' '), ...alternativos].join(' ')
+    expect(texto.replace(/&[#\w]+;/g, '')).not.toContain(';')
+  })
+
+  it('abre en otra pestaña cada enlace que sale del sitio, y ninguno de los que se quedan en él', () => {
+    const enlaces = [...html.matchAll(/<a [^>]*>/g)].map(([etiqueta]) => etiqueta)
+    const externos = enlaces.filter((etiqueta) => / href="https?:/.test(etiqueta))
+    const internos = enlaces.filter((etiqueta) => / href="[/#]/.test(etiqueta))
+    expect(externos.length + internos.length).toBe(enlaces.length)
+    expect(externos.length).toBeGreaterThan(0)
+    expect(internos.length).toBeGreaterThan(0)
+    for (const etiqueta of externos) expect(etiqueta, etiqueta).toMatch(/ target="_blank" rel="noopener">$/)
+    for (const etiqueta of internos) expect(etiqueta, etiqueta).not.toMatch(/ target=| rel=/)
   })
 
   it('declara el ancho y el alto de cada imagen', () => {
@@ -131,9 +152,9 @@ describe('Inicio', () => {
   it('muestra a Óscar limpio, sin nada encima de la foto, con su especie y el crédito de la foto en el epígrafe', () => {
     const lamina = html.slice(html.indexOf('<figure class="lamina">'), html.indexOf('</figure>'))
     expect(lamina.match(/<img /g)).toHaveLength(1)
-    expect(lamina).not.toMatch(/<span/)
+    expect(lamina.slice(0, lamina.indexOf('</picture>'))).not.toMatch(/<span/)
     expect(lamina).toContain(
-      `<figcaption>Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish · Foto: <a href="${FOTO_OSCAR.fuente}">${FOTO_OSCAR.autor}</a>, Pexels</figcaption>`,
+      `<figcaption>Óscar (<i>Astronotus ocellatus</i>), investigador de Statfish · Foto: <a href="${FOTO_OSCAR.fuente}" target="_blank" rel="noopener">${FOTO_OSCAR.autor}<span class="oculto"> (se abre en otra pestaña)</span></a>, Pexels</figcaption>`,
     )
     expect(FOTO_OSCAR.fuente).toMatch(/^https:\/\/www\.pexels\.com\/photo\/[\w-]+\/$/)
   })
@@ -187,14 +208,75 @@ describe('Inicio', () => {
     expect(html).toContain('Las cifras son ilustrativas')
   })
 
-  it('dice en cada paso quién lo hace: tú, Claude Code o el motor', () => {
+  it('define las ocho etapas de una corrida, una tarjeta por etapa, y lo dice en la entrada', () => {
+    expect(PASOS).toHaveLength(8)
+    expect(html).toContain('<p class="entrada">Una corrida pasa por ocho etapas, de tu pregunta al informe.')
+    expect(PASOS.map(({ titulo }) => titulo)).toEqual([
+      'Le haces una pregunta',
+      'Explora tu código por lotes',
+      'Junta lo descubierto',
+      'Arma los perfiles desde tu código',
+      'Revisa que cada persona tenga sentido',
+      'Mira qué se ve en cada pantalla',
+      'Simula a miles de personas',
+      'Te entrega el informe',
+    ])
+  })
+
+  it('dice en cada etapa quién la hace: tú, Claude Code, el render o el motor', () => {
     expect(PASOS.map(({ quien }) => quien)).toEqual([
       'Tú, en Claude Code',
       'Claude Code lee',
+      'El motor une',
+      'Claude Code declara, el motor calcula',
+      'Claude Code revisa',
+      'El render mide, si tu sitio corre',
       'El motor sortea, sin LLM',
       'El motor escribe, sin red',
     ])
     for (const { quien, titulo } of PASOS) expect(html).toContain(`<p class="paso-quien">${quien}</p><h3>${titulo}</h3>`)
+  })
+
+  it('explica que los perfiles parten de una base y que la búsqueda en el código les suma rasgos', () => {
+    const perfiles = PASOS.find(({ titulo }) => titulo === 'Arma los perfiles desde tu código')
+    expect(perfiles.texto).toMatch(/^Cada perfil parte de una base de nueve rasgos/)
+    expect(perfiles.texto).toContain('La búsqueda en tu código le suma los que tu producto distingue.')
+    expect(PERFIL.base.map(([rasgo]) => rasgo)).toEqual([
+      'Género',
+      'Edad',
+      'Nivel socioeconómico',
+      'Nivel tecnológico',
+      'Ubicación',
+      'Objetivo',
+      'Necesidad',
+      'Dispositivo',
+      'Pantalla',
+    ])
+    expect(html).toContain('<p class="rasgos-titulo">La base: 9 rasgos, en su combinación más común</p>')
+  })
+
+  it('cada rasgo que sumó la búsqueda cita el archivo:línea del código que lo distingue', () => {
+    expect(PERFIL.sumados.length).toBeGreaterThan(0)
+    for (const [rasgo, valor, cita] of PERFIL.sumados) {
+      expect(cita).toMatch(/^src\/[\w./-]+:\d+$/)
+      expect(html).toContain(`<dt>${rasgo}</dt><dd>${valor} <code>${cita}</code></dd>`)
+    }
+  })
+
+  it('cierra el mazo con la etapa opcional de calibración y su skill', () => {
+    expect(html).toMatch(/<\/ol><p class="nota">Hay una etapa más, opcional: [^<]+<code>\/statfish:calibrar<\/code> corrige los supuestos/)
+  })
+
+  it('las viñetas nuevas no traen cifras: muestran reglas, rasgos y botones, nunca porcentajes', () => {
+    const textos = [DESCUBRIMIENTOS, COHERENCIA, RENDER].flatMap(({ filas, pie }) => [...filas.flat(), pie])
+    textos.push(...PERFIL.base.flat(), ...PERFIL.sumados.flat(), ...LOTES.flatMap(({ hallazgos }) => hallazgos.flat()))
+    for (const texto of textos) expect(texto, texto).not.toMatch(/%|\d+ de cada|de cada \d/)
+  })
+
+  it('el render mira los botones de las fricciones de la página: el de R3, dentro del menú', () => {
+    expect(RENDER.titulo).toBe('render/inicio/360x800')
+    expect(RENDER.filas).toContainEqual(['#cta-agendar-cabecera', 'no se ve: queda dentro del menú'])
+    expect(html).toContain(`<code>${RENDER.titulo}</code>`)
   })
 
   it('acompaña cada paso con su viñeta, después de su texto', () => {
@@ -203,17 +285,21 @@ describe('Inicio', () => {
     expect(metodo.match(/<\/div><figure class="ficha vineta" data-escena="">/g)).toHaveLength(PASOS.length)
   })
 
-  it('apila los pasos como un mazo: cada tarjeta sabe su lugar, de 0 a 3', () => {
-    expect([...html.matchAll(/<li style="--i:(\d+)">/g)].map(([, i]) => Number(i))).toEqual([0, 1, 2, 3])
+  it('apila las etapas como un mazo: la lista sabe cuántas son y cada tarjeta su lugar, de 0 a 7', () => {
+    expect(html).toContain(`<ol class="pasos" style="--pasos:${PASOS.length}">`)
+    expect([...html.matchAll(/<li style="--i:(\d+)">/g)].map(([, i]) => Number(i))).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
   })
 
   it('cada viñeta y el gráfico son escenas: cuentan lo suyo la primera vez que se ven', () => {
     expect(html.match(/data-escena=""/g)).toHaveLength(PASOS.length + 1)
   })
 
-  it('las viñetas cuentan la corrida de ejemplo: la pregunta, la fricción, la población y el informe', () => {
+  it('las viñetas cuentan la corrida de ejemplo, de la pregunta al informe', () => {
     expect(html).toContain(`<code style="--letras:${CORRIDA.pregunta.length}">${CORRIDA.pregunta.replaceAll('"', '&quot;')}</code>`)
-    expect(html).toContain(`<span class="friccion-id">R3 · src/index.html:18</span>`)
+    expect(html).toContain('<code>descubrimientos/lotes/</code>')
+    expect(html).toContain(`<code>${DESCUBRIMIENTOS.titulo}</code>`)
+    expect(html).toContain(`<span>${PERFIL.nombre}</span>`)
+    expect(html).toContain(`<code>${COHERENCIA.titulo}</code>`)
     expect(html).toContain(`<span>semilla ${CORRIDA.semilla}</span>`)
     expect(html).toContain(`<code>${CORRIDA.carpeta}</code>`)
     expect(CORRIDA.reproducida.startsWith('statfish reproducir: ')).toBe(true)
@@ -224,12 +310,28 @@ describe('Inicio', () => {
     expect(CORRIDA.carpeta).toMatch(/^statfish\/\d{4}-\d{2}-\d{2}-[\w-]+\/$/)
   })
 
-  it('el código de ejemplo contiene la línea de su fricción, y es la que se marca', () => {
-    const linea = Number(CODIGO.friccion.evidencia.split(':')[1])
-    expect(CODIGO.friccion.id).toBe('R3')
-    expect(linea).toBeGreaterThanOrEqual(CODIGO.desde)
-    expect(linea).toBeLessThan(CODIGO.desde + CODIGO.lineas.length)
-    expect(html).toContain(`<li class="marcada"><span class="codigo-numero">${linea}</span>`)
+  it('cada lote lee sus propios archivos y cita solo líneas de ellos', () => {
+    const archivos = LOTES.flatMap(({ archivos }) => archivos)
+    expect(new Set(archivos).size).toBe(archivos.length)
+    for (const { archivos, hallazgos } of LOTES) {
+      for (const [, , cita] of hallazgos) {
+        expect(cita).toMatch(/^src\/[\w./-]+:\d+$/)
+        expect(archivos).toContain(cita.split(':')[0])
+      }
+    }
+  })
+
+  it('los descubrimientos son los lotes unidos: un archivo por categoría que busca el explorador', () => {
+    const categorias = LOTES.flatMap(({ hallazgos }) => hallazgos.map(([categoria]) => categoria))
+    expect(new Set(categorias).size).toBe(categorias.length)
+    for (const categoria of categorias) expect(['objetivos', 'pantallas', 'reglas', 'entorno', 'audiencia']).toContain(categoria)
+    expect(DESCUBRIMIENTOS.filas).toEqual(LOTES.flatMap(({ hallazgos }) => hallazgos.map(([c, texto]) => [`${c}.toml`, texto])))
+    expect(DESCUBRIMIENTOS.filas).toContainEqual(['reglas.toml', 'el nombre no admite guion ni apóstrofo'])
+  })
+
+  it('la regla del nombre que encontró un lote es la que el perfil suma, con la misma cita', () => {
+    const [, , cita] = LOTES.flatMap(({ hallazgos }) => hallazgos).find(([categoria]) => categoria === 'reglas')
+    expect(PERFIL.sumados).toContainEqual(['Nombre con guion o apóstrofo', 'no', cita])
   })
 
   it('la población redondea las medianas de los desenlaces a 100 personas, una marca por desenlace', () => {
@@ -336,11 +438,21 @@ describe('fotos de Óscar', () => {
     expect(leerPublico(`/oscar-${ancho}.avif`).length).toBeLessThan(PESO_MAXIMO[ancho])
   })
 
-  it.each(archivos)('%s guarda su procedencia: la foto de Pexels, su autor y sus cambios', (ruta, ancho) => {
+  it.each(archivos)('%s guarda su procedencia: la foto de Pexels, su autor y sus cambios, con el recorte', (ruta, ancho) => {
     const { prompt } = JSON.parse(leerPublico(`${ruta}.json`).toString('utf8'))
     expect(prompt).toContain(FOTO_OSCAR.fuente)
     expect(prompt).toContain(FOTO_OSCAR.autor)
     expect(prompt).toContain(`${ancho} px`)
+    expect(prompt).toContain('recortado del fondo con BiRefNet')
+  })
+
+  // Sin su rectángulo negro, Óscar puede entrar nadando sin tapar nada.
+  it.each(archivos)('%s va recortada del fondo: guarda alfa y mide su ancho con la proporción declarada', (ruta, ancho) => {
+    const bytes = leerPublico(ruta)
+    const [real, alto] = medidas(bytes)
+    expect(tieneAlfa(bytes)).toBe(true)
+    expect(real).toBe(ancho)
+    expect(Math.abs(alto - (ancho * FOTO_OSCAR.alto) / FOTO_OSCAR.ancho)).toBeLessThanOrEqual(1)
   })
 
   it('la más grande es la que declara las medidas de la etiqueta', () => {

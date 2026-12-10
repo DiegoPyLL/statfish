@@ -33,7 +33,7 @@ describe('Pagina', () => {
     expect(html).toContain('<main id="contenido"><p>contenido</p></main>')
   })
 
-  it('lleva el logo, Óscar entero, a 2x y 3x, con sus medidas y el nombre como texto del enlace', () => {
+  it('lleva el logo, Óscar entero y recortado, a 2x y 3x, con sus medidas y el nombre como texto del enlace', () => {
     expect(html).toContain(
       `<a class="marca" href="/"><img src="/oscar-logo-88.webp" srcSet="/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x" width="88" height="53" alt=""/>${SITIO.nombre}</a>`,
     )
@@ -48,7 +48,7 @@ describe('Pagina', () => {
   it('cierra la navegación con GitHub, con su marca y su nombre, y la acción de instalar, siempre a la vista', () => {
     expect(html).toMatch(
       new RegExp(
-        `<a class="externo" href="${SITIO.repositorio}"><svg class="marca-github"[^>]*>.*?</svg><span class="externo-texto">GitHub</span></a><a class="instalar" href="/#instalar">Instalar</a></nav>`,
+        `<a class="externo" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg><span class="externo-texto">GitHub</span><span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="instalar" href="/#instalar">Instalar</a></nav>`,
       ),
     )
   })
@@ -56,7 +56,7 @@ describe('Pagina', () => {
   it('termina con el pie: el título, la foto y, después, la invitación, el crédito, el año actual y el repositorio', () => {
     expect(renderToStaticMarkup(<Pagina />)).toMatch(
       new RegExp(
-        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-invitacion">.+</p><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a class="con-marca" href="${SITIO.repositorio}"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub</a></div></div></footer>$`,
+        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-invitacion">.+</p><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div></footer>$`,
       ),
     )
   })
@@ -88,11 +88,11 @@ describe('Pagina', () => {
 
   it('acredita la foto del pie como pide su licencia: autor, fuente, licencia y cambios', () => {
     expect(html).toContain(
-      `<p class="pie-credito">Foto: un óscar de color natural, de <a href="${FOTO_PIE.fuente}">${FOTO_PIE.autor}</a> en Wikimedia Commons, con licencia <a href="${FOTO_PIE.licencia[1]}">CC BY-SA 3.0</a>; ${FOTO_PIE.cambios}.</p>`,
+      `<p class="pie-credito">Foto: un óscar de color natural, de <a href="${FOTO_PIE.fuente}" target="_blank" rel="noopener">${FOTO_PIE.autor}<span class="oculto"> (se abre en otra pestaña)</span></a> en Wikimedia Commons, con licencia <a href="${FOTO_PIE.licencia[1]}" target="_blank" rel="noopener">CC BY-SA 3.0<span class="oculto"> (se abre en otra pestaña)</span></a>. ${FOTO_PIE.cambios}.</p>`,
     )
     expect(FOTO_PIE.fuente).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[\w.]+$/)
     expect(FOTO_PIE.licencia[1]).toMatch(/^https:\/\/creativecommons\.org\/licenses\/by-sa\/3\.0\//)
-    expect(FOTO_PIE.cambios).toMatch(/reescalada.*recortada del fondo/)
+    expect(FOTO_PIE.cambios).toMatch(/reescaló.*recortó del fondo/)
   })
 
   it('tiene una sola cabecera, un solo main y un solo pie', () => {
@@ -136,9 +136,12 @@ describe('logo', () => {
   it.each([
     ['/oscar-logo-88.webp', 88],
     ['/oscar-logo-132.webp', 132],
-  ])('%s existe, mide %i de ancho y la proporción del logo', (ruta, ancho) => {
-    const [real, alto] = medidas(leerPublico(ruta))
+  ])('%s existe, mide %i de ancho y la proporción del logo, y va recortado del fondo', (ruta, ancho) => {
+    const bytes = leerPublico(ruta)
+    const [real, alto] = medidas(bytes)
     expect(real).toBe(ancho)
     expect(Math.abs(alto - (ancho * LOGO.alto) / LOGO.ancho)).toBeLessThanOrEqual(1)
+    expect(tieneAlfa(bytes)).toBe(true)
+    expect(JSON.parse(leerPublico(`${ruta}.json`).toString('utf8')).prompt).toContain('recortado del fondo con BiRefNet')
   })
 })

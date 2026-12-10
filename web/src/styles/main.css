@@ -65,12 +65,16 @@
   --t-h2: clamp(2.5rem, 1.4rem + 4vw, 4.75rem);
   --t-pie: clamp(3.25rem, 1.6rem + 7vw, 8.5rem);
   --t-h3: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  --t-paso: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
   --t-cifra: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
   --t-entrada: clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem);
   --t-cuerpo: 1.0625rem;
   --t-nota: 0.9375rem;
   --t-mini: 0.8125rem;
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  /* El nado: llega frenando como la salida, pero más parejo, para que se vea el
+   * recorrido y no un salto. */
+  --nado: cubic-bezier(0.33, 1, 0.68, 1);
   color-scheme: dark;
 }
 
@@ -312,7 +316,9 @@ pre {
  * y su crédito. La foto corta al pez por la derecha y por abajo, así que va
  * pegada a esos bordes de la página: el pez entra desde fuera. Bajo 64rem, el
  * texto va arriba y el título abajo, con el dorso del pez montado sobre su
- * última línea; el orden del documento sigue siendo título, foto y texto. */
+ * última línea; el orden del documento sigue siendo título, foto y texto. El
+ * pez tapa parte de la última letra, nunca una entera: sube 25vw menos 2rem,
+ * porque bajo 377px el título no se achica más y llega más lejos. */
 /* El pez entra nadando desde la derecha (ver el bloque de movimiento): lo que
  * asoma por el borde se recorta, para que la página nunca se desplace de lado. */
 .pie {
@@ -342,7 +348,7 @@ pre {
   grid-row: 3;
   justify-self: end;
   width: min(100%, 50rem);
-  margin-top: -22vw;
+  margin-top: calc(2rem - 25vw);
   pointer-events: none;
 }
 
@@ -496,10 +502,13 @@ pre {
   color: var(--color-texto);
 }
 
+/* Si el título y su etiqueta no caben en un renglón, la etiqueta baja al
+ * siguiente: ninguno se corta a mitad de palabra ni se sale de la ficha. */
 .ficha-cabeza {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   margin: 0;
   padding: 0.875rem 1.25rem;
   border-bottom: 1px solid var(--color-linea);
@@ -739,8 +748,8 @@ main {
   color: var(--color-acento);
 }
 
-/* El mazo: cada paso es una tarjeta que, al bajar, se queda arriba y deja que
- * la siguiente suba por encima. Cada una se detiene 0.75rem más abajo que la
+/* El mazo: cada etapa es una tarjeta que, al bajar, se queda arriba y deja que
+ * la siguiente suba por encima. Cada una se detiene 0.5rem más abajo que la
  * anterior (`--i`), así asoma el borde de las de atrás. La pila es posición, no
  * animación: también sale con movimiento reducido. Solo se apila donde una
  * tarjeta cabe en la ventana (ver las consultas de alto). */
@@ -781,20 +790,26 @@ main {
   font: 600 var(--t-mini) / 1 var(--fuente-codigo);
 }
 
-.paso-texto p {
-  max-width: 48ch;
-  margin: 0.5rem 0 0;
-  color: var(--color-texto);
-  font-size: 1.1875rem;
-  line-height: 1.5;
+/* El texto de la tarjeta va un paso más grande que el de la viñeta: el título
+ * en `t-paso`, entre el de un bloque y una cifra, y el texto como una entrada. */
+.pasos h3 {
+  font-size: var(--t-paso);
 }
 
-/* Quién hace el paso: tú, Claude Code o el motor. */
+.paso-texto p {
+  max-width: 48ch;
+  margin: 0.625rem 0 0;
+  color: var(--color-texto);
+  font-size: var(--t-entrada);
+  line-height: 1.45;
+}
+
+/* Quién hace la etapa: tú, Claude Code, el render o el motor. */
 .paso-texto .paso-quien {
-  margin: 0 0 0.375rem;
+  margin: 0 0 0.5rem;
   color: var(--color-texto-secundario);
   font-family: var(--fuente-texto);
-  font-size: var(--t-mini);
+  font-size: var(--t-nota);
   font-weight: 600;
 }
 
@@ -804,7 +819,8 @@ main {
 .paso-texto .detalle {
   color: var(--color-texto-secundario);
   font-family: var(--fuente-texto);
-  font-size: var(--t-nota);
+  font-size: var(--t-cuerpo);
+  line-height: 1.6;
 }
 
 /* La viñeta es una ficha que dibuja lo que pasa en el paso: la noche dentro de
@@ -851,50 +867,79 @@ main {
   color: var(--color-texto);
 }
 
-/* Unas líneas de código numeradas. La de la fricción lleva el número y un
- * subrayado ondulado en rojo, como el aviso de un editor. */
-.codigo {
+/* Los lotes: un carril por explorador. Arriba, el lote y sus archivos, y a
+ * continuación una barra que se llena hasta el borde cuando el lote está leído.
+ * Debajo, lo que encontró: la categoría y su cita en un renglón, y lo que dice
+ * a todo el ancho. */
+.lotes {
   margin: 0;
-  padding: 1rem 1.25rem 1rem 0;
+  padding: 0;
   list-style: none;
-  font: 400 0.8125rem / 1.8 var(--fuente-codigo);
 }
 
-.codigo li {
+.lotes > li {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
 }
 
-.codigo-numero {
-  padding-right: 1rem;
+.lotes > li + li {
+  border-top: 1px solid var(--color-linea);
+}
+
+.lote-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
   color: var(--color-texto-secundario);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+  font: 400 var(--t-mini) / 1.4 var(--fuente-codigo);
 }
 
-.codigo code {
-  color: var(--color-texto-secundario);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.lote-cabeza::after {
+  content: '';
+  flex: 1 0 2rem;
+  height: 2px;
+  background: var(--color-acento);
+  transform-origin: left;
 }
 
-.codigo .marcada .codigo-numero {
-  color: var(--color-perdida);
+.lote-id {
+  color: var(--color-acento);
   font-weight: 600;
 }
 
-/* Al pie, el identificador y su archivo:línea van en su renglón. */
-.vineta .friccion-id {
-  display: block;
+.hallazgos {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--t-mini);
+  line-height: 1.4;
 }
 
-.codigo .marcada code {
-  color: var(--color-texto);
-  text-decoration-line: underline;
-  text-decoration-style: wavy;
-  text-decoration-color: var(--color-perdida);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+.hallazgos div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.hallazgos dt,
+.hallazgos code {
+  color: var(--color-texto-secundario);
+  font-family: var(--fuente-codigo);
+  overflow-wrap: anywhere;
+}
+
+.hallazgos dd {
+  margin: 0;
+}
+
+.hallazgos dt + dd {
+  order: 1;
+  flex-basis: 100%;
+  line-height: 1.5;
 }
 
 /* La población: cien personas en diez filas y, al lado, la leyenda. El color
@@ -960,13 +1005,14 @@ main {
   text-align: right;
 }
 
-/* Los archivos del informe: el nombre y, al lado, lo que trae. */
-.archivos {
+/* Una lista de etapa: el término y, al lado, lo que dice. Así van los
+ * descubrimientos, la coherencia, el render y los archivos del informe. */
+.vineta-lista {
   margin: 0;
   padding: 0.5rem 0;
 }
 
-.archivos div {
+.vineta-lista div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -975,12 +1021,75 @@ main {
   padding: 0.375rem 1.25rem;
 }
 
-.archivos code {
+.vineta-lista code {
   font-size: 0.8125rem;
 }
 
-.archivos dd {
+.vineta-lista dd {
   margin: 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+}
+
+/* La ficha de un perfil: la base, en una grilla de rasgos (dos columnas en el
+ * teléfono, tres en la tarjeta ancha), y debajo lo que sumó la búsqueda en el
+ * código, un rasgo por renglón con un «+» naranja y su cita. */
+.rasgos-titulo {
+  margin: 0 0 0.75rem;
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+  font-weight: 600;
+}
+
+.rasgos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 1rem;
+  margin: 0;
+}
+
+@container (min-width: 26rem) {
+  .rasgos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.rasgos dt {
+  color: var(--color-texto-secundario);
+  font-size: var(--t-mini);
+}
+
+.rasgos dd {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.rasgos-titulo + .rasgos + .rasgos-titulo {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-linea);
+}
+
+.sumados {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sumados div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.sumados dt::before {
+  content: '+ ';
+  content: '+ ' / '';
+  color: var(--color-acento);
+  font-family: var(--fuente-codigo);
+}
+
+.sumados code {
   color: var(--color-texto-secundario);
   font-size: var(--t-mini);
 }
@@ -1172,6 +1281,16 @@ main {
   padding-block: var(--pantalla-relleno);
   scroll-snap-align: start;
   scroll-margin-bottom: calc(100svh - 100lvh);
+}
+
+/* «Cómo funciona» es un tramo largo, no una pantalla, pero se llega igual: encaja
+ * en su comienzo, bajo la cabecera, con el aire de arriba de una pantalla. Así,
+ * al llegar con «siguiente», el menú o el scroll, el número, el título, la
+ * entrada y la primera tarjeta entran enteros. Su área de encaje es más alta que
+ * la ventana: con `proximity`, el mazo se sigue recorriendo libre. */
+.seccion.metodo {
+  padding-top: var(--pantalla-relleno);
+  scroll-snap-align: start;
 }
 
 /* El botón «siguiente» (lib/guia.js): fijo abajo al centro, de ancho fijo
@@ -1427,8 +1546,8 @@ main {
 
   /* Como en el teléfono: el texto arriba y el título abajo. La columna del
    * texto mide lo que el título (5 veces su letra), y el pez, en la esquina, se
-   * corre casi una letra hacia él: su boca y su frente pasan por delante del final del
-   * título a cualquier ancho. El texto de arriba, con sus enlaces, queda lejos. */
+   * corre 0.6 letras hacia él: su boca tapa parte de la última letra, nunca una
+   * entera, a cualquier ancho. El texto de arriba, con sus enlaces, queda lejos. */
   .pie {
     grid-template-columns: var(--margen) calc(var(--t-pie) * 5) minmax(0, 1fr);
     grid-template-rows: 1fr auto;
@@ -1451,22 +1570,31 @@ main {
 
   .pie-foto {
     grid-area: 1 / 3 / 3 / 4;
-    width: min(calc(100% + var(--t-pie) * 0.8), 64rem);
-    margin: 0 0 0 calc(var(--t-pie) * -0.8);
+    width: min(calc(100% + var(--t-pie) * 0.6), 64rem);
+    margin: 0 0 0 calc(var(--t-pie) * -0.6);
   }
 }
 
 /* En una pantalla de escritorio baja (una laptop de 768 px, menos la barra del
- * navegador), los títulos de las pantallas bajan al tamaño de las cifras y los
- * renglones se aprietan, para que cada pantalla quepa entera. */
+ * navegador), los títulos de las secciones bajan al tamaño de las cifras y los
+ * renglones se aprietan, para que cada pantalla quepa entera y, en «Cómo
+ * funciona», la primera tarjeta entre bajo su título. */
 @media (min-width: 64rem) and (max-height: 56rem) {
-  .seccion.pantalla::before {
+  .seccion::before {
     margin-bottom: 1.25rem;
   }
 
-  .seccion.pantalla > h2 {
+  .seccion > h2 {
     margin-bottom: 2rem;
     font-size: var(--t-cifra);
+  }
+
+  .metodo > .entrada {
+    margin-bottom: 2rem;
+  }
+
+  .pasos > li {
+    min-height: 21rem;
   }
 
   .informe > .entrada {
@@ -1490,18 +1618,18 @@ main {
   }
 }
 
-/* El mazo se apila solo donde una tarjeta cabe en la ventana: con 46rem de alto
- * o, desde 64rem de ancho (donde la tarjeta es más baja), con 34rem. Más bajo, las
- * tarjetas van una tras otra: una tarjeta fija más alta que la ventana
- * escondería su final. */
-@media (min-height: 46rem), (min-width: 64rem) and (min-height: 34rem) {
+/* El mazo se apila solo donde una tarjeta cabe en la ventana: desde 48rem de
+ * ancho con 60rem de alto o, desde 64rem (donde la tarjeta va en dos columnas y
+ * es más baja), con 40rem. En el teléfono, y más bajo, las tarjetas van una tras
+ * otra: ahí miden más que la ventana, y una tarjeta fija escondería su final. */
+@media (min-width: 48rem) and (min-height: 60rem), (min-width: 64rem) and (min-height: 40rem) {
   .pasos {
     padding-bottom: 12svh;
   }
 
   .pasos > li {
     position: sticky;
-    top: calc(var(--cabecera) + 1rem + var(--i) * 0.75rem);
+    top: calc(var(--cabecera) + 1rem + var(--i) * 0.5rem);
   }
 }
 
@@ -1605,8 +1733,9 @@ main {
 }
 
 /* Todas las animaciones viven aquí, con dos relojes, como en PonleNota. Al
- * cargar, se encienden las luces sobre Óscar y la bajada se asienta; el
- * titular no se mueve. Los
+ * cargar, Óscar entra nadando mientras se encienden las luces, la bajada se
+ * asienta y el Óscar del logo se acomoda junto al nombre; el titular no se
+ * mueve. Los
  * bloques llegan atados al scroll y terminan de llegar cuando su pantalla
  * encaja; el panel se abre; Óscar se hunde al irse y el pez del pie entra
  * nadando. Lo que pasa dentro de cada viñeta y del gráfico corre con su propio
@@ -1618,10 +1747,24 @@ main {
     scroll-behavior: smooth;
   }
 
-  /* Se encienden las luces del estudio: la foto no se anima nunca y se pinta
-   * desde el primer cuadro; encima, una capa de noche se desvanece. Es el mismo
-   * negro de la página, así que no se ve su borde: Óscar sale de la oscuridad.
-   * Solo cambia la opacidad, que dibuja la GPU. */
+  /* Óscar entra nadando: sube desde lo hondo y avanza hacia donde mira, da un
+   * coletazo y se asienta. Va recortado del fondo, así que no arrastra ningún
+   * rectángulo. Se mueve el marco, no la foto: la foto nunca se desvanece y se
+   * pinta desde el primer cuadro, porque es candidata a LCP. Los 2rem de
+   * corrimiento son el hueco mínimo entre columnas: nunca pisa el texto. */
+  .lamina-foto {
+    animation: llegar 1400ms var(--nado) backwards;
+  }
+
+  /* Ya en su lugar, flota: un vaivén lento que solo mueve la foto. */
+  .lamina-foto img {
+    animation: flotar 8s ease-in-out 1400ms infinite alternate;
+  }
+
+  /* Se encienden las luces del estudio: una capa de noche, pegada al marco, se
+   * desvanece mientras Óscar llega. Es el mismo negro de la página, así que no
+   * se ve su borde: Óscar sale de la oscuridad. Solo cambia la opacidad, que
+   * dibuja la GPU. */
   .lamina-foto::after {
     content: '';
     position: absolute;
@@ -1638,6 +1781,12 @@ main {
 
   .portada.pantalla figcaption {
     animation: fundir 400ms var(--salida) 600ms backwards;
+  }
+
+  /* Cuando Óscar ya llegó, el del logo entra nadando desde la izquierda, da un
+   * coletazo y se queda junto al nombre. */
+  .marca img {
+    animation: acomodarse 900ms var(--nado) 700ms backwards;
   }
 
   .siguiente:not([hidden]) {
@@ -1690,7 +1839,8 @@ main {
     }
 
     /* Las tarjetas del mazo que quedan atrás retroceden y se apagan, cada una
-     * en su tramo de la lista. La última no cambia. */
+     * en su tramo de la lista: la lista se parte en `--pasos` tramos iguales.
+     * La última no cambia. */
     .pasos {
       view-timeline: --mazo block;
     }
@@ -1698,7 +1848,7 @@ main {
     .pasos > li:not(:last-child) {
       animation: apilar linear both;
       animation-timeline: --mazo;
-      animation-range: exit-crossing calc(var(--i) * 25%) exit-crossing calc(var(--i) * 25% + 25%);
+      animation-range: exit-crossing calc(var(--i) * 100% / var(--pasos)) exit-crossing calc((var(--i) + 1) * 100% / var(--pasos));
     }
 
     .pasos > li:not(:last-child)::after {
@@ -1711,7 +1861,7 @@ main {
       pointer-events: none;
       animation: apagar linear both;
       animation-timeline: --mazo;
-      animation-range: exit-crossing calc(var(--i) * 25%) exit-crossing calc(var(--i) * 25% + 25%);
+      animation-range: exit-crossing calc(var(--i) * 100% / var(--pasos)) exit-crossing calc((var(--i) + 1) * 100% / var(--pasos));
     }
   }
 
@@ -1740,7 +1890,8 @@ main {
 
   [data-escena='espera'] .vineta-sigue,
   [data-escena='espera'] .leyenda,
-  [data-escena='espera'] .archivos + .ficha-pie {
+  [data-escena='espera'] .lotes + .ficha-pie,
+  [data-escena='espera'] .vineta-lista + .ficha-pie {
     opacity: 0;
   }
 
@@ -1748,20 +1899,51 @@ main {
     transition: opacity 400ms var(--salida) 1200ms;
   }
 
-  /* El editor marca la línea de la fricción. */
-  [data-escena='espera'] .marcada .codigo-numero {
-    color: var(--color-texto-secundario);
+  /* Los exploradores leen sus lotes a la vez, cada uno a su ritmo
+   * (`--lectura`). La barra avanza pareja, como la línea de progreso de
+   * lectura. Cuando se llena, llega lo que encontró, un hallazgo tras otro, y
+   * al final el pie. */
+  .lotes > li {
+    --lectura: 700ms;
   }
 
-  [data-escena='espera'] .marcada code {
-    text-decoration-color: transparent;
+  .lotes > li:nth-child(2) {
+    --lectura: 400ms;
   }
 
-  [data-escena='vista'] .marcada .codigo-numero,
-  [data-escena='vista'] .marcada code {
+  .lotes > li:nth-child(n + 3) {
+    --lectura: 550ms;
+  }
+
+  [data-escena='espera'] .lote-cabeza::after {
+    transform: scaleX(0);
+  }
+
+  [data-escena='vista'] .lote-cabeza::after {
+    transition: transform var(--lectura) linear;
+  }
+
+  [data-escena='espera'] .hallazgos div {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+
+  [data-escena='vista'] .hallazgos div {
     transition:
-      color 300ms var(--salida) 250ms,
-      text-decoration-color 300ms var(--salida) 250ms;
+      opacity 300ms var(--salida) var(--lectura),
+      transform 300ms var(--salida) var(--lectura);
+  }
+
+  [data-escena='vista'] .hallazgos div + div {
+    transition-delay: calc(var(--lectura) + 70ms);
+  }
+
+  [data-escena='vista'] .hallazgos div + div + div {
+    transition-delay: calc(var(--lectura) + 140ms);
+  }
+
+  [data-escena='vista'] .lotes + .ficha-pie {
+    transition: opacity 400ms var(--salida) 900ms;
   }
 
   /* El motor sortea la población fila por fila; después, la leyenda. */
@@ -1779,35 +1961,52 @@ main {
   }
 
   /* Los archivos se escriben uno tras otro y la corrida se verifica. */
-  [data-escena='espera'] .archivos div {
+  [data-escena='espera'] .vineta-lista div {
     opacity: 0;
     transform: translateY(0.25rem);
   }
 
-  [data-escena='vista'] .archivos div {
+  [data-escena='vista'] .vineta-lista div {
     transition:
       opacity 300ms var(--salida),
       transform 300ms var(--salida);
   }
 
-  [data-escena='vista'] .archivos div:nth-child(2) {
+  [data-escena='vista'] .vineta-lista div:nth-child(2) {
     transition-delay: 70ms;
   }
 
-  [data-escena='vista'] .archivos div:nth-child(3) {
+  [data-escena='vista'] .vineta-lista div:nth-child(3) {
     transition-delay: 130ms;
   }
 
-  [data-escena='vista'] .archivos div:nth-child(4) {
+  [data-escena='vista'] .vineta-lista div:nth-child(4) {
     transition-delay: 180ms;
   }
 
-  [data-escena='vista'] .archivos div:nth-child(n + 5) {
+  [data-escena='vista'] .vineta-lista div:nth-child(n + 5) {
     transition-delay: 220ms;
   }
 
-  [data-escena='vista'] .archivos + .ficha-pie {
+  [data-escena='vista'] .vineta-lista + .ficha-pie {
     transition: opacity 400ms var(--salida) 500ms;
+  }
+
+  /* El perfil se arma: primero la base y después, uno tras otro, los rasgos que
+   * sumó la búsqueda en el código. */
+  [data-escena='espera'] .sumados div {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+
+  [data-escena='vista'] .sumados div {
+    transition:
+      opacity 300ms var(--salida) 400ms,
+      transform 300ms var(--salida) 400ms;
+  }
+
+  [data-escena='vista'] .sumados div + div {
+    transition-delay: 550ms;
   }
 
   /* Las bandas del gráfico esperan cerradas en su mediana y se abren hasta p10
@@ -1835,6 +2034,38 @@ main {
 
   .desenlaces li:nth-child(5) .banda {
     transition-delay: 220ms;
+  }
+}
+
+/* Sale de abajo a la izquierda, con la nariz arriba; al 55 % ya cruzó y se
+ * inclina hacia el otro lado, y se endereza al llegar, sin frenar de golpe. */
+@keyframes llegar {
+  from {
+    transform: translate(-2rem, 1.25rem) rotate(-4deg) scale(0.94);
+  }
+
+  55% {
+    transform: translate(-0.25rem, 0) rotate(1.5deg) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes flotar {
+  to {
+    transform: translateY(-0.375rem) rotate(-0.75deg);
+  }
+}
+
+@keyframes acomodarse {
+  from {
+    opacity: 0;
+    transform: translateX(-1rem) rotate(-10deg) scale(0.9);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateX(0.125rem) rotate(4deg) scale(1);
+    animation-timing-function: ease-in-out;
   }
 }
 
@@ -1915,7 +2146,7 @@ main {
 
 @keyframes apilar {
   to {
-    transform: scale(calc(1 - (3 - var(--i)) * 0.03));
+    transform: scale(calc(1 - (var(--pasos) - 1 - var(--i)) * 0.015));
   }
 }
 

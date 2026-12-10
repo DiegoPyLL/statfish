@@ -36,6 +36,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.2
     letterSpacing: "-0.01em"
+  t-paso:
+    fontFamily: "Newsreader, ui-serif, Georgia, 'Times New Roman', serif"
+    fontSize: "clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)"
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
   cifra:
     fontFamily: "Newsreader, ui-serif, Georgia, 'Times New Roman', serif"
     fontSize: "clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem)"
@@ -195,10 +201,10 @@ components:
     textColor: "{colors.color-texto-secundario}"
   paso-quien:
     textColor: "{colors.color-texto-secundario}"
-    typography: "{typography.t-mini}"
+    typography: "{typography.t-nota}"
   paso-detalle:
     textColor: "{colors.color-texto-secundario}"
-    typography: "{typography.t-nota}"
+    typography: "{typography.t-cuerpo}"
   vineta:
     backgroundColor: "{colors.color-fondo}"
     textColor: "{colors.color-texto}"
@@ -211,9 +217,9 @@ components:
     backgroundColor: "{colors.color-aleta}"
     rounded: "{rounded.circulo}"
     size: "0.75rem"
-  codigo-linea-marcada:
-    textColor: "{colors.color-perdida}"
-    typography: "{typography.indice}"
+  lote-barra:
+    backgroundColor: "{colors.color-acento}"
+    height: "2px"
   friccion-id:
     textColor: "{colors.color-perdida}"
     typography: "{typography.indice}"
@@ -227,9 +233,9 @@ Fuente única de los tokens: `src/styles/main.css`. Los nombres del frontmatter 
 
 **Creative North Star: "La noche de estudio"**
 
-Statfish vive en la noche donde se fotografía a Óscar: un óscar naranja y perla, con manchas negras, sobre negro de estudio. Toda la página es ese negro, así que las fotos se funden con ella sin un borde visible. La voz es la de Claude, en una serif cálida con tamaño óptico para titulares y lectura, y una sans limpia para la interfaz.
+Statfish vive en la noche donde se fotografía a Óscar: un óscar naranja y perla, con manchas negras, sobre negro de estudio. Toda la página es ese negro, y los peces van recortados del fondo: nadan por ella sin un borde visible. La voz es la de Claude, en una serif cálida con tamaño óptico para titulares y lectura, y una sans limpia para la interfaz.
 
-La portada es un recorrido, como el de PonleNota: una idea por pantalla, con su contenido centrado en el alto visible, encaje suave al bajar y un botón «siguiente». «Cómo funciona» es un mazo de tarjetas que se apilan, y cada viñeta cuenta su paso la primera vez que se ve. La página cierra con un óscar recortado que pasa por delante del final del título del pie.
+La portada es un recorrido, como el de PonleNota: una idea por pantalla, con su contenido centrado en el alto visible, encaje suave al bajar y un botón «siguiente». «Cómo funciona» es un mazo de tarjetas que se apilan, una por cada etapa de la corrida, y cada viñeta cuenta su etapa la primera vez que se ve. La página cierra con un óscar recortado que pasa por delante del final del título del pie.
 
 Las referencias son los sitios oscuros y editoriales: Inkfish (solo negro y claro, tipografía enorme), Evervault (una herramienta para desarrolladores que gira en torno a una idea) y Family of Fish (la fotografía como protagonista).
 
@@ -248,13 +254,13 @@ El color sale de la foto: el negro del fondo, la perla del cuerpo para el texto,
 Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1.
 
 ### Primary
-- **Naranja del jaspeado** (`color-acento`, #d86925): la acción y el dato. Relleno de los botones Copiar e Instalar con texto tinta (5,26:1), el prompt `>` de Claude Code, las personas que logran su objetivo en la viñeta de la población, enlaces, números de sección y de paso, la flecha del botón «siguiente», la línea de progreso de lectura, la mediana del gráfico, la selección de texto y el foco. Se lee como texto sobre la noche (5,97:1) y sobre la superficie (5,51:1).
+- **Naranja del jaspeado** (`color-acento`, #d86925): la acción y el dato. Relleno de los botones Copiar e Instalar con texto tinta (5,26:1), el prompt `>` de Claude Code, las personas que logran su objetivo en la viñeta de la población, enlaces, números de sección y de paso, la flecha del botón «siguiente», la línea de progreso de lectura, el id y la barra de cada lote en la viñeta de la exploración, la mediana del gráfico, la selección de texto y el foco. Se lee como texto sobre la noche (5,97:1) y sobre la superficie (5,51:1).
 
 ### Secondary
-- **Rojo del ojo** (`color-perdida`, #ec6a52): solo marca lo que se pierde. Es la fila «Se pierde por el código», su cifra y su punto, los identificadores de fricción y la línea de código de una fricción (6,75:1 sobre la noche).
+- **Rojo del ojo** (`color-perdida`, #ec6a52): solo marca lo que se pierde. Es la fila «Se pierde por el código», su cifra y su punto y los identificadores de fricción (6,75:1 sobre la noche). Los hallazgos de la exploración no lo usan: describen el producto, no son errores.
 
 ### Neutral
-- **Noche** (`color-fondo`, #000000): la página entera, el `theme-color`, el fondo de las viñetas dentro de las tarjetas del mazo, el botón «siguiente» y la capa que se desvanece sobre Óscar al cargar.
+- **Noche** (`color-fondo`, #000000): la página entera, el `theme-color`, el fondo de las viñetas dentro de las tarjetas del mazo, el botón «siguiente» y la capa que se desvanece sobre Óscar mientras entra nadando.
 - **Superficie** (`color-superficie`, #0e0d10): el fondo de la ficha, del gráfico y de las tarjetas del mazo, y el anillo de recorte del punto del gráfico.
 - **Línea** (`color-linea`, #3d3b40): reglas de 1px y bordes de tarjetas, de la cabecera, del botón GitHub y del botón «siguiente».
 - **Aleta** (`color-aleta`, #7a777b): la banda p10–p90 (4,39:1 sobre la superficie), las personas que no logran su objetivo y el prompt `$` de la terminal. **No es texto sobre la superficie**: ahí no llega a 4,5:1.
@@ -290,12 +296,13 @@ Las dos fuentes de la primera pantalla (Newsreader y Hanken) se precargan con `f
 - **Pie, `t-pie`** (serif, clamp(3.25rem, 1.6rem + 7vw, 8.5rem), 0.95): «Pon a Óscar a investigar tu repo». Su tamaño mide también el cruce con el pez.
 - **Headline, `t-h2`** (serif, clamp(2.5rem, 1.4rem + 4vw, 4.75rem), 1.02, −0.02em): títulos de sección, máximo 16ch. En una pantalla de escritorio baja (menos de 56rem de alto) bajan a `cifra`.
 - **Cifra, `cifra`** (serif, clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem)): las tres cifras de la pantalla de instalar y, desde 64rem, el título del panel.
-- **Title, `t-h3`** (serif, clamp(1.375rem, 1.1rem + 1vw, 1.875rem), 1.2): títulos de paso, del gráfico y de las fricciones.
-- **Entrada, `t-entrada`** (serif, clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem), 1.45): bajada (46ch), entradas de sección (44ch) e invitación del pie (34ch).
-- **Lectura** (serif, 1.125–1.375rem): el texto de cada paso, las fricciones, las preguntas (1.375rem) y sus respuestas (1.125rem).
-- **Body, `t-cuerpo`** (sans, 1.0625rem, 1.6): el texto de la interfaz y las celdas de la comparación.
-- **Nota, `t-nota`** (sans, 0.9375rem): navegación, botón «siguiente», nota de costos, textos de las cifras, detalle técnico de un paso y nombres de desenlace.
-- **Mini, `t-mini`** (sans, 400 o 600, 0.8125rem): cabeza y pie de ficha, botón Copiar, quién hace cada paso, encabezados de tabla, epígrafe y pie.
+- **Paso, `t-paso`** (serif, clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem), 1.2): títulos de las tarjetas del mazo, entre `t-h3` y `cifra`. El texto de una tarjeta va un paso más grande que el de su viñeta: es lo que se lee primero.
+- **Title, `t-h3`** (serif, clamp(1.375rem, 1.1rem + 1vw, 1.875rem), 1.2): títulos del gráfico y de las fricciones.
+- **Entrada, `t-entrada`** (serif, clamp(1.1875rem, 1.05rem + 0.45vw, 1.5rem), 1.45): bajada (46ch), entradas de sección (44ch), el texto de cada etapa del mazo (48ch) e invitación del pie (34ch).
+- **Lectura** (serif, 1.125–1.375rem): las fricciones, las preguntas (1.375rem) y sus respuestas (1.125rem).
+- **Body, `t-cuerpo`** (sans, 1.0625rem, 1.6): el texto de la interfaz, el detalle técnico de cada etapa y las celdas de la comparación.
+- **Nota, `t-nota`** (sans, 0.9375rem): navegación, botón «siguiente», nota de costos, textos de las cifras, quién hace cada etapa (600) y nombres de desenlace.
+- **Mini, `t-mini`** (sans, 400 o 600, 0.8125rem): cabeza y pie de ficha, botón Copiar, encabezados de tabla, epígrafe y pie.
 - **Código, `codigo`**, **Dato, `dato`** e **Índice, `indice`** (JetBrains Mono): comandos y rutas, cifras de desenlace, números de sección y de paso.
 
 ### Named Rules
@@ -316,24 +323,26 @@ Cada tramo con `data-guia` es una idea. Casi todos son una **pantalla** (`.panta
 | --- | --- | --- |
 | Inicio (`#inicio`) | pantalla | h1, bajada y Óscar. Óscar se mide por el alto que queda para que la portada quepa entera; desde 64rem, el texto a la izquierda (5fr) y Óscar a la derecha (6fr) |
 | Instalar (`#instalar`) | pantalla | la ficha y, debajo, las tres cifras. Es el destino de «Instalar» y de «dos comandos» |
-| 01 Cómo funciona (`#metodo`) | tramo largo | número, título, entrada y el mazo |
+| 01 Cómo funciona (`#metodo`) | tramo largo que encaja | número, título, entrada, el mazo de ocho etapas y la nota de calibración. Encaja en su comienzo con el aire de arriba de una pantalla (`--pantalla-relleno`), así al llegar entran enteros el título, la entrada y la primera tarjeta |
 | 02 Informe (`#informe`) | pantalla | título, entrada, gráfico y fricciones, sin huecos |
 | 03 Comparación (`#enjambre`) | pantalla | el panel naranja ocupa la pantalla, enmarcado 1rem por la noche |
 | 04 Preguntas (`#preguntas`) | pantalla | dos columnas desde 48rem |
 | Pie | encaja al final | el texto, el título y el óscar recortado |
 
-Desde 48rem, cada pantalla deja 4.5rem bajo su contenido para el botón «siguiente».
+Desde 48rem, cada pantalla deja 4.5rem bajo su contenido para el botón «siguiente». En una laptop baja (desde 64rem de ancho y hasta 56rem de alto), los títulos de todas las secciones bajan a `t-cifra` y las tarjetas del mazo, de 24rem a 21rem de alto mínimo: medido en 1280 × 720, al llegar a «Cómo funciona» la primera tarjeta termina 13 px sobre el botón «siguiente».
 
 ### Named Rules
 **La Regla de una Idea por Pantalla.** Cada pantalla dice una cosa y la centra en lo que se ve. Lo que no cabe en una (el informe en un teléfono, el mazo) se recorre libre, sin que el encaje lo corte.
 
 ### El mazo
-Los cuatro pasos de «Cómo funciona» son tarjetas (superficie, borde `linea`, `radio-panel`) que, al bajar, se quedan arriba (`position: sticky`) y dejan que la siguiente suba por encima. Cada una se detiene 0.75rem más abajo que la anterior (`--i`, de 0 a 3, en línea desde la JSX), así asoma el borde de las de atrás. La pila es posición y no animación: también sale con movimiento reducido. Solo se apila donde una tarjeta cabe en la ventana (46rem de alto, o 34rem desde 64rem de ancho): una tarjeta fija más alta que la ventana escondería su final. Desde 64rem, cada tarjeta va en dos columnas: el número, el texto (5fr) y la viñeta (6fr).
+Las ocho etapas de «Cómo funciona» son tarjetas (superficie, borde `linea`, `radio-panel`): la pregunta, la exploración por lotes, los descubrimientos, los perfiles, la coherencia, el render, la simulación y el informe. La calibración, opcional, va en una nota bajo el mazo. Al bajar, cada tarjeta se queda arriba (`position: sticky`) y deja que la siguiente suba por encima. Cada una se detiene 0.5rem más abajo que la anterior (`--i`, de 0 a 7, en línea desde la JSX, igual que `--pasos`, cuántas son), así asoma el borde de las de atrás. La pila es posición y no animación: también sale con movimiento reducido.
+
+Solo se apila donde una tarjeta cabe en la ventana: una tarjeta fija más alta que la ventana escondería su final. Eso pasa desde 48rem de ancho con 60rem de alto, y desde 64rem de ancho con 40rem. En el teléfono las tarjetas miden entre 40 y 80rem y nunca caben, así que van una tras otra. Medido con Playwright de 320 a 1920 px, la más alta es la de los lotes: 47,7rem a 768 px, 32,6rem a 1024 px y 33,8rem desde 1280 px. Con su lugar en el mazo (`--i` 1), queda a 5,6rem del borde de arriba y cabe en 60rem y en 40rem de alto. Desde 64rem, cada tarjeta va en dos columnas: el número, el texto (5fr) y la viñeta (6fr).
 
 ### Pie
-El texto arriba (la invitación, el crédito, el año y el repositorio) y el título abajo, en `t-pie`. El óscar recortado va pegado al borde derecho y al de abajo, donde la foto lo corta, y pasa por delante del final del título:
-- **Bajo 64rem**, la foto ocupa la fila y sube `22vw` sobre la última línea del título.
-- **Desde 64rem**, la columna del texto mide 5 veces la letra del título y el pez se corre 0.8 letras hacia él, así el cruce es el mismo a cualquier ancho. Mide hasta 64rem.
+El texto arriba (la invitación, el crédito, el año y el repositorio) y el título abajo, en `t-pie`. El óscar recortado va pegado al borde derecho y al de abajo, donde la foto lo corta, y pasa por delante del final del título. Tapa parte de la última letra, nunca una entera: entre un tercio y dos tercios de ella, medido de 320 a 860 px y de 1024 a 1920 px.
+- **Bajo 64rem**, la foto ocupa la fila y sube `25vw` menos `2rem` sobre la última línea del título. El descuento es porque bajo 377 px el título no se achica más y llega más lejos.
+- **Desde 64rem**, la columna del texto mide 5 veces la letra del título y el pez se corre 0.6 letras hacia él, así el cruce es el mismo a cualquier ancho. Mide hasta 64rem.
 
 Ningún enlace queda bajo el pez. El pie recorta lo que asoma por el borde mientras el pez entra nadando, para que la página nunca se desplace de lado.
 
@@ -349,7 +358,7 @@ El sistema es plano: sin sombras, vidrio ni degradados. La profundidad la dan la
 
 ## Shapes
 
-Radios suaves: 0.75rem (`radio`) en la ficha, las viñetas y el gráfico; 0.5rem (`radio-boton`) en el botón Copiar y en el salto; 1.5rem (`radio-panel`) en el panel y en las tarjetas del mazo. La píldora va en GitHub, Instalar y el botón «siguiente». Círculos para los números de paso y el punto del gráfico. Las fotos van rectangulares, salvo el óscar del pie, que va recortado del fondo.
+Radios suaves: 0.75rem (`radio`) en la ficha, las viñetas y el gráfico; 0.5rem (`radio-boton`) en el botón Copiar y en el salto; 1.5rem (`radio-panel`) en el panel y en las tarjetas del mazo. La píldora va en GitHub, Instalar y el botón «siguiente». Círculos para los números de paso y el punto del gráfico. Las fotos de los óscares van recortadas del fondo, con alfa: no tienen esquinas.
 
 ## Components
 
@@ -366,12 +375,14 @@ El ícono `mark-github` de Primer Octicons (MIT), en SVG en línea y en el color
 ### Cards / Containers
 - **Ficha «Instalar y usar»:** una terminal con los dos comandos de instalación y el primer uso, cada uno con su botón Copiar. Hay una sola, en la pantalla de instalar.
 - **Tarjetas del mazo:** ver «El mazo». Dentro, la viñeta va sobre la noche. El texto del paso va en perla; quién lo hace y su detalle técnico, en perla apagada.
-- **Viñetas:** cada una dibuja un paso de la corrida de ejemplo con datos de la página, sin cifras nuevas: la pregunta en Claude Code, cinco líneas del archivo de la fricción R3, cien personas en diez filas y la carpeta que deja la corrida.
+- **Viñetas:** cada una dibuja una etapa de la corrida de ejemplo (Taller Brisa) con datos de la página, sin cifras nuevas. Son la pregunta en Claude Code, los tres lotes que leen el código en paralelo (cada uno con lo que encontró y su cita), los archivos de los descubrimientos (los mismos hallazgos, unidos), la ficha de un perfil, las reglas de coherencia, lo que el render ve en un celular, cien personas en diez filas y la carpeta que deja la corrida. Las listas (descubrimientos, coherencia, render y carpeta) son un solo componente, `VinetaLista`.
+- **Ficha de perfil:** arriba, la base de nueve rasgos en su combinación más común, en una grilla de dos columnas (tres desde 26rem de ficha), con el nombre en perla apagada y el valor en perla. Debajo, tras una regla `linea`, lo que sumó la búsqueda en el código: un rasgo por renglón, con un «+» en `color-acento` y su `archivo:línea` en perla apagada.
 - **Tarjeta del gráfico:** superficie, borde `linea`, radio `radio`.
 
 ### Navigation
-- **Cabecera:** fija arriba, sobre la noche, con borde inferior `linea`. El logo es Óscar entero (`/oscar-logo-88.webp`, con la de 132 para 3x, a 2.75rem) y el nombre va en la serif, 1.375rem. Sobre el borde, una línea naranja de 1px marca cuánto se leyó.
+- **Cabecera:** fija arriba, sobre la noche, con borde inferior `linea`. El logo es Óscar entero y recortado del fondo (`/oscar-logo-88.webp`, con la de 132 para 3x, a 2.75rem) y el nombre va en la serif, 1.375rem. Sobre el borde, una línea naranja de 1px marca cuánto se leyó.
 - **Anclas:** Cómo funciona, Informe, Comparación y Preguntas. Al pasar el cursor se barre una línea perla debajo.
+- **Enlaces que salen del sitio** (GitHub, Pexels, Wikimedia y la licencia): se abren en otra pestaña con `EnlaceExterno` (`target="_blank"`, `rel="noopener"`), que lo avisa en texto oculto, «(se abre en otra pestaña)», para los lectores de pantalla. Las anclas y los enlaces internos se quedan en la misma pestaña, para no partir el recorrido.
 
 ### Fila de desenlace
 El gráfico de intervalos: la mediana en `dato` y una regla con la banda p10–p90 en aleta y el punto de la mediana en naranja. La fila de pérdida pasa a `color-perdida`.
@@ -385,9 +396,12 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 | Elemento | Empieza | Dura | Movimiento |
 | --- | --- | --- | --- |
 | h1 | — | — | quieto: es el candidato a LCP |
-| Óscar | 0 ms | 1100 ms | se encienden las luces: una capa de noche (`.lamina-foto::after`) va de 0.94 a 0 de opacidad. La foto se pinta desde el primer cuadro |
+| Óscar | 0 ms | 1400 ms | entra nadando (`llegar`, curva `--nado`): el marco de la foto sube desde abajo a la izquierda (`translate(-2rem, 1.25rem)`, `rotate(-4deg)`, escala 0.94), al 55 % da un coletazo (`rotate(1.5deg)`) y se asienta con `ease-in-out`. Los 2rem son el hueco mínimo entre columnas: nunca pisa el texto |
+| Luces | 0 ms | 1100 ms | se encienden: una capa de noche (`.lamina-foto::after`), pegada al marco, va de 0.94 a 0 de opacidad. La foto nunca se desvanece: se pinta desde el primer cuadro, porque es el LCP |
+| Óscar flota | 1400 ms | 8 s, sin fin | la foto sube 0.375rem y se inclina 0.75°, ida y vuelta (`flotar`, `ease-in-out`). Solo `transform` |
 | Bajada | 120 ms | 700 ms | fundido y subida de 0.5rem |
 | Epígrafe | 600 ms | 400 ms | fundido |
+| Logo | 700 ms | 900 ms | el Óscar del logo entra nadando desde la izquierda (`acomodarse`: 1rem, `rotate(-10deg)`, escala 0.9 y fundido), da un coletazo a los 540 ms y se queda junto al nombre |
 | «Siguiente» | al mostrarse | 400 ms | fundido y subida de 0.5rem |
 
 **Atado al scroll** (`@supports (animation-timeline: view())`, curva `--salida`; sin timelines, como en Safari 18 o Firefox, todo queda quieto y visible):
@@ -397,29 +411,30 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 - El panel naranja se abre de `inset(4% 3%)` a entero. Su contenido no entra aparte.
 - Óscar, al irse, sube 4rem, baja a escala 0.94 y a 0.25 de opacidad: se hunde en la noche.
 - El pez del pie entra un 4 % desde la derecha, con un fundido.
-- En el mazo, cada tarjeta que queda atrás baja de escala (3 % por tarjeta encima) y se apaga hasta 0.45. La última no cambia.
+- En el mazo, cada tarjeta que queda atrás baja de escala (1,5 % por tarjeta encima: con ocho, la del fondo queda al 89,5 %) y se apaga hasta 0.45, cada una en su tramo de la lista, que se parte en `--pasos` tramos iguales. La última no cambia.
 - La línea de progreso de la cabecera crece con el scroll de toda la página (`scroll()`).
 
 **Escenas** (con tiempo propio; `lib/revelar.js` pasa cada `[data-escena]` de `espera` a `vista` la primera vez que se ve a la mitad). Cada recorte declara su estado final, porque de un recorte a ninguno no hay transición:
 
 | Escena | Qué cuenta |
 | --- | --- |
-| La pregunta | se teclea de a una letra (`steps(--letras)`, 1100 ms), solo donde cabe en una línea; después aparece «statfish:explorador empieza a leer» |
-| El código | a los 250 ms, el editor marca la línea: número y ondulado pasan a `color-perdida` |
+| La pregunta | se teclea de a una letra (`steps(--letras)`, 1100 ms), solo donde cabe en una línea; después aparece «statfish contexto mide el repositorio» |
+| Los lotes | las barras de los tres lotes se llenan a la vez, parejas y cada una a su ritmo (700, 400 y 550 ms); al llenarse, llegan los hallazgos de ese lote, uno tras otro (cada 70 ms), y a los 900 ms el pie |
+| El perfil | primero la base; a los 400 y 550 ms llegan, uno tras otro, los rasgos que sumó la búsqueda |
 | La población | el motor sortea fila por fila (`steps(10)`, 800 ms); después, la leyenda |
-| El informe | los archivos se escriben uno tras otro (0, 70, 130, 180 y 220 ms) y se verifica la corrida |
+| Las listas | las filas se escriben una tras otra (0, 70, 130, 180 y 220 ms) y después aparece el pie: los descubrimientos, la coherencia, el render y el informe |
 | El gráfico | cada banda nace en su mediana y se abre hasta p10 y p90 en 800 ms, fila por fila |
 
 ## Imágenes
 
-- **Óscar** (portada, logo, favicon y og.png): la foto de Daniel Franco en Pexels, sobre negro puro. Recortada con margen parejo, con el casi negro llevado a #000 en una rampa (sin borde ni bandas). Va a 640, 800, 960, 1200 y 1440 px en AVIF y WebP, dentro de un `<picture>` con `fetchPriority="high"`. La de 1440 pesa 61 KB en AVIF.
+- **Óscar** (portada, logo, favicon y og.png): la foto de Daniel Franco en Pexels, sobre negro puro. En la portada y el logo va recortado del fondo con BiRefNet, con el casi negro llevado a #000 en una rampa, y reducido en premultiplicado para que el borde no se ensucie. La portada va a 640, 800, 960, 1200 y 1440 px en AVIF (calidad 50) y WebP (78), con alfa, dentro de un `<picture>` con `fetchPriority="high"`; la de 1440 pesa 54 KB en AVIF. El logo va a 88 y 132 px en WebP con alfa. El favicon y og.png siguen sobre negro.
 - **El óscar del pie** (Jón Helgi Jónsson, Wikimedia Commons, CC BY-SA 3.0): reescalado con Real-ESRGAN, mezclado con el original para no perder la textura, recortado del fondo con BiRefNet y exportado con alfa en AVIF y WebP a 800, 1200 y 1600 px. Diferido. El crédito dice cada cambio, como pide su licencia.
 - Cada archivo guarda su procedencia en su `.json`; los originales están en `../docs/marca/`.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Muestra** a Óscar con su foto sobre la noche (#000000), sin nada encima.
+- **Muestra** a Óscar recortado sobre la noche (#000000), sin nada encima.
 - **Usa** a Óscar entero como logo junto al nombre.
 - **Acredita** las fotos: la de Pexels en el epígrafe y la de Commons en el pie, con autor, fuente, licencia y cambios.
 - **Toma** cada color de `src/styles/main.css`; una prueba impide escribir colores a mano.
@@ -433,7 +448,7 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 - **Respeta** `prefers-reduced-motion`: con movimiento reducido, la página queda quieta y completa.
 
 ### Don't:
-- **No** animes el titular ni nada que retrase el LCP.
+- **No** animes el titular ni nada que retrase el LCP: la foto de Óscar se mueve, pero nunca se desvanece.
 - **No** animes `filter`.
 - **No** pongas texto en gris aleta sobre la superficie.
 - **No** dejes un recorte sin su estado final: de `inset()` a `none` no hay transición.

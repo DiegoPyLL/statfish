@@ -1,4 +1,5 @@
 import { SITIO } from '../lib/meta.js'
+import EnlaceExterno from './EnlaceExterno.jsx'
 import MarcaGithub from './MarcaGithub.jsx'
 
 export const COMANDOS = ['claude plugin marketplace add DiegoPyLL/statfish', 'claude plugin install statfish@statfish']
@@ -30,12 +31,12 @@ export default function Ficha({ id }) {
         ))}
       </ol>
       <p className="ficha-pie">
-        Los dos primeros van en la terminal; el tercero, en Claude Code dentro de tu repo. Requiere Python 3.11 o
+        Los dos primeros van en la terminal y el tercero, en Claude Code dentro de tu repo. Requiere Python 3.11 o
         más.{' '}
-        <a className="con-marca" href={SITIO.repositorio}>
+        <EnlaceExterno className="con-marca" href={SITIO.repositorio}>
           <MarcaGithub />
           Ver el código en GitHub
-        </a>
+        </EnlaceExterno>
       </p>
       <p className="oculto" role="status" />
     </div>

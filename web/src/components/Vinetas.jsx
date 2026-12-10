@@ -1,5 +1,5 @@
 /**
- * Las viñetas de «Cómo funciona»: un dibujo por paso de lo que pasa en la
+ * Las viñetas de «Cómo funciona»: un dibujo por etapa de lo que pasa en la
  * corrida de ejemplo. Son tarjetas como la ficha (cabeza y pie) y cada una
  * recibe lo que muestra, para no repetir cifras de la página. Cada una es una
  * escena (`data-escena`, lib/revelar.js): la primera vez que se ve, cuenta su
@@ -7,8 +7,9 @@
  */
 
 /**
- * La pregunta, escrita en Claude Code, y lo que pasa justo después. `--letras`
- * es su largo: la escena la teclea de a una letra.
+ * La pregunta, escrita en Claude Code, y lo que pasa justo después: el motor
+ * mide el repositorio. `--letras` es su largo: la escena la teclea de a una
+ * letra.
  */
 export function VinetaPregunta({ pregunta }) {
   return (
@@ -22,7 +23,7 @@ export function VinetaPregunta({ pregunta }) {
           <code style={{ '--letras': pregunta.length }}>{pregunta}</code>
         </p>
         <p className="vineta-sigue">
-          <code>statfish:explorador</code> empieza a leer el repositorio
+          <code>statfish contexto</code> mide el repositorio y reparte su lectura en lotes
         </p>
       </div>
     </figure>
@@ -30,33 +31,38 @@ export function VinetaPregunta({ pregunta }) {
 }
 
 /**
- * Unas líneas del archivo de una fricción, numeradas desde `desde`, con la de
- * su `archivo:línea` subrayada y el hallazgo al pie. Cada línea es
- * `[sangría, texto]`: la sangría va como relleno, así el subrayado cubre solo
- * el código.
+ * Los lotes en que se reparte la lectura del código, uno por explorador y todos
+ * a la vez: cada carril dice qué archivos lee y debajo trae lo que encontró,
+ * cada hallazgo con su categoría, lo que dice y su `archivo:línea`.
  */
-export function VinetaCodigo({ friccion, desde, lineas }) {
-  const [archivo, linea] = friccion.evidencia.split(':')
+export function VinetaLotes({ lotes }) {
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
-        <code>{archivo}</code>
-        <span>ejemplo</span>
+        <code>descubrimientos/lotes/</code>
+        <span>en paralelo</span>
       </figcaption>
-      <ol className="codigo">
-        {lineas.map(([sangria, texto], i) => {
-          const numero = desde + i
-          return (
-            <li key={numero} className={String(numero) === linea ? 'marcada' : undefined}>
-              <span className="codigo-numero">{numero}</span>
-              <code style={{ paddingLeft: `${sangria}ch` }}>{texto}</code>
-            </li>
-          )
-        })}
+      <ol className="lotes">
+        {lotes.map(({ id, archivos, hallazgos }) => (
+          <li key={id}>
+            <p className="lote-cabeza">
+              <span className="lote-id">{id}</span> <code>{archivos.join(', ')}</code>
+            </p>
+            <dl className="hallazgos">
+              {hallazgos.map(([categoria, texto, cita]) => (
+                <div key={categoria}>
+                  <dt>{categoria}</dt>
+                  <dd>{texto}</dd>
+                  <dd>
+                    <code>{cita}</code>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
       </ol>
-      <p className="ficha-pie">
-        <span className="friccion-id">{`${friccion.id} · ${friccion.evidencia}`}</span> {friccion.texto}
-      </p>
+      <p className="ficha-pie">Cada hallazgo describe tu producto, con la línea que lo prueba.</p>
     </figure>
   )
 }
@@ -88,30 +94,73 @@ export function VinetaPoblacion({ semilla, grupos }) {
           ))}
         </ul>
       </div>
-      <p className="ficha-pie">Las medianas del ejemplo; sus rangos están en el informe.</p>
+      <p className="ficha-pie">Son medianas del ejemplo. Los rangos están en el informe.</p>
     </figure>
   )
 }
 
-/** La carpeta que deja la corrida, con lo que trae cada archivo y el resultado de reproducirla. */
-export function VinetaInforme({ carpeta, archivos, reproducida }) {
+/**
+ * La ficha de un perfil: la base de rasgos que tiene todo perfil, en su
+ * combinación más común, y aparte los que sumó la búsqueda en el código, cada
+ * uno con la cita que lo respalda. Cada rasgo es `[nombre, valor]`; los sumados
+ * llevan además su `archivo:línea`.
+ */
+export function VinetaPerfil({ nombre, base, sumados }) {
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
-        <code>{carpeta}</code>
+        <span>{nombre}</span>
         <span>ejemplo</span>
       </figcaption>
-      <dl className="archivos">
-        {archivos.map(([archivo, contenido]) => (
-          <div key={archivo}>
+      <div className="vineta-cuerpo">
+        <p className="rasgos-titulo">{`La base: ${base.length} rasgos, en su combinación más común`}</p>
+        <dl className="rasgos">
+          {base.map(([rasgo, valor]) => (
+            <div key={rasgo}>
+              <dt>{rasgo}</dt>
+              <dd>{valor}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="rasgos-titulo">Lo que sumó la búsqueda en tu código</p>
+        <dl className="rasgos sumados">
+          {sumados.map(([rasgo, valor, cita]) => (
+            <div key={rasgo}>
+              <dt>{rasgo}</dt>
+              <dd>
+                {valor} <code>{cita}</code>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </figure>
+  )
+}
+
+/**
+ * Una lista de lo que deja o revisa una etapa, con su título en monoespaciada:
+ * cada fila es `[término, lo que dice]`, y el pie, el cierre de la etapa. Sirve
+ * para los descubrimientos, la coherencia, el render y la carpeta del informe.
+ */
+export function VinetaLista({ titulo, filas, pie }) {
+  return (
+    <figure className="ficha vineta" data-escena="">
+      <figcaption className="ficha-cabeza">
+        <code>{titulo}</code>
+        <span>ejemplo</span>
+      </figcaption>
+      <dl className="vineta-lista">
+        {filas.map(([termino, texto]) => (
+          <div key={termino}>
             <dt>
-              <code>{archivo}</code>
+              <code>{termino}</code>
             </dt>
-            <dd>{contenido}</dd>
+            <dd>{texto}</dd>
           </div>
         ))}
       </dl>
-      <p className="ficha-pie">{reproducida}</p>
+      <p className="ficha-pie">{pie}</p>
     </figure>
   )
 }
