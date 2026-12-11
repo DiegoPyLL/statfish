@@ -39,6 +39,7 @@ import math
 
 from . import expresiones as ex
 from . import personas as PER
+from .idiomas import N, T
 
 VARIABLE = 'opinion_previa'
 OPINIONES = ('favorable', 'adversa')
@@ -48,11 +49,11 @@ CLAVES = {'texto', 'comparte', 'alcance', 'convence', 'susceptible', 'homofilia'
 POR_OPINION = ('comparte', 'alcance', 'convence', 'susceptible')     # pueden leer `opinion`
 EN_0_1 = ('comparte', 'convence', 'susceptible', 'homofilia')
 TEXTOS = {
-    'comparte': 'la probabilidad de contar su experiencia',
-    'alcance': 'a cuántas personas llega, en promedio',
-    'convence': 'la probabilidad de que quien escucha le crea',
-    'susceptible': 'cuánto le cree quien escucha, de 0 a 1',
-    'homofilia': 'la parte de quienes escuchan que es de su mismo grupo',
+    'comparte': N('la probabilidad de contar su experiencia'),
+    'alcance': N('a cuántas personas llega, en promedio'),
+    'convence': N('la probabilidad de que quien escucha le crea'),
+    'susceptible': N('cuánto le cree quien escucha, de 0 a 1'),
+    'homofilia': N('la parte de quienes escuchan que es de su mismo grupo'),
 }
 POR_DEFECTO = {'susceptible': '1', 'homofilia': '0', 'rondas': 5, 'agentes': 2000, 'repeticiones': 40}
 LIMITE_Z = 3.0
@@ -73,7 +74,7 @@ def leer(reg, m, t):
     nombres = set(m.var) | {VARIABLE}
     for k in POR_OPINION + ('homofilia',):
         if k not in t and k not in POR_DEFECTO:
-            reg.error('[contagio]', f'falta {k}: {TEXTOS[k]}')
+            reg.error('[contagio]', T('falta {0}: {1}', k, T(TEXTOS[k])))
             c[k] = None
             continue
         a = M._expr(reg, f'[contagio] {k}', t.get(k, POR_DEFECTO.get(k)))
@@ -88,20 +89,20 @@ def leer(reg, m, t):
     for k, minimo, maximo in (('rondas', 1, 50), ('agentes', 50, 100_000), ('repeticiones', 2, 1000)):
         x = t.get(k, POR_DEFECTO[k])
         if not isinstance(x, int) or isinstance(x, bool) or not minimo <= x <= maximo:
-            reg.error('[contagio]', f'{k} es un entero entre {minimo} y {maximo}')
+            reg.error('[contagio]', T('{0} es un entero entre {1} y {2}', k, minimo, maximo))
             x = POR_DEFECTO[k]
         c[k] = x
     c['opinion'] = {}
     op = t.get('opinion')
     if not isinstance(op, dict) or not op:
-        reg.error('[contagio.opinion]', 'es una tabla { desenlace = "favorable" | "adversa" }: con qué opinión deja '
-                                        'a cada uno su desenlace. Los que no estén no opinan')
+        reg.error('[contagio.opinion]', T('es una tabla { desenlace = "favorable" | "adversa" }: con qué opinión deja '
+                                          'a cada uno su desenlace. Los que no estén no opinan'))
     else:
         for d, o in op.items():
             if d not in m.cadena['desenlaces']:
-                reg.falta('[contagio.opinion]', f'«{d}» no está en [cadena.desenlaces]')
+                reg.falta('[contagio.opinion]', T('«{0}» no está en [cadena.desenlaces]', d))
             if o not in OPINIONES:
-                reg.error('[contagio.opinion]', f'{d}: «{o}» no vale (favorable o adversa)')
+                reg.error('[contagio.opinion]', T('{0}: «{1}» no vale (favorable o adversa)', d, o))
                 continue
             c['opinion'][d] = o
     c['sensibilidad'] = None
@@ -109,16 +110,16 @@ def leer(reg, m, t):
         c['sensibilidad'] = list(t['sensibilidad'])
         for k in c['sensibilidad']:
             if k not in m.param:
-                reg.falta('[contagio] sensibilidad', f'«{k}» no es un parámetro')
+                reg.falta('[contagio] sensibilidad', T('«{0}» no es un parámetro', k))
             elif m.param[k].interruptor or m.param[k].p10 == m.param[k].p90:
-                reg.error('[contagio] sensibilidad', f'«{k}» no tiene rango (p10 = p90 o es interruptor)')
+                reg.error('[contagio] sensibilidad', T('«{0}» no tiene rango (p10 = p90 o es interruptor)', k))
     if VARIABLE in m.var:
-        reg.error(f'variable {VARIABLE}', 'con [contagio] la agrega el motor: no la declares')
+        reg.error(T('variable {0}', VARIABLE), T('con [contagio] la agrega el motor: no la declares'))
         return
     if m.personas and m.personas['dims'].get('genero'):
         g = m.personas['dims']['genero']
         if any(c[k] is not None and g in c[k].nombres for k in POR_OPINION + ('homofilia', 'grupo')):
-            reg.aviso('[contagio]', f'lee «{g}», el género: hazlo solo con un efecto declarado con fuente')
+            reg.aviso('[contagio]', T('lee «{0}», el género: hazlo solo con un efecto declarado con fuente', g))
     m.var[VARIABLE] = _variable(M)
     m.variables.append(m.var[VARIABLE])
     m.contagio = c
@@ -127,23 +128,23 @@ def leer(reg, m, t):
 def _revisar_expr(reg, m, donde, a, nombres, con_opinion):
     for n in sorted(a.nombres - nombres - ({'opinion'} if con_opinion else set())):
         if n == 'opinion':
-            reg.error(donde, '«opinion» solo vale en comparte, alcance, convence y susceptible')
+            reg.error(donde, T('«opinion» solo vale en comparte, alcance, convence y susceptible'))
         else:
-            reg.falta(donde, f'usa «{n}», que no es una variable')
+            reg.falta(donde, T('usa «{0}», que no es una variable', n))
     if VARIABLE in a.nombres:
-        reg.error(donde, f'{VARIABLE} es lo que trae quien llega, no lo que cuenta: aquí usa «opinion»')
+        reg.error(donde, T('{0} es lo que trae quien llega, no lo que cuenta: aquí usa «opinion»', VARIABLE))
     for pid in sorted(a.parametros):
         if pid not in m.param:
-            reg.falta(donde, f'p.{pid} no está en [[parametros]]')
+            reg.falta(donde, T('p.{0} no está en [[parametros]]', pid))
     for did, val in sorted(a.distribuciones):
         if did not in m.dist:
-            reg.falta(donde, f'd.{did} no está en [[distribuciones]]')
+            reg.falta(donde, T('d.{0} no está en [[distribuciones]]', did))
 
 
 def _variable(M):
     v = M.Variable()
     v.id = VARIABLE
-    v.texto = 'La opinión con que llega, por lo que le contaron (la agrega [contagio])'
+    v.texto = T('La opinión con que llega, por lo que le contaron (la agrega [contagio])')
     v.valores = list(PREVIAS)
     v.soporte = []
     v.relato = False
@@ -171,7 +172,7 @@ def revisar_uso(reg, m):
     fuera += [('[nombres]', c['si']) for c in (m.nombres or {}).get('casos', [])]
     for donde, a in fuera:
         if a is not None and VARIABLE in a.nombres:
-            reg.error(donde, f'{VARIABLE} solo la lee la cadena: cambia de una ronda a otra')
+            reg.error(donde, T('{0} solo la lee la cadena: cambia de una ronda a otra', VARIABLE))
     lee = False
     for e in m.estados.values():
         exprs = [a for _, a in e.locales]
@@ -184,8 +185,8 @@ def revisar_uso(reg, m):
         lee = lee or any(a is not None and VARIABLE in a.nombres for a in exprs)
     m.contagio['lee'] = lee
     if not lee:
-        reg.aviso('[contagio]', f'la cadena no lee {VARIABLE}: las opiniones se cuentan, pero no cambian lo que hace '
-                                'nadie')
+        reg.aviso('[contagio]', T('la cadena no lee {0}: las opiniones se cuentan, pero no cambian lo que hace nadie',
+                                  VARIABLE))
 
 
 def parametros_sensibilidad(m):

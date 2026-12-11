@@ -44,6 +44,13 @@ describe('generarSitio', () => {
     expect(leer('index.html')).not.toContain('<!--meta-->')
   })
 
+  it('dice en cada página su idioma', () => {
+    generarSitio({ raiz, render })
+    expect(leer('index.html')).toContain('<html lang="es-CL">')
+    expect(leer('en.html')).toContain('<html lang="en">')
+    expect(leer('zh/documentacion.html')).toContain('<html lang="zh-Hans">')
+  })
+
   it('mete el HTML de cada ruta dentro de #root', () => {
     generarSitio({ raiz, render })
     expect(leer('index.html')).toContain('<div id="root"><p>/</p></div>')
@@ -70,12 +77,12 @@ describe('generarSitio', () => {
   })
 
   it('crea las carpetas de las páginas anidadas', () => {
-    const paginas = { '/a/b': { archivo: 'a/b.html', titulo: 'T', descripcion: 'D', actualizada: '01-01-2026' } }
+    const paginas = { '/a/b': { archivo: 'a/b.html', titulo: 'T', descripcion: 'D', actualizada: '01-01-2026', codigo: 'es', base: '/' } }
     generarSitio({ raiz, render, paginas })
     expect(leer('a/b.html')).toContain('<title>T</title>')
   })
 
-  it.each(['<!--meta-->', '<div id="root"></div>'])('falla si la plantilla no tiene %s', (marcador) => {
+  it.each(['<html lang="es-CL">', '<!--meta-->', '<div id="root"></div>'])('falla si la plantilla no tiene %s', (marcador) => {
     escribirPlantilla(PLANTILLA.replace(marcador, ''))
     expect(() => generarSitio({ raiz, render })).toThrow(`falta ${marcador} en index.html`)
   })
@@ -86,7 +93,7 @@ describe('generarSitio', () => {
   })
 
   it('falla si una página indexable no tiene fecha de actualización', () => {
-    const paginas = { '/x': { archivo: 'x.html', titulo: 'T', descripcion: 'D' } }
+    const paginas = { '/x': { archivo: 'x.html', titulo: 'T', descripcion: 'D', codigo: 'es', base: '/' } }
     expect(() => generarSitio({ raiz, render, paginas })).toThrow('/x necesita actualizada (DD-MM-AAAA)')
   })
 })

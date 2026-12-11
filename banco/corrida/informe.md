@@ -6,7 +6,7 @@
 | Repositorio | `DiegoPyLL/statfish` @ `d0c4ad4` |
 | Fecha | 2026-12-10 |
 | País y público | CL · Personas y empresas de Santiago que necesitan mantener una bicicleta |
-| Semilla y motor | 20261210 · statfish 0.1.1 |
+| Semilla y motor | 20261210 · statfish 0.2.0 |
 | Población | 20.000 usuarios con desenlace exacto; 26 usuarios con traza |
 
 Todas las cifras **describen el modelo, no el mercado**: salen del código, de anclas públicas y de priors con rango. Su valor está en el orden y en la evidencia de cada fricción, no en el nivel exacto.
@@ -304,7 +304,7 @@ Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la m
 
 ## Evidencia
 
-73 citas (46 distintas) verificadas contra `e1c83a1`: 73 vigentes. Precisión automática: 100,0 %.
+73 citas (46 distintas) verificadas contra `ad5a76b`: 73 vigentes. Precisión automática: 100,0 %.
 
 ## Fuentes de los pesos
 

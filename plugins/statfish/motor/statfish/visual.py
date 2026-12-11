@@ -43,15 +43,17 @@ import zlib
 
 from . import imagen as IMG
 from . import util
+from . import idiomas
+from .idiomas import N, T
 
 FORMATO = 1
 PARAMETROS = {'retencion': 'visual_retencion', 'izquierda': 'visual_izquierda', 'area': 'visual_area',
               'persistencia': 'visual_persistencia'}
 TEXTOS_PARAMETROS = {
-    'retencion': 'la atención que queda después de cada pantalla de scroll (r)',
-    'izquierda': 'el sesgo de la mirada hacia la izquierda (β)',
-    'area': 'cuánto pesa el área del elemento (γ)',
-    'persistencia': 'la probabilidad de seguir buscando después de mirar otra cosa (ρ)',
+    'retencion': N('la atención que queda después de cada pantalla de scroll (r)'),
+    'izquierda': N('el sesgo de la mirada hacia la izquierda (β)'),
+    'area': N('cuánto pesa el área del elemento (γ)'),
+    'persistencia': N('la probabilidad de seguir buscando después de mirar otra cosa (ρ)'),
 }
 CONTRASTE_TOPE = 7.0    # WCAG AAA: desde 7:1 más contraste ya no suma
 CELDA = 16              # px CSS por celda del mapa de calor
@@ -158,25 +160,26 @@ def revisar_guion(guion):
     """Errores del guion: ids que no sirven en `v.<pantalla>.<elemento>`, pasos sin acción conocida."""
     errores = []
     if not isinstance(guion, dict) or guion.get('formato') != FORMATO:
-        return [f'render/guion.json: se espera formato {FORMATO}']
+        return [T('render/guion.json: se espera formato {0}', FORMATO)]
     vistos = set()
     for p in guion.get('pantallas', []):
         pid = p.get('id', '')
         if not ID.match(str(pid)):
-            errores.append(f'pantalla «{pid}»: el id debe ser letras, números y _ (se usa en v.<pantalla>)')
+            errores.append(T('pantalla «{0}»: el id debe ser letras, números y _ (se usa en v.<pantalla>)', pid))
         if pid in vistos:
             errores.append(f'pantalla «{pid}» repetida')
         vistos.add(pid)
         if not p.get('ruta'):
-            errores.append(f'pantalla {pid}: falta la ruta')
+            errores.append(T('pantalla {0}: falta la ruta', pid))
         if 'estilo' in p and not isinstance(p['estilo'], str):
-            errores.append(f'pantalla {pid}: estilo es el CSS de la variante, como texto')
+            errores.append(T('pantalla {0}: estilo es el CSS de la variante, como texto', pid))
         for eid in p.get('elementos', {}):
             if not ID.match(str(eid)):
-                errores.append(f'pantalla {pid}, elemento «{eid}»: el id debe ser letras, números y _')
+                errores.append(T('pantalla {0}, elemento «{1}»: el id debe ser letras, números y _', pid, eid))
         for i, paso in enumerate(p.get('pasos', [])):
             if paso.get('accion') not in ('click', 'llenar', 'elegir', 'esperar', 'tecla'):
-                errores.append(f'pantalla {pid}, paso {i + 1}: accion debe ser click, llenar, elegir, esperar o tecla')
+                errores.append(T('pantalla {0}, paso {1}: accion debe ser click, llenar, elegir, esperar o tecla', pid,
+                                 i + 1))
     return errores
 
 
@@ -303,40 +306,40 @@ def leer(reg, m, usados):
         return
     if not render:
         lista = ', '.join(f'v.{a}.{b}' for a, b in sorted(usados))
-        reg.falta('v.', f'el modelo usa {lista}, pero la corrida no tiene render/<pantalla>/<ancho>x<alto>.json: '
-                        'corre `statfish pantallas` y `bin/statfish-render`')
+        reg.falta('v.', T('el modelo usa {0}, pero la corrida no tiene render/<pantalla>/<ancho>x<alto>.json: corre '
+                          '`statfish pantallas` y `bin/statfish-render`', lista))
         return
     ok = True
     for rol, pid in PARAMETROS.items():
         x = m.param.get(pid)
         if x is None:
-            reg.falta('[[parametros]]', f'falta «{pid}», {TEXTOS_PARAMETROS[rol]}: F16 lo necesita porque la '
-                                        'corrida tiene render')
+            reg.falta('[[parametros]]', T('falta «{0}», {1}: F16 lo necesita porque la corrida tiene render', pid,
+                                          T(TEXTOS_PARAMETROS[rol])))
             ok = False
         elif x.interruptor:
-            reg.error(f'parámetro {pid}', 'F16 lo usa como número entre 0 y 1: no puede ser un interruptor')
+            reg.error(T('parámetro {0}', pid), T('F16 lo usa como número entre 0 y 1: no puede ser un interruptor'))
             ok = False
     disp = m.personas['dims'].get('dispositivo') if m.personas else None
     if disp is None or 'ancho' not in m.var:
-        reg.falta('[personas]', 'el render necesita dispositivo y pantalla en [personas]: con ellos se sabe la '
-                                'ventana de cada usuario')
+        reg.falta('[personas]', T('el render necesita dispositivo y pantalla en [personas]: con ellos se sabe la '
+                                  'ventana de cada usuario'))
         ok = False
     for p, vs in sorted(render.items()):
         if not ID.match(p):
-            reg.error(f'render/{p}', 'el nombre de la pantalla debe ser letras, números y _ (se usa en v.)')
+            reg.error(f'render/{p}', T('el nombre de la pantalla debe ser letras, números y _ (se usa en v.)'))
             ok = False
         for vid, datos in sorted(vs.items()):
             donde = f'render/{p}/{vid}.json'
             if not isinstance(datos, dict) or datos.get('formato') != FORMATO:
-                reg.error(donde, f'se espera formato {FORMATO}')
+                reg.error(donde, T('se espera formato {0}', FORMATO))
                 ok = False
                 continue
             v = datos.get('ventana') or {}
             if (v.get('ancho'), v.get('alto')) != ancho_alto(vid):
-                reg.error(donde, 'la ventana del JSON no calza con el nombre del archivo')
+                reg.error(donde, T('la ventana del JSON no calza con el nombre del archivo'))
                 ok = False
             if disp in m.var and v.get('dispositivo') not in m.var[disp].valores:
-                reg.error(donde, f'dispositivo «{v.get("dispositivo")}» no es un valor de {disp}')
+                reg.error(donde, T('dispositivo «{0}» no es un valor de {1}', v.get("dispositivo"), disp))
                 ok = False
     if not ok:
         return
@@ -344,28 +347,29 @@ def leer(reg, m, usados):
     todos = set().union(*tamanos.values())
     for p, t in sorted(tamanos.items()):
         if t != todos:
-            reg.aviso(f'render/{p}', f'faltan tamaños: {", ".join(sorted(todos - t, key=ancho_alto))}; '
-                                     'esos tamaños no se usan en ninguna pantalla')
+            reg.aviso(f'render/{p}', T('faltan tamaños: {0}; esos tamaños no se usan en ninguna pantalla',
+                                       ", ".join(sorted(todos - t, key=ancho_alto))))
     for (p, e), donde in sorted(usados.items()):
         if p not in render:
-            reg.error(donde, f'v.{p}.{e}: no hay render de la pantalla «{p}» (hay {", ".join(sorted(render))})')
+            reg.error(donde, T('v.{0}.{1}: no hay render de la pantalla «{2}» (hay {3})', p, e, p,
+                               ", ".join(sorted(render))))
             ok = False
             continue
         for vid, datos in sorted(render[p].items(), key=lambda kv: ancho_alto(kv[0])):
             el = next((x for x in datos['elementos'] if x.get('id') == e), None)
             if el is None:
-                reg.error(donde, f'v.{p}.{e}: «{e}» no es un elemento del guion de {p} (render {vid})')
+                reg.error(donde, T('v.{0}.{1}: «{2}» no es un elemento del guion de {3} (render {4})', p, e, e, p, vid))
                 ok = False
             elif el.get('encontrado') is False:
-                reg.aviso(donde, f'v.{p}.{e}: el selector no encuentra nada a {vid}, así que ahí P = 0')
+                reg.aviso(donde, T('v.{0}.{1}: el selector no encuentra nada a {2}, así que ahí P = 0', p, e, vid))
     if not ok:
         return
     vis = Visual(render, disp, breakpoints(raiz))
     rend = {v['dispositivo'] for v in vis.ventanas}
     for valor in m.var[disp].valores:
         if valor not in rend:
-            reg.aviso(f'variable {disp}', f'no hay render de «{valor}»: sus usuarios usan la ventana más cercana de '
-                                          'otro dispositivo')
+            reg.aviso(T('variable {0}', disp), T('no hay render de «{0}»: sus usuarios usan la ventana más cercana de otro '
+                                            'dispositivo', valor))
     m.visual = vis
 
 
@@ -400,7 +404,7 @@ def elegir_tamanos(m, red, theta, rng, n, cobertura, cortes, tactiles=None):
         acumulado += sum(grupos[g].values())
     for d in sorted({x[1] for x in usuarios}, key=str):
         an, al = min((x[2], x[3]) for x in usuarios if x[1] == d)
-        elegidos.setdefault((d, an, al), set()).add('el más chico')
+        elegidos.setdefault((d, an, al), set()).add(T('el más chico'))
     # Dos dispositivos con el mismo tamaño darían el mismo archivo: queda el de más masa.
     por_ventana = {}
     avisos = []
@@ -409,8 +413,8 @@ def elegir_tamanos(m, red, theta, rng, n, cobertura, cortes, tactiles=None):
         masa_d = sum(1 for x in usuarios if x[1] == d)
         if vid in por_ventana:
             otro = por_ventana[vid]
-            avisos.append(f'{vid} sale para {otro["dispositivo"]} y para {d}: se renderiza una vez, como el de más '
-                          'usuarios')
+            avisos.append(T('{0} sale para {1} y para {2}: se renderiza una vez, como el de más usuarios', vid,
+                            otro["dispositivo"], d))
             if masa_d <= otro['_masa_d']:
                 continue
         es_tactil = (d in tactiles) if tactiles is not None else bool(TACTIL.search(str(d)))
@@ -537,11 +541,7 @@ _PAD = 12
 _MUESTRA = 40                  # el ancho de las muestras de la leyenda
 _LH = IMG.INTERLINEA * _ESC
 _ALTO_ETIQUETA = IMG.ALTO_GLIFO * _ESC + 6
-_TEXTO_ESTADO = {'no está': 'el selector no encuentra nada', 'no se ve': 'no se ve', 'tapado': 'algo lo tapa'}
-
-
-def _coma(x, d=2):
-    return f'{x:.{d}f}'.replace('.', ',')
+_TEXTO_ESTADO = {'no está': N('el selector no encuentra nada'), 'no se ve': N('no se ve'), 'tapado': N('algo lo tapa')}
 
 
 def _choca(a, b):
@@ -589,19 +589,19 @@ def imagen(render, datos, pagina=None, aviso=None):
     par = datos['parametros']
     r = par['visual_retencion']
 
-    titulo = (f'{datos["pantalla"]} · {datos["ventana_id"]} · {v.get("dispositivo") or "sin dispositivo"}'
-              + (' (táctil)' if v.get('tactil') else ''))
-    linea_par = (f'F16 en p50: r {_coma(r)} · β {_coma(par["visual_izquierda"])} · γ {_coma(par["visual_area"])} · '
-                 f'ρ {_coma(par["visual_persistencia"])}')
+    titulo = (f'{datos["pantalla"]} · {datos["ventana_id"]} · {v.get("dispositivo") or T("sin dispositivo")}'
+              + (T(' (táctil)') if v.get('tactil') else ''))
+    linea_par = (T('F16 en p50: r {0} · β {1} · γ {2} · ρ {3}', util.dec(r), util.dec(par["visual_izquierda"]),
+                   util.dec(par["visual_area"]), util.dec(par["visual_persistencia"])))
     bloques = [(IMG.envolver(titulo, util_w, _ESC), True, None)]
     if render.get('estilo'):
         css = ' '.join(str(render['estilo']).split())
-        bloques.append((IMG.envolver(f'variante con CSS: {css[:100]}{"..." if len(css) > 100 else ""}', util_w, _ESC),
+        bloques.append((IMG.envolver(T('variante con CSS: {0}{1}', css[:100], "..." if len(css) > 100 else ""), util_w, _ESC),
                         False, None))
     bloques.append((IMG.envolver(linea_par, util_w, _ESC), False, None))
-    for tipo, texto in (('rampa', 'primera mirada: de menos a más'),
-                        ('caja', 'elemento: P(encuentra) (primera mirada)'),
-                        ('pliegue', 'pantalla de scroll: × atención que queda')):
+    for tipo, texto in (('rampa', T('primera mirada: de menos a más')),
+                        ('caja', T('elemento: P(encuentra) (primera mirada)')),
+                        (T('pliegue'), T('pantalla de scroll: × atención que queda'))):
         bloques.append((IMG.envolver(texto, util_w - _MUESTRA - 8, _ESC), False, tipo))
     alto_cab = _PAD + sum(len(lineas) for lineas, _, _ in bloques) * _LH + _PAD // 2
 
@@ -609,7 +609,7 @@ def imagen(render, datos, pagina=None, aviso=None):
     for e in render['elementos']:
         est = estado(e) if e.get('id') else ''
         if est:
-            pie += IMG.envolver(f'{e["id"]}: {_TEXTO_ESTADO[est]}, P(encuentra) = 0', util_w, _ESC)
+            pie += IMG.envolver(T('{0}: {1}, P(encuentra) = 0', e["id"], T(_TEXTO_ESTADO[est])), util_w, _ESC)
     if aviso:
         pie += IMG.envolver(aviso, util_w, _ESC)
     alto_pie = (_PAD + len(pie) * _LH + _PAD // 2) if pie else 0
@@ -670,7 +670,7 @@ def imagen(render, datos, pagina=None, aviso=None):
     while k * H < alto:
         y = y0 + k * H
         img.punteada(0, ancho, y - 1, 2, 10, 6, TINTA, BLANCO)
-        texto = 'pliegue' if k == 1 else '×' + util.num(r ** (k - 1), 2)
+        texto = T('pliegue') if k == 1 else '×' + util.num(r ** (k - 1), 2)
         w = IMG.ancho_texto(texto, _ESC) + 8
         # Debajo de la línea; si no cabe antes del final de la página, encima.
         arriba = y + 3 if y + 3 + _ALTO_ETIQUETA <= y0 + alto else y - 3 - _ALTO_ETIQUETA
@@ -697,7 +697,7 @@ def imagen(render, datos, pagina=None, aviso=None):
     for e, marco in marcos:
         x, y, w, h = e['caja']
         if e.get('tapado'):
-            opciones = [f'{e["id"]} · algo lo tapa', e['id']]
+            opciones = [T('{0} · algo lo tapa', e["id"]), e['id']]
         else:
             enc, cuota = util.pct(e['encuentra']), util.pct(e['cuota'])
             opciones = [f'{e["id"]} {enc} ({cuota})', f'{e["id"]} {enc}', enc]
@@ -722,7 +722,13 @@ def imagen(render, datos, pagina=None, aviso=None):
 
 
 def imagenes(m, salidas_json, raiz):
-    """{salida/visual/<p>/<v>.png: bytes} desde los JSON de `salidas` y las capturas de render/ (si están)."""
+    """{salida/visual/<p>/<v>.png: bytes} desde los JSON de `salidas` y las capturas de render/ (si están).
+
+    La letra de las imágenes es un mapa de bits sin caracteres chinos ni japoneses: en esos idiomas van en inglés.
+    """
+    if idiomas.actual() in ('zh', 'ja'):
+        with idiomas.usar('en'):
+            return imagenes(m, salidas_json, raiz)
     out = {}
     for ruta, datos in sorted(salidas_json.items()):
         p, vid = datos['pantalla'], datos['ventana_id']
@@ -733,9 +739,9 @@ def imagenes(m, salidas_json, raiz):
                 with open(archivo, 'rb') as f:
                     pagina = IMG.leer_png(f.read())
             except (ValueError, zlib.error) as ex:
-                aviso = f'sin captura: render/{p}/{vid}.png no se pudo leer ({ex}); la página es un esquema'
+                aviso = T('sin captura: render/{0}/{1}.png no se pudo leer ({2}); la página es un esquema', p, vid, ex)
         else:
-            aviso = f'sin captura: falta render/{p}/{vid}.png; la página es un esquema'
+            aviso = T('sin captura: falta render/{0}/{1}.png; la página es un esquema', p, vid)
         out[ruta[:-len('.json')] + '.png'] = imagen(m.visual.render[p][vid], datos, pagina, aviso)
     return out
 
@@ -783,18 +789,18 @@ def resumen(m, theta, fichas=None):
 
 def nota(vis):
     """El párrafo que explica la tabla de P(encuentra), igual en informe.md y en informe.html."""
-    pr = {k: f'{v:.2f}'.replace('.', ',') for k, v in vis['parametros'].items()}
-    return (f'F16 en p50 (r = {pr["visual_retencion"]}, β = {pr["visual_izquierda"]}, γ = {pr["visual_area"]}, '
-            f'ρ = {pr["visual_persistencia"]}). Cada celda dice, de cada 100 personas que buscan ese elemento en esa '
-            'ventana, cuántas lo encuentran; entre paréntesis, la primera mirada: la parte de la atención que se lleva '
-            'entre todos los elementos interactivos a la vista. La ventana de cada usuario es el tamaño renderizado '
-            'más cercano de su dispositivo.')
+    pr = {k: util.dec(v) for k, v in vis['parametros'].items()}
+    return (T('F16 en p50 (r = {0}, β = {1}, γ = {2}, ρ = {3}). Cada celda dice, de cada 100 personas que buscan ese '
+              'elemento en esa ventana, cuántas lo encuentran; entre paréntesis, la primera mirada: la parte de la '
+              'atención que se lleva entre todos los elementos interactivos a la vista. La ventana de cada usuario es '
+              'el tamaño renderizado más cercano de su dispositivo.', pr["visual_retencion"], pr["visual_izquierda"],
+              pr["visual_area"], pr["visual_persistencia"]))
 
 
 def tabla(vis, pct):
     """(cabecera, filas) de P(encuentra) por elemento del guion y ventana, con texto plano en las celdas."""
     ventanas = vis['ventanas']
-    cab = ['Pantalla', 'Elemento'] + [f'{v["id"]} ({v["dispositivo"]})' for v in ventanas]
+    cab = [T('Pantalla'), T('Elemento')] + [f'{v["id"]} ({v["dispositivo"]})' for v in ventanas]
     filas = []
     for p, por_v in vis['pantallas'].items():
         for e in dict.fromkeys(e for x in por_v.values() for e in x):
@@ -804,7 +810,7 @@ def tabla(vis, pct):
                 if x is None:
                     fila.append('—')
                 elif x.get('estado'):
-                    fila.append(f'{pct(x["encuentra"])} · {x["estado"]}')
+                    fila.append(f'{pct(x["encuentra"])} · {T(x["estado"])}')
                 else:
                     fila.append(f'{pct(x["encuentra"])} ({pct(x["cuota"])})')
             filas.append(fila)

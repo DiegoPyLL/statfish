@@ -1,3 +1,6 @@
+import { componer, rellenar } from '../lib/frase.js'
+import { useIdioma } from './Idioma.jsx'
+
 /**
  * Las viñetas de «Cómo funciona»: un dibujo por etapa de lo que pasa en la
  * corrida de ejemplo. Son tarjetas como la ficha (cabeza y pie) y cada una
@@ -12,19 +15,18 @@
  * letra.
  */
 export function VinetaPregunta({ pregunta }) {
+  const { lugar, sigue } = useIdioma().t.vinetas.pregunta
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <span>Claude Code</span>
-        <span>tu repositorio</span>
+        <span>{lugar}</span>
       </figcaption>
       <div className="vineta-cuerpo">
         <p className="prompt">
           <code style={{ '--letras': pregunta.length }}>{pregunta}</code>
         </p>
-        <p className="vineta-sigue">
-          <code>statfish contexto</code> mide el repositorio y reparte su lectura en lotes
-        </p>
+        <p className="vineta-sigue">{componer(sigue, { orden: <code key="orden">statfish contexto</code> })}</p>
       </div>
     </figure>
   )
@@ -36,11 +38,12 @@ export function VinetaPregunta({ pregunta }) {
  * cada hallazgo con su categoría, lo que dice y su `archivo:línea`.
  */
 export function VinetaLotes({ lotes }) {
+  const { modo, pie } = useIdioma().t.vinetas.lotes
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <code>descubrimientos/lotes/</code>
-        <span>en paralelo</span>
+        <span>{modo}</span>
       </figcaption>
       <ol className="lotes">
         {lotes.map(({ id, archivos, hallazgos }) => (
@@ -62,7 +65,7 @@ export function VinetaLotes({ lotes }) {
           </li>
         ))}
       </ol>
-      <p className="ficha-pie">Cada hallazgo describe tu producto, con la línea que lo prueba.</p>
+      <p className="ficha-pie">{pie}</p>
     </figure>
   )
 }
@@ -72,12 +75,14 @@ export function VinetaLotes({ lotes }) {
  * puntos son decorativos: la leyenda dice lo mismo en texto.
  */
 export function VinetaPoblacion({ semilla, grupos }) {
+  const { t } = useIdioma()
+  const textos = t.vinetas.poblacion
   const personas = grupos.flatMap(({ marca, personas }) => Array(personas).fill(marca))
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
-        <span>{`De cada ${personas.length} personas`}</span>
-        <span>{`semilla ${semilla}`}</span>
+        <span>{rellenar(textos.titulo, { n: personas.length })}</span>
+        <span>{rellenar(textos.semilla, { semilla })}</span>
       </figcaption>
       <div className="vineta-cuerpo poblacion">
         <div className="personas" aria-hidden="true">
@@ -86,15 +91,15 @@ export function VinetaPoblacion({ semilla, grupos }) {
           ))}
         </div>
         <ul className="leyenda">
-          {grupos.map(({ nombre, marca, personas }) => (
+          {grupos.map(({ marca, personas }) => (
             <li key={marca}>
               <span className={`persona ${marca}`} />
-              <span className="leyenda-cifra">{personas}</span> {nombre}
+              <span className="leyenda-cifra">{personas}</span> {t.informe.desenlaces[marca]}
             </li>
           ))}
         </ul>
       </div>
-      <p className="ficha-pie">Son medianas del ejemplo. Los rangos están en el informe.</p>
+      <p className="ficha-pie">{textos.pie}</p>
     </figure>
   )
 }
@@ -102,33 +107,35 @@ export function VinetaPoblacion({ semilla, grupos }) {
 /**
  * La ficha de un perfil: la base de rasgos que tiene todo perfil, en su
  * combinación más común, y aparte los que sumó la búsqueda en el código, cada
- * uno con la cita que lo respalda. Cada rasgo es `[nombre, valor]`; los sumados
- * llevan además su `archivo:línea`.
+ * uno con la cita que lo respalda. Cada rasgo es `[nombre, valor]`; `citas` trae
+ * el `archivo:línea` de los sumados, en su orden.
  */
-export function VinetaPerfil({ nombre, base, sumados }) {
+export function VinetaPerfil({ citas }) {
+  const { t } = useIdioma()
+  const { nombre, base, rasgos, sumados, rasgosSumados } = t.vinetas.perfil
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <span>{nombre}</span>
-        <span>ejemplo</span>
+        <span>{t.vinetas.ejemplo}</span>
       </figcaption>
       <div className="vineta-cuerpo">
-        <p className="rasgos-titulo">{`La base: ${base.length} rasgos, en su combinación más común`}</p>
+        <p className="rasgos-titulo">{rellenar(base, { n: rasgos.length })}</p>
         <dl className="rasgos">
-          {base.map(([rasgo, valor]) => (
+          {rasgos.map(([rasgo, valor]) => (
             <div key={rasgo}>
               <dt>{rasgo}</dt>
               <dd>{valor}</dd>
             </div>
           ))}
         </dl>
-        <p className="rasgos-titulo">Lo que sumó la búsqueda en tu código</p>
+        <p className="rasgos-titulo">{sumados}</p>
         <dl className="rasgos sumados">
-          {sumados.map(([rasgo, valor, cita]) => (
+          {rasgosSumados.map(([rasgo, valor], i) => (
             <div key={rasgo}>
               <dt>{rasgo}</dt>
               <dd>
-                {valor} <code>{cita}</code>
+                {valor} <code>{citas[i]}</code>
               </dd>
             </div>
           ))}
@@ -144,11 +151,12 @@ export function VinetaPerfil({ nombre, base, sumados }) {
  * para los descubrimientos, la coherencia, el render y la carpeta del informe.
  */
 export function VinetaLista({ titulo, filas, pie }) {
+  const { ejemplo } = useIdioma().t.vinetas
   return (
     <figure className="ficha vineta" data-escena="">
       <figcaption className="ficha-cabeza">
         <code>{titulo}</code>
-        <span>ejemplo</span>
+        <span>{ejemplo}</span>
       </figcaption>
       <dl className="vineta-lista">
         {filas.map(([termino, texto]) => (

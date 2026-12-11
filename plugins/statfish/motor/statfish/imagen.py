@@ -16,7 +16,10 @@ comprimir.
 """
 import hashlib
 import struct
+import unicodedata
 import zlib
+
+from .idiomas import T
 
 FIRMA = b'\x89PNG\r\n\x1a\n'
 _CANALES = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}       # tipo de color → bytes por pixel (8 bits por canal)
@@ -184,7 +187,7 @@ def _desfiltrar_paeth(linea, previa, bpp):
 # --------------------------------------------------------------------------------------------
 def _trozos(datos):
     if datos[:8] != FIRMA:
-        raise ValueError('no es un PNG')
+        raise ValueError(T('no es un PNG'))
     i = 8
     while i + 8 <= len(datos):
         n, tipo = struct.unpack('>I4s', datos[i:i + 8])
@@ -206,7 +209,7 @@ def _cabecera(datos):
         elif tipo == b'IDAT':
             idat.append(d)
     if ihdr is None:
-        raise ValueError('el PNG no tiene IHDR')
+        raise ValueError(T('el PNG no tiene IHDR'))
     return ihdr, b''.join(idat), paleta, trns
 
 
@@ -214,14 +217,14 @@ def leer_png(datos):
     """Los bytes de un PNG → Imagen RGB."""
     (ancho, alto, prof, tipo, _, _, entrelazado), comprimido, paleta, trns = _cabecera(datos)
     if prof != 8 or entrelazado != 0 or tipo not in _CANALES:
-        raise ValueError(f'PNG no soportado: {prof} bits por canal, tipo de color {tipo}, entrelazado {entrelazado}')
+        raise ValueError(T('PNG no soportado: {0} bits por canal, tipo de color {1}, entrelazado {2}', prof, tipo, entrelazado))
     if tipo == 3 and not paleta:
-        raise ValueError('PNG con paleta pero sin PLTE')
+        raise ValueError(T('PNG con paleta pero sin PLTE'))
     bpp = _CANALES[tipo]
     n = ancho * bpp
     crudo = zlib.decompress(comprimido)
     if len(crudo) < alto * (n + 1):
-        raise ValueError('el PNG está truncado')
+        raise ValueError(T('el PNG está truncado'))
     bajos, altos = _mascaras(n)
     img = Imagen(0, 0)
     img.ancho, img.alto = ancho, alto
@@ -243,7 +246,7 @@ def leer_png(datos):
         elif f == 4:
             fila = _desfiltrar_paeth(linea, previa, bpp)
         else:
-            raise ValueError(f'filtro {f} desconocido en la fila {y}')
+            raise ValueError(T('filtro {0} desconocido en la fila {1}', f, y))
         img.filas.append(convertir(fila))
         previa = fila
     return img
@@ -458,7 +461,6 @@ $ ..#.. .#### #.#.. .###. ..#.# ####. ..#..
 ^ ..#.. .#.#. #...# ..... ..... ..... .....
 ` .#... ..#.. ..... ..... ..... ..... .....
 """
-_SIN_TILDE = {'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ñ': 'N', 'Ü': 'U'}
 _ESPACIOS = {' ', '\u00a0', '\u202f', '\u2009', '\t'}   # espacio, sin corte, angosto, fino, tab
 
 
@@ -494,7 +496,8 @@ _VACIO = ((),) * ALTO_GLIFO
 def _tramos(ch):
     if ch in _ESPACIOS:
         return _VACIO
-    g = GLIFOS.get(ch) or GLIFOS.get(_SIN_TILDE.get(ch, ''))
+    # Una letra sin su forma propia (Á, ç, ä) va sin el signo, y la ß, como la β que sí está.
+    g = GLIFOS.get(ch) or GLIFOS.get('β' if ch == 'ß' else unicodedata.normalize('NFD', ch)[0])
     return g if g is not None else GLIFOS['?']
 
 

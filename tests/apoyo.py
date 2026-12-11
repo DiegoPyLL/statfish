@@ -9,6 +9,8 @@ BANCO = os.path.join(RAIZ, 'banco')
 CORRIDA = os.path.join(BANCO, 'corrida')
 if MOTOR not in sys.path:
     sys.path.insert(0, MOTOR)
+# La ayuda y lo que no pertenece a una corrida salen en el idioma del sistema: aquí, siempre en español.
+os.environ['STATFISH_IDIOMA'] = 'es'
 
 # Un modelo mínimo pero completo: dos variables, una regla de fricción, tres estados.
 JUGUETE = '''

@@ -1,16 +1,14 @@
+import { componer } from '../lib/frase.js'
 import { SITIO } from '../lib/meta.js'
 import EnlaceExterno from './EnlaceExterno.jsx'
-import Icono, { LUNA, SOL } from './Icono.jsx'
+import Icono, { GLOBO, LUNA, SOL } from './Icono.jsx'
+import { useIdioma } from './Idioma.jsx'
+import Idiomas from './Idiomas.jsx'
 import LogoVolutus from './LogoVolutus.jsx'
 import MarcaGithub from './MarcaGithub.jsx'
 
-/** Las secciones de la portada, en el orden en que aparecen. */
-export const ANCLAS = [
-  ['metodo', 'Cómo funciona'],
-  ['informe', 'Informe'],
-  ['enjambre', 'Comparación'],
-  ['preguntas', 'Preguntas'],
-]
+/** Las secciones de la portada, en el orden en que aparecen. Sus nombres están en `t.navegacion`. */
+export const ANCLAS = ['metodo', 'informe', 'enjambre', 'preguntas']
 
 /** El logo: Óscar entero, recortado del fondo y girado para que nade horizontal, a 2x y 3x de los 44 px que ocupa. */
 export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x', ancho: 88, alto: 49 }
@@ -20,18 +18,16 @@ export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2
  * reescalado, con el detalle realzado y recortado del fondo, para que el título
  * del pie pase por detrás. Cada ancho va en AVIF y en WebP, con alfa. Su
  * licencia, CC BY-SA 3.0, pide nombrar al autor, enlazar la licencia y decir qué
- * se cambió; el crédito lo hace. La procedencia de cada archivo está en su
+ * se cambió; el crédito lo hace (`t.pie.credito`). La procedencia de cada archivo está en su
  * `.json`.
  */
 export const FOTO_PIE = {
   anchos: [800, 1200, 1600],
   ancho: 1600,
   alto: 1228,
-  alt: 'Un pez óscar de color natural, gris con jaspeado naranja, que entra por la esquina y tapa el final del título',
   autor: 'Jón Helgi Jónsson',
   fuente: 'https://commons.wikimedia.org/wiki/File:Astronotus_ocellatus.jpg',
-  licencia: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.es'],
-  cambios: 'Se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo',
+  licencia: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
 }
 
 export const VOLUTUS = 'https://volutus.cl'
@@ -44,50 +40,71 @@ const variantesPie = (formato) =>
 
 /**
  * El marco de todas las páginas: el salto al contenido, la cabecera fija con el
- * logo, la navegación, la documentación, la acción de instalar y el tema claro
- * (lib/tema.js), el `main` y el pie: el llamado a instalar, con el óscar recortado por delante del título, y
- * su crédito, con el logotipo de Volutus en la esquina derecha. Las anclas
- * apuntan a la portada para que funcionen también desde la 404; «Instalar»
- * lleva a la pantalla de instalar. Cada enlace al repositorio lleva la marca de GitHub, y
- * todo enlace que sale del sitio se abre en otra pestaña (EnlaceExterno).
+ * logo, la navegación, la documentación, la acción de instalar, el tema claro
+ * (lib/tema.js) y el idioma, el `main` y el pie: el llamado a instalar, con el
+ * óscar recortado por delante del título, y su crédito, con el logotipo de
+ * Volutus en la esquina derecha. Las anclas apuntan a la portada para que
+ * funcionen también desde la 404; «Instalar» lleva a la pantalla de instalar.
+ * Cada enlace al repositorio lleva la marca de GitHub, y todo enlace que sale del
+ * sitio se abre en otra pestaña (EnlaceExterno).
+ *
+ * La lista de idiomas de la cabecera es un `popover`: lo abre y lo cierra el
+ * navegador, sin JavaScript. La del pie está siempre a la vista, también donde no
+ * hay `popover`. El `main` lleva lo que dicen los botones de copiar.
  */
 export default function Pagina({ children }) {
+  const { codigo, t, ruta } = useIdioma()
+  const portada = ruta('/')
   return (
     <>
       <a className="salto" href="#contenido">
-        Saltar al contenido
+        {t.saltar}
       </a>
       <header className="cabecera">
-        <a className="marca" href="/">
+        <a className="marca" href={portada}>
           <img src={LOGO.src} srcSet={LOGO.srcSet} width={LOGO.ancho} height={LOGO.alto} alt="" />
           {SITIO.nombre}
         </a>
-        <nav className="navegacion" aria-label="Principal">
-          {ANCLAS.map(([id, texto]) => (
-            <a key={id} className="ancla" href={`/#${id}`}>
-              {texto}
+        <nav className="navegacion" aria-label={t.navegacion.nombre}>
+          {ANCLAS.map((id) => (
+            <a key={id} className="ancla" href={`${portada}#${id}`}>
+              {t.navegacion[id]}
             </a>
           ))}
-          <a className="ancla documentos" href="/documentacion">
-            Documentación
+          <a className="ancla documentos" href={ruta('/documentacion')}>
+            {t.navegacion.documentacion}
           </a>
           <EnlaceExterno className="externo" href={SITIO.repositorio}>
             <MarcaGithub />
             GitHub
           </EnlaceExterno>
-          <a className="instalar" href="/#instalar">
-            Instalar
+          <a className="instalar" href={`${portada}#instalar`}>
+            {t.navegacion.instalar}
           </a>
           <button type="button" className="tema" aria-pressed="false">
             <Icono trazo={SOL} className="sol" />
             <Icono trazo={LUNA} className="luna" />
-            <span className="oculto">Tema claro</span>
+            <span className="oculto">{t.navegacion.tema}</span>
+          </button>
+          <button type="button" className="idioma" popoverTarget="idiomas">
+            <Icono trazo={GLOBO} />
+            {codigo.toUpperCase()}
+            <span className="oculto">{` · ${t.navegacion.idioma}`}</span>
           </button>
         </nav>
+        <Idiomas atributos={{ id: 'idiomas', className: 'idiomas', popover: 'auto' }} />
       </header>
-      <main id="contenido">{children}</main>
+      <main
+        id="contenido"
+        data-hecho={t.copiar.hecho}
+        data-hecho-aviso={t.copiar.avisoHecho}
+        data-fallo={t.copiar.fallo}
+        data-fallo-aviso={t.copiar.avisoFallo}
+      >
+        {children}
+      </main>
       <footer className="pie">
-        <h2>Pon a Óscar a investigar tu repo</h2>
+        <h2>{t.pie.titulo}</h2>
         <picture className="pie-foto">
           <source type="image/avif" srcSet={variantesPie('avif')} sizes={TAMANOS_PIE} />
           <img
@@ -96,31 +113,41 @@ export default function Pagina({ children }) {
             sizes={TAMANOS_PIE}
             width={FOTO_PIE.ancho}
             height={FOTO_PIE.alto}
-            alt={FOTO_PIE.alt}
+            alt={t.pie.alt}
             loading="lazy"
             decoding="async"
           />
         </picture>
         <div className="pie-texto">
           <p className="pie-credito">
-            {'Foto: un óscar de color natural, de '}
-            <EnlaceExterno href={FOTO_PIE.fuente}>{FOTO_PIE.autor}</EnlaceExterno>
-            {' en Wikimedia Commons, con licencia '}
-            <EnlaceExterno href={FOTO_PIE.licencia[1]}>{FOTO_PIE.licencia[0]}</EnlaceExterno>
-            {`. ${FOTO_PIE.cambios}.`}
+            {componer(t.pie.credito, {
+              autor: (
+                <EnlaceExterno key="autor" href={FOTO_PIE.fuente}>
+                  {FOTO_PIE.autor}
+                </EnlaceExterno>
+              ),
+              licencia: (
+                <EnlaceExterno key="licencia" href={FOTO_PIE.licencia[1]}>
+                  {FOTO_PIE.licencia[0]}
+                </EnlaceExterno>
+              ),
+            })}
           </p>
           <div className="pie-fila">
             <span>{`© ${new Date().getFullYear()} ${SITIO.nombre}`}</span>
-            <a href="/documentacion">Documentación</a>
+            <a href={ruta('/documentacion')}>{t.navegacion.documentacion}</a>
             <EnlaceExterno className="con-marca" href={SITIO.repositorio}>
               <MarcaGithub />
-              Código en GitHub
+              {t.pie.codigo}
             </EnlaceExterno>
             <EnlaceExterno className="pie-volutus" href={VOLUTUS}>
               <LogoVolutus />
             </EnlaceExterno>
           </div>
         </div>
+        <nav className="pie-idiomas" aria-label={t.navegacion.idioma}>
+          <Idiomas />
+        </nav>
       </footer>
     </>
   )

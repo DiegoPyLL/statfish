@@ -8,7 +8,7 @@ describe('render', () => {
     expect(render(ruta)).toMatch(/<h1>[^<]+<\/h1>/)
   })
 
-  it('falla con una ruta que no tiene componente', () => {
-    expect(() => render('/no-existe')).toThrow('Ruta sin componente: /no-existe')
+  it('falla con una ruta que no tiene página', () => {
+    expect(() => render('/no-existe')).toThrow('Ruta sin página: /no-existe')
   })
 })

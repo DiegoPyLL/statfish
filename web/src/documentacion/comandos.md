@@ -4,6 +4,8 @@ Claude Code usa estas órdenes durante una corrida. También puedes correrlas t�
 
 En todas, `<corrida>` es la carpeta de una corrida, como `statfish/2026-12-03-agendar`. Salen con código 0 si todo está bien y con 1 si hay errores. Cada una muestra su ayuda con `--help`.
 
+Los mensajes salen en el idioma de la corrida. Los que no pertenecen a una, como la ayuda, salen en el de tu sistema. Para elegir otro, define `STATFISH_IDIOMA`, por ejemplo `STATFISH_IDIOMA=en`.
+
 ## `contexto`
 
 Empieza una corrida: detecta las tecnologías, crea la carpeta con sus plantillas y mide el repositorio.
@@ -19,6 +21,7 @@ statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pai
 | `--corrida` | Otra carpeta, en lugar de la que arma `--slug` |
 | `--pais` | El país de las cifras públicas. Por defecto, `CL` |
 | `--publico` | A quién le habla el producto |
+| `--idioma` | En qué idioma salen el informe, los borradores de issue y los mensajes: `es`, `en`, `pt`, `fr`, `de`, `zh` o `ja`. Por defecto, `es` |
 | `--fecha` | La fecha de la corrida, `AAAA-MM-DD`. Por defecto, hoy |
 | `--repo-relacionado` | Otro repositorio que la corrida puede leer y citar, como el del backend. Se repite, una vez por repositorio. Sus citas llevan el nombre de su carpeta adelante, como `backend:migraciones/002.sql:14`, y su commit queda en `contexto.toml` |
 

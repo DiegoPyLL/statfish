@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { VinetaLista, VinetaLotes, VinetaPerfil, VinetaPoblacion, VinetaPregunta } from '../../src/components/Vinetas.jsx'
+import es from '../../src/idiomas/es.js'
 
 const pinta = (elemento) => renderToStaticMarkup(elemento)
 
@@ -81,9 +82,9 @@ describe('VinetaLotes', () => {
 
 describe('VinetaPoblacion', () => {
   const grupos = [
-    { nombre: 'Logra', marca: 'prevista', personas: 2 },
-    { nombre: 'Se va <sin> nada', marca: 'sin-nada', personas: 1 },
-    { nombre: 'Nadie', marca: 'otro-objetivo', personas: 0 },
+    { marca: 'prevista', personas: 2 },
+    { marca: 'sin-nada', personas: 1 },
+    { marca: 'otro-objetivo', personas: 0 },
   ]
   const html = pinta(<VinetaPoblacion semilla="123" grupos={grupos} />)
 
@@ -98,9 +99,9 @@ describe('VinetaPoblacion', () => {
 
   it('esconde los puntos de los lectores de pantalla: la leyenda dice lo mismo en texto', () => {
     expect(html).toContain('<div class="personas" aria-hidden="true">')
-    for (const { nombre, marca, personas } of grupos) {
-      const escapado = nombre.replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-      expect(html).toContain(`<li><span class="persona ${marca}"></span><span class="leyenda-cifra">${personas}</span> ${escapado}</li>`)
+    for (const { marca, personas } of grupos) {
+      const nombre = es.informe.desenlaces[marca]
+      expect(html).toContain(`<li><span class="persona ${marca}"></span><span class="leyenda-cifra">${personas}</span> ${nombre}</li>`)
     }
   })
 
@@ -114,7 +115,7 @@ describe('las viñetas', () => {
     const vinetas = [
       <VinetaPregunta key="p" pregunta="p" />,
       <VinetaLotes key="c" lotes={[]} />,
-      <VinetaPerfil key="f" nombre="n" base={[]} sumados={[]} />,
+      <VinetaPerfil key="f" citas={[]} />,
       <VinetaPoblacion key="o" semilla="1" grupos={[]} />,
       <VinetaLista key="l" titulo="c/" filas={[]} pie="r" />,
     ]
@@ -150,36 +151,25 @@ describe('VinetaLista', () => {
 })
 
 describe('VinetaPerfil', () => {
-  const base = [
-    ['Edad', '18 a 29'],
-    ['Pantalla', '360 × 800'],
-    ['Género', 'otro <no binario>'],
-  ]
-  const sumados = [
-    ['Quién pide', 'una persona', 'src/app.js:14'],
-    ['Nombre & signos', 'no', 'src/a b.js:2'],
-  ]
-  const html = pinta(<VinetaPerfil nombre="Perfil: celular" base={base} sumados={sumados} />)
+  const { perfil } = es.vinetas
+  const html = pinta(<VinetaPerfil citas={['src/app.js:14', 'src/a <b>.js:2']} />)
 
   it('titula con el nombre del perfil, como ejemplo', () => {
-    expect(html).toContain('<figcaption class="ficha-cabeza"><span>Perfil: celular</span><span>ejemplo</span></figcaption>')
+    expect(html).toContain(`<figcaption class="ficha-cabeza"><span>${perfil.nombre}</span><span>ejemplo</span></figcaption>`)
   })
 
   it('cuenta los rasgos de la base en su título', () => {
-    expect(html).toContain('<p class="rasgos-titulo">La base: 3 rasgos, en su combinación más común</p>')
-    expect(pinta(<VinetaPerfil nombre="n" base={[]} sumados={[]} />)).toContain('La base: 0 rasgos')
+    expect(html).toContain('<p class="rasgos-titulo">La base: 9 rasgos, en su combinación más común</p>')
   })
 
-  it('pone la base primero, cada rasgo con su valor, en orden y escapado', () => {
-    expect(html).toContain(
-      '<dl class="rasgos"><div><dt>Edad</dt><dd>18 a 29</dd></div><div><dt>Pantalla</dt><dd>360 × 800</dd></div><div><dt>Género</dt><dd>otro &lt;no binario&gt;</dd></div></dl>',
-    )
+  it('pone la base primero, cada rasgo con su valor, en orden', () => {
+    const base = perfil.rasgos.map(([rasgo, valor]) => `<div><dt>${rasgo}</dt><dd>${valor}</dd></div>`).join('')
+    expect(html).toContain(`<dl class="rasgos">${base}</dl>`)
   })
 
-  it('pone después lo que sumó la búsqueda, cada rasgo con su valor y su cita, escapados', () => {
-    expect(html.indexOf('class="rasgos"')).toBeLessThan(html.indexOf('Lo que sumó la búsqueda en tu código'))
+  it('pone después lo que sumó la búsqueda, cada rasgo con su valor y su cita, escapada', () => {
     expect(html).toContain(
-      '<p class="rasgos-titulo">Lo que sumó la búsqueda en tu código</p><dl class="rasgos sumados"><div><dt>Quién pide</dt><dd>una persona <code>src/app.js:14</code></dd></div><div><dt>Nombre &amp; signos</dt><dd>no <code>src/a b.js:2</code></dd></div></dl>',
+      '<p class="rasgos-titulo">Lo que sumó la búsqueda en tu código</p><dl class="rasgos sumados"><div><dt>Quién pide</dt><dd>una persona <code>src/app.js:14</code></dd></div><div><dt>Nombre con guion o apóstrofo</dt><dd>no <code>src/a &lt;b&gt;.js:2</code></dd></div></dl>',
     )
   })
 

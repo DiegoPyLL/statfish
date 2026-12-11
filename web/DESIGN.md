@@ -329,9 +329,11 @@ El naranja del jaspeado no se lee sobre claro (3,3:1): se oscurece, y por eso la
 
 Las dos fuentes de la primera pantalla (Newsreader y Hanken) se precargan con `font-display: optional`, que no mueve nada. JetBrains Mono no está en la primera pantalla: no se precarga y va con `swap`, y su cambio queda fuera de la vista.
 
+**Chino y japonés:** van con las fuentes del sistema, que sí traen sus caracteres. Las del sitio pesarían megas y no los tienen. El latín sigue en Newsreader, Hanken Grotesk y JetBrains Mono, y detrás van PingFang SC, Songti SC y Microsoft YaHei en chino, y Hiragino Sans, Hiragino Mincho y Yu Gothic en japonés (`html:lang(zh)`, `html:lang(ja)`). Sus titulares llevan interlínea 1.25, sin espaciado negativo, y no se cortan a mitad de palabra (`word-break: keep-all`): los textos marcan con un espacio de ancho cero (`\u200B`) dónde se puede partir. El h1 de la portada va a tres cuartos, porque cada carácter mide el doble que una letra latina.
+
 ### Hierarchy
 - **Portada** (serif, clamp(2.75rem, 1.2rem + 5.4vw, 6.25rem); desde 64rem, clamp(3.5rem, 1rem + 4.2vw, 5.5rem); 1; −0.025em): el h1, máximo 18ch, 13ch desde 64rem. No pasa de 6.5rem.
-- **Pie, `t-pie`** (serif, clamp(3.25rem, 1.6rem + 7vw, 8.5rem), 0.95): «Pon a Óscar a investigar tu repo». Su tamaño mide también el cruce con el pez.
+- **Pie, `t-pie`** (serif, clamp(3.25rem, 1.6rem + 7vw, 8.5rem), 0.95): «Pon a Óscar a investigar tu repo». Su tamaño mide también el cruce con el pez. Cada idioma lo escribe en tres líneas propias (`white-space: pre-line`), y en japonés va a tres cuartos.
 - **Headline, `t-h2`** (serif, clamp(2.5rem, 1.4rem + 4vw, 4.75rem), 1.02, −0.02em): títulos de sección, máximo 16ch. En una pantalla de escritorio baja (menos de 56rem de alto) bajan a `cifra`.
 - **Cifra, `cifra`** (serif, clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem)): las tres cifras de la pantalla de instalar y, desde 64rem, el título del panel.
 - **Paso, `t-paso`** (serif, clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem), 1.2): títulos de las tarjetas del mazo, entre `t-h3` y `cifra`. El texto de una tarjeta va un paso más grande que el de su viñeta: es lo que se lee primero.
@@ -387,7 +389,7 @@ Ningún enlace queda bajo el pez. El pie recorta lo que asoma por el borde mient
 ### Otros
 - **Encabezado de sección:** el número en `indice` naranja sobre una regla `linea`, con 2rem debajo.
 - **Secciones desde 64rem:** 7fr y 5fr con 3rem entre columnas. El informe: el h2 y el gráfico a la izquierda; la entrada y las fricciones a la derecha.
-- **Cabecera:** entre 72 y 80rem, los enlaces van más juntos (1.25rem). Bajo 72rem se ocultan las anclas de la portada y queda Documentación; bajo 48rem, también se ocultan Documentación y GitHub, a los que se llega por la ficha y por el pie. Nunca se parte en dos filas.
+- **Cabecera:** entre 80 y 90rem, los enlaces van más juntos (1.25rem). Bajo 80rem se ocultan las anclas de la portada y queda Documentación: en alemán y en francés no caben antes. Bajo 48rem también se ocultan Documentación y GitHub, a los que se llega por la ficha y por el pie, y el nombre de la marca se esconde si no cabe junto a Instalar, el tema y el idioma. Nunca se parte en dos filas.
 - **Objetivos táctiles:** 44px de alto mínimo en enlaces de navegación, botones y el botón «siguiente».
 
 ## Elevation & Depth
@@ -426,6 +428,8 @@ El logotipo completo, la palabra y la ola, tal como lo dibuja su kit de marca, e
 - **Cabecera:** fija arriba, sobre la noche, con borde inferior `linea`. El logo es Óscar entero y recortado del fondo (`/oscar-logo-88.webp`, con la de 132 para 3x, a 2.75rem), girado como el de la portada, y el nombre va en la serif, clamp(1.375rem, 7vw, 1.75rem): solo se achica en los teléfonos angostos, para no pisar el botón de GitHub. Sobre el borde, una línea naranja de 1px marca cuánto se leyó.
 - **Anclas:** Cómo funciona, Informe, Comparación y Preguntas. Al pasar el cursor se barre una línea perla debajo. Documentación va a continuación, con el mismo estilo. En el teléfono se llega a ella por la ficha de instalar y por el pie.
 - **Enlaces que salen del sitio** (GitHub, Pexels, Wikimedia y la licencia): se abren en otra pestaña con `EnlaceExterno` (`target="_blank"`, `rel="noopener"`), que lo avisa en texto oculto, «(se abre en otra pestaña)», para los lectores de pantalla. Las anclas y los enlaces internos se quedan en la misma pestaña, para no partir el recorrido.
+
+- **Idioma:** el último de la cabecera, un botón de 44px con el globo de Octicons y el código del idioma actual («ES»). Abre una lista con `popover` nativo, sin JavaScript, que cuelga bajo la esquina de la cabecera. El idioma actual se marca en naranja, con peso 600 y un punto, no solo con color. Al elegir otro se conserva la sección que se lee. Donde no hay `popover` el botón no se ve, y la misma lista está siempre en el pie, bajo una regla `linea`.
 
 ### Fila de desenlace
 El gráfico de intervalos: la mediana en `dato` y una regla con la banda p5–p95 en aleta y el punto de la mediana en naranja. La fila de pérdida pasa a `color-perdida`.

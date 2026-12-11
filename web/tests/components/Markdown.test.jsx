@@ -2,7 +2,7 @@ import { lexer } from 'marked'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import Markdown, { ROTULOS } from '../../src/components/Markdown.jsx'
+import Markdown, { rotulosDe } from '../../src/components/Markdown.jsx'
 
 const pintar = (markdown) =>
   renderToStaticMarkup(<Markdown tokens={lexer(markdown)} seccion="guia" secciones={{ 'otra.md': 'otra' }} />)
@@ -52,8 +52,25 @@ describe('Markdown', () => {
 
   it('no ofrece copiar la salida del motor', () => {
     const html = pintar('```text\nlisto\n```')
-    expect(html).toContain(`<span>${ROTULOS.text}</span>`)
+    expect(html).toContain(`<span>Salida</span>`)
     expect(html).not.toContain('<button')
+  })
+
+  it('rotula cada bloque por dónde se escribe, en el idioma de la página', () => {
+    expect(rotulosDe({ terminal: 'Terminal', salida: 'Output' })).toEqual({
+      bash: 'Terminal',
+      claude: 'Claude Code',
+      toml: 'TOML',
+      json: 'JSON',
+      text: 'Output',
+    })
+  })
+
+  it('un título que trae su ancla usa esa y no la de su texto: una traducción conserva las del original', () => {
+    const [token] = lexer('## 安装')
+    expect(renderToStaticMarkup(<Markdown tokens={[{ ...token, ancla: 'instalar' }]} seccion="guia" secciones={{}} />)).toBe(
+      '<h3 id="guia-instalar"><a href="#guia-instalar">安装</a></h3>',
+    )
   })
 
   it('falla con un bloque de código que no dice qué es', () => {

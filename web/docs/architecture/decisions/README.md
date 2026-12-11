@@ -23,3 +23,4 @@ Elección de framework, base de datos o proveedor · estrategia de renderizado (
 | [0001](0001-portada-guiada-mazo-y-movimiento.md) | Portada guiada, mazo de pasos y movimiento en dos relojes | Aceptada |
 | [0002](0002-documentacion-en-una-pagina-desde-markdown.md) | Documentación en una sola página, desde Markdown | Aceptada |
 | [0003](0003-tema-claro-por-atributo-y-onda.md) | Tema claro por atributo, con un guion en línea y una onda | Aceptada |
+| [0004](0004-siete-idiomas-desde-el-espanol.md) | Siete idiomas desde el español | Aceptada |

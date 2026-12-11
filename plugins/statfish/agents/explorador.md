@@ -16,6 +16,7 @@ encontraste, con su cita.
 - **Sin cita no hay hallazgo.** Cada ítem lleva `evidencia`, una lista de `{ "cita": "ruta:línea" o
   "ruta:inicio-fin", "extracto": "texto literal de esas líneas" }`. La ruta es relativa a la raíz del repo y el
   extracto se copia tal cual, sin resumirlo. Un ítem sin evidencia se descarta.
+- **Escribe en el idioma de la corrida** que te pasan. Los ids, las claves y los extractos no se traducen.
 - **Un comentario no prueba una regla.** Cita la línea de código que la aplica. Si una regla solo aparece en un
   comentario, o la decide otro sistema (el backend, la base de datos), anótala igual, con esa cita, y dilo en su
   `texto`: «solo en un comentario», «lo decide el backend».

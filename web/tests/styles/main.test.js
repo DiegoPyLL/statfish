@@ -303,6 +303,21 @@ describe('fuentes', () => {
     }
   })
 
+  it.each(['zh', 'ja'])('en %s, lo latino va en las fuentes del sitio y lo demás en las del sistema, en cada uno', (codigo) => {
+    const pilas = Object.fromEntries(
+      [...css.match(new RegExp(`html:lang\\(${codigo}\\)\\s*\\{([^}]*)\\}`))[1].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, n, v]) => [n, v]),
+    )
+    expect(Object.keys(pilas)).toEqual(['fuente-serif', 'fuente-texto', 'fuente-codigo'])
+    for (const [nombre, pila] of Object.entries(pilas)) expect(pila.split(',')[0], nombre).toBe(tokens[nombre].split(',')[0])
+    expect(pilas['fuente-texto']).toMatch({ zh: /PingFang SC.*Microsoft YaHei.*Noto Sans SC/, ja: /Hiragino Sans.*Yu Gothic UI.*Noto Sans JP/ }[codigo])
+  })
+
+  it('en chino y japonés los titulares llevan más interlínea y solo se cortan donde dice el texto', () => {
+    expect(css).toMatch(
+      /html:is\(:lang\(zh\), :lang\(ja\)\) :is\(h1, h2, h3, \.cifras strong\)\s*\{\s*line-height:\s*1\.25;\s*letter-spacing:\s*0;\s*overflow-wrap:\s*anywhere;\s*word-break:\s*keep-all;/,
+    )
+  })
+
   it('cada pila de fuentes termina en alternativas del sistema', () => {
     expect(tokens['fuente-serif']).toMatch(/ui-serif, Georgia, 'Times New Roman', serif$/)
     expect(tokens['fuente-texto']).toMatch(/system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif$/)
@@ -576,22 +591,47 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*var\(--cabecera\)/)
   })
 
-  it('la cabecera suelta las anclas bajo 72rem y, en el teléfono, la documentación y GitHub, pero nunca la acción de instalar ni el tema', () => {
+  it('la cabecera suelta las anclas bajo 80rem y, en el teléfono, la documentación y GitHub, pero nunca la acción de instalar, el tema ni el idioma', () => {
     expect(css).toMatch(
-      /@media \(max-width: 71\.99rem\)\s*\{\s*\.navegacion \.ancla:not\(\.documentos\)\s*\{\s*display:\s*none;/,
+      /@media \(max-width: 79\.99rem\)\s*\{\s*\.navegacion \.ancla:not\(\.documentos\)\s*\{\s*display:\s*none;/,
     )
     const telefono = css.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)[1]
     expect(telefono).toMatch(/\.navegacion \.documentos,\s*\.navegacion \.externo\s*\{\s*display:\s*none;/)
     expect(css).not.toMatch(/\.instalar[^{]*\{[^}]*display:\s*none/)
+    expect(telefono).not.toMatch(/\.(?:tema|idioma)\b[^{]*\{[^}]*display:\s*none/)
   })
 
-  it('los enlaces de la cabecera nunca se parten en dos renglones, y entre 72 y 80rem van más juntos', () => {
+  it('los enlaces de la cabecera nunca se parten en dos renglones, y entre 80 y 90rem van más juntos', () => {
     expect(css).toMatch(/\.navegacion a\s*\{[^}]*white-space:\s*nowrap/)
-    expect(css).toMatch(/@media \(min-width: 72rem\) and \(max-width: 79\.99rem\)\s*\{\s*\.navegacion\s*\{\s*gap:\s*0 1\.25rem;/)
+    expect(css).toMatch(/@media \(min-width: 80rem\) and \(max-width: 89\.99rem\)\s*\{\s*\.navegacion\s*\{\s*gap:\s*0 1\.25rem;/)
   })
 
   it('el nombre de la cabecera es grande, pero se achica en los teléfonos angostos y no estira la cabecera', () => {
     expect(css).toMatch(/\n\.marca\s*\{[^}]*font-size:\s*clamp\(1\.375rem, 7vw, 1\.75rem\);\s*line-height:\s*1;/)
+  })
+
+  it('en el teléfono, el nombre que no cabe junto al logo baja a un renglón que no se ve: la cabecera sirve en cualquier idioma', () => {
+    const telefono = css.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)[1]
+    expect(telefono).toMatch(/\.marca\s*\{\s*flex-wrap:\s*wrap;\s*min-width:\s*2\.75rem;\s*height:\s*44px;\s*line-height:\s*44px;\s*overflow:\s*hidden;/)
+    expect(telefono).toMatch(/\.marca img\s*\{\s*height:\s*44px;\s*object-fit:\s*contain;/)
+    expect(telefono).toMatch(/\.navegacion\s*\{\s*flex:\s*none;/)
+  })
+
+  it('el menú de idiomas cuelga bajo la cabecera, con enlaces de 44 px, y donde no hay popover no se ve: están en el pie', () => {
+    expect(css).toMatch(/\n\.idioma\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px;/)
+    expect(css).toMatch(/\n\.idiomas\s*\{\s*position:\s*fixed;\s*inset:\s*calc\(var\(--cabecera\) \+ 0\.5rem\) var\(--margen\) auto auto;/)
+    expect(css).toMatch(/\.idiomas a\s*\{[^}]*min-height:\s*44px;/)
+    expect(css).toMatch(/\.pie-idiomas a,\s*\.pie-fila a\s*\{[^}]*min-height:\s*44px;/)
+    expect(css).toMatch(/@supports not selector\(:popover-open\)\s*\{\s*\.idioma,\s*\.idiomas\s*\{\s*display:\s*none;/)
+  })
+
+  it('el idioma actual no se marca solo con color: también con peso', () => {
+    expect(css).toMatch(/\.idiomas \[aria-current\],\s*\.pie-idiomas \[aria-current\]\s*\{\s*color:\s*var\(--color-acento\);\s*font-weight:\s*600;/)
+  })
+
+  it('el título del pie se parte donde dice cada idioma, para que el pez no tape una palabra', () => {
+    expect(css).toMatch(/\n\.pie h2\s*\{[^}]*white-space:\s*pre-line;/)
+    expect(css).not.toMatch(/\.pie h2\s*\{[^}]*max-width/)
   })
 
   it('la portada encaja cerca del comienzo de cada pantalla, sin atrapar lo que no cabe en una, y solo donde hay pantallas', () => {

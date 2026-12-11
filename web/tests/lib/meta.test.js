@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { fechaIso } from '../../src/lib/archivos.js'
-import { PAGINAS, SITIO, canonicalDe } from '../../src/lib/meta.js'
+import { IDIOMAS } from '../../src/lib/idiomas.js'
+import { BASES, PAGINAS, SITIO, canonicalDe } from '../../src/lib/meta.js'
 
 const paginas = Object.entries(PAGINAS)
 const indexables = paginas.filter(([, { indexar = true }]) => indexar)
@@ -21,15 +22,11 @@ describe('SITIO', () => {
     expect(new URL(SITIO.origen).hostname).not.toMatch(/\.(?:example|test|invalid|localhost)$/)
   })
 
-  it('tiene un idioma con formato aa-AA', () => {
-    expect(SITIO.idioma).toMatch(/^[a-z]{2}-[A-Z]{2}$/)
-  })
-
   describe('imagen para compartir', () => {
-    const { ruta, ancho, alto, tipo, alt } = SITIO.imagen
+    const { ruta, ancho, alto, tipo } = SITIO.imagen
 
-    it('es una ruta absoluta dentro del sitio', () => {
-      expect(ruta).toMatch(/^\/[\w./-]+\.(png|jpg|webp)$/)
+    it('es una por idioma, porque lleva texto, con una ruta absoluta dentro del sitio', () => {
+      expect(Object.keys(IDIOMAS).map(ruta)).toEqual(Object.keys(IDIOMAS).map((codigo) => `/og-${codigo}.png`))
     })
 
     it('mide 1200 × 630', () => {
@@ -39,18 +36,20 @@ describe('SITIO', () => {
     it('declara un tipo de imagen soportado por las redes', () => {
       expect(['image/png', 'image/jpeg', 'image/webp']).toContain(tipo)
     })
-
-    it('tiene texto alternativo', () => {
-      expect(alt.trim()).not.toBe('')
-    })
   })
 })
 
+// Un carácter chino o japonés ocupa el doble que uno latino, también donde el buscador corta.
+const ancho = (texto) => [...texto].reduce((suma, letra) => suma + (/[\u3000-\u9fff\uff00-\uffef]/.test(letra) ? 2 : 1), 0)
+
 describe('PAGINAS', () => {
-  it('declara la portada, la documentación y la 404', () => {
+  it('declara la portada, la documentación y la 404, en cada idioma', () => {
     expect(PAGINAS['/'].archivo).toBe('index.html')
     expect(PAGINAS['/documentacion'].archivo).toBe('documentacion.html')
     expect(PAGINAS['/404'].archivo).toBe('404.html')
+    expect(PAGINAS['/en'].archivo).toBe('en.html')
+    expect(PAGINAS['/ja/documentacion']).toMatchObject({ archivo: 'ja/documentacion.html', codigo: 'ja', base: '/documentacion' })
+    expect(paginas).toHaveLength(Object.keys(BASES).length * Object.keys(IDIOMAS).length)
   })
 
   it('no repite archivos', () => {
@@ -69,12 +68,12 @@ describe('PAGINAS', () => {
   })
 
   it.each(indexables)('%s: el título tiene hasta 60 caracteres', (_ruta, { titulo }) => {
-    expect(titulo.length).toBeLessThanOrEqual(60)
+    expect(ancho(titulo)).toBeLessThanOrEqual(60)
   })
 
   it.each(indexables)('%s: la descripción tiene entre 120 y 160 caracteres', (_ruta, { descripcion }) => {
-    expect(descripcion.length).toBeGreaterThanOrEqual(120)
-    expect(descripcion.length).toBeLessThanOrEqual(160)
+    expect(ancho(descripcion)).toBeGreaterThanOrEqual(120)
+    expect(ancho(descripcion)).toBeLessThanOrEqual(160)
   })
 
   it.each(indexables)('%s: la fecha de actualización es DD-MM-AAAA y existe en el calendario', (_ruta, { actualizada }) => {

@@ -1,4 +1,5 @@
 """Lo que recibe quien instala el plugin: lanzadores que arrancan, una sola versión y rutas que viajan con él."""
+import ast
 import glob
 import json
 import os
@@ -29,6 +30,40 @@ class Lanzadores(unittest.TestCase):
             with self.subTest(nombre):
                 modo = os.stat(os.path.join(carpeta, nombre)).st_mode
                 self.assertEqual(modo & 0o111, 0o111, f'{nombre} no tiene permiso de ejecución: {modo & 0o777:o}')
+
+
+class Python311(unittest.TestCase):
+    """El plugin promete Python 3.11, y las pruebas suelen correr en uno más nuevo.
+
+    Desde 3.12, dentro de las llaves de un f-string caben barras invertidas y las mismas comillas de afuera. En 3.11 eso
+    es un error de sintaxis, y como la línea de comandos importa todos los módulos, el motor no arranca.
+    """
+
+    @staticmethod
+    def de_3_12(fuente):
+        """Las líneas con un f-string que 3.11 no entiende."""
+        malas = []
+        for n in ast.walk(ast.parse(fuente)):
+            abre = re.match(r'[a-zA-Z]*(\'\'\'|"""|\'|")', ast.get_source_segment(fuente, n) or '') \
+                if isinstance(n, ast.JoinedStr) else None
+            if not abre:    # el formato de una cifra ({x:.2f}) también es un JoinedStr, pero sin comillas
+                continue
+            comilla = abre.group(1)
+            for v in n.values:
+                dentro = ast.get_source_segment(fuente, v.value) if isinstance(v, ast.FormattedValue) else ''
+                if '\\' in dentro or comilla in dentro:
+                    malas.append(v.lineno)
+        return malas
+
+    def test_detecta_lo_que_3_11_no_entiende(self):
+        self.assertEqual(self.de_3_12("f'{a[\"b\"]} {c}'"), [])
+        self.assertEqual(self.de_3_12("x = 1\nf'{a[\'b\']}'"), [2])
+        self.assertEqual(self.de_3_12("f'{chr(10) if a else \"\\n\"}'"), [1])
+
+    def test_el_motor_se_puede_leer(self):
+        for ruta in sorted(glob.glob(os.path.join(PLUGIN, 'motor', 'statfish', '*.py'))):
+            with self.subTest(os.path.basename(ruta)), open(ruta, encoding='utf-8') as f:
+                self.assertEqual(self.de_3_12(f.read()), [])
 
 
 class Version(unittest.TestCase):

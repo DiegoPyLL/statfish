@@ -1,16 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AVISOS, DURACION, TEXTOS, activarCopiado } from '../../src/lib/copiar.js'
+import { DURACION, activarCopiado } from '../../src/lib/copiar.js'
+
+// Lo que dicen los botones viene en el <main>, en el idioma de la página.
+const TEXTOS = { listo: 'Copy', hecho: 'Copied', fallo: 'Select it' }
+const AVISOS = { hecho: 'Copied to the clipboard.', fallo: 'Could not copy.' }
+const enPagina = (html) =>
+  `<main data-hecho="${TEXTOS.hecho}" data-hecho-aviso="${AVISOS.hecho}" data-fallo="${TEXTOS.fallo}" data-fallo-aviso="${AVISOS.fallo}">${html}</main>`
 
 const ficha = (comando) => `
   <div class="ficha">
-    <ol><li><code>${comando}</code><button type="button" data-copiar="${comando}"><span class="copiar-texto">Copiar</span></button></li></ol>
+    <ol><li><code>${comando}</code><button type="button" data-copiar="${comando}"><span class="copiar-texto">${TEXTOS.listo}</span></button></li></ol>
     <p role="status"></p>
   </div>`
 
 const montar = (comando = 'claude plugin install statfish@statfish') => {
-  document.body.innerHTML = ficha(comando)
+  document.body.innerHTML = enPagina(ficha(comando))
   return {
     boton: document.querySelector('button'),
     texto: document.querySelector('.copiar-texto'),
@@ -36,7 +42,7 @@ afterEach(() => {
 
 describe('activarCopiado', () => {
   it('activa todos los botones con data-copiar y devuelve cuántos', () => {
-    document.body.innerHTML = ficha('a') + ficha('b') + '<button>otro</button>'
+    document.body.innerHTML = enPagina(ficha('a') + ficha('b') + '<button>otro</button>')
     expect(activarCopiado(document, { writeText: vi.fn() })).toBe(2)
   })
 
@@ -58,21 +64,21 @@ describe('activarCopiado', () => {
 
   it('sin comando en el botón, copia el único bloque de su ficha, aunque esté dentro de una lista con otro código', async () => {
     const portapapeles = { writeText: vi.fn().mockResolvedValue() }
-    document.body.innerHTML = `
+    document.body.innerHTML = enPagina(`
       <ul><li><p>Usa <code>otro</code></p>
         <div class="ficha">
-          <div><button type="button" data-copiar=""><span class="copiar-texto">Copiar</span></button></div>
+          <div><button type="button" data-copiar=""><span class="copiar-texto">${TEXTOS.listo}</span></button></div>
           <pre><code>a = 1\nb = "&lt;x&gt;"</code></pre>
           <p role="status"></p>
         </div>
-      </li></ul>`
+      </li></ul>`)
     activarCopiado(document, portapapeles)
     await hacerClic(document.querySelector('button'))
     expect(portapapeles.writeText).toHaveBeenCalledWith('a = 1\nb = "<x>"')
     expect(document.querySelector('[role="status"]').textContent).toBe(AVISOS.hecho)
   })
 
-  it('vuelve a «Copiar» y limpia el aviso cuando pasa la duración', async () => {
+  it('vuelve a su rótulo y limpia el aviso cuando pasa la duración', async () => {
     const { boton, texto, aviso } = montar()
     activarCopiado(document, { writeText: vi.fn().mockResolvedValue() })
     await hacerClic(boton)
@@ -158,7 +164,7 @@ describe('activarCopiado', () => {
 
   it('copia texto hostil tal cual, sin interpretarlo', async () => {
     const hostil = '/statfish:simular "¿<b>&\'</b>?" ñandú 🐟'
-    document.body.innerHTML = ficha('x')
+    document.body.innerHTML = enPagina(ficha('x'))
     const boton = document.querySelector('button')
     boton.dataset.copiar = hostil
     const portapapeles = { writeText: vi.fn().mockResolvedValue() }

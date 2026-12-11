@@ -2,21 +2,24 @@ import { Fragment } from 'react'
 
 import { idDe, resolverEnlace, textoPlano } from '../lib/markdown.js'
 import EnlaceExterno from './EnlaceExterno.jsx'
+import { useIdioma } from './Idioma.jsx'
 
 /** Qué es cada bloque de código, para saber dónde se escribe. Solo la salida del motor no se copia. */
-export const ROTULOS = { bash: 'Terminal', claude: 'Claude Code', toml: 'TOML', json: 'JSON', text: 'Salida' }
+export const rotulosDe = ({ terminal, salida }) => ({ bash: terminal, claude: 'Claude Code', toml: 'TOML', json: 'JSON', text: salida })
 
 /** Un bloque de código en una ficha, con su rótulo y su botón de copiar (lo activa lib/copiar.js). */
 function Bloque({ lang, text }) {
-  if (!ROTULOS[lang]) throw new Error(`bloque de código sin rótulo: «${lang}»`)
+  const { t } = useIdioma()
+  const rotulo = rotulosDe(t.documentacion.rotulos)[lang]
+  if (!rotulo) throw new Error(`bloque de código sin rótulo: «${lang}»`)
   return (
     <div className="ficha bloque">
       <div className="bloque-cabeza">
-        <span>{ROTULOS[lang]}</span>
+        <span>{rotulo}</span>
         {lang !== 'text' && (
           <button type="button" className="copiar" data-copiar="">
-            <span className="copiar-texto">Copiar</span>
-            <span className="oculto"> el código</span>
+            <span className="copiar-texto">{t.copiar.boton}</span>
+            <span className="oculto">{t.copiar.codigo}</span>
           </button>
         )}
       </div>
@@ -60,10 +63,13 @@ function Tabla({ header, rows, contexto }) {
   )
 }
 
-/** Un título, que enlaza a su propia ancla. Baja un nivel: el `##` de un documento es un h3 de la página. */
-function Titulo({ depth, text, tokens, contexto }) {
+/**
+ * Un título, que enlaza a su propia ancla: la que trae (lib/markdown.js) o la de
+ * su texto. Baja un nivel: el `##` de un documento es un h3 de la página.
+ */
+function Titulo({ depth, text, ancla = idDe(text), tokens, contexto }) {
   const Nivel = `h${depth + 1}`
-  const id = `${contexto.seccion}-${idDe(text)}`
+  const id = `${contexto.seccion}-${ancla}`
   return (
     <Nivel id={id}>
       <a href={`#${id}`}>{pintar(tokens, contexto)}</a>

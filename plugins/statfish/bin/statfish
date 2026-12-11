@@ -4,7 +4,7 @@ import os
 import sys
 
 if sys.version_info < (3, 11):
-    sys.exit('statfish necesita Python 3.11 o más (usa tomllib); este es ' + sys.version.split()[0])
+    sys.exit('statfish: Python ' + sys.version.split()[0] + ' < 3.11')    # antes de elegir idioma: se entiende en todos
 AQUI = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(AQUI), 'motor'))
 

@@ -60,6 +60,12 @@ instalado: no lo busques junto a él.
     desde el directorio actual. Después de un `cd` a la corrida o a la carpeta del plugin apunta a otro lugar, y cada
     escritura se niega, también la de los subagentes. Pasa a cada orden la ruta de la corrida desde la raíz y lee las
     referencias por su ruta completa, sin moverte.
+11. **Habla el idioma de quien pregunta.** Si la pregunta está en español, inglés, portugués, francés, alemán, chino o
+    japonés, ese es el idioma de la corrida (`es`, `en`, `pt`, `fr`, `de`, `zh` o `ja`); en otro, usa `en`. Pásalo en
+    `--idioma`: el motor escribe en él el informe, los borradores de issue y sus mensajes. Tú escribes en el mismo
+    idioma la lectura, los hallazgos, los textos del modelo (reglas, perfiles, métricas, desenlaces, acciones) y tus
+    respuestas, y se lo dices a cada subagente. No traduzcas lo que es contrato: las claves, los ids, los nombres de
+    archivo ni el extracto de una cita, que es texto literal del código.
 
 ## Etapas
 
@@ -90,7 +96,7 @@ Escríbela entera cada vez.
 2. Crea la corrida desde la raíz del repo:
 
    ```bash
-   statfish contexto . --slug contacto --pregunta "…" --pais CL --publico "…"
+   statfish contexto . --slug contacto --pregunta "…" --pais CL --publico "…" --idioma es
    ```
 
    Deja `contexto.toml` (stack, commit, cambios locales), las plantillas y `descubrimientos/inventario.json`: líneas,
@@ -125,7 +131,7 @@ Escríbela entera cada vez.
 ### 1. Exploración por lotes
 
 Lanza un agente `statfish:explorador` por lote de `inventario.json`, todos en el mismo mensaje para que corran en
-paralelo. A cada uno le pasas la ruta del repo, la pregunta, el id del lote, su lista de archivos, la ruta de
+paralelo. A cada uno le pasas la ruta del repo, la pregunta, el idioma de la corrida, el id del lote, su lista de archivos, la ruta de
 `descubrimientos/candidatos.json` y la ruta donde guarda su respuesta, `descubrimientos/lotes/<lote>.json`. Cada uno
 escribe la suya y te contesta una línea. No leas los archivos de los lotes tú mismo. Si uno dice que no pudo escribir,
 guarda tú el JSON que pega.

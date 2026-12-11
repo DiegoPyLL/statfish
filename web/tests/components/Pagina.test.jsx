@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { Idioma } from '../../src/components/Idioma.jsx'
 import Pagina, { ANCLAS, FOTO_PIE, LOGO, TAMANOS_PIE, VOLUTUS } from '../../src/components/Pagina.jsx'
+import es from '../../src/idiomas/es.js'
 import { SITIO } from '../../src/lib/meta.js'
 import { leerPublico, medidas, tieneAlfa } from '../imagenes.js'
 
@@ -30,7 +32,13 @@ describe('Pagina', () => {
   })
 
   it('pone el contenido dentro de main#contenido, el destino del salto', () => {
-    expect(html).toContain('<main id="contenido"><p>contenido</p></main>')
+    expect(html).toMatch(/<main id="contenido"[^>]*><p>contenido<\/p><\/main>/)
+  })
+
+  it('el main lleva lo que dicen los botones de copiar, en el idioma de la página', () => {
+    expect(html).toContain(
+      '<main id="contenido" data-hecho="Copiado" data-hecho-aviso="Copiado al portapapeles." data-fallo="Selecciónalo" data-fallo-aviso="No se pudo copiar. El código quedó seleccionado.">',
+    )
   })
 
   it('lleva el logo, Óscar entero y recortado, a 2x y 3x, con sus medidas y el nombre como texto del enlace', () => {
@@ -40,8 +48,8 @@ describe('Pagina', () => {
   })
 
   it('navega a las secciones de la portada en el orden en que aparecen', () => {
-    expect(ANCLAS.map(([id]) => id)).toEqual(['metodo', 'informe', 'enjambre', 'preguntas'])
-    const enlaces = ANCLAS.map(([id, texto]) => `<a class="ancla" href="/#${id}">${texto}</a>`).join('')
+    expect(ANCLAS).toEqual(['metodo', 'informe', 'enjambre', 'preguntas'])
+    const enlaces = ANCLAS.map((id) => `<a class="ancla" href="/#${id}">${es.navegacion[id]}</a>`).join('')
     expect(html).toContain(`<nav class="navegacion" aria-label="Principal">${enlaces}`)
   })
 
@@ -50,18 +58,18 @@ describe('Pagina', () => {
     expect(html).toMatch(/<div class="pie-fila">.*<a href="\/documentacion">Documentación<\/a><a class="con-marca"/)
   })
 
-  it('cierra la navegación con GitHub, con su marca y su nombre, la acción de instalar y, a su derecha, el tema claro', () => {
+  it('cierra la navegación con GitHub, con su marca y su nombre, la acción de instalar y, a su derecha, el tema claro y el idioma', () => {
     expect(html).toMatch(
       new RegExp(
-        `<a class="externo" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="instalar" href="/#instalar">Instalar</a><button type="button" class="tema" aria-pressed="false"><svg class="sol".*?</svg><svg class="luna".*?</svg><span class="oculto">Tema claro</span></button></nav>`,
+        `<a class="externo" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="instalar" href="/#instalar">Instalar</a><button type="button" class="tema" aria-pressed="false"><svg class="sol".*?</svg><svg class="luna".*?</svg><span class="oculto">Tema claro</span></button><button type="button" class="idioma" popoverTarget="idiomas"><svg .*?</svg>ES<span class="oculto"> · Idioma</span></button></nav>`,
       ),
     )
   })
 
-  it('termina con el pie: el título, la foto y, al final, el crédito, el año actual, el repositorio y Volutus', () => {
+  it('termina con el pie: el título, la foto, el crédito, el año actual, el repositorio y Volutus', () => {
     expect(renderToStaticMarkup(<Pagina />)).toMatch(
       new RegExp(
-        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a href="/documentacion">Documentación</a><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="pie-volutus".+</a></div></div></footer>$`,
+        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a href="/documentacion">Documentación</a><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="pie-volutus".+</a></div></div><nav class="pie-idiomas" aria-label="Idioma"><ul>.+</ul></nav></footer>$`,
       ),
     )
   })
@@ -70,7 +78,7 @@ describe('Pagina', () => {
     expect(VOLUTUS).toBe('https://volutus.cl')
     expect(html).toMatch(
       new RegExp(
-        `</a><a class="pie-volutus" href="${VOLUTUS}" target="_blank" rel="noopener"><svg class="logo-volutus"[^>]*>.*?</svg><span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div></footer>$`,
+        `</a><a class="pie-volutus" href="${VOLUTUS}" target="_blank" rel="noopener"><svg class="logo-volutus"[^>]*>.*?</svg><span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div><nav class="pie-idiomas"`,
       ),
     )
   })
@@ -80,7 +88,7 @@ describe('Pagina', () => {
     expect(etiqueta).toContain(' loading="lazy"')
     expect(etiqueta).toContain(' decoding="async"')
     expect(etiqueta).toContain(` width="${FOTO_PIE.ancho}" height="${FOTO_PIE.alto}"`)
-    expect(etiqueta).toContain(` alt="${FOTO_PIE.alt}"`)
+    expect(etiqueta).toContain(` alt="${es.pie.alt}"`)
     expect(html).not.toMatch(/<link rel="preload"[^>]*astronotus/)
   })
 
@@ -95,11 +103,24 @@ describe('Pagina', () => {
 
   it('acredita la foto del pie como pide su licencia: autor, fuente, licencia y cambios', () => {
     expect(html).toContain(
-      `<p class="pie-credito">Foto: un óscar de color natural, de <a href="${FOTO_PIE.fuente}" target="_blank" rel="noopener">${FOTO_PIE.autor}<span class="oculto"> (se abre en otra pestaña)</span></a> en Wikimedia Commons, con licencia <a href="${FOTO_PIE.licencia[1]}" target="_blank" rel="noopener">CC BY-SA 3.0<span class="oculto"> (se abre en otra pestaña)</span></a>. ${FOTO_PIE.cambios}.</p>`,
+      `<p class="pie-credito">Foto: un óscar de color natural, de <a href="${FOTO_PIE.fuente}" target="_blank" rel="noopener">${FOTO_PIE.autor}<span class="oculto"> (se abre en otra pestaña)</span></a> en Wikimedia Commons, con licencia <a href="${FOTO_PIE.licencia[1]}" target="_blank" rel="noopener">CC BY-SA 3.0<span class="oculto"> (se abre en otra pestaña)</span></a>. Se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo.</p>`,
     )
     expect(FOTO_PIE.fuente).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[\w.]+$/)
     expect(FOTO_PIE.licencia[1]).toMatch(/^https:\/\/creativecommons\.org\/licenses\/by-sa\/3\.0\//)
-    expect(FOTO_PIE.cambios).toMatch(/reescaló.*recortó del fondo/)
+  })
+
+  it('en otro idioma, cada enlace interno lleva a la página en ese idioma', () => {
+    const frances = renderToStaticMarkup(
+      <Idioma value={{ codigo: 'fr', base: '/documentacion' }}>
+        <Pagina />
+      </Idioma>,
+    )
+    expect(frances).toContain('<a class="marca" href="/fr">')
+    expect(frances).toContain('<a class="ancla" href="/fr#metodo">Fonctionnement</a>')
+    expect(frances).toContain('<a class="ancla documentos" href="/fr/documentacion">')
+    expect(frances).toContain('<a class="instalar" href="/fr#instalar">Installer</a>')
+    const internos = [...frances.replace(/<ul.*?<\/ul>/g, '').matchAll(/ href="(\/[^"]*)"/g)].map(([, ruta]) => ruta)
+    for (const ruta of internos) expect(ruta, ruta).toMatch(/^\/fr(?:[/#]|$)/)
   })
 
   it('tiene una sola cabecera, un solo main y un solo pie', () => {

@@ -9,7 +9,8 @@ Eres un revisor de coherencia de personas sintéticas. Recibes la ruta de `muest
 con sus requisitos (precio, tipo de cliente, documentos) y una lista de personas con id (`M1`, `M2`, …), cada una con
 su género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla.
 
-Tu trabajo es marcar las personas cuya **combinación** no tiene sentido para este producto.
+Tu trabajo es marcar las personas cuya **combinación** no tiene sentido para este producto. Escribe tus razones en el
+idioma de la corrida que te pasan. Los ids y las claves no se traducen.
 
 ## Qué marcar
 

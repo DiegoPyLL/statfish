@@ -28,6 +28,7 @@ Fuente de la comparación: `docs/viabilidad.md` del repo statfish (tabla «MiroF
 - Se usa dentro de cualquier repo: `/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"`.
 - Recorre las etapas 0 a 7: inventario, exploración, descubrimientos, personas, coherencia, render, cadena y objetivos, resultados y calibración.
 - Deja todo en `<repo>/statfish/<fecha>-<slug>/`.
+- Habla el idioma de quien pregunta: el informe, los borradores de issue y los mensajes salen en español, inglés, portugués de Brasil, francés, alemán, chino simplificado o japonés (`statfish contexto --idioma`). El sitio y la documentación están en esos mismos siete.
 - Recalcula sin Claude Code ni ningún LLM: `statfish reproducir <corrida>` compara byte a byte.
 - Render opcional con Playwright (Node 18+): abre cada pantalla en los tamaños que cubren a la mayoría y calcula la probabilidad de encontrar cada elemento y un mapa de calor (F16).
 

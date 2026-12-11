@@ -8,6 +8,7 @@ import tomllib
 
 from . import expresiones as ex
 from . import modelo as M
+from .idiomas import ORIGINAL, T
 
 DATOS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'datos')
 # Carpetas que no son el producto: dependencias, salidas de build y herramientas del equipo
@@ -163,11 +164,11 @@ def _estado_git(repo, corrida_dir):
             'cambios_locales': bool(_git(repo, 'status', '--porcelain', '--', '.'))}   # solo lo que se analiza
 
 
-def armar_contexto(repo, corrida_dir, pregunta, pais, publico, fecha, relacionados=()):
+def armar_contexto(repo, corrida_dir, pregunta, pais, publico, fecha, relacionados=(), idioma=ORIGINAL):
     """El contexto de la corrida. `relacionados` son (nombre, ruta) de otros repos que la corrida puede leer y citar
-    como <nombre>:archivo:línea, cada uno atado a su commit."""
+    como <nombre>:archivo:línea, cada uno atado a su commit. `idioma` es en el que statfish escribe el informe."""
     ctx = {
-        'corrida': {'pregunta': pregunta, 'pais': pais, 'publico': publico, 'fecha': fecha},
+        'corrida': {'pregunta': pregunta, 'pais': pais, 'publico': publico, 'fecha': fecha, 'idioma': idioma},
         'repo': {'nombre': nombre_repo(repo), **_estado_git(repo, corrida_dir)},
         'stack': detectar(repo),
     }
@@ -209,7 +210,7 @@ def patrones_aplicables(ctx, patrones):
             f = ex.compilar(p.get('aplica_si', 'True'))
             si = bool(f(espacio, None, None, None))
         except (ex.ErrorExpresion, KeyError) as e:
-            raise ValueError(f'{p["_archivo"]}: aplica_si no válido: {e}') from None
+            raise ValueError(T('{0}: aplica_si no válido: {1}', p["_archivo"], e)) from None
         (aplican if si else no).append(p)
     return aplican, no
 

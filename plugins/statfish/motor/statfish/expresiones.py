@@ -23,6 +23,8 @@ import ast
 import copy
 import re
 
+from .idiomas import T
+
 _NODOS = (
     ast.Expression, ast.BoolOp, ast.And, ast.Or, ast.UnaryOp, ast.Not, ast.USub, ast.UAdd,
     ast.BinOp, ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Compare, ast.Eq, ast.NotEq, ast.Lt,
@@ -59,23 +61,23 @@ def analizar(texto):
     elif isinstance(texto, (int, float)):
         texto = repr(texto)
     if not isinstance(texto, str) or not texto.strip():
-        raise ErrorExpresion(f'expresión vacía o de tipo no válido: {texto!r}')
+        raise ErrorExpresion(T('expresión vacía o de tipo no válido: {0}', repr(texto)))
     try:
         arbol = ast.parse(texto.strip(), mode='eval')
     except SyntaxError as e:
-        raise ErrorExpresion(f'sintaxis no válida en «{texto}»: {e.msg}') from None
+        raise ErrorExpresion(T('sintaxis no válida en «{0}»: {1}', texto, e.msg)) from None
     nombres, parametros, distribuciones, visuales = set(), set(), set(), set()
     for nodo in ast.walk(arbol):
         if not isinstance(nodo, _NODOS):
-            raise ErrorExpresion(f'«{texto}» usa {type(nodo).__name__}, que no está permitido')
+            raise ErrorExpresion(T('«{0}» usa {1}, que no está permitido', texto, type(nodo).__name__))
         if isinstance(nodo, ast.Constant):
             if not isinstance(nodo.value, (bool, int, float, str)):
-                raise ErrorExpresion(f'«{texto}» usa la constante {nodo.value!r}, que no está permitida')
+                raise ErrorExpresion(T('«{0}» usa la constante {1}, que no está permitida', texto, repr(nodo.value)))
         elif isinstance(nodo, ast.Call):
             if not (isinstance(nodo.func, ast.Name) and nodo.func.id in FUNCIONES):
-                raise ErrorExpresion(f'«{texto}» llama a una función no permitida (solo min y max)')
+                raise ErrorExpresion(T('«{0}» llama a una función no permitida (solo min y max)', texto))
             if nodo.keywords or len(nodo.args) < 2:
-                raise ErrorExpresion(f'«{texto}»: min y max llevan dos o más argumentos, sin nombres')
+                raise ErrorExpresion(T('«{0}»: min y max llevan dos o más argumentos, sin nombres', texto))
         elif isinstance(nodo, ast.Attribute):
             _validar_atributo(nodo, texto, parametros, distribuciones, visuales)
         elif isinstance(nodo, ast.Name):
@@ -84,11 +86,11 @@ def analizar(texto):
     for nodo in _nombres_sueltos(arbol.body):
         if nodo.id in ('p', 'd', 'v'):
             forma = {'p': 'p.<parámetro>', 'd': 'd.<distribución>.<valor>', 'v': 'v.<pantalla>.<elemento>'}
-            raise ErrorExpresion(f'«{texto}»: «{nodo.id}» solo se usa como {forma[nodo.id]}')
+            raise ErrorExpresion(T('«{0}»: «{1}» solo se usa como {2}', texto, nodo.id, forma[nodo.id]))
         if nodo.id in FUNCIONES:
-            raise ErrorExpresion(f'«{texto}»: {nodo.id} solo se usa como llamada')
+            raise ErrorExpresion(T('«{0}»: {1} solo se usa como llamada', texto, nodo.id))
         if nodo.id.startswith('_') or not _ID.match(nodo.id):
-            raise ErrorExpresion(f'«{texto}»: el nombre «{nodo.id}» no es válido')
+            raise ErrorExpresion(T('«{0}»: el nombre «{1}» no es válido', texto, nodo.id))
         nombres.add(nodo.id)
     return Analisis(texto, arbol, nombres, parametros, distribuciones, frozenset(visuales))
 
@@ -106,8 +108,8 @@ def _validar_atributo(nodo, texto, parametros, distribuciones, visuales):
         return
     if isinstance(base, ast.Name) and base.id in ('d', 'v'):
         return  # d.x o v.x sin el segundo nivel: lo rechaza _nombres_sueltos
-    raise ErrorExpresion(f'«{texto}»: solo se permiten p.<parámetro>, d.<distribución>.<valor> y '
-                         f'v.<pantalla>.<elemento>')
+    raise ErrorExpresion(T('«{0}»: solo se permiten p.<parámetro>, d.<distribución>.<valor> y v.<pantalla>.<elemento>',
+                           texto))
 
 
 def _nombres_sueltos(nodo):
@@ -123,9 +125,9 @@ def _nombres_sueltos(nodo):
                     and base.value.id in ('d', 'v')):
                 return
             if isinstance(base, ast.Name) and base.id == 'd':
-                raise ErrorExpresion('d.<distribución> necesita también .<valor>')
+                raise ErrorExpresion(T('d.<distribución> necesita también .<valor>'))
             if isinstance(base, ast.Name) and base.id == 'v':
-                raise ErrorExpresion('v.<pantalla> necesita también .<elemento>')
+                raise ErrorExpresion(T('v.<pantalla> necesita también .<elemento>'))
             rec(base)
             return
         if isinstance(n, ast.Call):
@@ -205,7 +207,7 @@ def compilar(texto, locales=(), atributos='u'):
 def partes_plantilla(texto):
     """Divide una plantilla en [('lit', s) | ('expr', s)]."""
     if not isinstance(texto, str):
-        raise ErrorExpresion(f'plantilla de tipo no válido: {texto!r}')
+        raise ErrorExpresion(T('plantilla de tipo no válido: {0}', repr(texto)))
     partes, buf, i, n = [], [], 0, len(texto)
     while i < n:
         c = texto[i]
@@ -230,7 +232,7 @@ def partes_plantilla(texto):
                     break
                 j += 1
             if j >= n:
-                raise ErrorExpresion(f'plantilla sin cerrar: «{texto}»')
+                raise ErrorExpresion(T('plantilla sin cerrar: «{0}»', texto))
             if buf:
                 partes.append(('lit', ''.join(buf)))
                 buf = []
@@ -238,7 +240,7 @@ def partes_plantilla(texto):
             i = j + 1
             continue
         if c == '}':
-            raise ErrorExpresion(f'«}}» suelta en la plantilla «{texto}» (usa «}}}}»)')
+            raise ErrorExpresion(T('«}}» suelta en la plantilla «{0}» (usa «}}}}»)', texto))
         buf.append(c)
         i += 1
     if buf:

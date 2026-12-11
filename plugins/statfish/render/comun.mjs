@@ -7,11 +7,19 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
+import { T, deCorrida, delSistema, usar } from './idiomas.mjs';
+
 export const SIN_MOVIMIENTO = '*,*::before,*::after{animation:none!important;transition:none!important;' +
   'caret-color:transparent!important;scroll-behavior:auto!important}';
 
 // Idioma, zona horaria y preferencias fijas: dos corridas del mismo commit ven lo mismo.
 export const ENTORNO = { locale: 'es-CL', timezoneId: 'America/Santiago', reducedMotion: 'reduce', colorScheme: 'light' };
+
+// Los mensajes van en el idioma de la corrida; sin ella (la ayuda, un error de argumentos), en el del sistema.
+export function usarIdioma(corrida) {
+  const contexto = corrida && path.join(corrida, 'contexto.toml');
+  usar(contexto && fs.existsSync(contexto) ? deCorrida(fs.readFileSync(contexto, 'utf8')) : delSistema());
+}
 
 export function cacheStatfish() {
   if (process.env.STATFISH_CACHE) return path.join(process.env.STATFISH_CACHE, 'render');
@@ -46,12 +54,12 @@ export async function cargarPlaywright(repo) {
 export function sinPlaywright(quien, repo) {
   const cache = cacheStatfish();
   return [
-    `${quien}: no encuentro Playwright.`,
-    `  Busqué en ${repo ? path.join(path.resolve(repo), 'node_modules') + ', ' : ''}` +
-      `${path.join(cache, 'node_modules')} y junto al plugin.`,
-    '  Instalarlo es decisión del usuario. Con su permiso, en la caché de Statfish:',
+    T('{0}: no encuentro Playwright.', quien),
+    T('  Busqué en {0} y junto al plugin.',
+      [...(repo ? [path.resolve(repo)] : []), cache].map((x) => path.join(x, 'node_modules')).join(', ')),
+    T('  Instalarlo es decisión del usuario. Con su permiso, en la caché de Statfish:'),
     `    npm install --prefix "${cache}" playwright-core`,
-    '  y usa un Chromium ya instalado con --navegador <ruta>, o instala el de Playwright con',
+    T('  y usa un Chromium ya instalado con --navegador <ruta>, o instala el de Playwright con'),
     `    npm install --prefix "${cache}" playwright && npx --prefix "${cache}" playwright install chromium`,
   ].join('\n');
 }
@@ -61,14 +69,14 @@ export async function abrirChromium(quien, { pw, nombre }, navegador, args = [])
     return await pw.chromium.launch({ headless: true, executablePath: navegador || undefined,
       args: ['--disable-gpu', '--font-render-hinting=none', ...args] });
   } catch (e) {
-    console.error(`${quien}: no pude abrir Chromium con ${nombre}: ${e.message.split('\n')[0]}\n` +
-      '  Indica uno ya instalado con --navegador <ruta al ejecutable>.');
+    console.error(`${T('{0}: no pude abrir Chromium con {1}: {2}', quien, nombre, e.message.split('\n')[0])}\n` +
+      T('  Indica uno ya instalado con --navegador <ruta al ejecutable>.'));
     return null;
   }
 }
 
 export function leerJSON(ruta, quien) {
-  if (!fs.existsSync(ruta)) throw new Error(`falta ${quien}: ${ruta}`);
+  if (!fs.existsSync(ruta)) throw new Error(T('falta {0}: {1}', quien, ruta));
   return JSON.parse(fs.readFileSync(ruta, 'utf8'));
 }
 
@@ -119,5 +127,5 @@ export async function paso(page, p, opciones = {}) {
   else if (p.accion === 'elegir') await page.selectOption(p.selector, String(p.valor ?? ''), opciones);
   else if (p.accion === 'tecla') await page.keyboard.press(String(p.valor));
   else if (p.accion === 'esperar') await page.waitForSelector(p.selector, { state: 'visible', ...opciones });
-  else throw new Error(`paso con accion desconocida: ${p.accion}`);
+  else throw new Error(T('paso con accion desconocida: {0}', p.accion));
 }

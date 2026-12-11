@@ -21,18 +21,31 @@ export const textoPlano = (tokens) => tokens.map(({ text }) => text).join('')
 /** Los tokens sin los apartados de `omitir`: cada uno va de su título al siguiente del mismo nivel o más alto. */
 function sinApartados(tokens, omitir) {
   let nivel = Infinity
-  return tokens.filter(({ type, depth, text }) => {
-    if (type === 'heading' && depth <= nivel) nivel = omitir.includes(text) ? depth : Infinity
+  return tokens.filter(({ type, depth, ancla }) => {
+    if (type === 'heading' && depth <= nivel) nivel = omitir.includes(ancla) ? depth : Infinity
     return nivel === Infinity
   })
 }
 
+const titulosDe = (tokens) => tokens.filter(({ type }) => type === 'heading')
+
 /**
  * Parte un documento en su título (los tokens del `#`) y su cuerpo. Deja fuera
- * los apartados de `omitir` y los diagramas mermaid, que el sitio no dibuja.
+ * los apartados de `omitir`, que se nombran por su ancla, y los diagramas
+ * mermaid, que el sitio no dibuja.
+ *
+ * Cada título lleva su `ancla`. Una traducción toma las del `original`, título
+ * por título: así un enlace sirve igual en todos los idiomas, y no depende de
+ * alfabetos que no caben en un ancla. Por eso los dos tienen los mismos títulos.
  */
-export function leerDocumento(markdown, omitir = []) {
-  const [titulo, ...cuerpo] = lexer(markdown).filter(({ type, lang }) => type !== 'space' && lang !== 'mermaid')
+export function leerDocumento(markdown, { omitir = [], original = markdown } = {}) {
+  const tokens = lexer(markdown).filter(({ type, lang }) => type !== 'space' && lang !== 'mermaid')
+  const anclas = titulosDe(lexer(original)).map(({ text }) => idDe(text))
+  const titulos = titulosDe(tokens)
+  if (titulos.length !== anclas.length) throw new Error(`la traducción tiene ${titulos.length} títulos y el original, ${anclas.length}`)
+  titulos.forEach((token, i) => Object.assign(token, { ancla: anclas[i] }))
+
+  const [titulo, ...cuerpo] = tokens
   if (titulo?.type !== 'heading' || titulo.depth !== 1) throw new Error('el documento debe empezar con un título «# …»')
   return { titulo: titulo.tokens, cuerpo: sinApartados(cuerpo, omitir) }
 }

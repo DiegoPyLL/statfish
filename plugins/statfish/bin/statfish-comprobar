@@ -6,7 +6,7 @@ const { pathToFileURL } = require('url');
 
 const mayor = Number(process.versions.node.split('.')[0]);
 if (mayor < 18) {
-  console.error(`statfish-comprobar necesita Node 18 o más; este es ${process.versions.node}`);
+  console.error(`statfish-comprobar: Node ${process.versions.node} < 18`);
   process.exit(1);
 }
 import(pathToFileURL(path.join(__dirname, '..', 'render', 'comprobar.mjs')).href)

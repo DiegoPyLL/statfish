@@ -101,6 +101,42 @@
   color-scheme: light;
 }
 
+/* Chino y japonés: las fuentes del sitio no traen sus caracteres y pesarían
+ * megas, así que van con las del sistema, cada una en su forma. El latín sigue en
+ * las del sitio. Sus caracteres llenan la caja: los titulares llevan más
+ * interlínea y sin letras juntas. */
+html:lang(zh) {
+  --fuente-serif: 'Newsreader', 'Songti SC', 'Noto Serif SC', 'Noto Serif CJK SC', 'Microsoft YaHei', serif;
+  --fuente-texto: 'Hanken Grotesk', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --fuente-codigo: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
+}
+
+html:lang(ja) {
+  --fuente-serif: 'Newsreader', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --fuente-texto: 'Hanken Grotesk', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  --fuente-codigo: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Hiragino Sans', 'Yu Gothic UI', monospace;
+}
+
+html:is(:lang(zh), :lang(ja)) :is(h1, h2, h3, .cifras strong) {
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+/* Sus letras miden el doble que las latinas: el titular de la portada va a tres
+ * cuartos, para que la palabra más larga quepa en su línea. */
+html:is(:lang(zh), :lang(ja)) .portada h1 {
+  max-width: none;
+  font-size: clamp(2.0625rem, 0.9rem + 4.05vw, 4.6875rem);
+}
+
+/* En japonés, la línea más larga del pie mide seis letras enteras: más chica,
+ * llega hasta donde llega en los demás idiomas. */
+html:lang(ja) .pie h2 {
+  font-size: calc(var(--t-pie) * 0.75);
+}
+
 *,
 *::before,
 *::after {
@@ -400,6 +436,70 @@ pre {
     transform 160ms var(--salida);
 }
 
+/* El botón de idioma, con el globo y el código del actual, y su lista, que abre y
+ * cierra el navegador (`popover`). Cuelga de la esquina de la cabecera, que
+ * siempre está arriba. Donde no hay `popover` no se ven: los mismos enlaces están
+ * en el pie. */
+.idioma {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-boton);
+  background: none;
+  color: var(--color-texto);
+  font: 600 var(--t-mini) / 1 var(--fuente-texto);
+  cursor: pointer;
+}
+
+.idiomas {
+  position: fixed;
+  inset: calc(var(--cabecera) + 0.5rem) var(--margen) auto auto;
+  min-width: 11rem;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--color-linea);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  list-style: none;
+}
+
+.idiomas a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: var(--radio-boton);
+  color: var(--color-texto);
+  font-size: var(--t-nota);
+  text-decoration: none;
+}
+
+/* El idioma actual no se marca solo con color: también con peso y un punto. */
+.idiomas [aria-current],
+.pie-idiomas [aria-current] {
+  color: var(--color-acento);
+  font-weight: 600;
+}
+
+.idiomas [aria-current]::after {
+  content: '•';
+  content: '•' / '';
+  margin-left: auto;
+}
+
+@supports not selector(:popover-open) {
+  .idioma,
+  .idiomas {
+    display: none;
+  }
+}
+
 html:not([data-tema]) .tema,
 [data-tema='oscuro'] .luna,
 [data-tema='claro'] .sol {
@@ -427,12 +527,12 @@ html:not([data-tema]) .tema,
 }
 
 .pie h2 {
-  max-width: 11ch;
   margin: 0;
   padding: 0.25em var(--margen) 0;
   color: var(--color-texto);
   font-size: var(--t-pie);
   line-height: 0.95;
+  white-space: pre-line;
 }
 
 .pie-foto {
@@ -468,6 +568,23 @@ html:not([data-tema]) .tema,
   margin-top: 0.75rem;
 }
 
+/* Los idiomas cierran el pie, siempre a la vista. */
+.pie-idiomas {
+  margin: 0 var(--margen);
+  padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-linea);
+}
+
+.pie-idiomas ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pie-idiomas a,
 .pie-fila a {
   display: inline-flex;
   align-items: center;
@@ -1142,6 +1259,8 @@ main {
 .rasgos dt {
   color: var(--color-texto-secundario);
   font-size: var(--t-mini);
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .rasgos dd {
@@ -1470,6 +1589,14 @@ main {
   }
 }
 
+/* Las tres cifras, en tres columnas angostas: su texto baja al tamaño de un
+ * bloque, para que una palabra larga quepa en la suya en cualquier idioma. */
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .cifras strong {
+    font-size: var(--t-h3);
+  }
+}
+
 @media (min-width: 48rem) {
   .preguntas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1556,6 +1683,10 @@ main {
     font-size: clamp(3.5rem, 1rem + 4.2vw, 5.5rem);
   }
 
+  html:is(:lang(zh), :lang(ja)) .portada h1 {
+    font-size: clamp(2.625rem, 0.75rem + 3.15vw, 4.125rem);
+  }
+
   .portada.pantalla .bajada {
     grid-column: 1;
     align-self: start;
@@ -1640,7 +1771,6 @@ main {
 
   .pie h2 {
     grid-area: 1 / 2 / 2 / 4;
-    max-width: 12ch;
     margin: 0 0 3rem;
     padding: 0;
   }
@@ -1649,6 +1779,10 @@ main {
     grid-area: 1 / 3;
     width: min(calc(100% + var(--t-pie) * 0.6), 64rem);
     margin: 0 0 0 calc(var(--t-pie) * -0.6);
+  }
+
+  .pie-idiomas {
+    grid-column: 1 / -1;
   }
 
   .pie-texto {
@@ -1734,18 +1868,18 @@ main {
   }
 }
 
-/* La cabecera nunca se parte en dos filas: bajo 72rem las anclas de la portada no
- * caben y quedan Documentación, GitHub, Instalar y el tema; en el teléfono quedan
- * Instalar y el tema, y a la documentación y a GitHub se llega por la ficha y por
+/* La cabecera nunca se parte en dos filas: bajo 80rem las anclas de la portada no
+ * caben y quedan Documentación, GitHub, Instalar, el tema y el idioma; en el
+ * teléfono quedan Instalar, el tema y el idioma, y a la documentación y a GitHub se llega por la ficha y por
  * el pie. */
-@media (max-width: 71.99rem) {
+@media (max-width: 79.99rem) {
   .navegacion .ancla:not(.documentos) {
     display: none;
   }
 }
 
-/* Entre 72 y 80rem caben todos los enlaces, pero más juntos. */
-@media (min-width: 72rem) and (max-width: 79.99rem) {
+/* Entre 80 y 90rem caben todos los enlaces, pero más juntos. */
+@media (min-width: 80rem) and (max-width: 89.99rem) {
   .navegacion {
     gap: 0 1.25rem;
   }
@@ -1773,7 +1907,29 @@ main {
   }
 
   .navegacion {
-    gap: 0 0.5rem;
+    flex: none;
+    gap: 0 0.25rem;
+  }
+
+  .navegacion .instalar {
+    margin-right: 0.25rem;
+    padding: 0 0.875rem;
+  }
+
+  /* Si el nombre no cabe junto al logo, baja a un segundo renglón que no se ve:
+   * en un teléfono angosto, o con un «Instalar» más largo, queda el logo. El
+   * enlace sigue diciendo su nombre. */
+  .marca {
+    flex-wrap: wrap;
+    min-width: 2.75rem;
+    height: 44px;
+    line-height: 44px;
+    overflow: hidden;
+  }
+
+  .marca img {
+    height: 44px;
+    object-fit: contain;
   }
 
   .comparacion thead {
@@ -2198,6 +2354,11 @@ html:has(.documentacion) {
     border-color: var(--color-texto);
   }
 
+  .idioma:hover,
+  .idiomas a:hover {
+    text-decoration: underline;
+  }
+
   .navegacion .instalar:hover,
   .siguiente:hover,
   .al-indice:hover,
@@ -2308,6 +2469,10 @@ html:has(.documentacion) {
 
   .siguiente:not([hidden]) {
     animation: asomar 400ms var(--salida) backwards;
+  }
+
+  .idiomas:popover-open {
+    animation: fundir 160ms var(--salida);
   }
 
   /* El cambio de tema: la página con el tema nuevo se abre en un círculo, como

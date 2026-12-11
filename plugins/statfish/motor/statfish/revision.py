@@ -14,13 +14,16 @@ import json
 import os
 import re
 
+from .idiomas import N, T
+
 TIPOS = ('imposible', 'improbable')
 DECISIONES = ('restriccion', 'cota', 'dependencia', 'descartada')
 CONSENSO = os.path.join('descubrimientos', 'revision', 'consenso.json')
 COHERENCIA = os.path.join('descubrimientos', 'coherencia.toml')
-_NOMBRES = {'restriccion': ('restricción', 'restricciones'), 'cota': ('cota', 'cotas'),
-            'dependencia': ('dependencia nueva', 'dependencias nuevas'), 'descartada': ('descartada', 'descartadas')}
-SIN_REVISION = 'sin revisión de coherencia'
+_NOMBRES = {'restriccion': (N('{0} restricción'), N('{0} restricciones')), 'cota': (N('{0} cota'), N('{0} cotas')),
+            'dependencia': (N('{0} dependencia nueva'), N('{0} dependencias nuevas')),
+            'descartada': (N('{0} descartada'), N('{0} descartadas'))}
+SIN_REVISION = N('sin revisión de coherencia')
 
 
 def _natural(n):
@@ -44,13 +47,13 @@ def muestra(resultados, usuarios, personas, descubrimientos, raros=10):
         if f.get('ficha'):
             clave = json.dumps(f['ficha']['combinacion'], sort_keys=True, ensure_ascii=False)
             vistos.add(clave)
-            agregar(f'ficha del perfil {s} ({p["nombre"]})', f['ficha']['combinacion'], masa=f['ficha']['masa'])
+            agregar(T('ficha del perfil {0} ({1})', s, p["nombre"]), f['ficha']['combinacion'], masa=f['ficha']['masa'])
         for c in f.get('comunes', []):
             clave = json.dumps(c['combinacion'], sort_keys=True, ensure_ascii=False)
             if clave in vistos:
                 continue
             vistos.add(clave)
-            agregar(f'común en el perfil {s}', c['combinacion'], masa=c['masa'])
+            agregar(T('común en el perfil {0}', s), c['combinacion'], masa=c['masa'])
     var_de = personas['dimensiones']
     cobertura = sorted((x for x in usuarios if x['tipo'] != 'representativo'),
                        key=lambda x: (x['peso'], _natural(x['id'])))[:raros]
@@ -62,11 +65,11 @@ def muestra(resultados, usuarios, personas, descubrimientos, raros=10):
         if clave in vistos:
             continue
         vistos.add(clave)
-        agregar(f'usuario {x["id"]} ({x["tipo"]}, perfil {x["perfil"]})', persona, peso=x['peso'])
+        agregar(T('usuario {0} ({1}, perfil {2})', x["id"], T(x["tipo"]), x["perfil"]), persona, peso=x['peso'])
     return {
-        'instrucciones': 'Marca las personas cuya combinación no tiene sentido para este producto. '
-                         'Los usuarios de cobertura son raros a propósito: márcalos solo si son imposibles o '
-                         'improbables, no por ser poco comunes.',
+        'instrucciones': T('Marca las personas cuya combinación no tiene sentido para este producto. Los usuarios de '
+                           'cobertura son raros a propósito: márcalos solo si son imposibles o improbables, no por '
+                           'ser poco comunes.'),
         'dimensiones': dims + extras,
         'producto': descubrimientos.get('producto', []),
         'objetivos': [{k: o.get(k) for k in ('id', 'texto', 'requisitos') if k in o}
@@ -84,7 +87,7 @@ def leer_revisiones(base):
             try:
                 datos = json.load(f)
             except json.JSONDecodeError as e:
-                raise ValueError(f'revision/{a}: JSON no válido: {e}') from None
+                raise ValueError(T('revision/{0}: JSON no válido: {1}', a, e)) from None
         salida.append((os.path.splitext(a)[0], datos))
     return salida
 
@@ -100,7 +103,7 @@ def consenso(revisiones, ids_validos, minimo=None):
         for x in datos.get('marcas', []):
             iid = x.get('id')
             if iid not in ids_validos:
-                avisos.append(f'{juez}: «{iid}» no está en la muestra')
+                avisos.append(T('{0}: «{1}» no está en la muestra', juez, iid))
                 continue
             if iid in vistos:
                 continue
@@ -138,10 +141,10 @@ def revisar_decisiones(coherencia_toml):
     errores = []
     for i, x in enumerate((coherencia_toml or {}).get('marcas', [])):
         if x.get('decision') not in DECISIONES:
-            errores.append(f'coherencia.toml marcas[{i}]: decision debe ser una de {", ".join(DECISIONES)}')
+            errores.append(T('coherencia.toml marcas[{0}]: decision debe ser una de {1}', i, ", ".join(DECISIONES)))
         if x.get('decision') != 'descartada' and not x.get('referencia'):
-            errores.append(f'coherencia.toml marcas[{i}]: falta referencia (el id de la cota o la restricción, '
-                           'o la dependencia agregada)')
+            errores.append(T('coherencia.toml marcas[{0}]: falta referencia (el id de la cota o la restricción, o la '
+                             'dependencia agregada)', i))
     return errores
 
 
@@ -170,15 +173,15 @@ def leer_resumen(corrida):
 def frase(r):
     """Lo que dice el informe de la revisión de coherencia. `r` es el resumen, o None si no hubo revisión."""
     if r is None:
-        return (f'Esta corrida quedó {SIN_REVISION}: no se corrió la etapa 3b. Ningún revisor leyó las personas, así '
-                'que una combinación sin sentido que no prohíbe una restricción ni acota una cota puede seguir en la '
-                'población.')
-    jueces = '1 juez revisó' if r['jueces'] == 1 else f'{r["jueces"]} jueces revisaron'
-    partes = [f'{n} {_NOMBRES[k][n != 1]}' for k, n in r['decisiones'].items()]
+        return (T('Esta corrida quedó {0}: no se corrió la etapa 3b. Ningún revisor leyó las personas, así que una '
+                  'combinación sin sentido que no prohíbe una restricción ni acota una cota puede seguir en la '
+                  'población.', T(SIN_REVISION)))
+    jueces = T('1 juez revisó') if r['jueces'] == 1 else T('{0} jueces revisaron', r["jueces"])
+    partes = [T(_NOMBRES[k][n != 1], n) for k, n in r['decisiones'].items()]
     if r['sin_decision']:
-        partes.append(f'{len(r["sin_decision"])} sin decisión')
-    marcas = ('no quedó ninguna marca' if r['marcas'] == 0 else
-              ('quedó 1 marca' if r['marcas'] == 1 else f'quedaron {r["marcas"]} marcas')
+        partes.append(T('{0} sin decisión', len(r["sin_decision"])))
+    marcas = (T('no quedó ninguna marca') if r['marcas'] == 0 else
+              (T('quedó 1 marca') if r['marcas'] == 1 else T('quedaron {0} marcas', r["marcas"]))
               + (': ' + ', '.join(partes) if partes else ''))
-    return (f'Revisión de coherencia: {jueces} una muestra de las personas. Con el consenso de al menos {r["minimo"]} '
-            f'de {r["jueces"]}, {marcas}.')
+    return (T('Revisión de coherencia: {0} una muestra de las personas. Con el consenso de al menos {1} de {2}, {3}.',
+              jueces, r["minimo"], r["jueces"], marcas))

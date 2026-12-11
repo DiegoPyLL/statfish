@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { atributo, cabecera, datosEstructurados } from '../../src/lib/cabecera.js'
+import es from '../../src/idiomas/es.js'
+import { IDIOMAS } from '../../src/lib/idiomas.js'
 import { PAGINAS, SITIO, canonicalDe } from '../../src/lib/meta.js'
 import { GUION } from '../../src/lib/tema.js'
 
-const PAGINA = { titulo: 'Título de prueba', descripcion: 'Descripción de prueba' }
+const PAGINA = { titulo: 'Título de prueba', descripcion: 'Descripción de prueba', codigo: 'es', base: '/' }
 
 /** Las etiquetas <meta> de un <head>, como { clave: valor }. */
 const metas = (html) =>
@@ -67,6 +69,25 @@ describe('cabecera de una página indexable', () => {
     expect(html).toContain(`<link rel="canonical" href="${canonicalDe('/')}" />`)
   })
 
+  it('enlaza cada traducción, también a sí misma, y manda al inglés a quien habla otro idioma', () => {
+    const alternas = (html) => [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)" \/>/g)].map(([, lang, url]) => [lang, url])
+    expect(alternas(cabecera('/documentacion', PAGINAS['/documentacion']))).toEqual([
+      ...Object.values(IDIOMAS).map(({ lang, prefijo }) => [lang, `${SITIO.origen}${prefijo}/documentacion`]),
+      ['x-default', `${SITIO.origen}/en/documentacion`],
+    ])
+    // Todas las versiones de una página listan lo mismo: si no, el buscador las ignora.
+    for (const { prefijo } of Object.values(IDIOMAS)) {
+      const ruta = prefijo || '/'
+      expect(alternas(cabecera(ruta, PAGINAS[ruta])), ruta).toEqual(alternas(cabecera('/', PAGINAS['/'])))
+    }
+  })
+
+  it('en otro idioma dice cuál es, con su imagen y su texto alternativo', () => {
+    const html = cabecera('/de', PAGINAS['/de'])
+    expect(metas(html)).toMatchObject({ 'og:locale': 'de_DE', 'og:image': `${SITIO.origen}/og-de.png`, 'og:url': `${SITIO.origen}/de` })
+    expect(html).toContain('"inLanguage":"de"')
+  })
+
   it('no lleva noindex', () => {
     expect(etiquetas.robots).toBeUndefined()
   })
@@ -104,12 +125,12 @@ describe('cabecera de una página indexable', () => {
     })
 
     it('apunta a una imagen con URL absoluta y las medidas declaradas', () => {
-      expect(etiquetas['og:image']).toBe(`${SITIO.origen}${SITIO.imagen.ruta}`)
+      expect(etiquetas['og:image']).toBe(`${SITIO.origen}/og-es.png`)
       expect(etiquetas['og:image']).toMatch(/^https:\/\//)
       expect(etiquetas['og:image:width']).toBe('1200')
       expect(etiquetas['og:image:height']).toBe('630')
       expect(etiquetas['og:image:type']).toBe(SITIO.imagen.tipo)
-      expect(etiquetas['og:image:alt']).toBe(SITIO.imagen.alt)
+      expect(etiquetas['og:image:alt']).toBe(es.altImagen)
     })
   })
 
@@ -134,12 +155,12 @@ describe('cabecera de una página indexable', () => {
       name: 'Título de prueba',
       url: canonicalDe('/'),
       description: 'Descripción de prueba',
-      inLanguage: SITIO.idioma,
+      inLanguage: 'es-CL',
     })
   })
 
   it('escapa un texto hostil en título, descripción y nombre sin romper el HTML', () => {
-    const hostil = cabecera('/', { titulo: '"><img src=x onerror=alert(1)>', descripcion: "'&<b>" })
+    const hostil = cabecera('/', { ...PAGINA, titulo: '"><img src=x onerror=alert(1)>', descripcion: "'&<b>" })
     expect(hostil).not.toContain('<img')
     expect(hostil).not.toContain('<b>')
     expect(hostil).toContain('&quot;&gt;&lt;img src=x onerror=alert(1)&gt;')

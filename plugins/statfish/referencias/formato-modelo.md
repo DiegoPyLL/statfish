@@ -522,7 +522,7 @@ la variable de `genero`, `validar` avisa.
 
 | Archivo | Quién lo escribe | Qué guarda |
 |---|---|---|
-| `contexto.toml` | `statfish contexto` | Pregunta, país, público, fecha, repo y su ruta relativa, commit, stack |
+| `contexto.toml` | `statfish contexto` | Pregunta, país, público, fecha, idioma del informe, repo y su ruta relativa, commit, stack |
 | `descubrimientos/inventario.json` | `statfish contexto` o `statfish inventario` | Archivos con líneas, bytes, tokens (F17) y tipo; la clase del repo y los lotes de lectura |
 | `descubrimientos/candidatos.json` | `statfish candidatos` | Los lugares donde puede fallar un flujo, por lote, y cuántos quedaron fuera del tope o del flujo |
 | `descubrimientos/lotes/<lote>.json` | Los agentes `explorador` | Lo que encontró cada lote, con evidencia, y su respuesta a cada candidato |

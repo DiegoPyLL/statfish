@@ -1,7 +1,8 @@
+import { useIdioma } from '../components/Idioma.jsx'
 import Markdown from '../components/Markdown.jsx'
 import Pagina from '../components/Pagina.jsx'
-import { GRUPOS } from '../documentacion/secciones.js'
-import { idDe, leerDocumento } from '../lib/markdown.js'
+import { GRUPOS, markdownEn } from '../documentacion/secciones.js'
+import { leerDocumento } from '../lib/markdown.js'
 
 /** Desde cuántos apartados una sección abre con su propio índice. */
 export const APARTADOS_CON_INDICE = 5
@@ -12,8 +13,9 @@ export const SECCIONES = Object.fromEntries(
 )
 
 /** Una sección: su título, que enlaza a su ancla, el índice de sus apartados si son muchos y su cuerpo. */
-function Seccion({ id, markdown, omitir }) {
-  const { titulo, cuerpo } = leerDocumento(markdown, omitir)
+function Seccion({ seccion }) {
+  const { id, markdown: original, omitir } = seccion
+  const { titulo, cuerpo } = leerDocumento(markdownEn(useIdioma().codigo, seccion), { omitir, original })
   const apartados = cuerpo.filter(({ type, depth }) => type === 'heading' && depth === 2)
   return (
     <section className="doc-seccion" id={id}>
@@ -24,9 +26,9 @@ function Seccion({ id, markdown, omitir }) {
       </h2>
       {apartados.length >= APARTADOS_CON_INDICE && (
         <ul className="apartados">
-          {apartados.map(({ text, tokens }) => (
-            <li key={text}>
-              <a href={`#${id}-${idDe(text)}`}>
+          {apartados.map(({ ancla, tokens }) => (
+            <li key={ancla}>
+              <a href={`#${id}-${ancla}`}>
                 <Markdown tokens={tokens} seccion={id} secciones={SECCIONES} />
               </a>
             </li>
@@ -44,24 +46,22 @@ function Seccion({ id, markdown, omitir }) {
  * Debajo va arriba, y el botón «Índice» acompaña la lectura para volver a él.
  */
 export default function Documentacion() {
+  const { titulo, bajada, indice, nombreIndice, grupos, secciones: nombres } = useIdioma().t.documentacion
   return (
     <Pagina>
       <div className="documentacion">
         <div className="doc-portada">
-          <h1>Documentación</h1>
-          <p className="bajada">
-            Todo lo que necesitas para instalar Statfish, correrlo en tu repositorio, leer el informe y resolver lo que
-            salga mal.
-          </p>
+          <h1>{titulo}</h1>
+          <p className="bajada">{bajada}</p>
         </div>
-        <nav className="indice" id="indice" aria-label="Índice de la documentación">
-          {GRUPOS.map(({ nombre, secciones }) => (
-            <div key={nombre}>
-              <p id={`grupo-${idDe(nombre)}`}>{nombre}</p>
-              <ul aria-labelledby={`grupo-${idDe(nombre)}`}>
+        <nav className="indice" id="indice" aria-label={nombreIndice}>
+          {GRUPOS.map(({ id, secciones }) => (
+            <div key={id}>
+              <p id={`grupo-${id}`}>{grupos[id]}</p>
+              <ul aria-labelledby={`grupo-${id}`}>
                 {secciones.map((seccion) => (
                   <li key={seccion.id}>
-                    <a href={`#${seccion.id}`}>{seccion.nombre}</a>
+                    <a href={`#${seccion.id}`}>{nombres[seccion.id]}</a>
                   </li>
                 ))}
               </ul>
@@ -70,10 +70,10 @@ export default function Documentacion() {
         </nav>
         <div className="doc-cuerpo">
           {GRUPOS.flatMap(({ secciones }) => secciones).map((seccion) => (
-            <Seccion key={seccion.id} {...seccion} />
+            <Seccion key={seccion.id} seccion={seccion} />
           ))}
           <a className="al-indice" href="#indice">
-            Índice
+            {indice}
           </a>
         </div>
       </div>

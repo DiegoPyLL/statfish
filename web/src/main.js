@@ -5,6 +5,7 @@ import { activarGuia } from './lib/guia.js'
 import { activarIndice } from './lib/indice.js'
 import { activarOla } from './lib/ola.js'
 import { revelarEscenas } from './lib/revelar.js'
+import { conservarSeccion } from './lib/seccion.js'
 import { activarTema } from './lib/tema.js'
 
 if (import.meta.env.DEV) {
@@ -20,3 +21,4 @@ revelarEscenas()
 activarGuia()
 activarIndice()
 activarOla()
+conservarSeccion()
