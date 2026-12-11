@@ -1,67 +1,67 @@
-# Etapas y carpeta de la corrida
+# Étapes et dossier de l’exécution
 
-## Las etapas
+## Les étapes
 
-Cada etapa deja archivos en la corrida y se cierra con una orden del motor. Una interrupción no pierde lo que ya quedó escrito.
+Chaque étape laisse des fichiers dans l’exécution et se termine par une commande du moteur. Une interruption ne perd pas ce qui est déjà écrit.
 
-| Etapa | Quién | Qué pasa | Qué deja |
+| Étape | Qui | Ce qui se passe | Ce qu’elle laisse |
 |---|---|---|---|
-| 0. Contexto e inventario | Motor | Detecta las tecnologías, mide cada archivo y reparte la lectura. Confirma que se puede guardar y busca los candidatos a fricción | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` |
-| 1. Exploración | Un explorador por lote | Busca objetivos, pantallas, reglas, entorno y público, y responde cada candidato | `descubrimientos/lotes/` |
-| 2. Descubrimientos | Motor y Claude Code | Une los lotes, verifica cada cita y revisa el catálogo de patrones | `descubrimientos/*.toml`, `recorrido.toml` |
-| 3. Personas y modelo | Claude Code y cinco elicitadores | Declara las personas y sus probabilidades, con fuentes públicas o rangos | `modelo/`, `anclas/`, `elicitacion/` |
-| 3b. Coherencia | Tres revisores | Marcan combinaciones sin sentido, y cada marca se vuelve una regla | `descubrimientos/revision/` |
-| 4. Render, opcional | Playwright | Mide dónde queda cada botón en cada tamaño de pantalla | `render/`, `salida/visual/` |
-| 5. Cadena y objetivos | Claude Code | Describe el camino de cada objetivo, paso a paso | `modelo/` |
-| 5b. Comprobación, opcional | Playwright | Corre cada fricción en un navegador y dice si ocurre | `comprobacion/` |
-| 5c. Contagio, opcional | Claude Code | Describe cuánto cuenta cada persona su experiencia y qué cambia en quien la escucha | `modelo/` |
-| 6. Resultados | Motor | Sortea la población, calcula y escribe el informe | `informe.html`, `informe.md`, `salida/` |
-| 7. Calibración, opcional | Tú y el motor | Corrige los supuestos con conteos reales | `calibracion.toml` |
+| 0. Contexte et inventaire | Moteur | Détecte les technologies, mesure chaque fichier et répartit la lecture. Vérifie qu’il peut enregistrer et cherche les candidats à friction | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` |
+| 1. Exploration | Un explorateur par lot | Cherche les objectifs, les écrans, les règles, l’environnement et le public, et répond à chaque candidat | `descubrimientos/lotes/` |
+| 2. Découvertes | Moteur et Claude Code | Réunit les lots, vérifie chaque citation et passe en revue le catalogue de motifs | `descubrimientos/*.toml`, `recorrido.toml` |
+| 3. Personnes et modèle | Claude Code et cinq élicitateurs | Déclare les personnes et leurs probabilités, avec des sources publiques ou des plages | `modelo/`, `anclas/`, `elicitacion/` |
+| 3b. Cohérence | Trois relecteurs | Signalent les combinaisons sans sens, et chaque signalement devient une règle | `descubrimientos/revision/` |
+| 4. Rendu, facultatif | Playwright | Mesure où se trouve chaque bouton dans chaque taille d’écran | `render/`, `salida/visual/` |
+| 5. Chaîne et objectifs | Claude Code | Décrit le chemin de chaque objectif, étape par étape | `modelo/` |
+| 5b. Vérification, facultative | Playwright | Exécute chaque friction dans un navigateur et dit si elle se produit | `comprobacion/` |
+| 5c. Contagion, facultative | Claude Code | Décrit combien chaque personne raconte son expérience et ce qui change chez qui l’écoute | `modelo/` |
+| 6. Résultats | Moteur | Tire la population au sort, calcule et écrit le rapport | `informe.html`, `informe.md`, `salida/` |
+| 7. Calibrage, facultatif | Vous et le moteur | Corrige les suppositions avec des comptages réels | `calibracion.toml` |
 
-## Cómo se reparte la lectura
+## Comment la lecture est répartie
 
-El inventario estima los tokens de cada archivo y clasifica el repositorio. De eso depende cuántos exploradores trabajan.
+L’inventaire estime les tokens de chaque fichier et classe le dépôt. Le nombre d’explorateurs en dépend.
 
-| Clase | Tokens estimados | Cómo se lee |
+| Classe | Tokens estimés | Comment il est lu |
 |---|---|---|
-| Chico | Menos de 60.000 | Claude Code lo lee entero, sin exploradores |
-| Mediano | De 60.000 a 600.000 | Un explorador por lote, en paralelo. Hasta ocho lotes, y lo que no cabe queda en el índice |
-| Grande | 600.000 o más | Solo los lotes prioritarios: rutas, formularios, estilos y esquema. Del resto queda el índice |
+| Petit | Moins de 60 000 | Claude Code le lit en entier, sans explorateurs |
+| Moyen | De 60 000 à 600 000 | Un explorateur par lot, en parallèle. Jusqu’à huit lots, et ce qui ne rentre pas reste dans l’index |
+| Grand | 600 000 ou plus | Seulement les lots prioritaires : routes, formulaires, styles et schéma. Du reste, il reste l’index |
 
-Para ver la clase de tu repositorio sin empezar una corrida:
+Pour voir la classe de votre dépôt sans lancer d’exécution :
 
 ```bash
 statfish inventario .
 ```
 
 ```text
-archivos: 6 (6 legibles) · líneas: 229 · bytes: 9.948 · tokens estimados: 2.846
-clase: chico · modo: directo
-por tipo (tokens): plantilla 1.628; estilo 615; codigo 481; contenido 122
+fichiers : 6 (6 lisibles) · lignes : 229 · octets : 9 948 · tokens estimés : 2 846
+classe : petit · mode : direct
+par type (tokens) : modèle 1 628; style 615; code 481; contenu 122
 ```
 
-## La carpeta de la corrida
+## Le dossier de l’exécution
 
-Todo queda en `statfish/<fecha>-<nombre>/`, dentro de tu repositorio:
+Tout se trouve dans `statfish/<fecha>-<nombre>/`, dans votre dépôt :
 
 ```text
 statfish/2026-12-03-agendar/
-├── contexto.toml         la pregunta, el commit y las tecnologías
-├── descubrimientos/      lo que se leyó del código, con citas
-├── recorrido.toml        la bitácora y los patrones revisados
-├── modelo/               personas, reglas, cadena e hipótesis, por partes
-├── anclas/               copia de las cifras públicas que se usan
-├── elicitacion/          los rangos que propuso cada elicitador
-├── render/               capturas y medidas, si hubo render
-├── comprobacion/         qué fricciones ocurren en un navegador, si se comprobó
-├── lectura.md            el texto del informe, con marcadores
-├── hallazgos.toml        cada hallazgo, con su estado
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/               resultados, planillas, imágenes y borradores
-└── manifiesto.json       la huella de cada entrada y cada salida
+├── contexto.toml         la question, le commit et les technologies
+├── descubrimientos/      ce qui a été lu du code, avec citations
+├── recorrido.toml        le journal et les motifs passés en revue
+├── modelo/               personnes, règles, chaîne et hypothèses, en parties
+├── anclas/               copie des chiffres publics utilisés
+├── elicitacion/          les plages proposées par chaque élicitateur
+├── render/               captures et mesures, s’il y a eu un rendu
+├── comprobacion/         quelles frictions se produisent dans un navigateur, si on a vérifié
+├── lectura.md            le texte du rapport, avec des marqueurs
+├── hallazgos.toml        chaque constat, avec son état
+├── informe.html          le rapport, à lire
+├── informe.md            le même, en Markdown
+├── salida/               résultats, tableaux, images et brouillons
+└── manifiesto.json       l’empreinte de chaque entrée et de chaque sortie
 ```
 
-`informe.*`, `salida/` y `manifiesto.json` los escribe el motor: no los edites. Para cambiar un resultado, cambia el modelo o `lectura.md` y vuelve a correr. Un modelo chico puede ir en un solo archivo, `modelo.toml`.
+`informe.*`, `salida/` et `manifiesto.json` sont écrits par le moteur : ne les modifiez pas. Pour changer un résultat, changez le modèle ou `lectura.md` et relancez. Un petit modèle peut tenir dans un seul fichier, `modelo.toml`.
 
-Puedes versionar la carpeta o ignorarla. Si la versionas, otra persona puede reproducir la corrida y comparar la siguiente. Antes, revisa que las capturas no muestren nada que no quieras publicar.
+Vous pouvez versionner le dossier ou l’ignorer. Si vous le versionnez, une autre personne peut reproduire l’exécution et comparer la suivante. Avant, vérifiez que les captures ne montrent rien que vous ne voulez pas publier.

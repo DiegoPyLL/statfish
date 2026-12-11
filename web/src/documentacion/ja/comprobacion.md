@@ -1,26 +1,24 @@
-# Comprobar que la fricción ocurre
+# フリクションが起きるか検証する
 
-`statfish evidencia` confirma que el código citado está en el archivo. `statfish-comprobar` va un paso más allá: abre el
-producto en un navegador, hace lo que haría un usuario y mira si la fricción ocurre. No usa un LLM: sigue un guion fijo.
+`statfish evidencia` は、引用したコードがファイルにあることを確かめます。`statfish-comprobar` はもう一歩進み、ブラウザーでプロダクトを開いて、ユーザーがするはずのことを行い、フリクションが起きるかを見ます。LLM は使わず、固定のスクリプトに従います。
 
-Por cada regla corre dos flujos, tres veces cada uno, siempre en una sesión nueva:
+ルールごとに二つのフローを、それぞれ 3 回、毎回新しいセッションで実行します。
 
-- **el flujo normal**, que debería llegar;
-- **el mismo flujo con la condición** que lo rompería: un nombre con apóstrofo, un script bloqueado, un error 500.
+- **通常のフロー**：到達するはずのもの。
+- **同じフローに条件を加えたもの**：フローを壊すはずの条件です。アポストロフィを含む名前、ブロックされたスクリプト、500 エラーなど。
 
-| Flujo normal | Con la condición | Resultado | Qué se puede decir |
+| 通常のフロー | 条件あり | 結果 | 言えること |
 |---|---|---|---|
-| Llega siempre | No llega nunca | `comprobada` | La fricción ocurre |
-| Llega siempre | Llega siempre | `no_ocurre` | La hipótesis era falsa |
-| No llega nunca | — | `no_comprobable` | Nada: el guion no sirve o falta simular algo |
-| Cualquier mezcla | Cualquier mezcla | `inestable` | A veces pasa. No es un hecho |
+| 必ず到達 | 一度も到達しない | `comprobada` | フリクションは起きる |
+| 必ず到達 | 必ず到達 | `no_ocurre` | 仮説は誤りだった |
+| 一度も到達しない | — | `no_comprobable` | 何も言えない。スクリプトが使えないか、シミュレーションが足りない |
+| 混在 | 混在 | `inestable` | ときどき起きる。事実とは言えない |
 
-Confirma que el mecanismo existe, **no con qué frecuencia**. La probabilidad de cada regla sigue saliendo de un ancla o
-de un prior.
+確かめるのは仕組みがあることで、**どれだけの頻度かではありません**。各ルールの確率は、引き続きアンカーか事前分布から出します。
 
-## El guion
+## スクリプト
 
-`comprobacion/guion.json` lleva una entrada por regla:
+`comprobacion/guion.json` には、ルールごとに一つの項目があります。
 
 ```json
 {
@@ -36,69 +34,61 @@ de un prior.
    "exito": { "ver": "#recibida" },
    "condicion": { "tipo": "entrada", "valores": { "#nombre": "Ana O'Ryan" } }
   },
-  "R10": { "no_comprobable": "es el contraste de un botón: lo mide el render" }
+  "R10": { "no_comprobable": "ボタンのコントラストの問題なので、レンダリングが測る" }
  }
 }
 ```
 
-| Clave | Qué es |
+| キー | 意味 |
 |---|---|
-| `ruta` | Dónde empieza el flujo, desde la raíz del producto |
-| `pasos` | Lo que hace el usuario: `click`, `llenar`, `elegir` (en una lista), `tecla` y `esperar`. Si el elemento no se ve o está apagado, el paso falla, como le pasaría a una persona |
-| `exito` | Qué ve el usuario si llegó (ver abajo) |
-| `condicion` | Lo que cambia en el segundo flujo |
-| `simular` | Las respuestas de los envíos y de los servicios ajenos: `url`, `metodo`, `estado`, `cuerpo` y `tipo_contenido` |
-| `ventana`, `tactil` | El tamaño, `"1366x768"` si no se indica, y si es táctil |
-| `plazo_ms`, `plazo_paso_ms` | Cuánto espera el resultado (4000) y cada paso (3000) |
-| `no_comprobable` | El motivo, si la regla no se puede comprobar con un flujo. Reemplaza a todo lo demás |
+| `ruta` | フローの始まる場所。プロダクトのルートから |
+| `pasos` | ユーザーの操作：`click`、`llenar`、`elegir`（リストで選ぶ）、`tecla`、`esperar`。要素が見えないか無効なら、人の場合と同じようにそのステップは失敗します |
+| `exito` | 到達したときにユーザーに見えるもの（下記参照） |
+| `condicion` | 2 番目のフローで変わるもの |
+| `simular` | 送信と外部サービスの応答：`url`、`metodo`、`estado`、`cuerpo`、`tipo_contenido` |
+| `ventana`、`tactil` | サイズ（指定がなければ `"1366x768"`）と、タッチかどうか |
+| `plazo_ms`、`plazo_paso_ms` | 結果を待つ時間（4000）と各ステップを待つ時間（3000） |
+| `no_comprobable` | ルールをフローで検証できない場合の理由。ほかのすべてに優先します |
 
-`exito` y `salida` se escriben igual: `ver` (un selector visible), `texto` (solo, o dentro de `ver`), `ruta` (la página en
-que terminó) y `abre` (una dirección que se intentó abrir, como `https://wa.me/*`). Si van varias, se exigen todas.
+`exito` と `salida` は同じように書きます。`ver`（見えているセレクター）、`texto`（単独、または `ver` の中）、`ruta`（最後にいたページ）、`abre`（開こうとしたアドレス。`https://wa.me/*` など）です。複数書いた場合は、すべてを満たす必要があります。
 
-En una `url`, `/api/*` es una ruta del producto y `https://otro.example/*` es una dirección completa.
+`url` では、`/api/*` はプロダクトのルート、`https://otro.example/*` は完全なアドレスです。
 
-## Las condiciones
+## 条件
 
-| `tipo` | Qué hace | Claves |
+| `tipo` | すること | キー |
 |---|---|---|
-| `entrada` | Cambia lo que el usuario escribe | `valores`: `{ selector: texto }` |
-| `sin_js` | Apaga el JavaScript | — |
-| `bloqueado` | Corta la carga de un recurso, como un bloqueador | `url` |
-| `respuesta` | Cambia la respuesta de un pedido | `url`, `estado`, `cuerpo` |
-| `lenta` | Demora la respuesta de un pedido | `url`, `ms` |
-| `api_ausente` | Quita una API del navegador | `api`, como `localStorage` o `navigator.clipboard` |
-| `ventana` | Usa otro tamaño de pantalla | `ventana`, `tactil` |
-| `camino` | Llega a lo mismo por otro lado | `ruta`, `pasos` |
+| `entrada` | ユーザーが入力する内容を変える | `valores`：`{ selector: texto }` |
+| `sin_js` | JavaScript をオフにする | — |
+| `bloqueado` | ブロッカーのように、リソースの読み込みを止める | `url` |
+| `respuesta` | リクエストの応答を変える | `url`、`estado`、`cuerpo` |
+| `lenta` | リクエストの応答を遅らせる | `url`、`ms` |
+| `api_ausente` | ブラウザーの API を一つ取り除く | `api`。`localStorage` や `navigator.clipboard` など |
+| `ventana` | 別の画面サイズを使う | `ventana`、`tactil` |
+| `camino` | 別の道から同じところに着く | `ruta`、`pasos` |
 
-**`salida`.** Con un error 500 el envío no puede terminar bien, esté bien o mal resuelto. Lo que distingue a un producto
-que lo maneja es lo que muestra. Por eso la condición puede llevar `salida`: el aviso o la otra vía que debería ver el
-usuario. Si aparece, ese flujo cuenta como que llegó.
+**`salida`**。500 エラーでは、うまく処理していてもいなくても、送信は成功で終わりようがありません。処理しているプロダクトを見分けるのは、何を表示するかです。そのため条件には `salida` を付けられます。ユーザーに見えるべき通知や代わりの手段です。それが表示されれば、そのフローは到達したものとして数えます。
 
 ```json
 "condicion": { "tipo": "respuesta", "url": "/api/solicitud", "estado": 500,
                "salida": { "ver": "#aviso", "texto": "WhatsApp" } }
 ```
 
-Con un `estado` de error, `salida` es obligatoria. Y tiene que ser algo que solo aparezca con la condición: si ya se ve en
-el flujo normal, la regla queda `no_comprobable`.
+エラーの `estado` を使うなら、`salida` は必須です。しかも、条件があるときにだけ現れるものでなければなりません。通常のフローですでに見えているなら、ルールは `no_comprobable` になります。
 
-## Nada sale de la máquina
+## マシンの外には何も出ない
 
-- Solo acepta `localhost`, `file://` o una carpeta que él mismo sirve en `127.0.0.1` (`--sitio`). Cualquier otra dirección
-  se rechaza antes de abrir el navegador.
-- Bloquea **todo envío** (`POST`, `PUT`, …) que el guion no simule, también a `localhost`: un servidor local puede mandar
-  correos o escribir en una base real. La regla queda `no_comprobable` y el motivo dice qué falta simular.
-- Bloquea los pedidos a otros sitios, y Chromium corre sin resolver otros nombres. Una redirección tampoco sale.
-- Los `GET` a tu servidor local sí pasan. Si alguno tiene efectos, simúlalo.
+- 受け付けるのは `localhost`、`file://`、または自分で `127.0.0.1` に配信するフォルダー（`--sitio`）だけです。ほかのアドレスは、ブラウザーを開く前に拒否されます。
+- スクリプトがシミュレーションしていない**すべての送信**（`POST`、`PUT` など）をブロックします。`localhost` 宛てでも同じです。ローカルサーバーがメールを送ったり、本物のデータベースに書き込んだりするかもしれないからです。ルールは `no_comprobable` になり、理由にはシミュレーションが足りないものが書かれます。
+- ほかのサイトへのリクエストはブロックし、Chromium はほかの名前を解決せずに動きます。リダイレクトも外には出ません。
+- ローカルサーバーへの `GET` は通します。副作用のあるものがあれば、シミュレーションしてください。
 
-## Qué hace el motor con esto
+## エンジンがこれをどう使うか
 
-`comprobacion/resultados.json` guarda, por regla, el estado, cuántas veces llegó cada flujo y qué vio el usuario al
-fallar. No lleva horas ni duraciones. Con él:
+`comprobacion/resultados.json` には、ルールごとに状態、各フローが到達した回数、失敗したときにユーザーに見えたものが保存されます。時刻や所要時間は含みません。これを使って次のことをします。
 
-- **`validar` rechaza** una regla `no_ocurre` que todavía haga perder usuarios. También avisa las fricciones sin
-  comprobar, las inestables y un guion que cambió después de comprobar.
-- **El informe** suma la columna «¿Ocurre?» a la tabla de reglas.
-- **Cada borrador de issue** cierra con «Cómo reproducirlo» y «Listo cuando», escritos desde el guion.
+- **`validar` は**、まだユーザーを失わせている `no_ocurre` のルールを拒否します。未検証のフリクション、不安定なフリクション、検証後に変更されたスクリプトについても警告します。
+- **レポート**はルールの表に「起きるか」の列を加えます。
+- **issue の各下書き**は、スクリプトから書いた「再現手順」と「完了条件」で終わります。
 
-La carpeta es opcional. Sin ella, el informe y los borradores quedan como siempre.
+このフォルダーは任意です。なければ、レポートと下書きはいつもどおりです。

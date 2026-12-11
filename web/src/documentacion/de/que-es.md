@@ -1,23 +1,23 @@
-# Qué es y qué responde
+# Was es ist und was es beantwortet
 
-Statfish es un plugin de Claude Code que simula a los usuarios de tu producto a partir de su código. Responde una pregunta concreta: **quién no logra qué, en qué paso y por qué, y qué cambia si lo arreglas.**
+Statfish ist ein Plugin für Claude Code, das die Nutzer deines Produkts anhand seines Codes simuliert. Es beantwortet eine konkrete Frage: **Wer schafft was nicht, an welchem Schritt und warum, und was ändert sich, wenn du es behebst.**
 
-No necesita datos de tus usuarios. Lee el repositorio, arma una población de personas coherentes con tu producto y las hace recorrer sus flujos. Cada fricción del informe cita el `archivo:línea` que la causa.
+Es braucht keine Daten deiner Nutzer. Es liest das Repository, baut eine Population von Personen, die zu deinem Produkt passen, und schickt sie durch seine Abläufe. Jeder Reibungspunkt im Bericht nennt die Stelle `archivo:línea`, die ihn verursacht.
 
-## Quién hace qué
+## Wer was macht
 
-| Parte | Qué hace | Qué no hace |
+| Teil | Was er macht | Was er nicht macht |
 |---|---|---|
-| Claude Code | Lee el código, junta la evidencia, propone rangos de probabilidad y redacta la lectura | No sortea personas ni decide lo que hacen |
-| El motor `statfish` | Sortea la población con una semilla, calcula los desenlaces y escribe el informe | No usa un modelo de lenguaje ni la red |
-| El render, opcional | Abre tu producto en varios tamaños de pantalla y mide qué se ve | No navega ni envía formularios por su cuenta |
+| Claude Code | Liest den Code, sammelt die Belege, schlägt Wahrscheinlichkeitsbereiche vor und schreibt die Lesart | Zieht keine Personen und entscheidet nicht, was sie tun |
+| Die Engine `statfish` | Zieht die Population mit einem Seed, berechnet die Ausgänge und schreibt den Bericht | Nutzt weder ein Sprachmodell noch das Netz |
+| Das Rendering, optional | Öffnet dein Produkt in mehreren Bildschirmgrößen und misst, was sichtbar ist | Navigiert nicht und sendet keine Formulare von sich aus |
 
-Esa división es lo que hace reproducible el resultado: con las mismas entradas y la misma semilla salen los mismos bytes.
+Diese Aufteilung macht das Ergebnis reproduzierbar: Mit denselben Eingaben und demselben Seed entstehen dieselben Bytes.
 
-## Qué puedes afirmar con un informe
+## Was du mit einem Bericht behaupten kannst
 
-- **Sí:** qué fricciones existen, en qué orden pesan, quién las sufre y cuánto cambia el modelo si cambias el código.
-- **Con cuidado:** los niveles, como «47 de cada 100 lo logran». Salen de supuestos con rango, así que van siempre con su intervalo.
-- **No:** pronósticos de ventas o de tráfico. Las cifras describen el modelo, no el mercado.
+- **Ja:** welche Reibungspunkte es gibt, in welcher Reihenfolge sie wiegen, wen sie treffen und wie stark sich das Modell ändert, wenn du den Code änderst.
+- **Mit Vorsicht:** die Niveaus, etwa „47 von 100 schaffen es“. Sie beruhen auf Annahmen mit Bereich und stehen deshalb immer mit ihrem Intervall.
+- **Nein:** Umsatz- oder Traffic-Prognosen. Die Zahlen beschreiben das Modell, nicht den Markt.
 
-El detalle está en [Privacidad y límites](limites.md) y en [El método](../../../plugins/statfish/referencias/metodo.md).
+Die Einzelheiten stehen in [Datenschutz und Grenzen](limites.md) und in [Die Methode](../../../plugins/statfish/referencias/metodo.md).

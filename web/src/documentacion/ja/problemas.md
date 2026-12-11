@@ -1,104 +1,104 @@
-# Problemas frecuentes
+# よくある問題
 
-## Claude Code no encuentra `/statfish:simular`
+## Claude Code が `/statfish:simular` を見つけられない
 
-El plugin se carga al abrir la sesión. Reinicia Claude Code y revisa que aparezca activo:
+プラグインはセッションを開いたときに読み込まれます。Claude Code を再起動し、有効と表示されるか確認します。
 
 ```bash
 claude plugin list
 ```
 
-Si lo instalaste con `--scope project`, solo existe en ese repositorio.
+`--scope project` でインストールした場合は、そのリポジトリにしか存在しません。
 
-## `statfish necesita Python 3.11 o más`
+## `statfish: Python 3.9.6 < 3.11`
 
-El `python3` de tu sistema es anterior. Instala una versión más nueva y comprueba que `python3 --version` la muestre en la misma terminal donde abres Claude Code.
+システムの `python3` が 3.11 より古いバージョンです。新しいバージョンをインストールし、Claude Code を開くのと同じターミナルで `python3 --version` がそれを表示するか確認してください。
 
 ## `command not found: statfish`
 
-La orden `statfish` solo existe dentro de Claude Code, con el plugin activo. En otra terminal, llama al motor por su ruta, como explica [Usar el motor sin Claude Code](instalar.md#usar-el-motor-sin-claude-code).
+`statfish` コマンドは、プラグインが有効な Claude Code の中にしか存在しません。別のターミナルでは、[Claude Code なしでエンジンを使う](instalar.md#usar-el-motor-sin-claude-code)にあるとおり、パスを指定してエンジンを呼び出します。
 
-## La corrida no puede escribir sus archivos
+## 実行がファイルを書き込めない
 
-La corrida prueba si puede guardar antes de gastar, y otra vez antes de escribir el modelo. Se detiene si le niegas el permiso para escribir en `statfish/`. Autoriza la escritura en esa carpeta y vuelve a empezar. Statfish no escribe en ninguna otra.
+実行は、費用がかかる前に保存できるかを試し、モデルを書く前にもう一度試します。`statfish/` への書き込みを拒否すると止まります。そのフォルダーへの書き込みを許可して、やり直してください。Statfish はほかのフォルダーには書き込みません。
 
-Si das el permiso al lanzar Claude Code, escribe la ruta absoluta de tu repositorio, con `//` adelante:
+Claude Code の起動時に許可を与えるなら、リポジトリの絶対パスを、先頭に `//` を付けて書きます。
 
 ```bash
-claude --allowedTools "Write(//ruta/a/tu-repo/statfish/**)"
+claude --allowedTools "Write(//path/to/your-repo/statfish/**)"
 ```
 
-Un permiso relativo, como `Write(statfish/**)`, se resuelve desde la carpeta en que está Claude Code en ese momento. Si cambia de carpeta, por ejemplo a la de la corrida, el mismo permiso apunta a otro lugar y cada escritura se niega, también la de los subagentes. El skill pide trabajar desde la raíz del repositorio, pero el permiso absoluto vale desde cualquier carpeta.
+`Write(statfish/**)` のような相対パスの許可は、その時点で Claude Code がいるフォルダーから解決されます。実行のフォルダーなどに移動すると、同じ許可が別の場所を指すことになり、サブエージェントのものも含めてすべての書き込みが拒否されます。skill はリポジトリのルートから作業するよう求めますが、絶対パスの許可ならどのフォルダーからでも有効です。
 
-## `las ramas suman 0.5, no 1`
+## `分岐の合計が 0.5 で、1 ではありません`
 
 ```text
-  ✗ estado portada (p50): las ramas suman 0.5, no 1
+  ✗ 状態 portada（p50）：分岐の合計が 0.5 で、1 ではありません
 ```
 
-En ese estado de `modelo.toml` falta una salida, o dos probabilidades no son complementarias. Escribe una como `q` y la otra como `1 - q`, no como números redondeados.
+`modelo.toml` のその状態には出口が一つ足りないか、二つの確率が補い合っていません。一方を `q`、もう一方を `1 - q` と書き、丸めた数値にはしないでください。
 
-## `no está copiada en anclas/`
+## `anclas/ にコピーされていません`
 
-El modelo usa una cifra pública que la corrida no guardó. Cópiala:
+モデルが、実行に保存されていない公開データを使っています。コピーしてください。
 
 ```bash
 statfish anclas --corrida statfish/2026-12-03-agendar --copiar
 ```
 
-## `hay marcadores que no se resuelven`
+## `解決できないマーカーがあります`
 
 ```text
-statfish: hay marcadores que no se resuelven:
-  ✗ «robustez.top1_perdida.R1»: no existe «R1»
+statfish：解決できないマーカーがあります：
+  ✗ «robustez.top1_perdida.R1»：«R1» は存在しません
 ```
 
-El texto de `lectura.md` o `hallazgos.toml` pide una cifra que ya no existe. Pasa al cambiar el modelo o al calibrar: en este ejemplo, `R1` dejó de quedar primera en algún sorteo. Corrige o borra esa frase y vuelve a correr.
+`lectura.md` か `hallazgos.toml` の文が、もう存在しない数字を求めています。モデルを変えたり補正したりすると起こります。この例では、あるサンプリングで `R1` が 1 位でなくなりました。その文を直すか消して、実行し直してください。
 
-## `parece una cifra escrita a mano`
+## `手書きの数値のようです`
 
-Es un aviso, no un error. Las cifras de `lectura.md` van como marcadores para que se actualicen solas. Los formatos están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+これは警告で、エラーではありません。`lectura.md` の数字は、自動で更新されるようにマーカーとして書きます。書式は[レポートとマーカー](../../../plugins/statfish/referencias/informe.md)にあります。
 
-## Una cita sale `desplazada` o `vencida`
+## 引用が `desplazada` や `vencida` になる
 
-El código cambió desde la corrida. Una cita desplazada trae su ubicación nueva, y basta con copiarla:
+実行の後でコードが変わりました。移動した引用には新しい位置が付いているので、それをコピーすれば済みます。
 
 ```text
-  ✗ app.js:3 [desplazada → app.js:12] el texto se movió — modelo.toml.reglas[R1].evidencia[0]
+  ✗ app.js:3 [移動 → app.js:12] テキストが移動しました — modelo.toml.reglas[R1].evidencia[0]
 ```
 
-Una vencida ya no está en el código. Revisa si la fricción se arregló antes de borrarla.
+期限切れの引用は、もうコードにありません。削除する前に、フリクションが直されたのか確認してください。
 
-## `la corrida no tiene manifiesto.json`
+## `この実行には manifiesto.json がありません`
 
-Solo se puede reproducir una corrida terminada. Complétala con `statfish correr`, sin `--rapido`.
+再現できるのは完了した実行だけです。`--rapido` を付けずに `statfish correr` で完了させてください。
 
-## `no encuentro Playwright`
+## `Playwright が見つかりません`
 
-El render necesita Playwright y no lo instala por su cuenta. El mensaje trae la orden exacta para tu sistema. También puedes seguir sin render: la corrida termina igual. Ver [Render de pantallas](render.md#instalar-playwright).
+レンダリングには Playwright が必要ですが、自分ではインストールしません。メッセージには、お使いのシステム向けの正確なコマンドが載っています。レンダリングなしで続けることもでき、その場合も実行は最後まで終わります。[画面のレンダリング](render.md#instalar-playwright)を参照してください。
 
-## Una fricción sale `no_comprobable`
+## フリクションが `no_comprobable` になる
 
-El comprobador no pudo concluir nada, y el motivo dice por qué. Lo más común es que el flujo normal no llegue porque envía un formulario que el guion no simula:
+検証役が何も結論を出せず、その理由が示されています。よくあるのは、スクリプトがシミュレーションしていないフォームを送信するため、通常のフローが到達しないケースです。
 
 ```text
-R4: no_comprobable · el flujo normal no llega: […]. Envía POST /api/solicitud y el guion no lo simula
+R4: no_comprobable · 通常のフローが到達しません：[…]。POST /api/solicitud を送信しますが、スクリプトはそれをシミュレーションしていません
 ```
 
-Agrega esa respuesta en `simular`. Si el motivo es un selector, corrígelo en `pasos`. Ver [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+その応答を `simular` に加えます。理由がセレクターなら、`pasos` で直します。[フリクションの検証](../../../plugins/statfish/referencias/comprobacion.md)を参照してください。
 
-## `la comprobación dice que no ocurre, pero resta usuarios`
+## `確認では起きないとされていますが、ユーザーを減らしています`
 
-El navegador mostró que la fricción no existe y el modelo la sigue contando. Quita esa rama del modelo. Si crees que el guion está mal, corrígelo y vuelve a comprobar.
+ブラウザーではフリクションが存在しないと示されたのに、モデルはまだそれを数えています。その分岐をモデルから外してください。スクリプトが間違っていると思うなら、直してから再確認します。
 
-## Un elemento sale con 0 % y en la pantalla se ve
+## 要素が 0% と出るのに画面では見える
 
-El selector del guion apunta a otro elemento, o algo lo tapa en ese tamaño. Abre la imagen en `salida/visual/` y mira dónde quedó el recuadro. Si la medida es correcta, encontraste una fricción.
+スクリプトのセレクターが別の要素を指しているか、そのサイズでは何かが要素を覆っています。`salida/visual/` の画像を開き、枠がどこにあるかを見てください。測定が正しいなら、フリクションを見つけたことになります。
 
-## El resultado cambia entre dos corridas completas
+## 二つの完全な実行で結果が変わる
 
-El motor da siempre lo mismo con el mismo `modelo.toml`. Si pides `/statfish:simular` dos veces, en cambio, Claude Code vuelve a leer el código y puede armar un modelo algo distinto. Usa `statfish comparar` para ver cuánto cambió, y `statfish reproducir` para confirmar una corrida.
+同じ `modelo.toml` なら、エンジンはいつも同じ結果を出します。一方、`/statfish:simular` を 2 回頼むと、Claude Code はコードを読み直し、少し違うモデルを組むことがあります。どれだけ変わったかは `statfish comparar` で、実行の確認は `statfish reproducir` で行います。
 
-## No está tu problema
+## ここにない問題
 
-Abre un [issue en GitHub](https://github.com/DiegoPyLL/statfish/issues) con la orden que usaste, su salida y la versión del plugin. Quita antes lo que no quieras publicar.
+使ったコマンド、その出力、プラグインのバージョンを添えて、GitHub で [issue](https://github.com/DiegoPyLL/statfish/issues) を開いてください。公開したくないものは先に取り除いてください。

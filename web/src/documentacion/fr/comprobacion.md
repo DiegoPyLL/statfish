@@ -1,26 +1,24 @@
-# Comprobar que la fricción ocurre
+# Vérifier que la friction se produit
 
-`statfish evidencia` confirma que el código citado está en el archivo. `statfish-comprobar` va un paso más allá: abre el
-producto en un navegador, hace lo que haría un usuario y mira si la fricción ocurre. No usa un LLM: sigue un guion fijo.
+`statfish evidencia` confirme que le code cité est dans le fichier. `statfish-comprobar` va un cran plus loin : il ouvre le produit dans un navigateur, fait ce que ferait un utilisateur et regarde si la friction se produit. Il n’utilise pas de LLM : il suit un scénario fixe.
 
-Por cada regla corre dos flujos, tres veces cada uno, siempre en una sesión nueva:
+Pour chaque règle, il exécute deux parcours, trois fois chacun, toujours dans une nouvelle session :
 
-- **el flujo normal**, que debería llegar;
-- **el mismo flujo con la condición** que lo rompería: un nombre con apóstrofo, un script bloqueado, un error 500.
+- **le parcours normal**, qui devrait aboutir ;
+- **le même parcours avec la condition** qui le casserait : un nom avec apostrophe, un script bloqué, une erreur 500.
 
-| Flujo normal | Con la condición | Resultado | Qué se puede decir |
+| Parcours normal | Avec la condition | Résultat | Ce qu’on peut dire |
 |---|---|---|---|
-| Llega siempre | No llega nunca | `comprobada` | La fricción ocurre |
-| Llega siempre | Llega siempre | `no_ocurre` | La hipótesis era falsa |
-| No llega nunca | — | `no_comprobable` | Nada: el guion no sirve o falta simular algo |
-| Cualquier mezcla | Cualquier mezcla | `inestable` | A veces pasa. No es un hecho |
+| Aboutit toujours | N’aboutit jamais | `comprobada` | La friction se produit |
+| Aboutit toujours | Aboutit toujours | `no_ocurre` | L’hypothèse était fausse |
+| N’aboutit jamais | — | `no_comprobable` | Rien : le scénario ne convient pas ou il manque une simulation |
+| N’importe quel mélange | N’importe quel mélange | `inestable` | Cela arrive parfois. Ce n’est pas un fait |
 
-Confirma que el mecanismo existe, **no con qué frecuencia**. La probabilidad de cada regla sigue saliendo de un ancla o
-de un prior.
+Il confirme que le mécanisme existe, **pas à quelle fréquence**. La probabilité de chaque règle vient toujours d’une ancre ou d’un a priori.
 
-## El guion
+## Le scénario
 
-`comprobacion/guion.json` lleva una entrada por regla:
+`comprobacion/guion.json` contient une entrée par règle :
 
 ```json
 {
@@ -36,69 +34,61 @@ de un prior.
    "exito": { "ver": "#recibida" },
    "condicion": { "tipo": "entrada", "valores": { "#nombre": "Ana O'Ryan" } }
   },
-  "R10": { "no_comprobable": "es el contraste de un botón: lo mide el render" }
+  "R10": { "no_comprobable": "c’est le contraste d’un bouton : c’est le rendu qui le mesure" }
  }
 }
 ```
 
-| Clave | Qué es |
+| Clé | Ce que c’est |
 |---|---|
-| `ruta` | Dónde empieza el flujo, desde la raíz del producto |
-| `pasos` | Lo que hace el usuario: `click`, `llenar`, `elegir` (en una lista), `tecla` y `esperar`. Si el elemento no se ve o está apagado, el paso falla, como le pasaría a una persona |
-| `exito` | Qué ve el usuario si llegó (ver abajo) |
-| `condicion` | Lo que cambia en el segundo flujo |
-| `simular` | Las respuestas de los envíos y de los servicios ajenos: `url`, `metodo`, `estado`, `cuerpo` y `tipo_contenido` |
-| `ventana`, `tactil` | El tamaño, `"1366x768"` si no se indica, y si es táctil |
-| `plazo_ms`, `plazo_paso_ms` | Cuánto espera el resultado (4000) y cada paso (3000) |
-| `no_comprobable` | El motivo, si la regla no se puede comprobar con un flujo. Reemplaza a todo lo demás |
+| `ruta` | Où commence le parcours, depuis la racine du produit |
+| `pasos` | Ce que fait l’utilisateur : `click`, `llenar`, `elegir` (dans une liste), `tecla` et `esperar`. Si l’élément n’est pas visible ou est désactivé, l’étape échoue, comme pour une personne |
+| `exito` | Ce que voit l’utilisateur s’il a abouti (voir plus bas) |
+| `condicion` | Ce qui change dans le second parcours |
+| `simular` | Les réponses des envois et des services tiers : `url`, `metodo`, `estado`, `cuerpo` et `tipo_contenido` |
+| `ventana`, `tactil` | La taille, `"1366x768"` si rien n’est indiqué, et si l’écran est tactile |
+| `plazo_ms`, `plazo_paso_ms` | Combien de temps il attend le résultat (4000) et chaque étape (3000) |
+| `no_comprobable` | Le motif, si la règle ne peut pas être vérifiée avec un parcours. Remplace tout le reste |
 
-`exito` y `salida` se escriben igual: `ver` (un selector visible), `texto` (solo, o dentro de `ver`), `ruta` (la página en
-que terminó) y `abre` (una dirección que se intentó abrir, como `https://wa.me/*`). Si van varias, se exigen todas.
+`exito` et `salida` s’écrivent de la même façon : `ver` (un sélecteur visible), `texto` (seul, ou à l’intérieur de `ver`), `ruta` (la page où il a fini) et `abre` (une adresse qu’on a tenté d’ouvrir, comme `https://wa.me/*`). S’il y en a plusieurs, toutes sont exigées.
 
-En una `url`, `/api/*` es una ruta del producto y `https://otro.example/*` es una dirección completa.
+Dans une `url`, `/api/*` est une route du produit et `https://otro.example/*` est une adresse complète.
 
-## Las condiciones
+## Les conditions
 
-| `tipo` | Qué hace | Claves |
+| `tipo` | Ce qu’elle fait | Clés |
 |---|---|---|
-| `entrada` | Cambia lo que el usuario escribe | `valores`: `{ selector: texto }` |
-| `sin_js` | Apaga el JavaScript | — |
-| `bloqueado` | Corta la carga de un recurso, como un bloqueador | `url` |
-| `respuesta` | Cambia la respuesta de un pedido | `url`, `estado`, `cuerpo` |
-| `lenta` | Demora la respuesta de un pedido | `url`, `ms` |
-| `api_ausente` | Quita una API del navegador | `api`, como `localStorage` o `navigator.clipboard` |
-| `ventana` | Usa otro tamaño de pantalla | `ventana`, `tactil` |
-| `camino` | Llega a lo mismo por otro lado | `ruta`, `pasos` |
+| `entrada` | Change ce que l’utilisateur saisit | `valores` : `{ selector: texto }` |
+| `sin_js` | Désactive JavaScript | — |
+| `bloqueado` | Coupe le chargement d’une ressource, comme un bloqueur | `url` |
+| `respuesta` | Change la réponse d’une requête | `url`, `estado`, `cuerpo` |
+| `lenta` | Retarde la réponse d’une requête | `url`, `ms` |
+| `api_ausente` | Retire une API du navigateur | `api`, comme `localStorage` ou `navigator.clipboard` |
+| `ventana` | Utilise une autre taille d’écran | `ventana`, `tactil` |
+| `camino` | Arrive au même résultat par un autre chemin | `ruta`, `pasos` |
 
-**`salida`.** Con un error 500 el envío no puede terminar bien, esté bien o mal resuelto. Lo que distingue a un producto
-que lo maneja es lo que muestra. Por eso la condición puede llevar `salida`: el aviso o la otra vía que debería ver el
-usuario. Si aparece, ese flujo cuenta como que llegó.
+**`salida`.** Avec une erreur 500, l’envoi ne peut pas bien se terminer, que le cas soit bien ou mal géré. Ce qui distingue un produit qui le gère, c’est ce qu’il affiche. C’est pourquoi la condition peut porter `salida` : l’avertissement ou l’autre voie que l’utilisateur devrait voir. S’il apparaît, ce parcours compte comme ayant abouti.
 
 ```json
 "condicion": { "tipo": "respuesta", "url": "/api/solicitud", "estado": 500,
                "salida": { "ver": "#aviso", "texto": "WhatsApp" } }
 ```
 
-Con un `estado` de error, `salida` es obligatoria. Y tiene que ser algo que solo aparezca con la condición: si ya se ve en
-el flujo normal, la regla queda `no_comprobable`.
+Avec un `estado` d’erreur, `salida` est obligatoire. Et ce doit être quelque chose qui n’apparaît qu’avec la condition : si c’est déjà visible dans le parcours normal, la règle reste `no_comprobable`.
 
-## Nada sale de la máquina
+## Rien ne sort de la machine
 
-- Solo acepta `localhost`, `file://` o una carpeta que él mismo sirve en `127.0.0.1` (`--sitio`). Cualquier otra dirección
-  se rechaza antes de abrir el navegador.
-- Bloquea **todo envío** (`POST`, `PUT`, …) que el guion no simule, también a `localhost`: un servidor local puede mandar
-  correos o escribir en una base real. La regla queda `no_comprobable` y el motivo dice qué falta simular.
-- Bloquea los pedidos a otros sitios, y Chromium corre sin resolver otros nombres. Una redirección tampoco sale.
-- Los `GET` a tu servidor local sí pasan. Si alguno tiene efectos, simúlalo.
+- Il n’accepte que `localhost`, `file://` ou un dossier qu’il sert lui-même sur `127.0.0.1` (`--sitio`). Toute autre adresse est refusée avant d’ouvrir le navigateur.
+- Il bloque **tout envoi** (`POST`, `PUT`, …) que le scénario ne simule pas, y compris vers `localhost` : un serveur local peut envoyer des e-mails ou écrire dans une vraie base. La règle reste `no_comprobable` et le motif dit ce qu’il manque à simuler.
+- Il bloque les requêtes vers d’autres sites, et Chromium tourne sans résoudre d’autres noms. Une redirection ne sort pas non plus.
+- Les `GET` vers votre serveur local passent. Si l’un d’eux a des effets, simulez-le.
 
-## Qué hace el motor con esto
+## Ce que le moteur en fait
 
-`comprobacion/resultados.json` guarda, por regla, el estado, cuántas veces llegó cada flujo y qué vio el usuario al
-fallar. No lleva horas ni duraciones. Con él:
+`comprobacion/resultados.json` garde, par règle, l’état, combien de fois chaque parcours a abouti et ce que l’utilisateur a vu en cas d’échec. Il ne contient ni heures ni durées. Avec lui :
 
-- **`validar` rechaza** una regla `no_ocurre` que todavía haga perder usuarios. También avisa las fricciones sin
-  comprobar, las inestables y un guion que cambió después de comprobar.
-- **El informe** suma la columna «¿Ocurre?» a la tabla de reglas.
-- **Cada borrador de issue** cierra con «Cómo reproducirlo» y «Listo cuando», escritos desde el guion.
+- **`validar` refuse** une règle `no_ocurre` qui fait encore perdre des utilisateurs. Il signale aussi les frictions non vérifiées, les instables et un scénario modifié après la vérification.
+- **Le rapport** ajoute la colonne « Se produit ? » au tableau des règles.
+- **Chaque brouillon d’issue** se termine par « Comment le reproduire » et « Terminé quand », écrits à partir du scénario.
 
-La carpeta es opcional. Sin ella, el informe y los borradores quedan como siempre.
+Le dossier est facultatif. Sans lui, le rapport et les brouillons restent comme d’habitude.

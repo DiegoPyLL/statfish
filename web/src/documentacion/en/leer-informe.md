@@ -1,67 +1,67 @@
-# Leer el informe
+# Read the report
 
-Los ejemplos de esta sección vienen de Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un caso real.
+The examples in this section come from Taller Brisa, a test site. The figures are illustrative and do not come from a real case.
 
-## Por dónde empezar
+## Where to start
 
-1. **Lectura.** Responde tu pregunta en prosa, con lo principal primero.
-2. **Objetivos.** Cuántas personas logran lo que vinieron a hacer, en total y por perfil.
-3. **Hallazgos y reglas.** Qué fricción del código pesa más, con su cita.
-4. **Qué cambia si se arregla.** El efecto de cada arreglo sobre la misma población.
-5. **Qué supuesto conviene medir.** El dato que más movería el resultado si lo tuvieras.
+1. **Reading.** Answers your question in prose, with the main point first.
+2. **Goals.** How many people achieve what they came to do, in total and by profile.
+3. **Findings and rules.** Which friction in the code weighs the most, with its citation.
+4. **What changes if it is fixed.** The effect of each fix on the same population.
+5. **Which assumption is worth measuring.** The piece of data that would move the result the most if you had it.
 
-El resto del informe muestra de dónde salió todo: los perfiles, las pantallas, la coherencia, la cobertura y la evidencia. La coherencia dice si tres revisores leyeron las personas y cuántas marcas dejaron. Si dice «sin revisión de coherencia», nadie revisó si las combinaciones de personas tienen sentido.
+The rest of the report shows where everything came from: the profiles, the screens, the coherence, the coverage and the evidence. The coherence section says whether three reviewers read the people and how many flags they left. If it says “without a coherence review”, nobody checked whether the combinations of people make sense.
 
-## Las cuatro maneras de terminar
+## The four ways to end
 
-Cada persona se clasifica según su propio objetivo, no según si hizo clic en algo.
+Each person is classified by their own goal, not by whether they clicked something.
 
-| Categoría | Qué significa | En el ejemplo, de cada 100 |
+| Category | What it means | In the example, out of 100 |
 |---|---|---|
-| Logra su objetivo | Llegó por la ruta que el producto previó | 47,2 (de 29,8 a 67,8) |
-| Lo logra por otra ruta | Llegó por otro camino, como WhatsApp en vez del formulario | 12,8 (de 4,8 a 21,7) |
-| Termina en otro objetivo | Pidió algo distinto de lo que buscaba | 3,2 (de 0,7 a 6,2) |
-| No logra nada | Se fue, por el código o por decisión propia | 36,7 (de 24,8 a 51,1) |
+| Reaches their goal | Got there by the path the product intended | 47.2 (from 29.8 to 67.8) |
+| Reaches it by another path | Got there another way, such as WhatsApp instead of the form | 12.8 (from 4.8 to 21.7) |
+| Ends up at another goal | Asked for something other than what they were after | 3.2 (from 0.7 to 6.2) |
+| Achieves nothing | Left, because of the code or by their own choice | 36.7 (from 24.8 to 51.1) |
 
-## Qué dice un intervalo
+## What an interval says
 
-Cada cifra lleva el rango en que cae al sortear todos los supuestos a la vez. En el informe va del percentil 5 al 95: en 9 de cada 10 sorteos, el resultado quedó ahí dentro.
+Each figure carries the range it falls in when all the assumptions are drawn at once. In the report it goes from the 5th to the 95th percentile: in 9 out of every 10 draws, the result landed inside it.
 
-- **Un intervalo ancho** dice que la cifra depende de supuestos que el código no puede confirmar. No la uses como nivel.
-- **Dos intervalos que se cruzan** no prueban una diferencia. Para saber qué fricción pesa más, mira la robustez del orden.
+- **A wide interval** says that the figure depends on assumptions the code cannot confirm. Do not use it as a level.
+- **Two overlapping intervals** do not prove a difference. To know which friction weighs the most, look at the robustness of the order.
 
-## Fricciones y pérdida
+## Frictions and loss
 
-Una fricción es una regla de tu código que puede hacer que alguien se vaya o se demore. El informe dice cuántas personas se pierden por cada una, de cada 1.000 que llegan. La pérdida de un camino se le asigna a la última fricción que tuvo.
+A friction is a rule in your code that can make someone leave or slow down. The report says how many people are lost to each one, out of every 1,000 who arrive. The loss on a path is assigned to the last friction it had.
 
-**La robustez del orden** dice en qué parte de los sorteos cada fricción queda primera. En el ejemplo, dos se disputan el primer lugar con un 52 % y un 46 %: conviene tratarlas como un empate. Si una queda primera en el 95 %, el orden es firme.
+**The robustness of the order** says in what share of the draws each friction comes first. In the example, two compete for first place with 52% and 46%: it is best to treat them as a tie. If one comes first in 95% of them, the order is firm.
 
-## Qué cambia si se arregla
+## What changes if it is fixed
 
-Cada hipótesis cambia una sola cosa del modelo y la mide con la misma población, así que la diferencia se debe solo al arreglo.
+Each hypothesis changes a single thing in the model and measures it on the same population, so the difference is due to the fix alone.
 
-Mira dos columnas: cuánto baja la pérdida y cuánto sube el logro. No siempre coinciden. Hay gente que deja de toparse con una fricción y aun así se va, por razones que no están en el código.
+Look at two columns: how much the loss drops and how much success rises. They do not always match. Some people stop running into a friction and still leave, for reasons that are not in the code.
 
-## Qué supuesto conviene medir
+## Which assumption is worth measuring
 
-La sensibilidad (método de Morris) recorre cada supuesto de un extremo al otro de su rango. La columna `μ*` dice cuántos puntos mueve el resultado. El primero de la lista es el dato real que más te conviene conseguir, y [calibrar](calibrar.md) lo incorpora.
+The sensitivity analysis (Morris method) sweeps each assumption from one end of its range to the other. The `μ*` column says how many points it moves the result. The first on the list is the real piece of data most worth getting, and [calibrating](calibrar.md) brings it in.
 
-## Opinión y contagio
+## Opinion and contagion
 
-Aparece solo si la corrida declara `[contagio]`. Compara cada métrica sin boca a boca y después de varias rondas, con su intervalo. Si el intervalo de la diferencia cruza el cero, el modelo no sabe si el boca a boca ayuda o perjudica.
+It appears only if the run declares `[contagio]`. It compares each metric without word of mouth and after several rounds, with its interval. If the interval of the difference crosses zero, the model does not know whether word of mouth helps or hurts.
 
-La tabla «Qué se cuenta en contra» ordena las fricciones por cuántas personas convencen en contra, y dice con qué frecuencia cada una queda primera en los sorteos. Al final, una línea compara la fórmula con una simulación de personas una por una. Si pasa de 3 errores estándar, no uses esas cifras.
+The table “What people tell against it” ranks the frictions by how many people they turn against the product, and says how often each one comes first in the draws. At the end, a line compares the formula with a simulation of people one by one. If it goes past 3 standard errors, do not use those figures.
 
-## Los perfiles
+## The profiles
 
-Un perfil agrupa a personas que viven el producto de manera parecida. Su ficha muestra la combinación más representativa de género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla. Es siempre una persona que existe en la población simulada, no un promedio.
+A profile groups people who experience the product in a similar way. Its card shows the most representative combination of gender, age, socioeconomic status, technology level, location, goal, need, device and screen. It is always a person who exists in the simulated population, not an average.
 
-La masa de un perfil es la parte de la población que representa. Un perfil con mala suerte y poca masa puede importar menos que uno regular con mucha.
+The mass of a profile is the share of the population it represents. A profile with bad luck and little mass can matter less than an average one with a lot.
 
-## Las planillas y los borradores
+## The spreadsheets and the drafts
 
-- `salida/perfiles.csv` trae un perfil por fila y `salida/usuarios.csv`, una persona por fila. Se abren en cualquier hoja de cálculo.
-- En `usuarios.csv`, las filas de tipo `cobertura` son personas raras a propósito, para probar combinaciones poco comunes. No las promedies con las demás sin usar su columna `peso`.
-- `salida/issues/` trae un borrador por hallazgo, listo para convertirse en un issue. Nada se publica sin tu confirmación.
+- `salida/perfiles.csv` has one profile per row and `salida/usuarios.csv`, one person per row. They open in any spreadsheet.
+- In `usuarios.csv`, the rows of type `cobertura` are deliberately unusual people, to test uncommon combinations. Do not average them with the rest without using their `peso` column.
+- `salida/issues/` has one draft per finding, ready to become an issue. Nothing is published without your confirmation.
 
-Cada columna y cada marcador están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+Each column and each marker are in [Report and markers](../../../plugins/statfish/referencias/informe.md).

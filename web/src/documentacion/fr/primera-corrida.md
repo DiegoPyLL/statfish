@@ -1,48 +1,50 @@
-# Tu primera corrida
+# Votre première exécution
 
-## Antes de empezar
+## Avant de commencer
 
-- Abre Claude Code en la raíz del repositorio de tu producto.
-- **Deja tus cambios en un commit.** La evidencia queda atada a un commit, y con cambios sueltos las citas pueden dejar de calzar.
-- Piensa en un solo flujo. Una pregunta acotada da un modelo más chico y un informe más claro.
+- Ouvrez Claude Code à la racine du dépôt de votre produit.
+- **Enregistrez vos changements dans un commit.** La preuve est liée à un commit, et avec des changements en suspens les citations peuvent cesser de correspondre.
+- Pensez à un seul parcours. Une question ciblée donne un modèle plus petit et un rapport plus clair.
 
-## Haz la pregunta
+## Posez la question
 
 ```claude
-/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"
+/statfish:simular "Qui n’arrive pas à prendre contact, à quelle étape et pourquoi ?"
 ```
 
-Una buena pregunta nombra lo que la persona intenta lograr. Otras que funcionan:
+Une bonne question nomme ce que la personne essaie d’obtenir. D’autres qui fonctionnent :
 
-- «¿Quién no termina el registro y en qué campo se va?»
-- «¿Quién abandona el pago desde el celular?»
-- «¿Quién busca el plan anual y termina en el mensual?»
+- «  Qui ne termine pas l’inscription et à quel champ abandonne-t-il ? »
+- «  Qui abandonne le paiement sur mobile ? »
+- «  Qui cherche l’offre annuelle et finit sur l’offre mensuelle ? »
 
-También puedes pedirlo con tus palabras. Claude Code usa el skill cuando le pides simular usuarios o buscar las fricciones de un flujo.
+Vous pouvez aussi le demander avec vos mots. Claude Code utilise le skill quand vous lui demandez de simuler des utilisateurs ou de chercher les frictions d’un parcours.
 
-## Lo que te va a preguntar
+Le rapport sort dans la langue de votre question : espagnol, anglais, portugais, français, allemand, chinois ou japonais. Dans une autre langue, il sort en anglais.
 
-- **El país y el público,** si el código no los deja claros. De ahí salen las cifras públicas que se usan, como el reparto entre celular y escritorio.
-- **Permiso para escribir** en la carpeta `statfish/` de tu repositorio. Es el único lugar donde escribe, y sin ese permiso la corrida no puede avanzar. Si lo das con `--allowedTools`, usa la ruta absoluta, como explica [La corrida no puede escribir sus archivos](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
-- **Si quieres el render,** la dirección donde corre tu producto y tu autorización para instalar Playwright si falta. Puedes decir que no: la corrida sigue, con supuestos en lugar de medidas.
+## Ce qu’il va vous demander
 
-## Cuánto tarda y cuánto cuesta
+- **Le pays et le public,** si le code ne les rend pas évidents. C’est de là que viennent les chiffres publics utilisés, comme la répartition entre mobile et ordinateur.
+- **L’autorisation d’écrire** dans le dossier `statfish/` de votre dépôt. C’est le seul endroit où il écrit, et sans cette autorisation l’exécution ne peut pas avancer. Si vous la donnez avec `--allowedTools`, utilisez le chemin absolu, comme l’explique [L’exécution ne peut pas écrire ses fichiers](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
+- **Si vous voulez le rendu,** l’adresse où tourne votre produit et votre accord pour installer Playwright s’il manque. Vous pouvez refuser : l’exécution continue, avec des suppositions au lieu de mesures.
 
-El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 40.000 personas, tarda unos segundos.
+## Combien de temps et combien ça coûte
 
-El análisis de viabilidad del proyecto estima unos US$ 2,8 con Claude Sonnet 5.5 para un repositorio mediano, y unos US$ 5,6 con Claude Opus 5.5. Son estimaciones, no mediciones, y un repositorio más grande cuesta más.
+La dépense est dans la lecture du code, pas dans le nombre de personnes. Le moteur calcule la population sur votre machine sans dépenser de tokens : l’exécution d’exemple, avec 40 000 personnes, prend quelques secondes.
 
-## Lo que recibes
+L’étude de faisabilité du projet estime environ 2,8 US$ avec Claude Sonnet 5.5 pour un dépôt moyen, et environ 5,6 US$ avec Claude Opus 5.5. Ce sont des estimations, pas des mesures, et un dépôt plus grand coûte plus cher.
 
-Al terminar, Claude Code resume la respuesta y te deja las rutas de los archivos. Empieza por `informe.html`, que se abre en cualquier navegador:
+## Ce que vous recevez
+
+À la fin, Claude Code résume la réponse et vous donne les chemins des fichiers. Commencez par `informe.html`, qui s’ouvre dans n’importe quel navigateur :
 
 ```text
 statfish/2026-12-03-agendar/
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/perfiles.csv   un perfil por fila
-├── salida/usuarios.csv   una persona por fila
-└── manifiesto.json       la huella de cada archivo
+├── informe.html          le rapport, à lire
+├── informe.md            le même, en Markdown
+├── salida/perfiles.csv   un profil par ligne
+├── salida/usuarios.csv   une personne par ligne
+└── manifiesto.json       l’empreinte de chaque fichier
 ```
 
-Sigue con [Leer el informe](leer-informe.md).
+Continuez avec [Lire le rapport](leer-informe.md).

@@ -1,14 +1,14 @@
-# Skills y agentes
+# Skill 与智能体
 
-Los skills son las órdenes que escribes en Claude Code. Los agentes los lanza el skill por su cuenta: no necesitas llamarlos.
+Skill 是你在 Claude Code 中输入的命令。智能体由 skill 自行启动，你不需要调用它们。
 
 ## `/statfish:simular`
 
 ```claude
-/statfish:simular "¿Quién no logra agendar, en qué paso y por qué?"
+/statfish:simular "谁没能预约成功，卡在哪一步，为什么？"
 ```
 
-La corrida completa, de la pregunta al informe. Es el único skill que Claude Code también puede usar por iniciativa propia, cuando le pides simular usuarios o estimar qué cambia con un arreglo.
+完整的一次运行，从问题到报告。这是唯一一个 Claude Code 也可以主动使用的 skill：当你要求它模拟用户，或估计某个修复会带来什么变化时，它会用到。
 
 ## `/statfish:reproducir`
 
@@ -16,7 +16,7 @@ La corrida completa, de la pregunta al informe. Es el único skill que Claude Co
 /statfish:reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula una corrida, compara cada salida byte a byte y revisa si las citas siguen vigentes en tu código actual. Sin argumento usa la corrida más reciente. Ver [Reproducir y comparar](reproducir.md).
+重新计算一次运行，逐字节比较每个输出，并检查引用在你当前的代码中是否仍然有效。不带参数时使用最近的一次运行。见[复现与比较](reproducir.md)。
 
 ## `/statfish:calibrar`
 
@@ -24,7 +24,7 @@ Recalcula una corrida, compara cada salida byte a byte y revisa si las citas sig
 /statfish:calibrar statfish/2026-12-03-agendar conteos.toml
 ```
 
-Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar con datos reales](calibrar.md).
+用真实计数修正假设，不需要个人数据。见[用真实数据校准](calibrar.md)。
 
 ## `/statfish:patron`
 
@@ -32,16 +32,16 @@ Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar co
 /statfish:patron statfish/2026-12-03-agendar H-R1
 ```
 
-Convierte un hallazgo confirmado en una entrada del catálogo compartido, para que la próxima corrida lo busque en otros productos. Necesita un clon del repositorio del plugin. Ver [Ampliar Statfish](ampliar.md).
+把一个已确认的发现变成共享目录中的一个条目，让下一次运行在其他产品中也去查找它。需要克隆插件的仓库。见[扩展 Statfish](ampliar.md)。
 
-## Los agentes
+## 智能体
 
-Cada uno trabaja con su propio contexto, sin ver las respuestas de los demás.
+每个智能体都在自己的上下文中工作，看不到其他智能体的回答。
 
-| Agente | Cuántos | Qué hace | Qué puede usar |
+| 智能体 | 数量 | 做什么 | 能使用什么 |
 |---|---|---|---|
-| `statfish:explorador` | Uno por lote de archivos | Lee su lote, anota lo que encontró con `archivo:línea` y responde cada candidato a fricción | Leer y buscar archivos, y guardar su respuesta |
-| `statfish:elicitador` | Cinco | Propone el rango de cada supuesto que no tiene una fuente pública | Guardar su respuesta. No lee nada, así no ve la de los demás |
-| `statfish:revisor` | Tres | Marca las personas que no tienen sentido. Cuenta lo que marcan al menos dos | Leer la muestra y guardar su respuesta |
+| `statfish:explorador` | 每个文件批次一个 | 阅读自己的批次，用 `archivo:línea` 记下发现，并回答每个摩擦点候选 | 读取和搜索文件，并保存自己的回答 |
+| `statfish:elicitador` | 五个 | 为每个没有公开来源的假设提出范围 | 保存自己的回答。它什么都不读，因此看不到其他人的回答 |
+| `statfish:revisor` | 三个 | 标出说不通的人。至少两个审阅代理都标出的才计入 | 读取样本并保存自己的回答 |
 
-Cada uno guarda su propio archivo en la corrida, para que una interrupción no pierda su trabajo. Ninguno cambia cifras ni escribe en tu código. El explorador y el revisor usan Sonnet, que cuesta menos.
+每个智能体都在运行中保存自己的文件，这样中断也不会丢失它的工作。它们都不会改动数字，也不会写入你的代码。探索代理和审阅代理使用 Sonnet，成本更低。

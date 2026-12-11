@@ -1,17 +1,12 @@
-# Formato de `modelo.toml`
+# `modelo.toml` の書式
 
-Un archivo por corrida. Lo lee `statfish validar` y lo calcula `statfish correr`. Las expresiones y
-plantillas siguen [expresiones.md](expresiones.md). `statfish contexto` deja en la corrida una plantilla que ya
-valida, para partir de ahí.
+実行ごとに一つのファイルです。`statfish validar` が読み、`statfish correr` が計算します。式とテンプレートは [expresiones.md](expresiones.md) に従います。`statfish contexto` は、すでに検証を通るテンプレートを実行の中に置くので、そこから書き始められます。
 
-**El orden importa.** El orden de los parámetros y de las distribuciones fija el orden de los sorteos de la
-incertidumbre. El de las variables es el orden de evaluación de la red: cada variable solo puede usar las
-anteriores. El de los casos y las ramas fija qué se aplica y en qué orden se suman las probabilidades. Con el
-mismo orden y la misma semilla salen los mismos bytes.
+**順序が大事です**。パラメーターと分布の順序が、不確実性のサンプリングの順序を決めます。変数の順序はネットワークの評価順で、各変数はそれより前の変数しか使えません。ケースと分岐の順序は、何が適用されるかと、確率を足す順序を決めます。順序とシードが同じなら、同じバイト列が得られます。
 
-## Un archivo o varias partes
+## 一つのファイルか、複数の部分か
 
-El modelo puede ir entero en `modelo.toml` o repartido en `modelo/*.toml`:
+モデルは `modelo.toml` にまとめても、`modelo/*.toml` に分けてもかまいません。
 
 ```text
 modelo/
@@ -19,32 +14,30 @@ modelo/
 ├── 2-red.toml          [[parametros]], [[distribuciones]], [[variables]], [personas]
 ├── 3-reglas.toml       [[reglas]], [[restricciones]], [[coherencia]]
 ├── 4-cadena.toml       [cadena], [[estados]]
-└── 5-analisis.toml     [[metricas]], [[perfiles]], [[hipotesis]] y lo demás
+└── 5-analisis.toml     [[metricas]], [[perfiles]], [[hipotesis]] とその他
 ```
 
-- Las partes se unen por orden de nombre, con los números como números: `2-…` va antes que `10-…`.
-- Las listas (`[[reglas]]`, `[[estados]]`) se juntan en ese orden. Las tablas se completan entre sí, y una misma clave en
-  dos partes es un error.
-- Si `modelo/` tiene alguna parte, `modelo.toml` no se usa. `validar` lo avisa, salvo que sea la plantilla sin cambios.
+- 各部分は名前の順に結合し、数字は数値として比べます。`2-…` は `10-…` より前です。
+- リスト（`[[reglas]]`、`[[estados]]`）はその順に連結します。テーブルは互いに補い合い、同じキーが二つの部分にあるとエラーです。
+- `modelo/` に部分が一つでもあれば、`modelo.toml` は使いません。変更していないテンプレートでない限り、`validar` が警告します。
 
-Escribir por partes evita perder el modelo entero si algo se corta. `statfish validar <corrida> --parcial` revisa lo que
-ya está: lo que falta queda como **pendiente** y lo mal escrito sigue siendo un error. Sin pendientes, valida completo.
+部分に分けて書くと、途中で中断してもモデル全体を失わずに済みます。`statfish validar <corrida> --parcial` はすでに書かれた部分を確認します。足りないものは**保留**として残り、書き方の誤りはエラーのままです。保留がなくなれば、全体を検証します。
 
-## Cabecera y tamaños
+## ヘッダーと規模
 
 ```toml
 [modelo]
-nombre = "Volutus, landing: quién no logra cotizar ni contactar"
+nombre = "Volutus のランディング：見積もりも問い合わせもできないのは誰か"
 descripcion = "…"
-nota = "…"                     # aparece en el informe, debajo de la cabecera
+nota = "…"                     # レポートのヘッダーの下に表示される
 
 [corrida]
 semilla = 20261120
-uniformes = 26                 # opcional: uniformes por usuario (por defecto, los que usa la red)
-poblacion = 120000             # usuarios con desenlace exacto, parámetros en p50
-representativos = 12           # usuarios sorteados tal cual
-sorteos_parametros = 200       # sorteos de la incertidumbre (F9, F11)
-usuarios_incertidumbre = 3000  # misma población en cada sorteo
+uniformes = 26                 # 任意：ユーザーあたりの一様乱数の数（既定はネットワークが使う数）
+poblacion = 120000             # 厳密な帰結を持つユーザー、パラメーターは p50
+representativos = 12           # そのままサンプリングするユーザー
+sorteos_parametros = 200       # 不確実性のサンプリング回数（F9、F11）
+usuarios_incertidumbre = 3000  # 各サンプリングで同じ母集団
 usuarios_hipotesis = 20000
 
 [informe]
@@ -52,121 +45,113 @@ titulo = "…"
 metricas_principales = ["contacto_total", "perdida_por_codigo", "con_friccion"]
 ```
 
-`statfish correr --rapido` divide los tamaños para iterar. El manifiesto deja constancia de que la corrida
-fue rápida.
+`statfish correr --rapido` は試行錯誤のために規模を縮めます。manifest には、それが速い実行だったことが記録されます。
 
-## Parámetros
+## パラメーター
 
 ```toml
 [[parametros]]
 id = "movil_si_redes"
-texto = "Celular, si llega por redes"
+texto = "SNS から来た場合のスマートフォン"
 p50 = 0.80
 p10 = 0.65
 p90 = 0.90
 fuente = "prior:elicitacion"          # ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
-anclas = ["statcounter-CL-plataforma-2026-10"]   # opcional: anclas que informan el prior
+anclas = ["statcounter-CL-plataforma-2026-10"]   # 任意：事前分布の根拠となるアンカー
 nota = "…"
 
 [[parametros]]
-id = "arreglo_r1"                     # interruptor de una hipótesis: vale false, no se sortea
-texto = "Arreglo de R1"
+id = "arreglo_r1"                     # 仮説のスイッチ：値は false で、サンプリングしない
+texto = "R1 の修正"
 interruptor = true
 ```
 
-- Se exige 0 ≤ p10 ≤ p50 ≤ p90 ≤ 1.
-- En la incertidumbre cada parámetro se sortea con una Beta ajustada a sus cuantiles (F1).
-- Si p10 = p90, el parámetro queda fijo.
+- 0 ≤ p10 ≤ p50 ≤ p90 ≤ 1 が必要です。
+- 不確実性では、各パラメーターを分位点に合わせたベータ分布でサンプリングします（F1）。
+- p10 = p90 なら、パラメーターは固定されます。
 
-## Distribuciones categóricas
+## カテゴリー分布
 
 ```toml
 [[distribuciones]]
 id = "disp_base"
 valores = { escritorio = 0.5005, movil = 0.4912, tablet = 0.0083 }
-kappa = 200                                     # opcional: por defecto según la fuente (F2)
+kappa = 200                                     # 任意：既定値は情報源による（F2）
 fuente = "ancla:statcounter-CL-plataforma-2026-10"
-nota = "Tablet ajustada a 0,83 % para que la suma dé 1."
+nota = "合計が 1 になるよう、タブレットを 0.83% に調整。"
 ```
 
-- Las probabilidades suman 1, con una tolerancia de 10⁻⁹.
-- En la incertidumbre cada distribución se sortea como Dirichlet(κ·p).
-- Con `fuente = "ancla:<id>"`, `validar` compara cada valor con el ancla copiada en `anclas/` y avisa si se
-  aparta más de 1 punto.
+- 確率の合計は 1 で、許容誤差は 10⁻⁹ です。
+- 不確実性では、各分布を Dirichlet(κ·p) としてサンプリングします。
+- `fuente = "ancla:<id>"` の場合、`validar` は各値を `anclas/` にコピーしたアンカーと比べ、1 ポイントを超えてずれていれば警告します。
 
-## Variables (la red)
+## 変数（ネットワーク）
 
 ```toml
 [[variables]]
 id = "dispositivo"
-valores = ["escritorio", "movil", "tablet"]     # el soporte, que sale del código
-uniforme = 2                                    # opcional: índice de su uniforme (F4)
+valores = ["escritorio", "movil", "tablet"]     # 台。コードから得る
+uniforme = 2                                    # 任意：使う一様乱数のインデックス（F4）
 soporte = [{ cita = "CLAUDE.md:102-119", extracto = "## 5. Responsive Design" }]
-relato = false                                  # true: solo relato, no puede tocar el flujo
+relato = false                                  # true：物語専用で、フローには影響できない
 
-  [[variables.casos]]                           # se aplica el primero que calza
+  [[variables.casos]]                           # 最初に一致したものを適用
   si = "relacion == 'cliente_brief'"
-  dist = "disp_cliente"                         # una distribución declarada
+  dist = "disp_cliente"                         # 宣言済みの分布
 
   [[variables.casos]]
   si = "canal == 'redes'"
   dist = { movil = "p.movil_si_redes", tablet = "0.01", escritorio = "1 - p.movil_si_redes - 0.01" }
 
   [[variables.casos]]
-  dist = "disp_base"                            # sin si: siempre calza
+  dist = "disp_base"                            # si がない：常に一致
 ```
 
-Cada caso lleva exactamente uno de estos:
+各ケースは次のうちちょうど一つを持ちます。
 
-| Clave | Qué hace | Consume su uniforme |
+| キー | すること | 一様乱数を消費するか |
 |---|---|---|
-| `valor = "<expresión>"` | Valor determinista | No |
-| `prob = "<expresión>"` | Booleana: `true` si u < p (la variable lleva `valores = [true, false]`) | Sí |
-| `dist = "<id>"` | Sortea de una distribución declarada | Sí |
-| `dist = { v = "<expr>", … }` | Sortea de una distribución en línea, con probabilidades como expresiones | Sí |
+| `valor = "<expresión>"` | 決定的な値 | いいえ |
+| `prob = "<expresión>"` | ブール値：u < p なら `true`（変数は `valores = [true, false]` を持つ） | はい |
+| `dist = "<id>"` | 宣言済みの分布からサンプリングする | はい |
+| `dist = { v = "<expr>", … }` | 確率を式で書いたインラインの分布からサンプリングする | はい |
 
-Con `dist` pueden ir dos modificadores:
+`dist` には二つの修飾子を付けられます。
 
-- **`inclinacion = { v = factor, … }`** multiplica cada probabilidad por su factor, que vale 1 si falta, y
-  normaliza. Una tabla vacía igual normaliza.
-- **`transformar = "<expresión con x>"`** cambia el valor sorteado `x` por otro. La probabilidad del valor
-  final suma la de los valores crudos que llevan a él.
+- **`inclinacion = { v = factor, … }`** は各確率に係数（なければ 1）を掛けてから正規化します。空のテーブルでも正規化します。
+- **`transformar = "<x を使う式>"`** はサンプリングした値 `x` を別の値に変えます。最終的な値の確率は、そこに至る元の値の確率の合計です。
 
-Cada variable aleatoria tiene su propio uniforme. Por eso cambiar un peso no reordena a las demás (números
-aleatorios comunes, F4). Los índices explícitos se respetan; los demás toman el siguiente libre en orden de
-declaración.
+各確率変数には専用の一様乱数があります。そのため、ある重みを変えてもほかの変数の順序は変わりません（共通乱数、F4）。明示したインデックスはそのまま使い、残りは宣言順に次の空きを取ります。
 
-## Restricciones
+## 制約
 
 ```toml
 [[restricciones]]
-texto = "iOS y iPadOS usan WebKit, sea cual sea el navegador"
+texto = "iOS と iPadOS は、ブラウザーにかかわらず WebKit を使う"
 expr = "sistema not in ('ios', 'ipados') or motor == 'webkit'"
 evidencia = [{ cita = "CLAUDE.md:124", extracto = "…" }]
 ```
 
-`validar` las revisa sobre usuarios sorteados con p50, con la red aplanada y con parámetros sorteados.
-`correr` las revisa sobre todos los usuarios con traza.
+`validar` は、p50 でサンプリングしたユーザー、平坦化したネットワークのユーザー、パラメーターをサンプリングしたユーザーで制約を確認します。`correr` は、トレースのあるすべてのユーザーで確認します。
 
-## Personas
+## 人
 
-`[personas]` dice qué variable de la red cumple cada dimensión base. Las nueve son obligatorias; `extras` suma
-otras variables a la ficha y a los CSV.
+`[personas]` は、各基本次元をネットワークのどの変数が担うかを示します。九つすべてが必須です。`extras` はほかの変数をカードと CSV に加えます。
 
 ```toml
 [personas]
 genero = "genero"
 edad = "edad"
-nivel_socioeconomico = "nse"         # los grupos del país: en Chile, los GSE de AIM o los quintiles de CASEN
+nivel_socioeconomico = "nse"         # その国の区分：チリなら AIM の GSE か CASEN の五分位
 nivel_tecnologico = "nivel_tec"
 ubicacion = "zona"
-objetivo = "objetivo"                # lo que viene a lograr: sus valores son los de [cadena.cumple]
+objetivo = "objetivo"                # 達成しに来たこと：値は [cadena.cumple] のもの
 necesidad = "necesidad"
 dispositivo = "dispositivo"
-pantalla = "pantalla"                # valores «ANCHOxALTO» en px CSS
+pantalla = "pantalla"                # 値は「幅x高さ」、CSS px 単位
 extras = ["cliente"]
 
-[personas.depende]                   # de qué depende cada dimensión (o variable)
+[personas.depende]                   # 各次元（または変数）が何に依存するか
 objetivo = ["nivel_socioeconomico", "cliente"]
 necesidad = ["objetivo"]
 nivel_tecnologico = ["edad", "nivel_socioeconomico"]
@@ -175,128 +160,107 @@ pantalla = ["dispositivo", "nivel_socioeconomico"]
 ubicacion = ["nivel_socioeconomico"]
 ```
 
-- **Sin `[personas]`** el modelo corre igual que antes, pero sin ficha, sin planillas (`perfiles.csv` y
-  `usuarios.csv`) y sin coherencia. `validar` lo avisa.
-- **Dependencias.** `validar` revisa que los casos de cada dimensión lean, directa o indirectamente, cada
-  dependencia declarada. Si `objetivo` no lee `nse`, es un error: sin eso, una persona de NSE bajo puede salir con
-  el objetivo de una de NSE alto, con la frecuencia del producto de las marginales. Cada distribución condicional
-  («objetivo dado NSE D o E») se ancla o se elicita por separado.
-- **`pantalla`.** Sus valores son «ANCHOxALTO», por ejemplo `"360x800"`. El motor deriva `ancho` y `alto` como
-  variables numéricas, así que las expresiones pueden usar `ancho < 768`. No las declares.
-- **`genero`** debería ser de relato (`relato = true`). Si toca el flujo, `validar` avisa: solo lo hace con un
-  efecto declarado con fuente.
-- **Perfiles.** Con `[personas]`, cada perfil lleva `texto` (ver [Perfiles](#perfiles)).
+- **`[personas]` がなければ**、モデルはこれまでどおり動きますが、カードも表（`perfiles.csv` と `usuarios.csv`）も整合性の確認もありません。`validar` が警告します。
+- **依存関係**。`validar` は、各次元のケースが宣言した依存関係を直接または間接に読んでいるかを確認します。`objetivo` が `nse` を読まなければエラーです。そうでないと、社会経済的水準の低い人が、水準の高い人の目的を持って、周辺分布の積の頻度で現れかねません。各条件付き分布（「社会経済的水準が D または E のときの目的」）は、別々にアンカーを付けるかエリシテーションします。
+- **`pantalla`**。値は「幅x高さ」で、たとえば `"360x800"` です。エンジンは数値変数 `ancho` と `alto` を導出するので、式で `ancho < 768` のように使えます。これらは宣言しないでください。
+- **`genero`** は物語専用（`relato = true`）にすべきです。フローに影響する場合、`validar` が警告します。影響させてよいのは、情報源付きで宣言した効果があるときだけです。
+- **プロファイル**。`[personas]` があれば、各プロファイルに `texto` が必要です（[プロファイル](#perfiles)を参照）。
 
-**El nivel tecnológico** es una convención, no una clave. Un nivel bajo baja las probabilidades de encontrar y de
-resolver con un multiplicador, que es un `[[parametros]]` con p10 y p90, así que entra en la incertidumbre y en
-Morris:
+**技術的水準**はキーではなく慣習です。水準が低いと、見つける確率と解決する確率が乗数で下がります。乗数は p10 と p90 を持つ `[[parametros]]` なので、不確実性と Morris に入ります。
 
 ```toml
 [estados.locales]
 tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
-q = "min(1, p.encuentra_cta * tec)"  # la rama complementaria es 1 - q
+q = "min(1, p.encuentra_cta * tec)"  # 補い合う分岐は 1 - q
 ```
 
-**La ficha** de un perfil es la moda secuencial: en el orden de la red, el valor más común de cada dimensión entre
-quienes ya tienen los valores elegidos antes. Siempre es una persona que existe en la población. La moda de cada
-dimensión por separado no sirve, porque puede juntar pedazos de subgrupos distintos y describir a alguien que nadie
-es. Las cinco combinaciones completas más comunes y las marginales van aparte, como apoyo.
+プロファイルの**カード**は逐次的な最頻値です。ネットワークの順に、それまでに選んだ値をすでに持つ人の中で、各次元の最も多い値を取ります。それは常に、母集団に実在する一人です。次元ごとに別々に最頻値を取るのは使えません。異なるサブグループの断片をつなぎ合わせ、誰でもない人を描きかねないからです。最も多い五つの完全な組み合わせと周辺分布は、補足として別に示します。
 
-### Coherencia: lo improbable
+### 整合性：ありそうにないこと
 
-Lo imposible va en `[[restricciones]]`, que lo dejan en P = 0. Lo improbable va en `[[coherencia]]`, una cota
-sobre P(expr | dado):
+不可能なことは `[[restricciones]]` に書き、P = 0 にします。ありそうにないことは `[[coherencia]]` に書きます。P(expr | dado) に対する上下限です。
 
 ```toml
 [[coherencia]]
 id = "C1"
-texto = "Con NSE D o E, casi nadie busca el plan premium de $189.000"
+texto = "社会経済的水準が D か E なら、$189.000 のプレミアムプランを探す人はほとんどいない"
 expr = "objetivo == 'plan_premium'"
-dado = "nse in ('D', 'E')"           # opcional
-maximo = 0.06                        # maximo, minimo o los dos
-fuente = "prior:elicitacion"         # opcional: ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
+dado = "nse in ('D', 'E')"           # 任意
+maximo = 0.06                        # maximo、minimo、またはその両方
+fuente = "prior:elicitacion"         # 任意：ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
 evidencia = [{ cita = "index.html:37", extracto = "<p class=\"precio\">$189.000 al año</p>" }]
 nota = "…"
 ```
 
-- `expr` y `dado` solo usan variables del usuario, sin `p.` ni `d.`.
-- Se viola si la muestra se pasa de la cota en más de 3 desviaciones estándar de la cota (F18), así que una muestra
-  chica no da falsas alarmas.
-- `validar` la revisa con 1.500 usuarios en p50 y falla si se viola. `correr` la revisa sobre la población grande y
-  la deja en `resultados.json` (`coherencia`) y en el informe.
-- En `usuarios.csv`, la columna `coherencia` vale `ok` o los ids de las cotas en cuyo conjunto improbable cae el
-  usuario: rozarla no es un error, pero conviene mirarlo.
-- Las marcas de los revisores y lo que se hizo con cada una quedan en `descubrimientos/coherencia.toml`. `validar`
-  avisa las marcas sin decisión.
+- `expr` と `dado` はユーザーの変数だけを使い、`p.` も `d.` も使いません。
+- 標本値が上下限を、上下限の標準偏差の 3 倍を超えてはみ出すと違反です（F18）。そのため、小さな標本で誤報は出ません。
+- `validar` は p50 の 1,500 人で確認し、違反があれば失敗します。`correr` は大きな母集団で確認し、結果を `resultados.json`（`coherencia`）とレポートに残します。
+- `usuarios.csv` の `coherencia` 列は、`ok` か、そのユーザーが入るありそうにない集合を持つ上下限の id です。かすめるのはエラーではありませんが、見ておく価値はあります。
+- レビュアーの印と、それぞれに対して行ったことは `descubrimientos/coherencia.toml` に残ります。決定のない印について、`validar` が警告します。
 
-## Reglas
+## ルール
 
 ```toml
 [[reglas]]
 id = "R1"
-texto = "El nombre solo admite letras, marcas, espacio y apóstrofo recto"
-friccion = true                       # puede hacer perder o demorar el objetivo
-patron = "P-NOMBRE-SOLO-LETRAS"       # opcional: patrón del catálogo
-cw = ["sí", "sí", "sí", "en parte"]   # recorrido cognitivo: intenta, nota, asocia, ve el progreso
-nota_cw = "El aviso dice qué hacer, pero le pide escribir su nombre de otra forma."
+texto = "名前には文字、発音記号、空白、まっすぐなアポストロフィしか使えない"
+friccion = true                       # 目的を失わせたり遅らせたりしうる
+patron = "P-NOMBRE-SOLO-LETRAS"       # 任意：カタログのパターン
+cw = ["sí", "sí", "sí", "en parte"]   # 認知的ウォークスルー：試みる、気づく、結びつける、進み具合が見える
+nota_cw = "通知はどうすればよいかを伝えるが、名前を別の書き方で入力するよう求める。"
 evidencia = [{ cita = "src/lib/contacto.js:89-91", extracto = "export const NOMBRE_VALIDO = …" }]
 ```
 
-La evidencia es obligatoria: sin cita no entra al modelo. Cada `cw` vale «sí», «no» o «en parte».
+根拠は必須で、引用がなければモデルには入りません。各 `cw` の値は「sí」「no」「en parte」のいずれかです。
 
-Una cita a un repo relacionado (`statfish contexto --repo-relacionado <ruta>`) lleva el nombre de su carpeta
-adelante: `{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`. `statfish
-evidencia` la verifica contra ese repo y su commit. Un extracto que está entero dentro de un comentario sale marcado:
-`validar` avisa la regla de fricción que solo cita comentarios.
+関連リポジトリ（`statfish contexto --repo-relacionado <ruta>`）への引用には、先頭にそのフォルダー名が付きます：`{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`。`statfish
+evidencia` はそのリポジトリとコミットに照らして確認します。抜粋がすべてコメントの中にあれば印が付き、コメントしか引用していないフリクションのルールについて `validar` が警告します。
 
-## La cadena de uso
+## 利用チェーン
 
 ```toml
 [cadena]
 inicio = "inicio"
-profundidad_maxima = 30            # suma por caminos; si se pasa, se resuelve (I − Q)⁻¹R (F7)
+profundidad_maxima = 30            # 経路の和。超えたら (I − Q)⁻¹R を解く（F7）
 atribuibles = ["abandono_por_friccion", "perdida_silenciosa", "correo_directo", "contacto_con_friccion"]
-perdida = ["abandono_por_friccion", "perdida_silenciosa"]   # cuentan como «se pierden»
-con_friccion = { contacto = "contacto_con_friccion" }       # el desenlace cambia si hubo fricción
+perdida = ["abandono_por_friccion", "perdida_silenciosa"]   # 「失われる」として数える
+con_friccion = { contacto = "contacto_con_friccion" }       # フリクションがあれば帰結が変わる
 
-[cadena.desenlaces]                # id = texto; el orden es el de las tablas
-contacto = "Contacto sin fricción"
-contacto_con_friccion = "Contacto después de una fricción"
-abandono_por_friccion = "Se va por una fricción del código"
+[cadena.desenlaces]                # id = テキスト。順序は表の順
+contacto = "フリクションのない問い合わせ"
+contacto_con_friccion = "フリクションの後の問い合わせ"
+abandono_por_friccion = "コードのフリクションで去る"
 ```
 
-Con `[personas]`, `[cadena.cumple]` dice qué objetivo cumple cada desenlace y por qué ruta:
+`[personas]` があれば、`[cadena.cumple]` が、各帰結がどの目的をどのルートで果たすかを示します。
 
 ```toml
-[cadena.cumple]                    # desenlace = { objetivo, ruta }
+[cadena.cumple]                    # 帰結 = { 目的, ルート }
 solicitud_basica = { objetivo = "agendar_basica", ruta = "prevista" }
 whatsapp_basica = { objetivo = "agendar_basica", ruta = "otra" }
 solicitud_premium = { objetivo = "plan_premium", ruta = "prevista" }
 ```
 
-Cada usuario se clasifica según su propio `objetivo`:
+各ユーザーは自分の `objetivo` によって分類されます。
 
-| Categoría | Cuándo |
+| 区分 | いつ |
 |---|---|
-| `logra` | El desenlace cumple su objetivo por la ruta prevista |
-| `otra_ruta` | Cumple su objetivo por otra ruta (`ruta = "otra"`) |
-| `otro_objetivo` | Cumple un objetivo que no es el suyo |
-| `omite` | El desenlace no está en `[cadena.cumple]`: no logra nada |
+| `logra` | 帰結が想定ルートで本人の目的を果たす |
+| `otra_ruta` | 別のルートで本人の目的を果たす（`ruta = "otra"`） |
+| `otro_objetivo` | 本人のものではない目的を果たす |
+| `omite` | 帰結が `[cadena.cumple]` にない：何も達成しない |
 
-`validar` revisa que cada desenlace exista y que cada objetivo sea un valor de la variable `objetivo`. Las cuatro
-categorías se calculan en total, por perfil, por objetivo y en cada sorteo de la incertidumbre.
+`validar` は、各帰結が存在し、各目的が変数 `objetivo` の値であることを確認します。四つの区分は、全体、プロファイル別、目的別、不確実性の各サンプリングで計算します。
 
-Un estado puede tener argumentos (`args`), con `por_defecto` opcional, y locales (`locales`), que se evalúan
-en orden. Sus ramas van directas (`[[estados.ramas]]`) o por casos (`[[estados.casos]]`): se aplica el
-primer caso que calza, con sus propios `locales` y `ramas`.
+状態は引数（`args`、`por_defecto` は任意）とローカル（`locales`、順に評価）を持てます。分岐は直接（`[[estados.ramas]]`）書くか、ケース（`[[estados.casos]]`）で書きます。後者では、最初に一致したケースを、その `locales` と `ramas` とともに適用します。
 
 ```toml
 [[estados]]
 id = "envio_correo"
 args = ["intento"]
 por_defecto = { intento = 1 }
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"   # plantilla: el estado en la traza
-superficies = ["POST /api/contacto"]                                     # se tocan al pasar por el estado
+nombre = "メールで送信{'（2 回目）' if intento == 2 else ''}"   # テンプレート：トレース上の状態名
+superficies = ["POST /api/contacto"]                                     # 状態を通るときに触れる
 
 [estados.locales]
 tn = "p.token_no_listo_normal if intento == 1 else 0.002"
@@ -304,107 +268,95 @@ tf = "p.turnstile_falla_normal"
 
   [[estados.ramas]]
   prob = "(1 - tn) * (1 - tf)"
-  va = "FIN:contacto"                 # FIN:<desenlace>, <estado> o $<argumento>
-  accion = "envía: «¡Gracias por escribirnos!»"
+  va = "FIN:contacto"                 # FIN:<desenlace>、<estado>、または $<argumento>
+  accion = "送信：«¡Gracias por escribirnos!»"
 
   [[estados.ramas]]
-  si = "agente"                       # opcional: la rama existe solo si calza
+  si = "agente"                       # 任意：一致するときだけ分岐が存在する
   prob = "tn"
   va = "tras_error"
-  con = { intento = "intento", causa = "'R4'" }   # argumentos del destino (expresiones)
-  accion = "envía antes de que llegue el token: 403"
-  arco = "403 sin token"              # opcional: identidad del arco en la cobertura (por defecto, accion)
-  regla = "R4"                        # plantilla: puede ser "{causa}"
-  superficies = ["aviso de error"]    # opcional: se tocan al tomar la rama
+  con = { intento = "intento", causa = "'R4'" }   # 行き先の引数（式）
+  accion = "トークンが届く前に送信：403"
+  arco = "トークンなしの 403"         # 任意：カバレッジでのアークの識別子（既定は accion）
+  regla = "R4"                        # テンプレート："{causa}" にもできる
+  superficies = ["エラー通知"]        # 任意：分岐を取るときに触れる
 ```
 
-Las reglas de cada estado:
+各状態のルール：
 
-- Las ramas de un estado suman 1 para cada usuario. `validar` lo revisa.
-- Las ramas con probabilidad 0 no existen: no se sortean, no se recorren y no cuentan como arcos.
-- El desenlace de un camino se atribuye a la **última regla de fricción** del camino (F8). Si el desenlace
-  está en `con_friccion` y hubo fricción, cambia.
-- Un arco es el par (estado, `arco` o `accion`), sin los argumentos. Las rutas concretas se modelan como
-  superficies.
-- Un destino `$siguiente` toma el estado de un argumento. Los argumentos que el destino no recibe salen de
-  su `por_defecto`.
+- ある状態の分岐の合計は、ユーザーごとに 1 です。`validar` が確認します。
+- 確率 0 の分岐は存在しません。サンプリングされず、たどられず、アークとしても数えません。
+- 経路の帰結は、その経路の**最後のフリクションのルール**に帰属させます（F8）。帰結が `con_friccion` にあり、フリクションがあった場合は帰結が変わります。
+- アークは（状態、`arco` または `accion`）の組で、引数は含みません。具体的なルートはサーフェスとしてモデル化します。
+- 行き先 `$siguiente` は、引数から状態を取ります。行き先が受け取らない引数は、その `por_defecto` から取ります。
 
-### Evidencia visual: `v.<pantalla>.<elemento>`
+### 見た目の根拠：`v.<pantalla>.<elemento>`
 
-Si la corrida tiene render (`render/<pantalla>/<ancho>x<alto>.json`), las expresiones de la cadena pueden usar
-`v.<pantalla>.<elemento>`: la probabilidad de que el usuario encuentre ese elemento en su ventana (F16).
+実行にレンダリング（`render/<pantalla>/<ancho>x<alto>.json`）があれば、チェーンの式で `v.<pantalla>.<elemento>` を使えます。ユーザーが自分のウィンドウでその要素を見つける確率です（F16）。
 
 ```toml
 [estados.locales]
 q = "min(1, v.inicio.cta_portada * tec)"
 ```
 
-- **La ventana** de cada usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint
-  más cercano a su `pantalla`. Queda en la columna `ventana` de `usuarios.csv`.
-- **Dónde se usa.** Solo en la cadena: estados, casos y ramas, con sus locales y plantillas. En la red, las
-  métricas o los perfiles es un error.
-- **Qué revisa `validar`.** Que la pantalla y el elemento estén en el guion. Un elemento que el selector no
-  encuentra en algún tamaño da P = 0 ahí, con un aviso.
-- **Los cuatro parámetros de F16** son obligatorios con render. Son `[[parametros]]` comunes, con p10 a p90, así
-  que la incertidumbre y Morris los incluyen. No pueden ser interruptores.
-- **Un arreglo visual se mide, no se supone.** En `render/guion.json`, una variante es la misma `ruta` con otro `id` y
-  un `estilo`: el CSS del arreglo, que el render agrega antes de medir. La cadena la lee con el interruptor del
-  arreglo:
+- 各ユーザーの**ウィンドウ**は、同じデバイス、同じブレークポイントのクラスのうち、その `pantalla` に最も近いレンダリング済みのサイズです。`usuarios.csv` の `ventana` 列に残ります。
+- **使える場所**。チェーンの中だけです。状態、ケース、分岐と、それらのローカルとテンプレートです。ネットワーク、指標、プロファイルで使うとエラーです。
+- **`validar` が確認すること**。画面と要素がスクリプトにあることです。あるサイズでセレクターが要素を見つけられなければ、そこでは P = 0 になり、警告が出ます。
+- **F16 の四つのパラメーター**は、レンダリングがあれば必須です。p10 から p90 を持つ通常の `[[parametros]]` なので、不確実性と Morris に含まれます。スイッチにはできません。
+- **見た目の修正は仮定せず、測ります**。`render/guion.json` では、変種は同じ `ruta` に別の `id` と `estilo`（修正の CSS。レンダリングが測る前に加える）を付けたものです。チェーンは修正のスイッチでそれを読みます。
 
   ```toml
   locales = { q = "min(1, (v.inicio_r4.cta_premium if p.arreglo_r4 else v.inicio.cta_premium) * tec)" }
   ```
 
-  Si con el arreglo el usuario igual no encuentra el elemento, esa rama ya no es una fricción del código: va a
-  `FIN:abandono` y sin regla.
+  修正してもユーザーが要素を見つけられないなら、その分岐はもうコードのフリクションではありません。ルールなしで `FIN:abandono` に進みます。
 
-| Parámetro | Qué es | Símbolo |
+| パラメーター | 意味 | 記号 |
 |---|---|---|
-| `visual_retencion` | La atención que queda después de cada pantalla de scroll | r |
-| `visual_izquierda` | El sesgo de la mirada hacia la izquierda | β |
-| `visual_area` | Cuánto pesa el área del elemento | γ |
-| `visual_persistencia` | La probabilidad de seguir buscando después de mirar otra cosa | ρ |
+| `visual_retencion` | スクロール 1 画面ごとに残る注意 | r |
+| `visual_izquierda` | 視線の左への偏り | β |
+| `visual_area` | 要素の面積の重み | γ |
+| `visual_persistencia` | ほかのものを見た後も探し続ける確率 | ρ |
 
-## Métricas
+## 指標
 
 ```toml
 [[metricas]]
 id = "perdida_por_codigo"
-texto = "Pérdida atribuible al código"
-expr = "abandono_por_friccion + perdida_silenciosa"   # suma de desenlaces, en este orden
+texto = "コードに起因する損失"
+expr = "abandono_por_friccion + perdida_silenciosa"   # 帰結の和、この順で
 ```
 
-## Perfiles
+## プロファイル
 
 ```toml
-[[perfiles]]          # se aplica el primero que calza; el último debería ser si = "True"
+[[perfiles]]          # 最初に一致したものを適用。最後は si = "True" にすべき
 id = "S6"
-nombre = "Cliente con el link del brief"
+nombre = "ブリーフのリンクを持つ顧客"
 si = "relacion == 'cliente_brief'"
-texto = "Recibió el link del brief y viene a completarlo."   # obligatorio con [personas]
+texto = "ブリーフのリンクを受け取り、記入しに来た。"   # [personas] があれば必須
 ```
 
-El informe los lista por id, en orden natural: S1, S2, …, S10. Con `[personas]`, `texto` dice en una frase quién es
-y a qué viene; va en la ficha, en el HTML y en `perfiles.csv`.
+レポートは id の自然な順に並べます：S1, S2, …, S10。`[personas]` があれば、`texto` が、どんな人で何をしに来たかを一文で示し、カード、HTML、`perfiles.csv` に入ります。
 
-## Cobertura
+## カバレッジ
 
 ```toml
-[[factores]]          # todos los pares de valores de estos factores deben aparecer (F6)
+[[factores]]          # これらの因子の値のすべてのペアが現れなければならない（F6）
 id = "plataforma"
 expr = "'android' if sistema == 'android' else 'otra'"
 
-[[superficies]]       # además de estas, cada regla cuenta como superficie
+[[superficies]]       # これらに加え、各ルールもサーフェスとして数える
 id = "/servicios/tiendas-online"
-clase = "página de servicio (src/paginas/Servicio.jsx)"   # clase de equivalencia
-usuario = "agente"    # opcional: se toca por el usuario, sin una rama propia
+clase = "サービスページ（src/paginas/Servicio.jsx）"   # 同値クラス
+usuario = "agente"    # 任意：専用の分岐なしにユーザーが触れる
 
 [cobertura]
-candidatos_universo = 60000      # usuarios de q para estimar el universo de pares
-candidatos_por_vuelta = 3000     # candidatos por vuelta del AETG
-universo_arcos = 20000           # de esos, cuántos se usan para el universo de arcos
+candidatos_universo = 60000      # ペアの全体を見積もるための q のユーザー数
+candidatos_por_vuelta = 3000     # AETG の 1 ラウンドあたりの候補数
+universo_arcos = 20000           # そのうちアークの全体に使う数
 
-[cobertura.aplanada.parametros]  # q: la misma red con lo raro inflado
+[cobertura.aplanada.parametros]  # q：珍しいものを膨らませた同じネットワーク
 js_off = 0.15
 
 [cobertura.aplanada.distribuciones]
@@ -412,57 +364,52 @@ canal = { google = 0.2, redes = 0.8 }
 servicio_base = "uniforme"
 ```
 
-## Sensibilidad
+## 感度
 
 ```toml
-[sensibilidad]        # Morris (F10); el orden de los parámetros fija los sorteos
+[sensibilidad]        # Morris（F10）。パラメーターの順序がサンプリングを決める
 parametros = ["resuelve_nombre_claro", "pega_rapido_comparando"]
 metricas = ["contacto_total", "perdida_por_codigo"]
 ordenar_por = "perdida_por_codigo"
 trayectorias = 10
 niveles = 4
-usuarios = 2000       # los primeros de la población de incertidumbre
+usuarios = 2000       # 不確実性の母集団の先頭から
 ```
 
-## Hipótesis
+## 仮説
 
 ```toml
-[[hipotesis]]         # solo cambios de parámetros; un arreglo es un interruptor
+[[hipotesis]]         # パラメーターの変更だけ。修正はスイッチで表す
 id = "r9"
-texto = "R9: «Cuéntanos tu proyecto» de la cabecera al formulario"
+texto = "R9：ヘッダーの«Cuéntanos tu proyecto»をフォームへ"
 cambios = { usa_cta_brief_web = 0.0 }
 ```
 
-## Opinión y contagio
+## 意見と伝播
 
-Opcional. Sin `[contagio]` cada usuario recorre el producto solo y el resultado no cambia en nada. Con la sección, cada
-uno sale con una opinión según cómo le fue y puede contarla a quienes llegan después:
+任意です。`[contagio]` がなければ、各ユーザーは一人でプロダクトをたどり、結果は何も変わりません。このセクションがあると、各人はどうだったかに応じた意見を持って去り、後から来る人にそれを話せます。
 
 ```toml
 [contagio]
-texto = "El boca a boca entre clientes"
-comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"   # P(cuenta su experiencia)
-alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"             # a cuántas personas llega, en promedio
-convence = "p.convence"                     # P(quien escucha le cree)
-susceptible = "1"                           # opcional: cuánto le cree quien escucha, de 0 a 1
-homofilia = "p.homofilia"                   # opcional: la parte de quienes escuchan que es de su mismo grupo
-grupo = "cliente"                           # opcional: qué es «su grupo»; por defecto, su perfil
-rondas = 4                                  # opcional (5): cuántas cohortes nuevas llegan
-agentes = 1500                              # opcional (2.000): personas de la simulación que comprueba F20
-repeticiones = 30                           # opcional (40): repeticiones de esa simulación
+texto = "顧客間の口コミ"
+comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"   # P(体験を話す)
+alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"             # 平均して何人に届くか
+convence = "p.convence"                     # P(聞いた人が信じる)
+susceptible = "1"                           # 任意：聞いた人がどれだけ信じるか、0 から 1
+homofilia = "p.homofilia"                   # 任意：聞き手のうち同じグループの人の割合
+grupo = "cliente"                           # 任意：何を「その人のグループ」とするか。既定はプロファイル
+rondas = 4                                  # 任意（5）：新しいコホートがいくつ来るか
+agentes = 1500                              # 任意（2,000）：F20 を確かめるシミュレーションの人数
+repeticiones = 30                           # 任意（40）：そのシミュレーションの繰り返し回数
 
-[contagio.opinion]                          # con qué opinión deja cada desenlace; los que no están, no opinan
+[contagio.opinion]                          # 各帰結が残す意見。ないものは意見を残さない
 solicitud_basica = "favorable"
 abandono_por_friccion = "adversa"
 ```
 
-- **Quién cuenta y quién escucha.** `comparte`, `alcance` y `convence` describen a quien cuenta y `susceptible`, a quien
-  escucha. Las cuatro pueden leer `opinion`, la opinión que se cuenta (`favorable` o `adversa`), y las variables del
-  usuario. `homofilia` y `grupo` solo leen variables. Todo lo que es probabilidad va entre 0 y 1; `alcance`, desde 0.
-- **Lo bueno y lo malo, con su propio prior.** El motor no supone que una mala experiencia se cuente más. Si el modelo
-  lo dice, que sea con un prior con rango para cada una.
-- **`opinion_previa`.** Con la sección, el motor agrega esta variable: lo que trae quien llega, `ninguna`, `favorable`
-  o `adversa`. Solo la cadena la puede leer, porque cambia de una ronda a otra:
+- **話す人と聞く人**。`comparte`、`alcance`、`convence` は話す人を、`susceptible` は聞く人を記述します。四つとも、話される意見 `opinion`（`favorable` か `adversa`）とユーザーの変数を読めます。`homofilia` と `grupo` は変数だけを読みます。確率であるものはすべて 0 から 1 の間、`alcance` は 0 以上です。
+- **よい体験と悪い体験には、それぞれの事前分布を**。エンジンは、悪い体験のほうが多く話されるとは仮定しません。モデルでそうするなら、それぞれに範囲付きの事前分布を与えてください。
+- **`opinion_previa`**。このセクションがあると、エンジンはこの変数を加えます。来る人が持ってくるもので、`ninguna`、`favorable`、`adversa` のいずれかです。ラウンドごとに変わるので、チェーンだけが読めます。
 
   ```toml
   [[estados]]
@@ -470,26 +417,23 @@ abandono_por_friccion = "adversa"
   locales = { desiste = "p.desiste_si_adversa if opinion_previa == 'adversa' else 0.0" }
   ```
 
-  `validar` revisa la cadena con cada opinión previa y avisa si nadie la lee: entonces las opiniones se cuentan, pero no
-  cambian lo que hace nadie.
-- **Las fórmulas.** F19 es la probabilidad de que cada usuario convenza a alguien. F20 lleva las opiniones de una
-  cohorte a la siguiente (ver [formulas.md](formulas.md)). La ronda 0 es el modelo sin contagio.
-- **Sensibilidad.** `sensibilidad = ["…"]` dice qué supuestos entran en su Morris. Por defecto, los que usan las
-  expresiones de la sección y tienen rango.
+  `validar` は各事前の意見でチェーンを確認し、誰も読んでいなければ警告します。その場合、意見は話されても、誰の行動も変えません。
+- **計算式**。F19 は、各ユーザーが誰かを説得する確率です。F20 は、意見をあるコホートから次のコホートへ運びます（[formulas.md](formulas.md) を参照）。ラウンド 0 は伝播のないモデルです。
+- **感度**。`sensibilidad = ["…"]` は、その Morris に入れる仮定を指定します。既定は、このセクションの式が使い、範囲を持つ仮定です。
 
-## Fidelidad del generador
+## 生成器の忠実度
 
-Además de la revisión automática de cada caso de la red (F12), se pueden declarar marginales:
+ネットワークの各ケースの自動確認（F12）に加えて、周辺分布を宣言できます。
 
 ```toml
 [[fidelidad]]
-texto = "iOS, dado celular (ancla)"
+texto = "スマートフォンを条件とした iOS（アンカー）"
 expr = "sistema == 'ios'"
 dado = "dispositivo == 'movil'"
 declarada = "d.sistema_movil.ios"
 ```
 
-## Nombres sintéticos
+## 合成した名前
 
 ```toml
 [nombres.listas]
@@ -499,7 +443,7 @@ otro = ["Alex", "Ariel"]
 apellido = ["González", "Muñoz"]
 empresa = ["Reparto Rápido SpA"]
 
-[[nombres.casos]]     # se aplica el primero que calza; sorteos en orden, el último gana
+[[nombres.casos]]     # 最初に一致したものを適用。順にサンプリングし、最後のものが優先
 si = "cliente == 'empresa'"
 sorteos = ["e:empresa"]
 plantilla = "{e}"
@@ -514,39 +458,36 @@ sorteos = ["n:otro", "a:apellido"]
 plantilla = "{n} {a}"
 ```
 
-Los nombres no son de personas reales. Si uno se repite, se sortea de nuevo. Con `[personas]`, el nombre tiene que
-calzar con el género: separa las listas por género y elige la lista con el `si` de cada caso. Si ningún caso lee
-la variable de `genero`, `validar` avisa.
+名前は実在の人物のものではありません。重複したらサンプリングし直します。`[personas]` があれば、名前は性別と合っていなければなりません。リストを性別で分け、各ケースの `si` でリストを選んでください。どのケースも `genero` の変数を読まなければ、`validar` が警告します。
 
-## Los otros archivos de la corrida
+## 実行のほかのファイル
 
-| Archivo | Quién lo escribe | Qué guarda |
+| ファイル | 書くもの | 保存する内容 |
 |---|---|---|
-| `contexto.toml` | `statfish contexto` | Pregunta, país, público, fecha, repo y su ruta relativa, commit, stack |
-| `descubrimientos/inventario.json` | `statfish contexto` o `statfish inventario` | Archivos con líneas, bytes, tokens (F17) y tipo; la clase del repo y los lotes de lectura |
-| `descubrimientos/candidatos.json` | `statfish candidatos` | Los lugares donde puede fallar un flujo, por lote, y cuántos quedaron fuera del tope o del flujo |
-| `descubrimientos/lotes/<lote>.json` | Los agentes `explorador` | Lo que encontró cada lote, con evidencia, y su respuesta a cada candidato |
-| `descubrimientos/candidatos.toml` | `statfish descubrimientos` | Qué se respondió por cada candidato y por qué |
-| `descubrimientos/*.toml` | `statfish descubrimientos` y el agente | `producto`, `marca`, `objetivos`, `pantallas`, `reglas`, `entorno`, `audiencia` y `datos`, unidos y con cita; `lotes.toml` es la bitácora de lo leído |
-| `descubrimientos/revision/` | `statfish revision` y los agentes `revisor` | `muestra.json`, las marcas `k*.json` y `consenso.json` |
-| `descubrimientos/coherencia.toml` | El agente | Qué se hizo con cada marca: restricción, cota, dependencia o descartada |
-| `recorrido.toml` | El agente | Bitácora, mapa del código, checklist de patrones, hipótesis descartadas |
-| `anclas/` | `statfish anclas --copiar` o el agente | Copias de las anclas que usa la corrida |
-| `elicitacion/k*.json` | El agente `elicitador` | Las K respuestas, tal cual |
-| `elicitacion/combinada.json` | `statfish elicitar combinar` | La mezcla (F3) y la divergencia (F13) |
-| `relatos.toml` | El agente | Una línea por usuario, con su `huella` |
-| `hallazgos.toml`, `lectura.md` | El agente | Con marcadores (ver [informe.md](informe.md)) |
-| `conteos.toml`, `calibracion.toml` | El agente y `statfish calibrar` | Conteos reales y parámetros posteriores |
-| `render/pantallas.json` | `statfish pantallas` | Los tamaños que se renderizan, por qué se eligió cada uno, su masa y qué parte de cada perfil queda cubierta |
-| `render/guion.json` | `statfish pantallas` (desde `pantallas.toml`) y el agente | Por pantalla: ruta, pasos (`click`, `llenar`, `elegir`, `esperar`, `tecla`), elementos `{id: selector}` y, en una variante, `estilo`: el CSS de un arreglo |
-| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render` (Playwright) | La captura de la página completa y la medida de cada elemento: caja, si se ve, si algo lo tapa y su contraste. Un enlace partido en dos líneas trae `fragmentos`, una caja por línea |
-| `comprobacion/guion.json` | El agente | Cómo comprobar cada fricción en un navegador (ver [comprobacion.md](comprobacion.md)) |
-| `comprobacion/resultados.json` | `statfish-comprobar` (Playwright) | Si cada fricción ocurre, y qué vio el usuario |
-| `salida/`, `informe.md`, `informe.html`, `manifiesto.json` | `statfish correr` | Lo calculado; no se edita a mano |
+| `contexto.toml` | `statfish contexto` | 問い、国、対象者、日付、レポートの言語、リポジトリとその相対パス、コミット、技術スタック |
+| `descubrimientos/inventario.json` | `statfish contexto` または `statfish inventario` | 行数、バイト数、トークン数（F17）、種類付きのファイル。リポジトリのクラスと、読むためのバッチ |
+| `descubrimientos/candidatos.json` | `statfish candidatos` | バッチごとの、フローが失敗しうる場所と、上限やフローの範囲で外れた数 |
+| `descubrimientos/lotes/<lote>.json` | `explorador` エージェント | 各バッチが見つけたもの（根拠付き）と、各候補への答え |
+| `descubrimientos/candidatos.toml` | `statfish descubrimientos` | 各候補に何をどんな理由で答えたか |
+| `descubrimientos/*.toml` | `statfish descubrimientos` とエージェント | `producto`、`marca`、`objetivos`、`pantallas`、`reglas`、`entorno`、`audiencia`、`datos`。統合済みで引用付き。`lotes.toml` は読んだものの記録 |
+| `descubrimientos/revision/` | `statfish revision` と `revisor` エージェント | `muestra.json`、印 `k*.json`、`consenso.json` |
+| `descubrimientos/coherencia.toml` | エージェント | 各印について行ったこと：制約、上下限、依存関係、却下 |
+| `recorrido.toml` | エージェント | 作業記録、コードの地図、パターンのチェックリスト、却下した仮説 |
+| `anclas/` | `statfish anclas --copiar` またはエージェント | 実行が使うアンカーのコピー |
+| `elicitacion/k*.json` | `elicitador` エージェント | K 個の答え、そのまま |
+| `elicitacion/combinada.json` | `statfish elicitar combinar` | 混合（F3）と情報量（F13） |
+| `relatos.toml` | エージェント | ユーザーごとに 1 行、その `huella` 付き |
+| `hallazgos.toml`、`lectura.md` | エージェント | マーカー付き（[informe.md](informe.md) を参照） |
+| `conteos.toml`、`calibracion.toml` | エージェントと `statfish calibrar` | 実際の件数と事後のパラメーター |
+| `render/pantallas.json` | `statfish pantallas` | レンダリングするサイズ、各サイズを選んだ理由、その質量、各プロファイルのカバーされる割合 |
+| `render/guion.json` | `statfish pantallas`（`pantallas.toml` から）とエージェント | 画面ごとのルート、手順（`click`、`llenar`、`elegir`、`esperar`、`tecla`）、要素 `{id: selector}`、変種では `estilo`（修正の CSS） |
+| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render`（Playwright） | ページ全体のスクリーンショットと、各要素の測定値：ボックス、見えるか、何かに覆われているか、コントラスト。2 行に折り返したリンクは `fragmentos` を持ち、行ごとに一つのボックス |
+| `comprobacion/guion.json` | エージェント | 各フリクションをブラウザーでどう確かめるか（[comprobacion.md](comprobacion.md) を参照） |
+| `comprobacion/resultados.json` | `statfish-comprobar`（Playwright） | 各フリクションが起きるかと、ユーザーに見えたもの |
+| `salida/`、`informe.md`、`informe.html`、`manifiesto.json` | `statfish correr` | 計算結果。手で編集しない |
 
-Lo nuevo en `salida/`, junto a `resultados.json` y los demás:
+`salida/` に新しく加わるもの（`resultados.json` などと並ぶ）：
 
-- `perfiles.csv` y `usuarios.csv`: UTF-8, coma como separador y punto decimal (ver [informe.md](informe.md)).
-- `visual/<pantalla>/<ancho>x<alto>.json`: el campo de atención en p50 y el mapa de calor de cada render.
-- `visual/<pantalla>/<ancho>x<alto>.png`: el mismo campo como imagen, para mirarlo (ver [informe.md](informe.md)).
-  También lo escribe `statfish visual`.
+- `perfiles.csv` と `usuarios.csv`：UTF-8、区切りはコンマ、小数点はピリオド（[informe.md](informe.md) を参照）。
+- `visual/<pantalla>/<ancho>x<alto>.json`：p50 での注意の場と、各レンダリングのヒートマップ。
+- `visual/<pantalla>/<ancho>x<alto>.png`：同じ場を、見るための画像にしたもの（[informe.md](informe.md) を参照）。`statfish visual` もこれを書きます。

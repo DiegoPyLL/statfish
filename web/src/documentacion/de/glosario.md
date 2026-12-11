@@ -1,29 +1,29 @@
-# Glosario
+# Glossar
 
-| Término | Qué significa |
+| Begriff | Was er bedeutet |
 |---|---|
-| Ancla | Una cifra pública con fuente, período y vencimiento, como el reparto entre celular y escritorio |
-| Arco | Una transición entre dos pasos de la cadena de uso |
-| Cadena de uso | El mapa de pasos que recorre una persona, con la probabilidad de cada salida. Es una cadena de Markov |
-| Candidato | Un lugar del código donde un flujo puede fallar. Lo marca el motor y el explorador dice si es una fricción |
-| Cita | La prueba de una afirmación: `archivo:línea` y el texto exacto de esas líneas |
-| Comprobación | Correr una fricción en un navegador, con y sin la condición que la provoca, para ver si ocurre |
-| Contagio | El boca a boca entre quienes llegan: cada persona puede contar su experiencia y convencer a otras |
-| Corrida | Una pregunta respondida, con todos sus archivos, en una carpeta |
-| Cota | Un tope para una combinación improbable, como un plan caro en un hogar de bajos ingresos |
-| Desenlace | Cómo termina el recorrido de una persona |
-| Elicitación | Pedirle a un modelo que describa el rango de una probabilidad, varias veces y por separado |
-| Fricción | Una regla del código que puede hacer que alguien se vaya o se demore |
-| Hipótesis | Un arreglo posible, que se prueba en el modelo con la misma población |
-| Manifiesto | La lista de entradas y salidas de una corrida, con la huella de cada una |
-| Masa | La parte de la población que representa un perfil |
-| p10, p50 y p90 | Los percentiles de un supuesto. El p50 es el valor central, y entre p10 y p90 cae 8 de cada 10 veces |
-| P(encuentra) | La probabilidad de que una persona dé con un elemento en su pantalla |
-| Opinión previa | Lo que trae una persona por lo que le contaron: ninguna, favorable o adversa |
-| Perfil | Un grupo de personas que viven el producto de manera parecida |
-| Posterior | Un supuesto ya corregido con conteos reales |
-| Prior | Un supuesto con rango, antes de tener datos |
-| Red de personas | Las variables que describen a cada persona y cómo dependen unas de otras. Es una red bayesiana |
-| Semilla | El número que fija el sorteo. La misma semilla repite el mismo resultado |
-| Traza | El recorrido de una persona, paso a paso |
-| Ventana | El tamaño de pantalla con que se mide lo que ve una persona |
+| Anker | Eine öffentliche Zahl mit Quelle, Zeitraum und Ablaufdatum, etwa die Aufteilung zwischen Handy und Desktop |
+| Ansteckung | Die Mundpropaganda unter denen, die kommen: Jede Person kann von ihrer Erfahrung erzählen und andere überzeugen |
+| Ausgang | Wie der Weg einer Person endet |
+| Bogen | Ein Übergang zwischen zwei Schritten der Nutzungskette |
+| Elicitation | Ein Modell bitten, den Bereich einer Wahrscheinlichkeit zu beschreiben, mehrmals und getrennt |
+| Fenster | Die Bildschirmgröße, mit der gemessen wird, was eine Person sieht |
+| Fundstelle | Der Beleg einer Aussage: `archivo:línea` und der genaue Text dieser Zeilen |
+| Hypothese | Eine mögliche Korrektur, die im Modell an derselben Population getestet wird |
+| Kandidat | Eine Stelle im Code, an der ein Ablauf scheitern kann. Die Engine markiert sie, und der Explorer sagt, ob es ein Reibungspunkt ist |
+| Lauf | Eine beantwortete Frage mit all ihren Dateien in einem Ordner |
+| Manifest | Die Liste der Eingaben und Ausgaben eines Laufs, mit dem Fingerabdruck jeder einzelnen |
+| Masse | Der Anteil der Population, den ein Profil vertritt |
+| Nutzungskette | Die Karte der Schritte, die eine Person durchläuft, mit der Wahrscheinlichkeit jedes Ausgangs. Es ist eine Markow-Kette |
+| P(findet) | Die Wahrscheinlichkeit, dass eine Person auf ein Element auf ihrem Bildschirm stößt |
+| p10, p50 und p90 | Die Perzentile einer Annahme. Das p50 ist der zentrale Wert, und zwischen p10 und p90 liegt sie 8 von 10 Mal |
+| Personennetz | Die Variablen, die jede Person beschreiben, und wie sie voneinander abhängen. Es ist ein Bayes-Netz |
+| Posterior | Eine bereits mit echten Zählungen korrigierte Annahme |
+| Prior | Eine Annahme mit Bereich, bevor es Daten gibt |
+| Profil | Eine Gruppe von Personen, die das Produkt ähnlich erleben |
+| Prüfung | Einen Reibungspunkt in einem Browser durchspielen, mit und ohne die Bedingung, die ihn auslöst, um zu sehen, ob er auftritt |
+| Reibungspunkt | Eine Regel im Code, die jemanden zum Gehen bringen oder aufhalten kann |
+| Schranke | Eine Obergrenze für eine unwahrscheinliche Kombination, etwa einen teuren Tarif in einem Haushalt mit niedrigem Einkommen |
+| Seed | Die Zahl, die die Ziehung festlegt. Derselbe Seed wiederholt dasselbe Ergebnis |
+| Spur | Der Weg einer Person, Schritt für Schritt |
+| Vorherige Meinung | Was eine Person mitbringt, weil man ihr etwas erzählt hat: keine, positive oder negative |

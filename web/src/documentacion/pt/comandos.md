@@ -1,45 +1,48 @@
-# Comandos del motor
+# Comandos do motor
 
-Claude Code usa estas órdenes durante una corrida. También puedes correrlas tú, dentro de Claude Code o por la ruta del motor, como explica [Usar el motor sin Claude Code](instalar.md#usar-el-motor-sin-claude-code).
+O Claude Code usa estes comandos durante uma execução. Você também pode rodá-los, dentro do Claude Code ou pelo caminho do motor, como explica [Usar o motor sem o Claude Code](instalar.md#usar-el-motor-sin-claude-code).
 
-En todas, `<corrida>` es la carpeta de una corrida, como `statfish/2026-12-03-agendar`. Salen con código 0 si todo está bien y con 1 si hay errores. Cada una muestra su ayuda con `--help`.
+Em todos, `<corrida>` é a pasta de uma execução, como `statfish/2026-12-03-agendar`. Saem com código 0 se tudo está bem e com 1 se há erros. Cada um mostra a sua ajuda com `--help`.
+
+As mensagens saem no idioma da execução. As que não pertencem a uma, como a ajuda, saem no idioma do seu sistema. Para escolher outro, defina `STATFISH_IDIOMA`, por exemplo `STATFISH_IDIOMA=en`.
 
 ## `contexto`
 
-Empieza una corrida: detecta las tecnologías, crea la carpeta con sus plantillas y mide el repositorio.
+Começa uma execução: detecta as tecnologias, cria a pasta com os seus modelos e mede o repositório.
 
 ```bash
-statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pais CL
+statfish contexto . --slug agendar --pregunta "Quem não consegue agendar?" --pais CL
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--pregunta` | La pregunta de la corrida. Es obligatoria |
-| `--slug` | El nombre corto de la carpeta: `statfish/<fecha>-<slug>` |
-| `--corrida` | Otra carpeta, en lugar de la que arma `--slug` |
-| `--pais` | El país de las cifras públicas. Por defecto, `CL` |
-| `--publico` | A quién le habla el producto |
-| `--fecha` | La fecha de la corrida, `AAAA-MM-DD`. Por defecto, hoy |
-| `--repo-relacionado` | Otro repositorio que la corrida puede leer y citar, como el del backend. Se repite, una vez por repositorio. Sus citas llevan el nombre de su carpeta adelante, como `backend:migraciones/002.sql:14`, y su commit queda en `contexto.toml` |
+| `--pregunta` | A pergunta da execução. É obrigatória |
+| `--slug` | O nome curto da pasta: `statfish/<fecha>-<slug>` |
+| `--corrida` | Outra pasta, no lugar da que `--slug` monta |
+| `--pais` | O país dos números públicos. Por padrão, `CL` |
+| `--publico` | Com quem o produto fala |
+| `--idioma` | Em que idioma saem o relatório, os rascunhos de issue e as mensagens: `es`, `en`, `pt`, `fr`, `de`, `zh` ou `ja`. Por padrão, `es` |
+| `--fecha` | A data da execução, `AAAA-MM-DD`. Por padrão, hoje |
+| `--repo-relacionado` | Outro repositório que a execução pode ler e citar, como o do backend. Repete-se, uma vez por repositório. As suas citações levam o nome da pasta na frente, como `backend:migraciones/002.sql:14`, e o seu commit fica em `contexto.toml` |
 
 ## `inventario`
 
-Mide el repositorio y reparte la lectura en lotes, sin crear una corrida. Las pruebas se leen al final: entran en un lote solo si le sobra espacio, y si no quedan en el índice. El resumen dice cuántos de sus tokens quedaron fuera.
+Mede o repositório e reparte a leitura em lotes, sem criar uma execução. Os testes são lidos por último: entram em um lote só se sobrar espaço, e se não ficam no índice. O resumo diz quantos tokens deles ficaram de fora.
 
 ```bash
 statfish inventario .
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--corrida` | Guarda el inventario en esa corrida |
-| `--presupuesto` | Los tokens que caben en un lote. Por defecto, 50.000 |
-| `--max-lotes` | Cuántos lotes como máximo. Por defecto, 8 |
-| `--json` | Imprime el resumen en JSON, sin la lista de archivos |
+| `--corrida` | Guarda o inventário nessa execução |
+| `--presupuesto` | Os tokens que cabem em um lote. Por padrão, 50.000 |
+| `--max-lotes` | Quantos lotes no máximo. Por padrão, 8 |
+| `--json` | Imprime o resumo em JSON, sem a lista de arquivos |
 
 ## `escritura`
 
-Confirma que Claude Code y el motor pueden guardar en la corrida, antes de gastar tokens. Claude Code deja antes un archivo de prueba, `prueba-escritura.txt`, y esta orden lo revisa y lo borra. La corrida la repite antes de escribir el modelo.
+Confirma que o Claude Code e o motor conseguem gravar na execução, antes de consumir tokens. O Claude Code deixa antes um arquivo de teste, `prueba-escritura.txt`, e este comando o verifica e o apaga. A execução repete isso antes de escrever o modelo.
 
 ```bash
 statfish escritura <corrida>
@@ -47,21 +50,21 @@ statfish escritura <corrida>
 
 ## `candidatos`
 
-Busca con reglas fijas los lugares donde un flujo puede fallar: errores capturados, respuestas 4xx y 5xx, validaciones, esperas y scripts ajenos. Cada explorador tiene que responder los suyos.
+Procura com regras fixas os lugares onde um fluxo pode falhar: erros capturados, respostas 4xx e 5xx, validações, esperas e scripts de terceiros. Cada explorador tem que responder os seus.
 
 ```bash
 statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. También suma lo que envuelve a la entrada, como la app y el router, hasta 3 imports hacia arriba. El resumen dice qué lenguajes siguió y cómo |
-| `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
-| `--repo` | La ruta del repositorio, si se movió |
+| `--flujo` | Os arquivos ou pastas onde o fluxo começa. O motor segue os imports deles e deixa o resto de fora. Em Swift, Kotlin, Java, C# e Go, onde um import nomeia um módulo e não um arquivo, segue os tipos e funções que cada arquivo nomeia, até 3 passos. Também soma o que envolve a entrada, como o app e o router, até 3 imports para cima. O resumo diz quais linguagens seguiu e como |
+| `--tope` | Quantos candidatos por lote, no máximo. Por padrão, 80. Os que não cabem são informados |
+| `--repo` | O caminho do repositório, se ele mudou de lugar |
 
 ## `descubrimientos`
 
-Une lo que encontró cada explorador en `descubrimientos/*.toml`. Lo que no trae evidencia queda fuera. También lista los lotes que faltan y los candidatos sin respuesta.
+Junta o que cada explorador encontrou em `descubrimientos/*.toml`. O que não traz evidência fica de fora. Também lista os lotes que faltam e os candidatos sem resposta.
 
 ```bash
 statfish descubrimientos <corrida>
@@ -69,143 +72,143 @@ statfish descubrimientos <corrida>
 
 ## `patrones`
 
-Lista los patrones del catálogo que aplican a tus tecnologías, con lo que hay que mirar en cada uno.
+Lista os padrões do catálogo que se aplicam às suas tecnologias, com o que é preciso olhar em cada um.
 
 ```bash
 statfish patrones <corrida> --buscar
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--buscar` | Busca las pistas de cada patrón en el código |
-| `--repo` | La ruta del repositorio, si se movió |
-| `--json` | Imprime la lista en JSON |
+| `--buscar` | Procura as pistas de cada padrão no código |
+| `--repo` | O caminho do repositório, se ele mudou de lugar |
+| `--json` | Imprime a lista em JSON |
 
 ## `anclas`
 
-Muestra las cifras públicas del registro y cuáles vencieron.
+Mostra os números públicos do registro e quais venceram.
 
 ```bash
 statfish anclas --pais CL --corrida <corrida> --copiar
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--pais` | Solo las de ese país |
-| `--corrida` | Muestra cuáles usa esa corrida |
-| `--copiar` | Copia a la corrida las que usa y le faltan |
-| `--hoy` | Revisa el vencimiento a otra fecha, `AAAA-MM-DD` |
-| `--estricto` | Sale con código 1 si hay alguna vencida |
+| `--pais` | Só as desse país |
+| `--corrida` | Mostra quais essa execução usa |
+| `--copiar` | Copia para a execução as que ela usa e lhe faltam |
+| `--hoy` | Verifica a validade em outra data, `AAAA-MM-DD` |
+| `--estricto` | Sai com código 1 se houver alguma vencida |
 
 ## `evidencia`
 
-Busca cada cita en el código y dice si sigue vigente, si se movió o si venció. Las de un repositorio relacionado las busca en ese repositorio. También marca las citas que son solo un comentario: un comentario dice lo que alguien creyó, no lo que hace el código, y `validar` avisa la fricción que no tiene otra evidencia.
+Procura cada citação no código e diz se continua vigente, se se moveu ou se venceu. As de um repositório relacionado são procuradas nesse repositório. Também marca as citações que são só um comentário: um comentário diz o que alguém acreditou, não o que o código faz, e `validar` avisa o atrito que não tem outra evidência.
 
 ```bash
 statfish evidencia <corrida>
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--repo` | La ruta del repositorio, si se movió |
+| `--repo` | O caminho do repositório, se ele mudou de lugar |
 
 ## `validar`
 
-Revisa el modelo, en `modelo.toml` o por partes en `modelo/`: el formato, que las probabilidades sumen 1, las restricciones, la coherencia y las fuentes.
+Revisa o modelo, em `modelo.toml` ou por partes em `modelo/`: o formato, que as probabilidades somem 1, as restrições, a coerência e as fontes.
 
 ```bash
 statfish validar <corrida>
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--parcial` | Acepta un modelo a medias: revisa lo escrito y lista lo que falta |
+| `--parcial` | Aceita um modelo pela metade: revisa o que está escrito e lista o que falta |
 
-Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso. Cada candidato que un explorador respondió como regla tiene que estar citado por una regla del modelo o descartado en `recorrido.toml` con su motivo. Si hay [comprobación](../../../plugins/statfish/referencias/comprobacion.md), una fricción que no ocurrió no puede restar usuarios.
+Um `✗` é um erro e é preciso corrigi-lo. Um `⚠` é um aviso. Cada candidato que um explorador respondeu como regra tem que estar citado por uma regra do modelo ou descartado em `recorrido.toml` com o seu motivo. Se houver [verificação](../../../plugins/statfish/referencias/comprobacion.md), um atrito que não aconteceu não pode tirar usuários.
 
 ## `elicitar`
 
-Junta las respuestas independientes de los elicitadores en un solo rango por supuesto, y avisa cuando no coinciden.
+Junta as respostas independentes dos elicitadores em uma única faixa por premissa, e avisa quando elas não coincidem.
 
 ```bash
 statfish elicitar combinar <corrida> --toml
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--toml` | Imprime los bloques listos para pegar en `modelo.toml` |
+| `--toml` | Imprime os blocos prontos para colar em `modelo.toml` |
 
 ## `revision`
 
-Prepara la muestra de personas para los revisores y después reúne sus marcas.
+Prepara a amostra de pessoas para os revisores e depois reúne as suas marcas.
 
 ```bash
 statfish revision <corrida> muestra
 statfish revision <corrida> consenso
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--raros` | Cuántas personas poco comunes entran a la muestra. Por defecto, 10 |
-| `--minimo` | Cuántos revisores deben coincidir. Por defecto, la mayoría |
+| `--raros` | Quantas pessoas pouco comuns entram na amostra. Por padrão, 10 |
+| `--minimo` | Quantos revisores devem coincidir. Por padrão, a maioria |
 
 ## `pantallas`
 
-Elige los tamaños de pantalla que cubren a la población y prepara el guion del render.
+Escolhe os tamanhos de tela que cobrem a população e prepara o roteiro do render.
 
 ```bash
 statfish pantallas <corrida>
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--cobertura` | La parte de la población que deben cubrir. Por defecto, 0.9 |
-| `--n` | Cuántas personas se sortean para medir la cobertura. Por defecto, 4.000 |
-| `--breakpoints` | Los anchos de corte, como `576,768,992`. Por defecto, los que encontró en el código |
-| `--tactil` | Los dispositivos que se abren como táctiles, como `movil,tablet` |
+| `--cobertura` | A parte da população que devem cobrir. Por padrão, 0.9 |
+| `--n` | Quantas pessoas são sorteadas para medir a cobertura. Por padrão, 4.000 |
+| `--breakpoints` | As larguras de corte, como `576,768,992`. Por padrão, as que encontrou no código |
+| `--tactil` | Os dispositivos que se abrem como touch, como `movil,tablet` |
 
 ## `statfish-render`
 
-Abre cada pantalla del guion con Playwright, la captura y la mide. Es un programa aparte, en Node.
+Abre cada tela do roteiro com o Playwright, a captura e a mede. É um programa à parte, em Node.
 
 ```bash
 node plugins/statfish/bin/statfish-render <corrida> --url http://127.0.0.1:8000/
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--url` | La raíz de tu producto: un servidor o una carpeta `file://`. Es obligatoria |
-| `--repo` | El repositorio donde buscar Playwright primero |
-| `--navegador` | La ruta de un Chromium ya instalado |
-| `--pantalla` | Solo esa pantalla del guion |
-| `--ventana` | Solo ese tamaño, como `360x800` |
+| `--url` | A raiz do seu produto: um servidor ou uma pasta `file://`. É obrigatória |
+| `--repo` | O repositório onde procurar o Playwright primeiro |
+| `--navegador` | O caminho de um Chromium já instalado |
+| `--pantalla` | Só essa tela do roteiro |
+| `--ventana` | Só esse tamanho, como `360x800` |
 
-Sale con código 2 si no encuentra Playwright.
+Sai com código 2 se não encontrar o Playwright.
 
 ## `statfish-comprobar`
 
-Corre cada fricción en un navegador, con el flujo normal y con la condición que lo rompería, y dice si ocurre. Es un programa aparte, en Node. El guion está en [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+Roda cada atrito em um navegador, com o fluxo normal e com a condição que o quebraria, e diz se ele acontece. É um programa à parte, em Node. O roteiro está em [Verificar atritos](../../../plugins/statfish/referencias/comprobacion.md).
 
 ```bash
 node plugins/statfish/bin/statfish-comprobar <corrida> --url http://127.0.0.1:8000/
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--sitio` | Sirve una carpeta estática, solo en tu máquina |
-| `--url` | Un servidor local que ya tienes corriendo. Va una de las dos |
-| `--regla` | Solo esa regla. Se puede repetir |
-| `--veces` | Cuántas veces corre cada flujo. Por defecto, 3 |
-| `--guion` | Otro guion, en lugar de `comprobacion/guion.json` |
-| `--salida` | Otro archivo, en lugar de `comprobacion/resultados.json` |
-| `--repo` | El repositorio donde buscar Playwright primero |
-| `--navegador` | La ruta de un Chromium ya instalado |
+| `--sitio` | Serve uma pasta estática, só na sua máquina |
+| `--url` | Um servidor local que você já tem rodando. Vai um dos dois |
+| `--regla` | Só essa regra. Pode se repetir |
+| `--veces` | Quantas vezes cada fluxo roda. Por padrão, 3 |
+| `--guion` | Outro roteiro, no lugar de `comprobacion/guion.json` |
+| `--salida` | Outro arquivo, no lugar de `comprobacion/resultados.json` |
+| `--repo` | O repositório onde procurar o Playwright primeiro |
+| `--navegador` | O caminho de um Chromium já instalado |
 
-Solo acepta direcciones locales y bloquea los envíos que el guion no simula. Sale con código 2 si no encuentra Playwright.
+Só aceita endereços locais e bloqueia os envios que o roteiro não simula. Sai com código 2 se não encontrar o Playwright.
 
 ## `visual`
 
-Resume la probabilidad de encontrar cada elemento y escribe las imágenes en `salida/visual/`.
+Resume a probabilidade de encontrar cada elemento e escreve as imagens em `salida/visual/`.
 
 ```bash
 statfish visual <corrida>
@@ -213,50 +216,50 @@ statfish visual <corrida>
 
 ## `correr`
 
-Sortea la población, calcula los resultados y escribe el informe, las planillas y el manifiesto.
+Sorteia a população, calcula os resultados e escreve o relatório, as planilhas e o manifesto.
 
 ```bash
 statfish correr <corrida>
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--rapido` | Usa poblaciones más chicas, para iterar. El manifiesto lo deja anotado |
-| `--semilla` | Usa otra semilla, sin cambiar el modelo |
-| `--repo` | La ruta del repositorio, si se movió |
+| `--rapido` | Usa populações menores, para iterar. O manifesto deixa isso anotado |
+| `--semilla` | Usa outra semente, sem mudar o modelo |
+| `--repo` | O caminho do repositório, se ele mudou de lugar |
 
 ## `reproducir`
 
-Recalcula una corrida y la compara byte a byte con la guardada. Ver [Reproducir y comparar](reproducir.md).
+Recalcula uma execução e a compara byte a byte com a guardada. Veja [Reproduzir e comparar](reproducir.md).
 
 ```bash
 statfish reproducir <corrida>
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--repo` | La ruta del repositorio, si se movió |
+| `--repo` | O caminho do repositório, se ele mudou de lugar |
 
 ## `comparar`
 
-Muestra las diferencias entre dos corridas: métricas, perfiles, reglas y hallazgos.
+Mostra as diferenças entre duas execuções: métricas, perfis, regras e achados.
 
 ```bash
 statfish comparar <corrida-a> <corrida-b>
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--json` | Imprime la comparación en JSON |
+| `--json` | Imprime a comparação em JSON |
 
 ## `calibrar`
 
-Corrige los supuestos con conteos reales. Ver [Calibrar con datos reales](calibrar.md).
+Corrige as premissas com contagens reais. Veja [Calibrar com dados reais](calibrar.md).
 
 ```bash
 statfish calibrar <corrida> --conteos conteos.toml
 ```
 
-| Opción | Qué hace |
+| Opção | O que faz |
 |---|---|
-| `--conteos` | El archivo con los conteos. Es obligatoria |
+| `--conteos` | O arquivo com as contagens. É obrigatória |

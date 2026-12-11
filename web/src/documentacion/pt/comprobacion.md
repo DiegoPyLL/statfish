@@ -1,26 +1,24 @@
-# Comprobar que la fricción ocurre
+# Verificar que o atrito acontece
 
-`statfish evidencia` confirma que el código citado está en el archivo. `statfish-comprobar` va un paso más allá: abre el
-producto en un navegador, hace lo que haría un usuario y mira si la fricción ocurre. No usa un LLM: sigue un guion fijo.
+`statfish evidencia` confirma que o código citado está no arquivo. `statfish-comprobar` vai um passo além: abre o produto em um navegador, faz o que um usuário faria e vê se o atrito acontece. Não usa um LLM: segue um roteiro fixo.
 
-Por cada regla corre dos flujos, tres veces cada uno, siempre en una sesión nueva:
+Para cada regra ele roda dois fluxos, três vezes cada um, sempre em uma sessão nova:
 
-- **el flujo normal**, que debería llegar;
-- **el mismo flujo con la condición** que lo rompería: un nombre con apóstrofo, un script bloqueado, un error 500.
+- **o fluxo normal**, que deveria chegar;
+- **o mesmo fluxo com a condição** que o quebraria: um nome com apóstrofo, um script bloqueado, um erro 500.
 
-| Flujo normal | Con la condición | Resultado | Qué se puede decir |
+| Fluxo normal | Com a condição | Resultado | O que se pode dizer |
 |---|---|---|---|
-| Llega siempre | No llega nunca | `comprobada` | La fricción ocurre |
-| Llega siempre | Llega siempre | `no_ocurre` | La hipótesis era falsa |
-| No llega nunca | — | `no_comprobable` | Nada: el guion no sirve o falta simular algo |
-| Cualquier mezcla | Cualquier mezcla | `inestable` | A veces pasa. No es un hecho |
+| Chega sempre | Nunca chega | `comprobada` | O atrito acontece |
+| Chega sempre | Chega sempre | `no_ocurre` | A hipótese era falsa |
+| Nunca chega | — | `no_comprobable` | Nada: o roteiro não serve ou falta simular algo |
+| Qualquer mistura | Qualquer mistura | `inestable` | Às vezes acontece. Não é um fato |
 
-Confirma que el mecanismo existe, **no con qué frecuencia**. La probabilidad de cada regla sigue saliendo de un ancla o
-de un prior.
+Confirma que o mecanismo existe, **não com que frequência**. A probabilidade de cada regra continua saindo de uma âncora ou de um prior.
 
-## El guion
+## O roteiro
 
-`comprobacion/guion.json` lleva una entrada por regla:
+`comprobacion/guion.json` traz uma entrada por regra:
 
 ```json
 {
@@ -36,69 +34,61 @@ de un prior.
    "exito": { "ver": "#recibida" },
    "condicion": { "tipo": "entrada", "valores": { "#nombre": "Ana O'Ryan" } }
   },
-  "R10": { "no_comprobable": "es el contraste de un botón: lo mide el render" }
+  "R10": { "no_comprobable": "é o contraste de um botão: quem mede é o render" }
  }
 }
 ```
 
-| Clave | Qué es |
+| Chave | O que é |
 |---|---|
-| `ruta` | Dónde empieza el flujo, desde la raíz del producto |
-| `pasos` | Lo que hace el usuario: `click`, `llenar`, `elegir` (en una lista), `tecla` y `esperar`. Si el elemento no se ve o está apagado, el paso falla, como le pasaría a una persona |
-| `exito` | Qué ve el usuario si llegó (ver abajo) |
-| `condicion` | Lo que cambia en el segundo flujo |
-| `simular` | Las respuestas de los envíos y de los servicios ajenos: `url`, `metodo`, `estado`, `cuerpo` y `tipo_contenido` |
-| `ventana`, `tactil` | El tamaño, `"1366x768"` si no se indica, y si es táctil |
-| `plazo_ms`, `plazo_paso_ms` | Cuánto espera el resultado (4000) y cada paso (3000) |
-| `no_comprobable` | El motivo, si la regla no se puede comprobar con un flujo. Reemplaza a todo lo demás |
+| `ruta` | Onde o fluxo começa, a partir da raiz do produto |
+| `pasos` | O que o usuário faz: `click`, `llenar`, `elegir` (em uma lista), `tecla` e `esperar`. Se o elemento não está visível ou está desativado, o passo falha, como aconteceria com uma pessoa |
+| `exito` | O que o usuário vê se chegou (veja abaixo) |
+| `condicion` | O que muda no segundo fluxo |
+| `simular` | As respostas dos envios e dos serviços de terceiros: `url`, `metodo`, `estado`, `cuerpo` e `tipo_contenido` |
+| `ventana`, `tactil` | O tamanho, `"1366x768"` se não for indicado, e se é touch |
+| `plazo_ms`, `plazo_paso_ms` | Quanto espera o resultado (4000) e cada passo (3000) |
+| `no_comprobable` | O motivo, se a regra não pode ser verificada com um fluxo. Substitui todo o resto |
 
-`exito` y `salida` se escriben igual: `ver` (un selector visible), `texto` (solo, o dentro de `ver`), `ruta` (la página en
-que terminó) y `abre` (una dirección que se intentó abrir, como `https://wa.me/*`). Si van varias, se exigen todas.
+`exito` e `salida` se escrevem igual: `ver` (um seletor visível), `texto` (sozinho, ou dentro de `ver`), `ruta` (a página em que terminou) e `abre` (um endereço que se tentou abrir, como `https://wa.me/*`). Se forem vários, todos são exigidos.
 
-En una `url`, `/api/*` es una ruta del producto y `https://otro.example/*` es una dirección completa.
+Em uma `url`, `/api/*` é uma rota do produto e `https://otro.example/*` é um endereço completo.
 
-## Las condiciones
+## As condições
 
-| `tipo` | Qué hace | Claves |
+| `tipo` | O que faz | Chaves |
 |---|---|---|
-| `entrada` | Cambia lo que el usuario escribe | `valores`: `{ selector: texto }` |
-| `sin_js` | Apaga el JavaScript | — |
-| `bloqueado` | Corta la carga de un recurso, como un bloqueador | `url` |
-| `respuesta` | Cambia la respuesta de un pedido | `url`, `estado`, `cuerpo` |
-| `lenta` | Demora la respuesta de un pedido | `url`, `ms` |
-| `api_ausente` | Quita una API del navegador | `api`, como `localStorage` o `navigator.clipboard` |
-| `ventana` | Usa otro tamaño de pantalla | `ventana`, `tactil` |
-| `camino` | Llega a lo mismo por otro lado | `ruta`, `pasos` |
+| `entrada` | Muda o que o usuário escreve | `valores`: `{ selector: texto }` |
+| `sin_js` | Desliga o JavaScript | — |
+| `bloqueado` | Corta o carregamento de um recurso, como um bloqueador | `url` |
+| `respuesta` | Muda a resposta de uma requisição | `url`, `estado`, `cuerpo` |
+| `lenta` | Atrasa a resposta de uma requisição | `url`, `ms` |
+| `api_ausente` | Tira uma API do navegador | `api`, como `localStorage` ou `navigator.clipboard` |
+| `ventana` | Usa outro tamanho de tela | `ventana`, `tactil` |
+| `camino` | Chega ao mesmo por outro lado | `ruta`, `pasos` |
 
-**`salida`.** Con un error 500 el envío no puede terminar bien, esté bien o mal resuelto. Lo que distingue a un producto
-que lo maneja es lo que muestra. Por eso la condición puede llevar `salida`: el aviso o la otra vía que debería ver el
-usuario. Si aparece, ese flujo cuenta como que llegó.
+**`salida`.** Com um erro 500 o envio não pode terminar bem, esteja bem ou mal resolvido. O que distingue um produto que lida com isso é o que ele mostra. Por isso a condição pode levar `salida`: o aviso ou a outra via que o usuário deveria ver. Se aparecer, esse fluxo conta como se tivesse chegado.
 
 ```json
 "condicion": { "tipo": "respuesta", "url": "/api/solicitud", "estado": 500,
                "salida": { "ver": "#aviso", "texto": "WhatsApp" } }
 ```
 
-Con un `estado` de error, `salida` es obligatoria. Y tiene que ser algo que solo aparezca con la condición: si ya se ve en
-el flujo normal, la regla queda `no_comprobable`.
+Com um `estado` de erro, `salida` é obrigatória. E tem que ser algo que só apareça com a condição: se já é visível no fluxo normal, a regra fica `no_comprobable`.
 
-## Nada sale de la máquina
+## Nada sai da máquina
 
-- Solo acepta `localhost`, `file://` o una carpeta que él mismo sirve en `127.0.0.1` (`--sitio`). Cualquier otra dirección
-  se rechaza antes de abrir el navegador.
-- Bloquea **todo envío** (`POST`, `PUT`, …) que el guion no simule, también a `localhost`: un servidor local puede mandar
-  correos o escribir en una base real. La regla queda `no_comprobable` y el motivo dice qué falta simular.
-- Bloquea los pedidos a otros sitios, y Chromium corre sin resolver otros nombres. Una redirección tampoco sale.
-- Los `GET` a tu servidor local sí pasan. Si alguno tiene efectos, simúlalo.
+- Só aceita `localhost`, `file://` ou uma pasta que ele mesmo serve em `127.0.0.1` (`--sitio`). Qualquer outro endereço é rejeitado antes de abrir o navegador.
+- Bloqueia **todo envio** (`POST`, `PUT`, …) que o roteiro não simule, também para `localhost`: um servidor local pode mandar e-mails ou escrever em uma base real. A regra fica `no_comprobable` e o motivo diz o que falta simular.
+- Bloqueia as requisições a outros sites, e o Chromium roda sem resolver outros nomes. Um redirecionamento também não sai.
+- Os `GET` ao seu servidor local passam, sim. Se algum tiver efeitos, simule-o.
 
-## Qué hace el motor con esto
+## O que o motor faz com isso
 
-`comprobacion/resultados.json` guarda, por regla, el estado, cuántas veces llegó cada flujo y qué vio el usuario al
-fallar. No lleva horas ni duraciones. Con él:
+`comprobacion/resultados.json` guarda, por regra, o estado, quantas vezes cada fluxo chegou e o que o usuário viu ao falhar. Não traz horários nem durações. Com ele:
 
-- **`validar` rechaza** una regla `no_ocurre` que todavía haga perder usuarios. También avisa las fricciones sin
-  comprobar, las inestables y un guion que cambió después de comprobar.
-- **El informe** suma la columna «¿Ocurre?» a la tabla de reglas.
-- **Cada borrador de issue** cierra con «Cómo reproducirlo» y «Listo cuando», escritos desde el guion.
+- **`validar` rejeita** uma regra `no_ocurre` que ainda faça perder usuários. Também avisa os atritos sem verificar, os instáveis e um roteiro que mudou depois da verificação.
+- **O relatório** soma a coluna “Acontece?” à tabela de regras.
+- **Cada rascunho de issue** termina com “Como reproduzir” e “Pronto quando”, escritos a partir do roteiro.
 
-La carpeta es opcional. Sin ella, el informe y los borradores quedan como siempre.
+A pasta é opcional. Sem ela, o relatório e os rascunhos ficam como sempre.

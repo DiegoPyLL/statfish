@@ -1,23 +1,23 @@
-# Qué es y qué responde
+# 它是什么，回答什么问题
 
-Statfish es un plugin de Claude Code que simula a los usuarios de tu producto a partir de su código. Responde una pregunta concreta: **quién no logra qué, en qué paso y por qué, y qué cambia si lo arreglas.**
+Statfish 是一个 Claude Code 插件，它根据产品的代码模拟产品的用户。它回答一个具体的问题：**谁在哪一步、因为什么原因做不成什么事，修复之后又会有什么变化。**
 
-No necesita datos de tus usuarios. Lee el repositorio, arma una población de personas coherentes con tu producto y las hace recorrer sus flujos. Cada fricción del informe cita el `archivo:línea` que la causa.
+它不需要任何用户数据。它读取代码仓库，构建一个与你的产品相符的人群，让这些人走一遍产品的流程。报告中的每个摩擦点都会引用导致它的 `archivo:línea`。
 
-## Quién hace qué
+## 谁做什么
 
-| Parte | Qué hace | Qué no hace |
+| 部分 | 做什么 | 不做什么 |
 |---|---|---|
-| Claude Code | Lee el código, junta la evidencia, propone rangos de probabilidad y redacta la lectura | No sortea personas ni decide lo que hacen |
-| El motor `statfish` | Sortea la población con una semilla, calcula los desenlaces y escribe el informe | No usa un modelo de lenguaje ni la red |
-| El render, opcional | Abre tu producto en varios tamaños de pantalla y mide qué se ve | No navega ni envía formularios por su cuenta |
+| Claude Code | 阅读代码、收集证据、提出概率范围并撰写解读 | 不抽样人群，也不决定他们做什么 |
+| `statfish` 引擎 | 用种子抽样人群、计算结局并写出报告 | 不使用语言模型，也不联网 |
+| 渲染（可选） | 在多种屏幕尺寸下打开你的产品，测量哪些内容可见 | 不会自行浏览或提交表单 |
 
-Esa división es lo que hace reproducible el resultado: con las mismas entradas y la misma semilla salen los mismos bytes.
+正是这种分工让结果可以复现：相同的输入和相同的种子会得到相同的字节。
 
-## Qué puedes afirmar con un informe
+## 报告能支持哪些结论
 
-- **Sí:** qué fricciones existen, en qué orden pesan, quién las sufre y cuánto cambia el modelo si cambias el código.
-- **Con cuidado:** los niveles, como «47 de cada 100 lo logran». Salen de supuestos con rango, así que van siempre con su intervalo.
-- **No:** pronósticos de ventas o de tráfico. Las cifras describen el modelo, no el mercado.
+- **可以**：存在哪些摩擦点、它们的影响按什么顺序排列、谁受到影响，以及修改代码后模型会变化多少。
+- **需谨慎**：具体水平，例如“每 100 人中有 47 人成功”。这些数字来自带范围的假设，所以总要附上区间。
+- **不可以**：销量或流量预测。这些数字描述的是模型，而不是市场。
 
-El detalle está en [Privacidad y límites](limites.md) y en [El método](../../../plugins/statfish/referencias/metodo.md).
+详情见[隐私与局限](limites.md)和[方法](../../../plugins/statfish/referencias/metodo.md)。

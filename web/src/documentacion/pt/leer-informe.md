@@ -1,67 +1,67 @@
-# Leer el informe
+# Ler o relatório
 
-Los ejemplos de esta sección vienen de Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un caso real.
+Os exemplos desta seção vêm do Taller Brisa, um site de teste. Os números são ilustrativos e não vêm de um caso real.
 
-## Por dónde empezar
+## Por onde começar
 
-1. **Lectura.** Responde tu pregunta en prosa, con lo principal primero.
-2. **Objetivos.** Cuántas personas logran lo que vinieron a hacer, en total y por perfil.
-3. **Hallazgos y reglas.** Qué fricción del código pesa más, con su cita.
-4. **Qué cambia si se arregla.** El efecto de cada arreglo sobre la misma población.
-5. **Qué supuesto conviene medir.** El dato que más movería el resultado si lo tuvieras.
+1. **Leitura.** Responde a sua pergunta em prosa, com o principal primeiro.
+2. **Objetivos.** Quantas pessoas conseguem o que vieram fazer, no total e por perfil.
+3. **Achados e regras.** Qual atrito do código pesa mais, com a sua citação.
+4. **O que muda se for corrigido.** O efeito de cada correção sobre a mesma população.
+5. **Qual premissa convém medir.** O dado que mais moveria o resultado se você o tivesse.
 
-El resto del informe muestra de dónde salió todo: los perfiles, las pantallas, la coherencia, la cobertura y la evidencia. La coherencia dice si tres revisores leyeron las personas y cuántas marcas dejaron. Si dice «sin revisión de coherencia», nadie revisó si las combinaciones de personas tienen sentido.
+O resto do relatório mostra de onde saiu tudo: os perfis, as telas, a coerência, a cobertura e a evidência. A coerência diz se três revisores leram as pessoas e quantas marcas deixaram. Se disser “sem revisão de coerência”, ninguém verificou se as combinações de pessoas fazem sentido.
 
-## Las cuatro maneras de terminar
+## As quatro maneiras de terminar
 
-Cada persona se clasifica según su propio objetivo, no según si hizo clic en algo.
+Cada pessoa é classificada pelo seu próprio objetivo, não por ter clicado em algo.
 
-| Categoría | Qué significa | En el ejemplo, de cada 100 |
+| Categoria | O que significa | No exemplo, de cada 100 |
 |---|---|---|
-| Logra su objetivo | Llegó por la ruta que el producto previó | 47,2 (de 29,8 a 67,8) |
-| Lo logra por otra ruta | Llegó por otro camino, como WhatsApp en vez del formulario | 12,8 (de 4,8 a 21,7) |
-| Termina en otro objetivo | Pidió algo distinto de lo que buscaba | 3,2 (de 0,7 a 6,2) |
-| No logra nada | Se fue, por el código o por decisión propia | 36,7 (de 24,8 a 51,1) |
+| Alcança seu objetivo | Chegou pelo caminho que o produto previu | 47,2 (de 29,8 a 67,8) |
+| Consegue por outro caminho | Chegou por outra via, como o WhatsApp em vez do formulário | 12,8 (de 4,8 a 21,7) |
+| Termina em outro objetivo | Pediu algo diferente do que buscava | 3,2 (de 0,7 a 6,2) |
+| Não consegue nada | Foi embora, por causa do código ou por decisão própria | 36,7 (de 24,8 a 51,1) |
 
-## Qué dice un intervalo
+## O que diz um intervalo
 
-Cada cifra lleva el rango en que cae al sortear todos los supuestos a la vez. En el informe va del percentil 5 al 95: en 9 de cada 10 sorteos, el resultado quedó ahí dentro.
+Cada número traz a faixa em que cai ao sortear todas as premissas ao mesmo tempo. No relatório ela vai do percentil 5 ao 95: em 9 de cada 10 sorteios, o resultado ficou ali dentro.
 
-- **Un intervalo ancho** dice que la cifra depende de supuestos que el código no puede confirmar. No la uses como nivel.
-- **Dos intervalos que se cruzan** no prueban una diferencia. Para saber qué fricción pesa más, mira la robustez del orden.
+- **Um intervalo largo** diz que o número depende de premissas que o código não pode confirmar. Não o use como nível.
+- **Dois intervalos que se cruzam** não provam uma diferença. Para saber qual atrito pesa mais, olhe a robustez da ordem.
 
-## Fricciones y pérdida
+## Atritos e perda
 
-Una fricción es una regla de tu código que puede hacer que alguien se vaya o se demore. El informe dice cuántas personas se pierden por cada una, de cada 1.000 que llegan. La pérdida de un camino se le asigna a la última fricción que tuvo.
+Um atrito é uma regra do seu código que pode fazer alguém ir embora ou demorar. O relatório diz quantas pessoas se perdem por cada um, de cada 1.000 que chegam. A perda de um caminho é atribuída ao último atrito que ele teve.
 
-**La robustez del orden** dice en qué parte de los sorteos cada fricción queda primera. En el ejemplo, dos se disputan el primer lugar con un 52 % y un 46 %: conviene tratarlas como un empate. Si una queda primera en el 95 %, el orden es firme.
+**A robustez da ordem** diz em que parte dos sorteios cada atrito fica em primeiro. No exemplo, dois disputam o primeiro lugar com 52% e 46%: convém tratá-los como um empate. Se um fica em primeiro em 95%, a ordem é firme.
 
-## Qué cambia si se arregla
+## O que muda se for corrigido
 
-Cada hipótesis cambia una sola cosa del modelo y la mide con la misma población, así que la diferencia se debe solo al arreglo.
+Cada hipótese muda uma única coisa do modelo e a mede com a mesma população, então a diferença se deve só à correção.
 
-Mira dos columnas: cuánto baja la pérdida y cuánto sube el logro. No siempre coinciden. Hay gente que deja de toparse con una fricción y aun así se va, por razones que no están en el código.
+Olhe duas colunas: quanto cai a perda e quanto sobe o sucesso. Nem sempre coincidem. Há gente que deixa de esbarrar em um atrito e mesmo assim vai embora, por razões que não estão no código.
 
-## Qué supuesto conviene medir
+## Qual premissa convém medir
 
-La sensibilidad (método de Morris) recorre cada supuesto de un extremo al otro de su rango. La columna `μ*` dice cuántos puntos mueve el resultado. El primero de la lista es el dato real que más te conviene conseguir, y [calibrar](calibrar.md) lo incorpora.
+A sensibilidade (método de Morris) percorre cada premissa de uma ponta à outra da sua faixa. A coluna `μ*` diz quantos pontos ela move o resultado. A primeira da lista é o dado real que mais vale a pena conseguir, e [calibrar](calibrar.md) o incorpora.
 
-## Opinión y contagio
+## Opinião e contágio
 
-Aparece solo si la corrida declara `[contagio]`. Compara cada métrica sin boca a boca y después de varias rondas, con su intervalo. Si el intervalo de la diferencia cruza el cero, el modelo no sabe si el boca a boca ayuda o perjudica.
+Aparece só se a execução declara `[contagio]`. Compara cada métrica sem boca a boca e depois de várias rodadas, com o seu intervalo. Se o intervalo da diferença cruza o zero, o modelo não sabe se o boca a boca ajuda ou atrapalha.
 
-La tabla «Qué se cuenta en contra» ordena las fricciones por cuántas personas convencen en contra, y dice con qué frecuencia cada una queda primera en los sorteos. Al final, una línea compara la fórmula con una simulación de personas una por una. Si pasa de 3 errores estándar, no uses esas cifras.
+A tabela “O que se conta contra” ordena os atritos por quantas pessoas eles colocam contra o produto, e diz com que frequência cada um fica em primeiro nos sorteios. No final, uma linha compara a fórmula com uma simulação de pessoas uma a uma. Se passar de 3 erros-padrão, não use esses números.
 
-## Los perfiles
+## Os perfis
 
-Un perfil agrupa a personas que viven el producto de manera parecida. Su ficha muestra la combinación más representativa de género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla. Es siempre una persona que existe en la población simulada, no un promedio.
+Um perfil agrupa pessoas que vivem o produto de maneira parecida. A sua ficha mostra a combinação mais representativa de gênero, idade, nível socioeconômico, nível tecnológico, localização, objetivo, necessidade, dispositivo e tela. É sempre uma pessoa que existe na população simulada, não uma média.
 
-La masa de un perfil es la parte de la población que representa. Un perfil con mala suerte y poca masa puede importar menos que uno regular con mucha.
+A massa de um perfil é a parte da população que ele representa. Um perfil com má sorte e pouca massa pode importar menos que um regular com muita.
 
-## Las planillas y los borradores
+## As planilhas e os rascunhos
 
-- `salida/perfiles.csv` trae un perfil por fila y `salida/usuarios.csv`, una persona por fila. Se abren en cualquier hoja de cálculo.
-- En `usuarios.csv`, las filas de tipo `cobertura` son personas raras a propósito, para probar combinaciones poco comunes. No las promedies con las demás sin usar su columna `peso`.
-- `salida/issues/` trae un borrador por hallazgo, listo para convertirse en un issue. Nada se publica sin tu confirmación.
+- `salida/perfiles.csv` traz um perfil por linha e `salida/usuarios.csv`, uma pessoa por linha. Abrem em qualquer planilha eletrônica.
+- Em `usuarios.csv`, as linhas do tipo `cobertura` são pessoas raras de propósito, para testar combinações pouco comuns. Não faça a média delas com as demais sem usar a sua coluna `peso`.
+- `salida/issues/` traz um rascunho por achado, pronto para virar uma issue. Nada é publicado sem a sua confirmação.
 
-Cada columna y cada marcador están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+Cada coluna e cada marcador estão em [Relatório e marcadores](../../../plugins/statfish/referencias/informe.md).

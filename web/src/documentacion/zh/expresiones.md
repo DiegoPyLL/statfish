@@ -1,74 +1,60 @@
-# Expresiones y plantillas
+# 表达式与模板
 
-Las condiciones, probabilidades y valores de `modelo.toml` son expresiones: un subconjunto seguro de
-Python. El motor valida cada una sobre `ast` antes de compilarla, así que una expresión que se sale de la
-lista es un error de `validar`, no una ejecución.
+`modelo.toml` 中的条件、概率和值都是表达式：Python 的一个安全子集。引擎在编译每个表达式之前，先基于 `ast` 对它进行校验，因此超出允许列表的表达式会是 `validar` 报告的错误，而不会被执行。
 
-## Qué se permite
+## 允许使用什么
 
-| Elemento | Ejemplo |
+| 元素 | 示例 |
 |---|---|
-| Atributos del usuario | `canal`, `js_off` |
-| Argumentos y locales del estado | `intento`, `q` |
-| Parámetros | `p.movil_si_redes` |
-| Valor de una distribución | `d.sistema_movil.ios` |
-| P(encuentra) de un elemento, con render (F16) | `v.portada.cta_agendar` |
-| Números, textos y `True`/`False` | `0.01`, `'redes'` |
-| Comparaciones | `==`, `!=`, `<`, `<=`, `>`, `>=` |
-| Pertenencia | `in`, `not in`, con tuplas o listas literales: `sistema in ('ios', 'ipados')` |
-| Lógica | `and`, `or`, `not` |
-| Aritmética | `+`, `-`, `*`, `/` y el signo `-x` |
-| Condicional | `x if c else y` |
-| Funciones | `min(a, b, …)` y `max(a, b, …)` |
+| 用户的属性 | `canal`、`js_off` |
+| 状态的参数和局部变量 | `intento`、`q` |
+| 参数 | `p.movil_si_redes` |
+| 分布的取值 | `d.sistema_movil.ios` |
+| 某个元素的 P(找到)，需要渲染（F16） | `v.portada.cta_agendar` |
+| 数字、字符串以及 `True`/`False` | `0.01`、`'redes'` |
+| 比较 | `==`、`!=`、`<`、`<=`、`>`、`>=` |
+| 成员关系 | `in`、`not in`，配合字面量元组或列表：`sistema in ('ios', 'ipados')` |
+| 逻辑 | `and`、`or`、`not` |
+| 算术 | `+`、`-`、`*`、`/` 以及负号 `-x` |
+| 条件表达式 | `x if c else y` |
+| 函数 | `min(a, b, …)` 和 `max(a, b, …)` |
 
-No se permite nada más: ni llamadas a otras funciones, ni subíndices, ni `**`, ni comprensiones, ni
-f-strings, ni lambdas, ni atributos fuera de `p.`, `d.` y `v.`. Tampoco se permiten nombres que empiecen con `_`.
-`p`, `d`, `v`, `min`, `max`, `True`, `False` y `None` no pueden ser ids de variables, argumentos ni locales.
+其他一律不允许：不能调用其他函数，不能使用下标、`**`、推导式、f-string 和 lambda，也不能使用 `p.`、`d.`、`v.` 以外的属性。以 `_` 开头的名称同样不允许。`p`、`d`、`v`、`min`、`max`、`True`、`False` 和 `None` 不能用作变量、参数或局部变量的 id。
 
-**`v.<pantalla>.<elemento>`** vale la probabilidad de que el usuario encuentre ese elemento del guion en su ventana:
-el tamaño renderizado de su dispositivo y su clase de breakpoint más cercano a su `pantalla`. `validar` revisa que la
-pantalla y el elemento existan en `render/`. Se recalcula con los parámetros `visual_*` de cada sorteo, así que la
-incertidumbre lo incluye. La pantalla puede ser una variante del guion, la misma ruta con el CSS de un arreglo
-(`v.inicio_r4.cta_premium`): así una hipótesis visual lee su propio render.
+**`v.<pantalla>.<elemento>`** 的值是用户在自己的窗口中找到脚本里该元素的概率：窗口是其设备的已渲染尺寸，以及与其 `pantalla` 最接近的断点类别。`validar` 会检查该屏幕和元素是否存在于 `render/` 中。它会用每次抽样的 `visual_*` 参数重新计算，因此不确定性也包含了它。屏幕可以是脚本的一个变体，即同一路由加上某个修复的 CSS（`v.inicio_r4.cta_premium`）：这样一个视觉假说就能读取自己的渲染结果。
 
-## Qué puede usar cada expresión
+## 每个表达式能使用什么
 
-| Dónde | Nombres disponibles |
+| 位置 | 可用的名称 |
 |---|---|
-| Casos de una variable (`si`, `valor`, `prob`, `dist`) | Las variables declaradas **antes**; `p.` y `d.` |
-| `transformar` | `x`, el valor sorteado, más lo anterior |
-| Estados (`si`, `prob`, `con`, `locales`) | Todas las variables, los `args` del estado y sus `locales` (en orden); `v.` si hay render |
-| Perfiles, factores, restricciones, superficies (`usuario`) | Todas las variables |
-| `[[coherencia]]` (`expr`, `dado`) | Solo las variables del usuario: sin `p.`, `d.` ni `v.` |
-| Métricas | Los ids de los desenlaces |
-| `fidelidad.declarada` | Solo `p.`, `d.` y números |
-| `aplica_si` de un patrón | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` y `pais` |
+| 变量的情形（`si`、`valor`、`prob`、`dist`） | **之前**声明的变量，以及 `p.` 和 `d.` |
+| `transformar` | `x`（抽到的值），以及上述各项 |
+| 状态（`si`、`prob`、`con`、`locales`） | 所有变量、状态的 `args` 及其 `locales`（按顺序），有渲染时还有 `v.` |
+| 画像、因子、约束、界面（`usuario`） | 所有变量 |
+| `[[coherencia]]`（`expr`、`dado`） | 只能用用户的变量：不能用 `p.`、`d.` 或 `v.` |
+| 指标 | 各结局的 id |
+| `fidelidad.declarada` | 只能用 `p.`、`d.` 和数字 |
+| 模式的 `aplica_si` | `rasgos`、`formularios`、`paginas`、`origin_trial`、`idioma` 和 `pais` |
 
-Las variables con `relato = true` no se pueden usar en la cadena. Con una dimensión `pantalla` en `[personas]`, el
-motor agrega `ancho` y `alto` (números, en px CSS), que se usan como cualquier variable: `ancho < 768`. `v.` solo
-vale en la cadena: en la red, las métricas o los perfiles es un error.
+带有 `relato = true` 的变量不能在链条中使用。在 `[personas]` 中有 `pantalla` 维度时，引擎会加入 `ancho` 和 `alto`（数字，单位为 CSS px），它们可以像任何变量一样使用：`ancho < 768`。`v.` 只在链条中有效：在网络、指标或画像中使用都是错误。
 
-**Sumas y orden.** La aritmética es la de Python, de izquierda a derecha: `1 - a - b` es `(1 - a) - b`. Si
-una probabilidad se escribe distinto, por ejemplo `1 - (a + b)`, el resultado puede cambiar en el último
-dígito. Para reproducir un modelo anterior, copia las expresiones tal cual.
+**求和与顺序**。算术运算遵循 Python，从左到右：`1 - a - b` 等于 `(1 - a) - b`。如果一个概率换一种写法，例如 `1 - (a + b)`，结果的最后一位可能会变。要复现以前的模型，请原样复制表达式。
 
-## Plantillas de texto
+## 文本模板
 
-`accion`, `arco`, `regla`, `nombre` y `superficies` son plantillas: texto fijo con expresiones entre llaves.
+`accion`、`arco`、`regla`、`nombre` 和 `superficies` 都是模板：固定文本中夹着用花括号包住的表达式。
 
 ```toml
-accion = "llega a {'/' if destino == 'home' else ruta_servicio}"
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"
+accion = "到达 {'/' if destino == 'home' else ruta_servicio}"
+nombre = "通过电子邮件发送{'（第 2 次尝试）' if intento == 2 else ''}"
 regla = "{causa}"
 ```
 
-- `{{` y `}}` escriben una llave literal.
-- Una plantilla de `regla` que da texto vacío equivale a no tener regla.
+- `{{` 和 `}}` 写出字面意义的花括号。
+- 结果为空文本的 `regla` 模板，等于没有规则。
 
-## Errores comunes
+## 常见错误
 
-- **`usa «x», que no es una variable definida antes`:** mueve la variable que se usa más arriba.
-- **`las ramas suman 0.999…`:** alguna rama falta o una probabilidad está mal compuesta. Las ramas
-  complementarias se escriben como `1 - q` y `q`, no con valores redondeados.
-- **`probabilidades fuera de [0, 1]` con parámetros sorteados:** una expresión del tipo `1 - a - b` puede
-  quedar negativa en los extremos. Usa `max(1 - a - b, 0)` solo si el caso lo justifica: cambia el modelo.
+- **`使用了“x”，它不是前面定义的变量`**：把被使用的变量移到更前面。
+- **`分支之和为 0.999…`**：缺少某个分支，或者某个概率组合有误。互补的分支要写成 `1 - q` 和 `q`，不要用四舍五入的数值。
+- **`概率超出 [0, 1]`，出现在使用抽样参数时**：`1 - a - b` 这类表达式在极端值处可能变成负数。只有在情形确实需要时才使用 `max(1 - a - b, 0)`：它会改变模型。

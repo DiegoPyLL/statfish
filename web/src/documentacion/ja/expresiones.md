@@ -1,74 +1,60 @@
-# Expresiones y plantillas
+# 式とテンプレート
 
-Las condiciones, probabilidades y valores de `modelo.toml` son expresiones: un subconjunto seguro de
-Python. El motor valida cada una sobre `ast` antes de compilarla, así que una expresión que se sale de la
-lista es un error de `validar`, no una ejecución.
+`modelo.toml` の条件、確率、値は式です。Python の安全な部分集合です。エンジンはコンパイルの前に各式を `ast` で検証するので、許可された一覧から外れる式は `validar` のエラーになり、実行はされません。
 
-## Qué se permite
+## 使えるもの
 
-| Elemento | Ejemplo |
+| 要素 | 例 |
 |---|---|
-| Atributos del usuario | `canal`, `js_off` |
-| Argumentos y locales del estado | `intento`, `q` |
-| Parámetros | `p.movil_si_redes` |
-| Valor de una distribución | `d.sistema_movil.ios` |
-| P(encuentra) de un elemento, con render (F16) | `v.portada.cta_agendar` |
-| Números, textos y `True`/`False` | `0.01`, `'redes'` |
-| Comparaciones | `==`, `!=`, `<`, `<=`, `>`, `>=` |
-| Pertenencia | `in`, `not in`, con tuplas o listas literales: `sistema in ('ios', 'ipados')` |
-| Lógica | `and`, `or`, `not` |
-| Aritmética | `+`, `-`, `*`, `/` y el signo `-x` |
-| Condicional | `x if c else y` |
-| Funciones | `min(a, b, …)` y `max(a, b, …)` |
+| ユーザーの属性 | `canal`、`js_off` |
+| 状態の引数とローカル | `intento`、`q` |
+| パラメーター | `p.movil_si_redes` |
+| 分布の値 | `d.sistema_movil.ios` |
+| 要素の P(見つける)（レンダリングあり、F16） | `v.portada.cta_agendar` |
+| 数値、文字列、`True`/`False` | `0.01`、`'redes'` |
+| 比較 | `==`、`!=`、`<`、`<=`、`>`、`>=` |
+| 所属 | `in`、`not in`。リテラルのタプルかリストと組み合わせる：`sistema in ('ios', 'ipados')` |
+| 論理 | `and`、`or`、`not` |
+| 算術 | `+`、`-`、`*`、`/` と符号 `-x` |
+| 条件式 | `x if c else y` |
+| 関数 | `min(a, b, …)` と `max(a, b, …)` |
 
-No se permite nada más: ni llamadas a otras funciones, ni subíndices, ni `**`, ni comprensiones, ni
-f-strings, ni lambdas, ni atributos fuera de `p.`, `d.` y `v.`. Tampoco se permiten nombres que empiecen con `_`.
-`p`, `d`, `v`, `min`, `max`, `True`, `False` y `None` no pueden ser ids de variables, argumentos ni locales.
+それ以外は使えません。ほかの関数の呼び出し、添字、`**`、内包表記、f 文字列、ラムダ、`p.`、`d.`、`v.` 以外の属性は使えません。`_` で始まる名前も使えません。`p`、`d`、`v`、`min`、`max`、`True`、`False`、`None` は、変数、引数、ローカルの id にできません。
 
-**`v.<pantalla>.<elemento>`** vale la probabilidad de que el usuario encuentre ese elemento del guion en su ventana:
-el tamaño renderizado de su dispositivo y su clase de breakpoint más cercano a su `pantalla`. `validar` revisa que la
-pantalla y el elemento existan en `render/`. Se recalcula con los parámetros `visual_*` de cada sorteo, así que la
-incertidumbre lo incluye. La pantalla puede ser una variante del guion, la misma ruta con el CSS de un arreglo
-(`v.inicio_r4.cta_premium`): así una hipótesis visual lee su propio render.
+**`v.<pantalla>.<elemento>`** は、ユーザーが自分のウィンドウでスクリプトのその要素を見つける確率です。ウィンドウとは、そのデバイスのレンダリング済みのサイズと、その `pantalla` に最も近いブレークポイントのクラスです。`validar` は、その画面と要素が `render/` にあるかを確認します。サンプリングごとに `visual_*` パラメーターで再計算されるので、不確実性にも含まれます。画面はスクリプトの変種、つまり同じルートに修正の CSS を加えたもの（`v.inicio_r4.cta_premium`）でもかまいません。こうすると、見た目に関する仮説が自分のレンダリングを読みます。
 
-## Qué puede usar cada expresión
+## 各式で使えるもの
 
-| Dónde | Nombres disponibles |
+| 場所 | 使える名前 |
 |---|---|
-| Casos de una variable (`si`, `valor`, `prob`, `dist`) | Las variables declaradas **antes**; `p.` y `d.` |
-| `transformar` | `x`, el valor sorteado, más lo anterior |
-| Estados (`si`, `prob`, `con`, `locales`) | Todas las variables, los `args` del estado y sus `locales` (en orden); `v.` si hay render |
-| Perfiles, factores, restricciones, superficies (`usuario`) | Todas las variables |
-| `[[coherencia]]` (`expr`, `dado`) | Solo las variables del usuario: sin `p.`, `d.` ni `v.` |
-| Métricas | Los ids de los desenlaces |
-| `fidelidad.declarada` | Solo `p.`, `d.` y números |
-| `aplica_si` de un patrón | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` y `pais` |
+| 変数のケース（`si`、`valor`、`prob`、`dist`） | **前に**宣言された変数と、`p.`、`d.` |
+| `transformar` | サンプリングした値 `x` と、上記のもの |
+| 状態（`si`、`prob`、`con`、`locales`） | すべての変数、状態の `args` とその `locales`（順に）、レンダリングがあれば `v.` |
+| プロファイル、因子、制約、サーフェス（`usuario`） | すべての変数 |
+| `[[coherencia]]`（`expr`、`dado`） | ユーザーの変数だけ。`p.`、`d.`、`v.` は使えません |
+| 指標 | 帰結の id |
+| `fidelidad.declarada` | `p.`、`d.`、数値だけ |
+| パターンの `aplica_si` | `rasgos`、`formularios`、`paginas`、`origin_trial`、`idioma`、`pais` |
 
-Las variables con `relato = true` no se pueden usar en la cadena. Con una dimensión `pantalla` en `[personas]`, el
-motor agrega `ancho` y `alto` (números, en px CSS), que se usan como cualquier variable: `ancho < 768`. `v.` solo
-vale en la cadena: en la red, las métricas o los perfiles es un error.
+`relato = true` の変数はチェーンでは使えません。`[personas]` に `pantalla` の次元があると、エンジンは `ancho` と `alto`（CSS px 単位の数値）を加え、ほかの変数と同じように `ancho < 768` のように使えます。`v.` はチェーンの中でだけ有効で、ネットワーク、指標、プロファイルで使うとエラーです。
 
-**Sumas y orden.** La aritmética es la de Python, de izquierda a derecha: `1 - a - b` es `(1 - a) - b`. Si
-una probabilidad se escribe distinto, por ejemplo `1 - (a + b)`, el resultado puede cambiar en el último
-dígito. Para reproducir un modelo anterior, copia las expresiones tal cual.
+**合計と順序**。算術は Python と同じで、左から右へ計算します。`1 - a - b` は `(1 - a) - b` です。確率を `1 - (a + b)` のように別の書き方にすると、最後の桁で結果が変わることがあります。以前のモデルを再現するには、式をそのままコピーしてください。
 
-## Plantillas de texto
+## テキストのテンプレート
 
-`accion`, `arco`, `regla`, `nombre` y `superficies` son plantillas: texto fijo con expresiones entre llaves.
+`accion`、`arco`、`regla`、`nombre`、`superficies` はテンプレートです。固定のテキストの中に、波かっこで囲んだ式を入れます。
 
 ```toml
-accion = "llega a {'/' if destino == 'home' else ruta_servicio}"
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"
+accion = "到着 {'/' if destino == 'home' else ruta_servicio}"
+nombre = "メールで送信{'（2 回目）' if intento == 2 else ''}"
 regla = "{causa}"
 ```
 
-- `{{` y `}}` escriben una llave literal.
-- Una plantilla de `regla` que da texto vacío equivale a no tener regla.
+- `{{` と `}}` は波かっこそのものを書きます。
+- 空のテキストになる `regla` のテンプレートは、ルールがないのと同じです。
 
-## Errores comunes
+## よくあるエラー
 
-- **`usa «x», que no es una variable definida antes`:** mueve la variable que se usa más arriba.
-- **`las ramas suman 0.999…`:** alguna rama falta o una probabilidad está mal compuesta. Las ramas
-  complementarias se escriben como `1 - q` y `q`, no con valores redondeados.
-- **`probabilidades fuera de [0, 1]` con parámetros sorteados:** una expresión del tipo `1 - a - b` puede
-  quedar negativa en los extremos. Usa `max(1 - a - b, 0)` solo si el caso lo justifica: cambia el modelo.
+- **`「x」を使っていますが、これは前に定義された変数ではありません`**：使っている変数をもっと上に移します。
+- **`分岐の合計が 0.999… で、1 ではありません`**：分岐が足りないか、確率の組み立てが間違っています。補い合う分岐は、丸めた値ではなく `1 - q` と `q` で書きます。
+- **`確率が [0, 1] の範囲外`（サンプリングしたパラメーターで）**：`1 - a - b` のような式は、両端で負になることがあります。`max(1 - a - b, 0)` を使うのは、そのケースで正当化できるときだけにしてください。モデルが変わります。

@@ -1,23 +1,23 @@
-# Qué es y qué responde
+# Ce que c’est et ce à quoi il répond
 
-Statfish es un plugin de Claude Code que simula a los usuarios de tu producto a partir de su código. Responde una pregunta concreta: **quién no logra qué, en qué paso y por qué, y qué cambia si lo arreglas.**
+Statfish est un plugin de Claude Code qui simule les utilisateurs de votre produit à partir de son code. Il répond à une question précise : **qui n’arrive pas à faire quoi, à quelle étape et pourquoi, et ce qui change si vous corrigez.**
 
-No necesita datos de tus usuarios. Lee el repositorio, arma una población de personas coherentes con tu producto y las hace recorrer sus flujos. Cada fricción del informe cita el `archivo:línea` que la causa.
+Il n’a besoin d’aucune donnée sur vos utilisateurs. Il lit le dépôt, construit une population de personnes cohérentes avec votre produit et leur fait suivre ses parcours. Chaque friction du rapport cite le `archivo:línea` qui la provoque.
 
-## Quién hace qué
+## Qui fait quoi
 
-| Parte | Qué hace | Qué no hace |
+| Partie | Ce qu’elle fait | Ce qu’elle ne fait pas |
 |---|---|---|
-| Claude Code | Lee el código, junta la evidencia, propone rangos de probabilidad y redacta la lectura | No sortea personas ni decide lo que hacen |
-| El motor `statfish` | Sortea la población con una semilla, calcula los desenlaces y escribe el informe | No usa un modelo de lenguaje ni la red |
-| El render, opcional | Abre tu producto en varios tamaños de pantalla y mide qué se ve | No navega ni envía formularios por su cuenta |
+| Claude Code | Lit le code, rassemble les preuves, propose des plages de probabilité et rédige la lecture | Ne tire pas les personnes au sort et ne décide pas de ce qu’elles font |
+| Le moteur `statfish` | Tire la population au sort avec une graine, calcule les dénouements et écrit le rapport | N’utilise ni modèle de langage ni réseau |
+| Le rendu, facultatif | Ouvre votre produit dans plusieurs tailles d’écran et mesure ce qui est visible | Ne navigue pas et n’envoie pas de formulaires de lui-même |
 
-Esa división es lo que hace reproducible el resultado: con las mismas entradas y la misma semilla salen los mismos bytes.
+Ce partage rend le résultat reproductible : avec les mêmes entrées et la même graine, on obtient les mêmes octets.
 
-## Qué puedes afirmar con un informe
+## Ce que vous pouvez affirmer avec un rapport
 
-- **Sí:** qué fricciones existen, en qué orden pesan, quién las sufre y cuánto cambia el modelo si cambias el código.
-- **Con cuidado:** los niveles, como «47 de cada 100 lo logran». Salen de supuestos con rango, así que van siempre con su intervalo.
-- **No:** pronósticos de ventas o de tráfico. Las cifras describen el modelo, no el mercado.
+- **Oui :** quelles frictions existent, dans quel ordre elles pèsent, qui les subit et combien le modèle change si vous changez le code.
+- **Avec prudence :** les niveaux, comme «  47 sur 100 y arrivent ». Ils viennent de suppositions avec une plage, donc ils vont toujours avec leur intervalle.
+- **Non :** des prévisions de ventes ou de trafic. Les chiffres décrivent le modèle, pas le marché.
 
-El detalle está en [Privacidad y límites](limites.md) y en [El método](../../../plugins/statfish/referencias/metodo.md).
+Le détail se trouve dans [Vie privée et limites](limites.md) et dans [La méthode](../../../plugins/statfish/referencias/metodo.md).

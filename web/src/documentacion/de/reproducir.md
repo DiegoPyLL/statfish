@@ -1,62 +1,62 @@
-# Reproducir y comparar
+# Reproduzieren und vergleichen
 
-## Reproducir una corrida
+## Einen Lauf reproduzieren
 
 ```bash
 statfish reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula todo en una carpeta temporal, con la misma semilla, y compara cada salida con la guardada. No usa la red ni un modelo de lenguaje. Termina con una de estas respuestas:
+Berechnet alles in einem temporären Ordner mit demselben Seed neu und vergleicht jede Ausgabe mit der gespeicherten. Nutzt weder das Netz noch ein Sprachmodell. Endet mit einer dieser Antworten:
 
-| Respuesta | Qué significa |
+| Antwort | Was sie bedeutet |
 |---|---|
-| `reproducible: los mismos bytes` | Las salidas son idénticas |
-| `reproducible: los mismos bytes (en las imágenes, los mismos píxeles)` | Lo mismo, con render. De un PNG se comparan los píxeles, porque su compresión depende del sistema |
-| `NO reproducible: hay salidas distintas` | Algo cambió. La lista de arriba dice qué archivo |
+| `reproduzierbar: dieselben Bytes` | Die Ausgaben sind identisch |
+| `reproduzierbar: dieselben Bytes (in den Bildern dieselben Pixel)` | Dasselbe, mit Rendering. Bei einem PNG werden die Pixel verglichen, weil seine Kompression vom System abhängt |
+| `NICHT reproduzierbar: Einige Ausgaben unterscheiden sich` | Etwas hat sich geändert. Die Liste darüber sagt, welche Datei |
 
-Si no es reproducible, mira primero si la salida nombra entradas que cambiaron. Si editaste `modelo.toml`, las salidas viejas ya no corresponden y basta con `statfish correr`. Si ninguna entrada cambió, compara las versiones del motor que muestra la primera línea.
+Ist der Lauf nicht reproduzierbar, sieh zuerst nach, ob die Ausgabe geänderte Eingaben nennt. Hast du `modelo.toml` bearbeitet, passen die alten Ausgaben nicht mehr und `statfish correr` genügt. Hat sich keine Eingabe geändert, vergleiche die Engine-Versionen in der ersten Zeile.
 
-La orden sale con código 1 cuando hay diferencias, así que sirve en integración continua.
+Der Befehl endet mit Code 1, wenn es Unterschiede gibt, und eignet sich daher für die Continuous Integration.
 
-## Revisar la evidencia después de cambiar el código
+## Die Belege nach einer Codeänderung prüfen
 
-La misma orden vuelve a buscar cada cita en tu commit actual:
+Derselbe Befehl sucht jede Fundstelle erneut in deinem aktuellen Commit:
 
-| Estado | Qué significa | Qué hacer |
+| Status | Was er bedeutet | Was zu tun ist |
 |---|---|---|
-| `vigente` | El extracto sigue en esa línea | Nada |
-| `desplazada` | El extracto se movió | Usar la cita nueva que sugiere |
-| `vencida` | El extracto ya no está | Revisar: quizás alguien arregló la fricción |
+| `vigente` | Der Auszug steht noch in dieser Zeile | Nichts |
+| `desplazada` | Der Auszug ist verschoben | Die vorgeschlagene neue Fundstelle nutzen |
+| `vencida` | Der Auszug ist nicht mehr da | Prüfen: Vielleicht hat jemand den Reibungspunkt behoben |
 
-Las citas de un repositorio relacionado se buscan en ese repositorio. Una cita vigente cuyo extracto es solo un comentario sale marcada aparte: el código no la contradice, pero tampoco la prueba.
+Die Fundstellen eines verwandten Repositorys werden in diesem Repository gesucht. Eine gültige Fundstelle, deren Auszug nur ein Kommentar ist, wird gesondert markiert: Der Code widerspricht ihr nicht, beweist sie aber auch nicht.
 
-Si vence la evidencia de un hallazgo, el motor lo avisa. Con `/statfish:reproducir`, Claude Code lee además el código actual y te dice si la fricción sigue. El hallazgo pasa a `resuelto` solo si lo confirmas.
+Läuft der Beleg eines Befunds ab, meldet die Engine das. Mit `/statfish:reproducir` liest Claude Code zusätzlich den aktuellen Code und sagt dir, ob der Reibungspunkt noch besteht. Der Befund wird nur dann zu `resuelto`, wenn du es bestätigst.
 
-## Comparar dos corridas
+## Zwei Läufe vergleichen
 
-Sirve para ver qué cambió después de un arreglo, o entre dos versiones de tu producto:
+Damit siehst du, was sich nach einer Korrektur oder zwischen zwei Versionen deines Produkts geändert hat:
 
 ```bash
 statfish comparar statfish/2026-12-03-agendar statfish/2026-12-03-agendar-semilla-7
 ```
 
 ```text
-| Métrica | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Diferencia (pp) |
+| Metrik | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Differenz (pp) |
 |---|---|---|---|
 | perdida | 21,48 % | 21,61 % | 0,13 |
 | solicitudes | 50,46 % | 50,33 % | −0,14 |
 | whatsapp | 12,82 % | 12,88 % | 0,06 |
 
-JSD de los desenlaces: 0,0000 · de los perfiles: 0,0000 (umbral 0,05)
-Tres fricciones principales: R4, R3, R1 → R4, R3, R1
+JSD der Ausgänge: 0,0000 · der Profile: 0,0000 (Schwelle 0,05)
+Die drei wichtigsten Reibungspunkte: R4, R3, R1 → R4, R3, R1
 ```
 
-Las columnas llevan el nombre de cada carpeta. En este ejemplo el modelo es el mismo y solo cambia la semilla: las diferencias son ruido del sorteo. Un cambio real las supera con claridad, o mueve el orden de las fricciones.
+Die Spalten tragen den Namen jedes Ordners. In diesem Beispiel ist das Modell gleich und nur der Seed ändert sich: Die Unterschiede sind Rauschen der Ziehung. Eine echte Änderung übertrifft sie deutlich oder verschiebt die Reihenfolge der Reibungspunkte.
 
-## Cambiar la semilla
+## Den Seed ändern
 
 ```bash
 statfish correr statfish/2026-12-03-agendar --semilla 7
 ```
 
-Sobrescribe las salidas de esa corrida. Para conservar las dos, copia antes la carpeta.
+Überschreibt die Ausgaben dieses Laufs. Um beide zu behalten, kopiere vorher den Ordner.

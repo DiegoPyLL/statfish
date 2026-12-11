@@ -1,48 +1,50 @@
-# Tu primera corrida
+# 第一次运行
 
-## Antes de empezar
+## 开始之前
 
-- Abre Claude Code en la raíz del repositorio de tu producto.
-- **Deja tus cambios en un commit.** La evidencia queda atada a un commit, y con cambios sueltos las citas pueden dejar de calzar.
-- Piensa en un solo flujo. Una pregunta acotada da un modelo más chico y un informe más claro.
+- 在产品代码仓库的根目录打开 Claude Code。
+- **先把改动提交为一个 commit**。证据与某个 commit 绑定，存在未提交的改动时，引用可能会对不上。
+- 只考虑一个流程。范围明确的问题会得到更小的模型和更清楚的报告。
 
-## Haz la pregunta
+## 提出问题
 
 ```claude
-/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"
+/statfish:simular "谁没能联系上我们，卡在哪一步，为什么？"
 ```
 
-Una buena pregunta nombra lo que la persona intenta lograr. Otras que funcionan:
+好的问题会点明这个人想要完成什么。下面这些也可以：
 
-- «¿Quién no termina el registro y en qué campo se va?»
-- «¿Quién abandona el pago desde el celular?»
-- «¿Quién busca el plan anual y termina en el mensual?»
+- “谁没有完成注册，在哪个字段放弃了？”
+- “谁在手机上放弃了付款？”
+- “谁在找年付方案，最后却选了月付？”
 
-También puedes pedirlo con tus palabras. Claude Code usa el skill cuando le pides simular usuarios o buscar las fricciones de un flujo.
+你也可以用自己的话提出。当你要求模拟用户或查找某个流程的摩擦点时，Claude Code 会使用这个 skill。
 
-## Lo que te va a preguntar
+报告使用你提问的语言：西班牙语、英语、葡萄牙语、法语、德语、中文或日语。如果是其他语言，报告用英语。
 
-- **El país y el público,** si el código no los deja claros. De ahí salen las cifras públicas que se usan, como el reparto entre celular y escritorio.
-- **Permiso para escribir** en la carpeta `statfish/` de tu repositorio. Es el único lugar donde escribe, y sin ese permiso la corrida no puede avanzar. Si lo das con `--allowedTools`, usa la ruta absoluta, como explica [La corrida no puede escribir sus archivos](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
-- **Si quieres el render,** la dirección donde corre tu producto y tu autorización para instalar Playwright si falta. Puedes decir que no: la corrida sigue, con supuestos en lugar de medidas.
+## 它会问你什么
 
-## Cuánto tarda y cuánto cuesta
+- **国家和受众**，如果代码里看不清楚。所用的公开数据由此而来，例如手机和桌面电脑的比例。
+- **写入权限**，用于仓库里的 `statfish/` 文件夹。这是它唯一写入的地方，没有这个权限，运行无法继续。如果你用 `--allowedTools` 授权，请使用绝对路径，详见[运行无法写入自己的文件](problemas.md#la-corrida-no-puede-escribir-sus-archivos)。
+- **如果你想要渲染**，需要提供产品运行的地址，并在缺少 Playwright 时同意安装。你也可以拒绝：运行会继续，用假设代替测量。
 
-El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 40.000 personas, tarda unos segundos.
+## 需要多久、花费多少
 
-El análisis de viabilidad del proyecto estima unos US$ 2,8 con Claude Sonnet 5.5 para un repositorio mediano, y unos US$ 5,6 con Claude Opus 5.5. Son estimaciones, no mediciones, y un repositorio más grande cuesta más.
+花费在于阅读代码，而不在于人数。引擎在你的机器上计算人群，不消耗 token：示例运行有 40,000 人，只需几秒钟。
 
-## Lo que recibes
+项目的可行性分析估计，对于中等规模的仓库，使用 Claude Sonnet 5.5 约需 2.8 美元，使用 Claude Opus 5.5 约需 5.6 美元。这些是估算而非实测，仓库越大花费越多。
 
-Al terminar, Claude Code resume la respuesta y te deja las rutas de los archivos. Empieza por `informe.html`, que se abre en cualquier navegador:
+## 你会得到什么
+
+结束时，Claude Code 会总结答案并给出各个文件的路径。先打开 `informe.html`，任何浏览器都能打开：
 
 ```text
 statfish/2026-12-03-agendar/
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/perfiles.csv   un perfil por fila
-├── salida/usuarios.csv   una persona por fila
-└── manifiesto.json       la huella de cada archivo
+├── informe.html          报告，供阅读
+├── informe.md            同一份报告的 Markdown 版
+├── salida/perfiles.csv   每行一个画像
+├── salida/usuarios.csv   每行一个人
+└── manifiesto.json       每个文件的指纹
 ```
 
-Sigue con [Leer el informe](leer-informe.md).
+接下来请看[阅读报告](leer-informe.md)。

@@ -21,8 +21,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx}', 'scripts/**/*.mjs'],
-      // prerender.mjs es solo el punto de entrada de generar-sitio.mjs, sin lógica.
-      exclude: ['scripts/prerender.mjs'],
+      // prerender.mjs y huellas.mjs son solo puntos de entrada, sin lógica.
+      exclude: ['scripts/prerender.mjs', 'scripts/huellas.mjs'],
       // La cobertura es del 100%: si baja, `pnpm test` falla.
       thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
     },

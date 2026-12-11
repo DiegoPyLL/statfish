@@ -1,67 +1,67 @@
-# Etapas y carpeta de la corrida
+# 运行的阶段与文件夹
 
-## Las etapas
+## 各个阶段
 
-Cada etapa deja archivos en la corrida y se cierra con una orden del motor. Una interrupción no pierde lo que ya quedó escrito.
+每个阶段都会在运行中留下文件，并以一条引擎命令结束。中断不会丢失已经写下的内容。
 
-| Etapa | Quién | Qué pasa | Qué deja |
+| 阶段 | 谁 | 发生什么 | 留下什么 |
 |---|---|---|---|
-| 0. Contexto e inventario | Motor | Detecta las tecnologías, mide cada archivo y reparte la lectura. Confirma que se puede guardar y busca los candidatos a fricción | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` |
-| 1. Exploración | Un explorador por lote | Busca objetivos, pantallas, reglas, entorno y público, y responde cada candidato | `descubrimientos/lotes/` |
-| 2. Descubrimientos | Motor y Claude Code | Une los lotes, verifica cada cita y revisa el catálogo de patrones | `descubrimientos/*.toml`, `recorrido.toml` |
-| 3. Personas y modelo | Claude Code y cinco elicitadores | Declara las personas y sus probabilidades, con fuentes públicas o rangos | `modelo/`, `anclas/`, `elicitacion/` |
-| 3b. Coherencia | Tres revisores | Marcan combinaciones sin sentido, y cada marca se vuelve una regla | `descubrimientos/revision/` |
-| 4. Render, opcional | Playwright | Mide dónde queda cada botón en cada tamaño de pantalla | `render/`, `salida/visual/` |
-| 5. Cadena y objetivos | Claude Code | Describe el camino de cada objetivo, paso a paso | `modelo/` |
-| 5b. Comprobación, opcional | Playwright | Corre cada fricción en un navegador y dice si ocurre | `comprobacion/` |
-| 5c. Contagio, opcional | Claude Code | Describe cuánto cuenta cada persona su experiencia y qué cambia en quien la escucha | `modelo/` |
-| 6. Resultados | Motor | Sortea la población, calcula y escribe el informe | `informe.html`, `informe.md`, `salida/` |
-| 7. Calibración, opcional | Tú y el motor | Corrige los supuestos con conteos reales | `calibracion.toml` |
+| 0. 上下文与清单 | 引擎 | 检测所用技术，测量每个文件并分配阅读任务。确认可以保存，并查找摩擦点候选 | `contexto.toml`、`descubrimientos/inventario.json`、`descubrimientos/candidatos.json` |
+| 1. 探索 | 每个批次一个探索代理 | 查找目标、屏幕、规则、环境和受众，并回答每个候选 | `descubrimientos/lotes/` |
+| 2. 探索结果 | 引擎和 Claude Code | 合并各批次，核对每条引用，并检查模式目录 | `descubrimientos/*.toml`、`recorrido.toml` |
+| 3. 人群与模型 | Claude Code 和五个引出代理 | 声明人群及其概率，依据公开来源或范围 | `modelo/`、`anclas/`、`elicitacion/` |
+| 3b. 一致性 | 三个审阅代理 | 标出说不通的组合，每个标记都会变成一条规则 | `descubrimientos/revision/` |
+| 4. 渲染（可选） | Playwright | 测量每个按钮在每种屏幕尺寸下的位置 | `render/`、`salida/visual/` |
+| 5. 链条与目标 | Claude Code | 逐步描述通往每个目标的路径 | `modelo/` |
+| 5b. 验证（可选） | Playwright | 在浏览器中逐个运行摩擦点，判断它是否发生 | `comprobacion/` |
+| 5c. 传染（可选） | Claude Code | 描述每个人会把自己的经历讲给多少人听，以及听者会有什么变化 | `modelo/` |
+| 6. 结果 | 引擎 | 抽样人群、进行计算并写出报告 | `informe.html`、`informe.md`、`salida/` |
+| 7. 校准（可选） | 你和引擎 | 用真实计数修正假设 | `calibracion.toml` |
 
-## Cómo se reparte la lectura
+## 阅读如何分配
 
-El inventario estima los tokens de cada archivo y clasifica el repositorio. De eso depende cuántos exploradores trabajan.
+清单会估计每个文件的 token 数，并给仓库分类。参与工作的探索代理数量由此决定。
 
-| Clase | Tokens estimados | Cómo se lee |
+| 类别 | 估计 token 数 | 如何阅读 |
 |---|---|---|
-| Chico | Menos de 60.000 | Claude Code lo lee entero, sin exploradores |
-| Mediano | De 60.000 a 600.000 | Un explorador por lote, en paralelo. Hasta ocho lotes, y lo que no cabe queda en el índice |
-| Grande | 600.000 o más | Solo los lotes prioritarios: rutas, formularios, estilos y esquema. Del resto queda el índice |
+| 小 | 少于 60,000 | Claude Code 完整阅读，不用探索代理 |
+| 中 | 60,000 到 600,000 | 每个批次一个探索代理，并行进行。最多八个批次，放不下的部分只留在索引中 |
+| 大 | 600,000 或以上 | 只读优先批次：路由、表单、样式和数据结构。其余部分只有索引 |
 
-Para ver la clase de tu repositorio sin empezar una corrida:
+不开始运行，也可以查看仓库的类别：
 
 ```bash
 statfish inventario .
 ```
 
 ```text
-archivos: 6 (6 legibles) · líneas: 229 · bytes: 9.948 · tokens estimados: 2.846
-clase: chico · modo: directo
-por tipo (tokens): plantilla 1.628; estilo 615; codigo 481; contenido 122
+文件：6（6 个可读）· 行数：229 · 字节：9,948 · 估计 token：2,846
+类别：小 · 模式：直接
+按类型（token）：模板 1,628; 样式 615; 代码 481; 内容 122
 ```
 
-## La carpeta de la corrida
+## 运行的文件夹
 
-Todo queda en `statfish/<fecha>-<nombre>/`, dentro de tu repositorio:
+所有内容都放在仓库内的 `statfish/<fecha>-<nombre>/` 中：
 
 ```text
 statfish/2026-12-03-agendar/
-├── contexto.toml         la pregunta, el commit y las tecnologías
-├── descubrimientos/      lo que se leyó del código, con citas
-├── recorrido.toml        la bitácora y los patrones revisados
-├── modelo/               personas, reglas, cadena e hipótesis, por partes
-├── anclas/               copia de las cifras públicas que se usan
-├── elicitacion/          los rangos que propuso cada elicitador
-├── render/               capturas y medidas, si hubo render
-├── comprobacion/         qué fricciones ocurren en un navegador, si se comprobó
-├── lectura.md            el texto del informe, con marcadores
-├── hallazgos.toml        cada hallazgo, con su estado
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/               resultados, planillas, imágenes y borradores
-└── manifiesto.json       la huella de cada entrada y cada salida
+├── contexto.toml         问题、commit 和所用技术
+├── descubrimientos/      从代码中读到的内容，附引用
+├── recorrido.toml        工作日志和已检查的模式
+├── modelo/               人群、规则、链条和假说，分为多个部分
+├── anclas/               所用公开数据的副本
+├── elicitacion/          每个引出代理提出的范围
+├── render/               截图和测量结果（如果做了渲染）
+├── comprobacion/         哪些摩擦点在浏览器中会发生（如果做了验证）
+├── lectura.md            报告正文，带标记
+├── hallazgos.toml        每个发现及其状态
+├── informe.html          报告，供阅读
+├── informe.md            同一份报告的 Markdown 版
+├── salida/               结果、表格、图片和草稿
+└── manifiesto.json       每个输入和每个输出的指纹
 ```
 
-`informe.*`, `salida/` y `manifiesto.json` los escribe el motor: no los edites. Para cambiar un resultado, cambia el modelo o `lectura.md` y vuelve a correr. Un modelo chico puede ir en un solo archivo, `modelo.toml`.
+`informe.*`、`salida/` 和 `manifiesto.json` 由引擎写出，不要编辑它们。要改变结果，请修改模型或 `lectura.md`，然后重新运行。小模型可以放在一个文件里，即 `modelo.toml`。
 
-Puedes versionar la carpeta o ignorarla. Si la versionas, otra persona puede reproducir la corrida y comparar la siguiente. Antes, revisa que las capturas no muestren nada que no quieras publicar.
+这个文件夹可以纳入版本控制，也可以忽略。纳入版本控制后，其他人可以复现这次运行，并与下一次运行比较。在此之前，请确认截图中没有你不想公开的内容。

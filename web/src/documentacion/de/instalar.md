@@ -1,71 +1,71 @@
-# Instalar, actualizar y quitar
+# Installieren, aktualisieren und entfernen
 
-## Requisitos
+## Voraussetzungen
 
-| Qué | Para qué |
+| Was | Wofür |
 |---|---|
-| Claude Code, con soporte de plugins | Leer el código y conducir la corrida |
-| Python 3.11 o más | El motor. No instala dependencias |
-| Node 18 o más, con Playwright | Solo para el [render de pantallas](render.md), que es opcional |
+| Claude Code mit Plugin-Unterstützung | Den Code lesen und den Lauf steuern |
+| Python 3.11 oder neuer | Die Engine. Sie installiert keine Abhängigkeiten |
+| Node 18 oder neuer, mit Playwright | Nur für das [Rendering der Bildschirme](render.md), das optional ist |
 
-Comprueba tu versión de Python antes de empezar:
+Prüfe deine Python-Version, bevor du anfängst:
 
 ```bash
 python3 --version
 ```
 
-## Instalar
+## Installieren
 
-En la terminal, una vez por persona:
+Im Terminal, einmal pro Person:
 
 ```bash
 claude plugin marketplace add DiegoPyLL/statfish
 claude plugin install statfish@statfish
 ```
 
-Desde Claude Code 2.1.275 basta con una orden, que agrega el marketplace si falta:
+Ab Claude Code 2.1.275 reicht ein Befehl, der den Marketplace hinzufügt, falls er fehlt:
 
 ```bash
 claude plugin install statfish --marketplace DiegoPyLL/statfish
 ```
 
-Después abre una sesión nueva de Claude Code en el repositorio que quieres analizar. Si ya tenías una abierta, reiníciala para que cargue el plugin.
+Öffne danach eine neue Sitzung von Claude Code im Repository, das du analysieren willst. Wenn schon eine offen war, starte sie neu, damit sie das Plugin lädt.
 
-Por defecto queda instalado para ti, en todos tus proyectos. Con `--scope project` queda activo solo en el repositorio actual.
+Standardmäßig wird es für dich installiert, in all deinen Projekten. Mit `--scope project` ist es nur im aktuellen Repository aktiv.
 
-## Comprobar que quedó bien
+## Prüfen, ob es geklappt hat
 
 ```bash
 claude plugin details statfish
 ```
 
-Debe mostrar cuatro skills (`calibrar`, `patron`, `reproducir` y `simular`) y tres agentes (`elicitador`, `explorador` y `revisor`).
+Es sollte vier Skills (`calibrar`, `patron`, `reproducir` und `simular`) und drei Agenten (`elicitador`, `explorador` und `revisor`) zeigen.
 
-## Actualizar
+## Aktualisieren
 
 ```bash
 claude plugin marketplace update statfish
 claude plugin update statfish@statfish
 ```
 
-Reinicia Claude Code para aplicar la versión nueva. Tus corridas no cambian: cada una guarda en su manifiesto la versión del motor con que se calculó.
+Starte Claude Code neu, um die neue Version zu übernehmen. Deine Läufe ändern sich nicht: Jeder speichert in seinem Manifest die Engine-Version, mit der er berechnet wurde.
 
-## Quitar
+## Entfernen
 
 ```bash
 claude plugin uninstall statfish@statfish
 claude plugin marketplace remove statfish
 ```
 
-Las carpetas `statfish/` de tus repositorios se quedan. Son tuyas y puedes borrarlas cuando quieras.
+Die Ordner `statfish/` in deinen Repositorys bleiben. Sie gehören dir, und du kannst sie löschen, wann du willst.
 
-## Usar el motor sin Claude Code
+## Die Engine ohne Claude Code nutzen
 
-El motor es un programa de Python que corre solo. Sirve para recalcular una corrida en otra máquina o en integración continua. Clona el repositorio y llámalo por su ruta:
+Die Engine ist ein Python-Programm, das allein läuft. Damit lässt sich ein Lauf auf einem anderen Rechner oder in der Continuous Integration neu berechnen. Klone das Repository und ruf sie über ihren Pfad auf:
 
 ```bash
 git clone https://github.com/DiegoPyLL/statfish
 python3 statfish/plugins/statfish/bin/statfish --help
 ```
 
-Dentro de Claude Code, con el plugin activo, basta con escribir `statfish`. En Windows, usa `python` en lugar de `python3`.
+In Claude Code, mit aktivem Plugin, genügt es, `statfish` zu schreiben. Unter Windows nimm `python` statt `python3`.

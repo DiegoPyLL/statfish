@@ -1,62 +1,62 @@
-# Reproducir y comparar
+# 再現と比較
 
-## Reproducir una corrida
+## 実行を再現する
 
 ```bash
 statfish reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula todo en una carpeta temporal, con la misma semilla, y compara cada salida con la guardada. No usa la red ni un modelo de lenguaje. Termina con una de estas respuestas:
+一時フォルダーで同じシードを使ってすべてを再計算し、各出力を保存済みのものと比べます。ネットワークも言語モデルも使いません。最後に次のいずれかの答えを出します。
 
-| Respuesta | Qué significa |
+| 答え | 意味 |
 |---|---|
-| `reproducible: los mismos bytes` | Las salidas son idénticas |
-| `reproducible: los mismos bytes (en las imágenes, los mismos píxeles)` | Lo mismo, con render. De un PNG se comparan los píxeles, porque su compresión depende del sistema |
-| `NO reproducible: hay salidas distintas` | Algo cambió. La lista de arriba dice qué archivo |
+| `再現可能：同じバイト列` | 出力は同一です |
+| `再現可能：同じバイト列（画像はピクセルが同一）` | 同じく同一で、レンダリングありの場合です。PNG は圧縮がシステムに依存するため、ピクセルを比べます |
+| `再現不可：異なる出力があります` | 何かが変わりました。どのファイルかは上の一覧にあります |
 
-Si no es reproducible, mira primero si la salida nombra entradas que cambiaron. Si editaste `modelo.toml`, las salidas viejas ya no corresponden y basta con `statfish correr`. Si ninguna entrada cambió, compara las versiones del motor que muestra la primera línea.
+再現できない場合は、まず出力に変更された入力が挙がっていないかを見ます。`modelo.toml` を編集したなら古い出力はもう対応しないので、`statfish correr` で済みます。どの入力も変わっていなければ、1 行目に示されるエンジンのバージョンを比べます。
 
-La orden sale con código 1 cuando hay diferencias, así que sirve en integración continua.
+差があるとコマンドはコード 1 で終了するので、継続的インテグレーションで使えます。
 
-## Revisar la evidencia después de cambiar el código
+## コードを変えた後に根拠を確認する
 
-La misma orden vuelve a buscar cada cita en tu commit actual:
+同じコマンドが、現在のコミットで各引用をもう一度探します。
 
-| Estado | Qué significa | Qué hacer |
+| 状態 | 意味 | すること |
 |---|---|---|
-| `vigente` | El extracto sigue en esa línea | Nada |
-| `desplazada` | El extracto se movió | Usar la cita nueva que sugiere |
-| `vencida` | El extracto ya no está | Revisar: quizás alguien arregló la fricción |
+| `vigente` | 抜粋はまだその行にある | 何もしない |
+| `desplazada` | 抜粋が移動した | 提案された新しい引用を使う |
+| `vencida` | 抜粋がもうない | 確認する。誰かがフリクションを直したのかもしれない |
 
-Las citas de un repositorio relacionado se buscan en ese repositorio. Una cita vigente cuyo extracto es solo un comentario sale marcada aparte: el código no la contradice, pero tampoco la prueba.
+関連リポジトリの引用は、そのリポジトリで探されます。有効な引用でも、その抜粋がコメントだけなら別に印が付きます。コードはそれと矛盾しませんが、証明もしません。
 
-Si vence la evidencia de un hallazgo, el motor lo avisa. Con `/statfish:reproducir`, Claude Code lee además el código actual y te dice si la fricción sigue. El hallazgo pasa a `resuelto` solo si lo confirmas.
+発見事項の根拠が失効すると、エンジンがそれを知らせます。`/statfish:reproducir` を使うと、Claude Code は現在のコードも読み、フリクションがまだあるかを教えてくれます。発見事項が `resuelto` になるのは、あなたが確認したときだけです。
 
-## Comparar dos corridas
+## 二つの実行を比べる
 
-Sirve para ver qué cambió después de un arreglo, o entre dos versiones de tu producto:
+修正の後や、プロダクトの二つのバージョンの間で何が変わったかを見るのに使います。
 
 ```bash
 statfish comparar statfish/2026-12-03-agendar statfish/2026-12-03-agendar-semilla-7
 ```
 
 ```text
-| Métrica | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Diferencia (pp) |
+| 指標 | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | 差（pp） |
 |---|---|---|---|
-| perdida | 21,48 % | 21,61 % | 0,13 |
-| solicitudes | 50,46 % | 50,33 % | −0,14 |
-| whatsapp | 12,82 % | 12,88 % | 0,06 |
+| perdida | 21.48% | 21.61% | 0.13 |
+| solicitudes | 50.46% | 50.33% | −0.14 |
+| whatsapp | 12.82% | 12.88% | 0.06 |
 
-JSD de los desenlaces: 0,0000 · de los perfiles: 0,0000 (umbral 0,05)
-Tres fricciones principales: R4, R3, R1 → R4, R3, R1
+帰結の JSD：0.0000 · プロファイルの JSD：0.0000（しきい値 0.05）
+主要フリクション 3 件：R4, R3, R1 → R4, R3, R1
 ```
 
-Las columnas llevan el nombre de cada carpeta. En este ejemplo el modelo es el mismo y solo cambia la semilla: las diferencias son ruido del sorteo. Un cambio real las supera con claridad, o mueve el orden de las fricciones.
+列には各フォルダーの名前が付きます。この例ではモデルは同じでシードだけが違うので、差はサンプリングのノイズです。本当の変化なら、はっきりとそれを上回るか、フリクションの順位を動かします。
 
-## Cambiar la semilla
+## シードを変える
 
 ```bash
 statfish correr statfish/2026-12-03-agendar --semilla 7
 ```
 
-Sobrescribe las salidas de esa corrida. Para conservar las dos, copia antes la carpeta.
+その実行の出力を上書きします。両方を残したいなら、先にフォルダーをコピーしてください。

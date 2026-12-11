@@ -1,74 +1,60 @@
-# Expresiones y plantillas
+# Expressions et modèles de texte
 
-Las condiciones, probabilidades y valores de `modelo.toml` son expresiones: un subconjunto seguro de
-Python. El motor valida cada una sobre `ast` antes de compilarla, así que una expresión que se sale de la
-lista es un error de `validar`, no una ejecución.
+Les conditions, probabilités et valeurs de `modelo.toml` sont des expressions : un sous-ensemble sûr de Python. Le moteur valide chacune sur `ast` avant de la compiler, si bien qu’une expression qui sort de la liste est une erreur de `validar`, pas une exécution.
 
-## Qué se permite
+## Ce qui est permis
 
-| Elemento | Ejemplo |
+| Élément | Exemple |
 |---|---|
-| Atributos del usuario | `canal`, `js_off` |
-| Argumentos y locales del estado | `intento`, `q` |
-| Parámetros | `p.movil_si_redes` |
-| Valor de una distribución | `d.sistema_movil.ios` |
-| P(encuentra) de un elemento, con render (F16) | `v.portada.cta_agendar` |
-| Números, textos y `True`/`False` | `0.01`, `'redes'` |
-| Comparaciones | `==`, `!=`, `<`, `<=`, `>`, `>=` |
-| Pertenencia | `in`, `not in`, con tuplas o listas literales: `sistema in ('ios', 'ipados')` |
-| Lógica | `and`, `or`, `not` |
-| Aritmética | `+`, `-`, `*`, `/` y el signo `-x` |
-| Condicional | `x if c else y` |
-| Funciones | `min(a, b, …)` y `max(a, b, …)` |
+| Attributs de l’utilisateur | `canal`, `js_off` |
+| Arguments et locales de l’état | `intento`, `q` |
+| Paramètres | `p.movil_si_redes` |
+| Valeur d’une distribution | `d.sistema_movil.ios` |
+| P(trouve) d’un élément, avec rendu (F16) | `v.portada.cta_agendar` |
+| Nombres, textes et `True`/`False` | `0.01`, `'redes'` |
+| Comparaisons | `==`, `!=`, `<`, `<=`, `>`, `>=` |
+| Appartenance | `in`, `not in`, avec des tuples ou des listes littérales : `sistema in ('ios', 'ipados')` |
+| Logique | `and`, `or`, `not` |
+| Arithmétique | `+`, `-`, `*`, `/` et le signe `-x` |
+| Conditionnelle | `x if c else y` |
+| Fonctions | `min(a, b, …)` et `max(a, b, …)` |
 
-No se permite nada más: ni llamadas a otras funciones, ni subíndices, ni `**`, ni comprensiones, ni
-f-strings, ni lambdas, ni atributos fuera de `p.`, `d.` y `v.`. Tampoco se permiten nombres que empiecen con `_`.
-`p`, `d`, `v`, `min`, `max`, `True`, `False` y `None` no pueden ser ids de variables, argumentos ni locales.
+Rien d’autre n’est permis : ni appels à d’autres fonctions, ni indices, ni `**`, ni compréhensions, ni f-strings, ni lambdas, ni attributs hors de `p.`, `d.` et `v.`. Les noms qui commencent par `_` ne sont pas permis non plus. `p`, `d`, `v`, `min`, `max`, `True`, `False` et `None` ne peuvent pas être des ids de variables, d’arguments ni de locales.
 
-**`v.<pantalla>.<elemento>`** vale la probabilidad de que el usuario encuentre ese elemento del guion en su ventana:
-el tamaño renderizado de su dispositivo y su clase de breakpoint más cercano a su `pantalla`. `validar` revisa que la
-pantalla y el elemento existan en `render/`. Se recalcula con los parámetros `visual_*` de cada sorteo, así que la
-incertidumbre lo incluye. La pantalla puede ser una variante del guion, la misma ruta con el CSS de un arreglo
-(`v.inicio_r4.cta_premium`): así una hipótesis visual lee su propio render.
+**`v.<pantalla>.<elemento>`** vaut la probabilité que l’utilisateur trouve cet élément du scénario dans sa fenêtre : la taille rendue de son appareil et sa classe de breakpoint la plus proche de sa `pantalla`. `validar` vérifie que l’écran et l’élément existent dans `render/`. Elle est recalculée avec les paramètres `visual_*` de chaque tirage, donc l’incertitude l’inclut. L’écran peut être une variante du scénario, la même route avec le CSS d’un correctif (`v.inicio_r4.cta_premium`) : ainsi une hypothèse visuelle lit son propre rendu.
 
-## Qué puede usar cada expresión
+## Ce que chaque expression peut utiliser
 
-| Dónde | Nombres disponibles |
+| Où | Noms disponibles |
 |---|---|
-| Casos de una variable (`si`, `valor`, `prob`, `dist`) | Las variables declaradas **antes**; `p.` y `d.` |
-| `transformar` | `x`, el valor sorteado, más lo anterior |
-| Estados (`si`, `prob`, `con`, `locales`) | Todas las variables, los `args` del estado y sus `locales` (en orden); `v.` si hay render |
-| Perfiles, factores, restricciones, superficies (`usuario`) | Todas las variables |
-| `[[coherencia]]` (`expr`, `dado`) | Solo las variables del usuario: sin `p.`, `d.` ni `v.` |
-| Métricas | Los ids de los desenlaces |
-| `fidelidad.declarada` | Solo `p.`, `d.` y números |
-| `aplica_si` de un patrón | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` y `pais` |
+| Cas d’une variable (`si`, `valor`, `prob`, `dist`) | Les variables déclarées **avant**, plus `p.` et `d.` |
+| `transformar` | `x`, la valeur tirée, plus ce qui précède |
+| États (`si`, `prob`, `con`, `locales`) | Toutes les variables, les `args` de l’état et ses `locales` (dans l’ordre), et `v.` s’il y a un rendu |
+| Profils, facteurs, contraintes, surfaces (`usuario`) | Toutes les variables |
+| `[[coherencia]]` (`expr`, `dado`) | Seulement les variables de l’utilisateur : ni `p.`, ni `d.`, ni `v.` |
+| Métriques | Les ids des dénouements |
+| `fidelidad.declarada` | Seulement `p.`, `d.` et des nombres |
+| `aplica_si` d’un motif | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` et `pais` |
 
-Las variables con `relato = true` no se pueden usar en la cadena. Con una dimensión `pantalla` en `[personas]`, el
-motor agrega `ancho` y `alto` (números, en px CSS), que se usan como cualquier variable: `ancho < 768`. `v.` solo
-vale en la cadena: en la red, las métricas o los perfiles es un error.
+Les variables avec `relato = true` ne peuvent pas être utilisées dans la chaîne. Avec une dimension `pantalla` dans `[personas]`, le moteur ajoute `ancho` et `alto` (des nombres, en px CSS), qui s’utilisent comme n’importe quelle variable : `ancho < 768`. `v.` ne vaut que dans la chaîne : dans le réseau, les métriques ou les profils, c’est une erreur.
 
-**Sumas y orden.** La aritmética es la de Python, de izquierda a derecha: `1 - a - b` es `(1 - a) - b`. Si
-una probabilidad se escribe distinto, por ejemplo `1 - (a + b)`, el resultado puede cambiar en el último
-dígito. Para reproducir un modelo anterior, copia las expresiones tal cual.
+**Sommes et ordre.** L’arithmétique est celle de Python, de gauche à droite : `1 - a - b` vaut `(1 - a) - b`. Si une probabilité s’écrit autrement, par exemple `1 - (a + b)`, le résultat peut changer au dernier chiffre. Pour reproduire un modèle antérieur, copiez les expressions telles quelles.
 
-## Plantillas de texto
+## Modèles de texte
 
-`accion`, `arco`, `regla`, `nombre` y `superficies` son plantillas: texto fijo con expresiones entre llaves.
+`accion`, `arco`, `regla`, `nombre` et `superficies` sont des modèles de texte : du texte fixe avec des expressions entre accolades.
 
 ```toml
-accion = "llega a {'/' if destino == 'home' else ruta_servicio}"
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"
+accion = "arrive à {'/' if destino == 'home' else ruta_servicio}"
+nombre = "Envoi par e-mail{' (2e tentative)' if intento == 2 else ''}"
 regla = "{causa}"
 ```
 
-- `{{` y `}}` escriben una llave literal.
-- Una plantilla de `regla` que da texto vacío equivale a no tener regla.
+- `{{` et `}}` écrivent une accolade littérale.
+- Un modèle de `regla` qui donne un texte vide revient à ne pas avoir de règle.
 
-## Errores comunes
+## Erreurs courantes
 
-- **`usa «x», que no es una variable definida antes`:** mueve la variable que se usa más arriba.
-- **`las ramas suman 0.999…`:** alguna rama falta o una probabilidad está mal compuesta. Las ramas
-  complementarias se escriben como `1 - q` y `q`, no con valores redondeados.
-- **`probabilidades fuera de [0, 1]` con parámetros sorteados:** una expresión del tipo `1 - a - b` puede
-  quedar negativa en los extremos. Usa `max(1 - a - b, 0)` solo si el caso lo justifica: cambia el modelo.
+- **`utilise « x », qui n’est pas une variable définie avant` :** déplacez plus haut la variable utilisée.
+- **`la somme des branches est 0.999…` :** une branche manque ou une probabilité est mal composée. Les branches complémentaires s’écrivent `1 - q` et `q`, pas avec des valeurs arrondies.
+- **`probabilités sortent de [0, 1]` avec des paramètres tirés :** une expression du type `1 - a - b` peut devenir négative aux extrêmes. Utilisez `max(1 - a - b, 0)` seulement si le cas le justifie : cela change le modèle.

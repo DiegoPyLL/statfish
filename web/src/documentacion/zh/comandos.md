@@ -1,45 +1,48 @@
-# Comandos del motor
+# 引擎命令
 
-Claude Code usa estas órdenes durante una corrida. También puedes correrlas tú, dentro de Claude Code o por la ruta del motor, como explica [Usar el motor sin Claude Code](instalar.md#usar-el-motor-sin-claude-code).
+Claude Code 在运行过程中使用这些命令。你也可以自己执行它们，在 Claude Code 中或通过引擎的路径执行，详见[不用 Claude Code 使用引擎](instalar.md#usar-el-motor-sin-claude-code)。
 
-En todas, `<corrida>` es la carpeta de una corrida, como `statfish/2026-12-03-agendar`. Salen con código 0 si todo está bien y con 1 si hay errores. Cada una muestra su ayuda con `--help`.
+在所有命令中，`<corrida>` 都是一次运行的文件夹，例如 `statfish/2026-12-03-agendar`。一切正常时以代码 0 退出，有错误时以代码 1 退出。每条命令都可以用 `--help` 查看帮助。
+
+消息使用运行的语言。不属于某次运行的消息（例如帮助）使用你系统的语言。要换一种语言，请设置 `STATFISH_IDIOMA`，例如 `STATFISH_IDIOMA=en`。
 
 ## `contexto`
 
-Empieza una corrida: detecta las tecnologías, crea la carpeta con sus plantillas y mide el repositorio.
+开始一次运行：检测所用技术，创建带模板的文件夹，并测量仓库。
 
 ```bash
-statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pais CL
+statfish contexto . --slug agendar --pregunta "谁没能预约成功？" --pais CL
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--pregunta` | La pregunta de la corrida. Es obligatoria |
-| `--slug` | El nombre corto de la carpeta: `statfish/<fecha>-<slug>` |
-| `--corrida` | Otra carpeta, en lugar de la que arma `--slug` |
-| `--pais` | El país de las cifras públicas. Por defecto, `CL` |
-| `--publico` | A quién le habla el producto |
-| `--fecha` | La fecha de la corrida, `AAAA-MM-DD`. Por defecto, hoy |
-| `--repo-relacionado` | Otro repositorio que la corrida puede leer y citar, como el del backend. Se repite, una vez por repositorio. Sus citas llevan el nombre de su carpeta adelante, como `backend:migraciones/002.sql:14`, y su commit queda en `contexto.toml` |
+| `--pregunta` | 本次运行的问题。必填 |
+| `--slug` | 文件夹的短名称：`statfish/<fecha>-<slug>` |
+| `--corrida` | 另一个文件夹，代替由 `--slug` 生成的文件夹 |
+| `--pais` | 公开数据所属的国家。默认为 `CL` |
+| `--publico` | 产品面向的人群 |
+| `--idioma` | 报告、issue 草稿和消息使用的语言：`es`、`en`、`pt`、`fr`、`de`、`zh` 或 `ja`。默认为 `es` |
+| `--fecha` | 运行的日期，格式为 `AAAA-MM-DD`。默认为今天 |
+| `--repo-relacionado` | 运行可以读取和引用的另一个仓库，例如后端的仓库。可以重复，每个仓库一次。它的引用在前面带有文件夹名，例如 `backend:migraciones/002.sql:14`，它的 commit 会记录在 `contexto.toml` 中 |
 
 ## `inventario`
 
-Mide el repositorio y reparte la lectura en lotes, sin crear una corrida. Las pruebas se leen al final: entran en un lote solo si le sobra espacio, y si no quedan en el índice. El resumen dice cuántos de sus tokens quedaron fuera.
+测量仓库并把阅读任务分成批次，不创建运行。测试文件最后读取：只有批次还有空间时才放进去，否则只留在索引中。摘要会说明其中有多少 token 被排除在外。
 
 ```bash
 statfish inventario .
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--corrida` | Guarda el inventario en esa corrida |
-| `--presupuesto` | Los tokens que caben en un lote. Por defecto, 50.000 |
-| `--max-lotes` | Cuántos lotes como máximo. Por defecto, 8 |
-| `--json` | Imprime el resumen en JSON, sin la lista de archivos |
+| `--corrida` | 把清单保存到这次运行中 |
+| `--presupuesto` | 一个批次能容纳的 token 数。默认为 50,000 |
+| `--max-lotes` | 最多多少个批次。默认为 8 |
+| `--json` | 以 JSON 输出摘要，不含文件列表 |
 
 ## `escritura`
 
-Confirma que Claude Code y el motor pueden guardar en la corrida, antes de gastar tokens. Claude Code deja antes un archivo de prueba, `prueba-escritura.txt`, y esta orden lo revisa y lo borra. La corrida la repite antes de escribir el modelo.
+在消耗 token 之前，确认 Claude Code 和引擎能够在运行中保存文件。Claude Code 会先留下一个测试文件 `prueba-escritura.txt`，这条命令检查后将其删除。运行在写入模型之前会再做一次。
 
 ```bash
 statfish escritura <corrida>
@@ -47,21 +50,21 @@ statfish escritura <corrida>
 
 ## `candidatos`
 
-Busca con reglas fijas los lugares donde un flujo puede fallar: errores capturados, respuestas 4xx y 5xx, validaciones, esperas y scripts ajenos. Cada explorador tiene que responder los suyos.
+用固定规则查找流程可能出错的地方：被捕获的错误、4xx 和 5xx 响应、校验、等待以及第三方脚本。每个探索代理都要回答自己的那些候选。
 
 ```bash
 statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. También suma lo que envuelve a la entrada, como la app y el router, hasta 3 imports hacia arriba. El resumen dice qué lenguajes siguió y cómo |
-| `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
-| `--repo` | La ruta del repositorio, si se movió |
+| `--flujo` | 流程开始的文件或文件夹。引擎会追踪它们的 import，其余部分不计入。在 Swift、Kotlin、Java、C# 和 Go 中，import 指向的是模块而不是文件，引擎会追踪每个文件提到的类型和函数，最多 3 步。它还会加入包裹入口的部分，例如 app 和路由，向上最多 3 层 import。摘要会说明追踪了哪些语言以及如何追踪 |
+| `--tope` | 每个批次最多多少个候选。默认为 80。放不下的会在输出中说明 |
+| `--repo` | 仓库的路径（如果它被移动过） |
 
 ## `descubrimientos`
 
-Une lo que encontró cada explorador en `descubrimientos/*.toml`. Lo que no trae evidencia queda fuera. También lista los lotes que faltan y los candidatos sin respuesta.
+把每个探索代理的发现合并到 `descubrimientos/*.toml` 中。没有证据的内容不计入。它还会列出缺少的批次和尚未回答的候选。
 
 ```bash
 statfish descubrimientos <corrida>
@@ -69,143 +72,143 @@ statfish descubrimientos <corrida>
 
 ## `patrones`
 
-Lista los patrones del catálogo que aplican a tus tecnologías, con lo que hay que mirar en cada uno.
+列出目录中适用于你所用技术的模式，以及每个模式需要查看的内容。
 
 ```bash
 statfish patrones <corrida> --buscar
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--buscar` | Busca las pistas de cada patrón en el código |
-| `--repo` | La ruta del repositorio, si se movió |
-| `--json` | Imprime la lista en JSON |
+| `--buscar` | 在代码中查找每个模式的线索 |
+| `--repo` | 仓库的路径（如果它被移动过） |
+| `--json` | 以 JSON 输出列表 |
 
 ## `anclas`
 
-Muestra las cifras públicas del registro y cuáles vencieron.
+显示登记中的公开数字，以及哪些已经过期。
 
 ```bash
 statfish anclas --pais CL --corrida <corrida> --copiar
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--pais` | Solo las de ese país |
-| `--corrida` | Muestra cuáles usa esa corrida |
-| `--copiar` | Copia a la corrida las que usa y le faltan |
-| `--hoy` | Revisa el vencimiento a otra fecha, `AAAA-MM-DD` |
-| `--estricto` | Sale con código 1 si hay alguna vencida |
+| `--pais` | 只显示该国家的锚点 |
+| `--corrida` | 显示这次运行用到了哪些 |
+| `--copiar` | 把运行用到但缺少的锚点复制进去 |
+| `--hoy` | 按另一个日期检查有效期，格式为 `AAAA-MM-DD` |
+| `--estricto` | 只要有一个过期，就以代码 1 退出 |
 
 ## `evidencia`
 
-Busca cada cita en el código y dice si sigue vigente, si se movió o si venció. Las de un repositorio relacionado las busca en ese repositorio. También marca las citas que son solo un comentario: un comentario dice lo que alguien creyó, no lo que hace el código, y `validar` avisa la fricción que no tiene otra evidencia.
+在代码中查找每条引用，说明它是否仍然有效、是否移动了位置或是否已经过期。相关仓库的引用在那个仓库中查找。它还会标出只是注释的引用：注释说的是某人的想法，而不是代码的行为。对于没有其他证据的摩擦点，`validar` 会给出提醒。
 
 ```bash
 statfish evidencia <corrida>
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--repo` | La ruta del repositorio, si se movió |
+| `--repo` | 仓库的路径（如果它被移动过） |
 
 ## `validar`
 
-Revisa el modelo, en `modelo.toml` o por partes en `modelo/`: el formato, que las probabilidades sumen 1, las restricciones, la coherencia y las fuentes.
+检查模型，无论它在 `modelo.toml` 中还是分成多个部分放在 `modelo/` 中：格式、概率之和是否为 1、约束、一致性和来源。
 
 ```bash
 statfish validar <corrida>
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--parcial` | Acepta un modelo a medias: revisa lo escrito y lista lo que falta |
+| `--parcial` | 接受未完成的模型：检查已写的部分并列出缺少的部分 |
 
-Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso. Cada candidato que un explorador respondió como regla tiene que estar citado por una regla del modelo o descartado en `recorrido.toml` con su motivo. Si hay [comprobación](../../../plugins/statfish/referencias/comprobacion.md), una fricción que no ocurrió no puede restar usuarios.
+`✗` 是错误，必须修正。`⚠` 是提醒。探索代理回答为规则的每个候选，都必须被模型中的某条规则引用，或者在 `recorrido.toml` 中注明理由后舍弃。如果做了[验证](../../../plugins/statfish/referencias/comprobacion.md)，没有发生的摩擦点就不能让用户流失。
 
 ## `elicitar`
 
-Junta las respuestas independientes de los elicitadores en un solo rango por supuesto, y avisa cuando no coinciden.
+把各个引出代理的独立回答合并为每个假设的单一范围，并在它们不一致时给出提醒。
 
 ```bash
 statfish elicitar combinar <corrida> --toml
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--toml` | Imprime los bloques listos para pegar en `modelo.toml` |
+| `--toml` | 输出可直接粘贴到 `modelo.toml` 的块 |
 
 ## `revision`
 
-Prepara la muestra de personas para los revisores y después reúne sus marcas.
+为审阅代理准备人物样本，之后汇总他们的标记。
 
 ```bash
 statfish revision <corrida> muestra
 statfish revision <corrida> consenso
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--raros` | Cuántas personas poco comunes entran a la muestra. Por defecto, 10 |
-| `--minimo` | Cuántos revisores deben coincidir. Por defecto, la mayoría |
+| `--raros` | 有多少不常见的人进入样本。默认为 10 |
+| `--minimo` | 需要多少个审阅代理意见一致。默认为多数 |
 
 ## `pantallas`
 
-Elige los tamaños de pantalla que cubren a la población y prepara el guion del render.
+选出覆盖人群的屏幕尺寸，并准备渲染脚本。
 
 ```bash
 statfish pantallas <corrida>
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--cobertura` | La parte de la población que deben cubrir. Por defecto, 0.9 |
-| `--n` | Cuántas personas se sortean para medir la cobertura. Por defecto, 4.000 |
-| `--breakpoints` | Los anchos de corte, como `576,768,992`. Por defecto, los que encontró en el código |
-| `--tactil` | Los dispositivos que se abren como táctiles, como `movil,tablet` |
+| `--cobertura` | 需要覆盖的人群比例。默认为 0.9 |
+| `--n` | 为测量覆盖率而抽样的人数。默认为 4,000 |
+| `--breakpoints` | 断点宽度，例如 `576,768,992`。默认使用在代码中找到的值 |
+| `--tactil` | 以触屏方式打开的设备，例如 `movil,tablet` |
 
 ## `statfish-render`
 
-Abre cada pantalla del guion con Playwright, la captura y la mide. Es un programa aparte, en Node.
+用 Playwright 打开脚本中的每个屏幕，截图并测量。它是一个独立的 Node 程序。
 
 ```bash
 node plugins/statfish/bin/statfish-render <corrida> --url http://127.0.0.1:8000/
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--url` | La raíz de tu producto: un servidor o una carpeta `file://`. Es obligatoria |
-| `--repo` | El repositorio donde buscar Playwright primero |
-| `--navegador` | La ruta de un Chromium ya instalado |
-| `--pantalla` | Solo esa pantalla del guion |
-| `--ventana` | Solo ese tamaño, como `360x800` |
+| `--url` | 产品的根地址：一个服务器或一个 `file://` 文件夹。必填 |
+| `--repo` | 优先查找 Playwright 的仓库 |
+| `--navegador` | 已安装的 Chromium 的路径 |
+| `--pantalla` | 只处理脚本中的这个屏幕 |
+| `--ventana` | 只处理这个尺寸，例如 `360x800` |
 
-Sale con código 2 si no encuentra Playwright.
+找不到 Playwright 时以代码 2 退出。
 
 ## `statfish-comprobar`
 
-Corre cada fricción en un navegador, con el flujo normal y con la condición que lo rompería, y dice si ocurre. Es un programa aparte, en Node. El guion está en [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+在浏览器中逐个运行摩擦点，分别使用正常流程和会破坏流程的条件，并判断它是否发生。它是一个独立的 Node 程序。脚本说明见[验证摩擦点](../../../plugins/statfish/referencias/comprobacion.md)。
 
 ```bash
 node plugins/statfish/bin/statfish-comprobar <corrida> --url http://127.0.0.1:8000/
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--sitio` | Sirve una carpeta estática, solo en tu máquina |
-| `--url` | Un servidor local que ya tienes corriendo. Va una de las dos |
-| `--regla` | Solo esa regla. Se puede repetir |
-| `--veces` | Cuántas veces corre cada flujo. Por defecto, 3 |
-| `--guion` | Otro guion, en lugar de `comprobacion/guion.json` |
-| `--salida` | Otro archivo, en lugar de `comprobacion/resultados.json` |
-| `--repo` | El repositorio donde buscar Playwright primero |
-| `--navegador` | La ruta de un Chromium ya instalado |
+| `--sitio` | 提供一个静态文件夹，只在你的机器上 |
+| `--url` | 一个你已经在运行的本地服务器。二者选其一 |
+| `--regla` | 只验证这条规则。可以重复 |
+| `--veces` | 每个流程运行多少次。默认为 3 |
+| `--guion` | 另一个脚本，代替 `comprobacion/guion.json` |
+| `--salida` | 另一个文件，代替 `comprobacion/resultados.json` |
+| `--repo` | 优先查找 Playwright 的仓库 |
+| `--navegador` | 已安装的 Chromium 的路径 |
 
-Solo acepta direcciones locales y bloquea los envíos que el guion no simula. Sale con código 2 si no encuentra Playwright.
+它只接受本地地址，并拦截脚本没有模拟的提交。找不到 Playwright 时以代码 2 退出。
 
 ## `visual`
 
-Resume la probabilidad de encontrar cada elemento y escribe las imágenes en `salida/visual/`.
+汇总找到每个元素的概率，并把图片写入 `salida/visual/`。
 
 ```bash
 statfish visual <corrida>
@@ -213,50 +216,50 @@ statfish visual <corrida>
 
 ## `correr`
 
-Sortea la población, calcula los resultados y escribe el informe, las planillas y el manifiesto.
+抽样人群、计算结果，并写出报告、表格和 manifest。
 
 ```bash
 statfish correr <corrida>
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--rapido` | Usa poblaciones más chicas, para iterar. El manifiesto lo deja anotado |
-| `--semilla` | Usa otra semilla, sin cambiar el modelo |
-| `--repo` | La ruta del repositorio, si se movió |
+| `--rapido` | 使用更小的人群，便于迭代。manifest 会记下这一点 |
+| `--semilla` | 使用另一个种子，不改变模型 |
+| `--repo` | 仓库的路径（如果它被移动过） |
 
 ## `reproducir`
 
-Recalcula una corrida y la compara byte a byte con la guardada. Ver [Reproducir y comparar](reproducir.md).
+重新计算一次运行，并与保存的结果逐字节比较。见[复现与比较](reproducir.md)。
 
 ```bash
 statfish reproducir <corrida>
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--repo` | La ruta del repositorio, si se movió |
+| `--repo` | 仓库的路径（如果它被移动过） |
 
 ## `comparar`
 
-Muestra las diferencias entre dos corridas: métricas, perfiles, reglas y hallazgos.
+显示两次运行之间的差异：指标、画像、规则和发现。
 
 ```bash
 statfish comparar <corrida-a> <corrida-b>
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--json` | Imprime la comparación en JSON |
+| `--json` | 以 JSON 输出比较结果 |
 
 ## `calibrar`
 
-Corrige los supuestos con conteos reales. Ver [Calibrar con datos reales](calibrar.md).
+用真实计数修正假设。见[用真实数据校准](calibrar.md)。
 
 ```bash
 statfish calibrar <corrida> --conteos conteos.toml
 ```
 
-| Opción | Qué hace |
+| 选项 | 作用 |
 |---|---|
-| `--conteos` | El archivo con los conteos. Es obligatoria |
+| `--conteos` | 包含计数的文件。必填 |

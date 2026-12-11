@@ -1,52 +1,49 @@
-# Fórmulas fijas
+# 固定の計算式
 
-Cada fórmula está implementada una sola vez en el motor y tiene un test con valores conocidos: F1 a F15 en
-`tests/test_formulas.py`, F16 en `tests/test_visual.py`, F17 y F18 en `tests/test_personas.py`, y F19 y F20 en `tests/test_contagio.py`. Si cambia una
-fórmula, cambian los bytes de las corridas: sube la versión del motor.
+各計算式はエンジンの中で一度だけ実装され、既知の値を使ったテストがあります。F1〜F15 は `tests/test_formulas.py`、F16 は `tests/test_visual.py`、F17 と F18 は `tests/test_personas.py`、F19 と F20 は `tests/test_contagio.py` にあります。計算式が変わると実行のバイト列も変わるので、エンジンのバージョンを上げてください。
 
-| Id | Fórmula | Dónde |
+| Id | 計算式 | 場所 |
 |---|---|---|
-| F1 | **Beta desde (p10, p50, p90).** σ = (p90 − p10)/2,563 y var = min(σ², 0,95·m(1−m)), con m = p50. Luego κ = m(1−m)/var − 1, α = máx(mκ; 0,05) y β = máx((1−m)κ; 0,05). Si var = 0, el parámetro queda fijo. | `incertidumbre.beta_desde` |
-| F2 | **Dirichlet(κ·p).** κ según la fuente: ancla 200, prior 12 (de 10 a 15), definición o código 1.000. Un `kappa` declarado manda. | `modelo.theta_sorteado` |
-| F3 | **Mezcla de K elicitaciones.** Cada una da una Beta por F1. p̄ es la media de las K. La varianza de la mezcla es media(var_k + m_k²) − p̄²: suma la de cada elicitación y la dispersión entre ellas. κ sale por momentos, con el tope de F1. p10 y p90 son los cuantiles de esa Beta. En las categóricas, κ = Σ p̄(1−p̄)/Σ var − 1. | `incertidumbre.combinar_*` |
-| F4 | **Muestreo ancestral con números aleatorios comunes.** Hay un uniforme por variable aleatoria. Una booleana es `true` si u < p. Una categórica toma el primer valor cuya acumulada supera u. log p suma el log de cada valor elegido, o la suma de los crudos si hay `transformar`. | `red.generar_red` |
-| F5 | **Peso de importancia.** w = exp(log p − log q): cuánta población representa un usuario de cobertura frente a lo que se infló para encontrarlo. | `cobertura.cubrir_pares` |
-| F6 | **Cobertura por pares (AETG voraz).** El universo de pares se estima con N usuarios de la red aplanada q. En cada vuelta se sortean M candidatos de q y se elige el primero que cubre más pares nuevos. Termina cuando no quedan pares o ningún candidato suma. | `cobertura.cubrir_pares` |
-| F7 | **Absorción exacta.** Suma por caminos con profundidad acotada. Si se pasa, por ciclos o caminos largos, se resuelve B = (I − Q)⁻¹R sobre estados aumentados con la última fricción. | `cadena.Cadena.evaluar` |
-| F8 | **Atribución.** Cada desenlace atribuible se asigna a la última regla de fricción del camino. Si hubo fricción, el desenlace de `con_friccion` cambia: contacto pasa a contacto con fricción. Sin fricción en el camino no se atribuye a nada, salvo una pérdida, que queda como `sin_regla` porque ninguna regla la explica. | `cadena.Cadena._suma_por_caminos` |
-| F9 | **Cuantiles de S sorteos.** Para q ≤ 0,5, el elemento ⌊q·S⌋ de los valores ordenados; para q > 0,5, el elemento S − 1 − ⌊(1−q)·S⌋. Es simétrico: con S = 200, p5, p50 y p95 son los elementos 10, 100 y 189. | `incertidumbre.cuantil` |
-| F10 | **Morris.** r trayectorias y p niveles, con Δ = p/(2(p−1)). Cada parámetro vale p10 + x·(p90 − p10), con x ∈ [0, 1]. EE = ΔY/Δ, con su signo. μ* es la media de \|EE\| y σ la desviación estándar de EE. | `sensibilidad.morris` |
-| F11 | **Robustez del orden.** La frecuencia con que cada regla queda 1.ª y entre las 3 primeras, por pérdida y por fricción total, a través de los S sorteos. | `incertidumbre.robustez` |
-| F12 | **Fidelidad.** \|declarada − muestra\| ≤ 3·√(p(1−p)/n). Se revisa para cada valor de cada caso de la red, más las marginales declaradas. | `muestreo.fiel` |
-| F13 | **Divergencia de Jensen-Shannon en base 2.** H(mezcla) − media de H, con pesos iguales, de 0 a log2(K). Se usa para la estabilidad entre elicitaciones y entre corridas, con umbral 0,05. | `incertidumbre.jsd` |
-| F14 | **Calibración conjugada.** Beta(α + s, β + f) y Dirichlet(κ·p + n). El posterior de p50 es la media; p10 y p90 son los cuantiles de la Beta posterior. | `calibracion` |
-| F15 | **Arco forzado.** Entre los usuarios con traza, el camino de máxima probabilidad que contiene el arco. Ante un empate gana el primero. | `cadena.Cadena.mejor_camino` |
-| F16 | **Campo de atención y P(encuentra).** Para cada elemento interactivo i de una pantalla vista en una ventana de W × H px: saliencia = (área/(W·H))^γ · mín(1; ln c / ln 7), con c el contraste WCAG (sin medida, el factor vale 1) y el área de sus líneas si es un enlace partido en dos (`fragmentos`); profundidad = r^(máx(0; y − H)/H), con y el borde de arriba; posición = máx(0; 1 − β·x/W), con x el centro horizontal. a = saliencia · profundidad · posición, y 0 si no se ve o algo lo tapa. La primera mirada es s = a/Σa (elección de Luce) y P(encuentra) = s/(1 − ρ(1 − s)): cada mirada cae en el elemento con probabilidad s y, si no, el usuario sigue buscando con probabilidad ρ. r, β, γ y ρ son `visual_retencion`, `visual_izquierda`, `visual_area` y `visual_persistencia`. El mapa de calor reparte cada s en celdas de 16 px según el área de la caja (o de sus líneas) en cada celda. La ventana de un usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint con menor diferencia de ancho y luego de alto. | `visual.medir`, `visual.mapa`, `visual.cercana`, `visual.imagen` |
-| F17 | **Tokens estimados.** tokens = ⌈bytes/3,5⌉ por archivo; un binario no cuenta. Clase del repo: chico bajo 60 000 tokens, grande desde 600 000. Los lotes, de a lo más 50 000 tokens y 8 en total, se llenan por (prioridad, carpeta) y luego por ruta; lo que no cabe queda solo en el índice. Las pruebas no abren lotes: entran en el primero al que le sobra espacio, o quedan solo en el índice. | `inventario.tokens`, `inventario.armar_lotes` |
-| F18 | **Cota de coherencia.** La muestra es P(expr \| dado) en la población grande, con n usuarios que cumplen `dado`. Se viola si muestra − máximo > 3·√(máximo(1 − máximo)/n), o si mínimo − muestra > 3·√(mínimo(1 − mínimo)/n). Con n = 0 no se juzga. | `personas.f18` |
-| F19 | **P(afecta a alguien).** Con P_i(o) la suma de los desenlaces exactos de i que dejan la opinión o (F7): Σ_o P_i(o) · comparte_i(o) · (1 − exp(−alcance_i(o) · convence_i(o) · s̄_i(o))), con s̄_i(o) = h_i · media de s(o) en su grupo + (1 − h_i) · media de s(o) en la población, donde s es la susceptibilidad de quien escucha y h_i la homofilia. Es exacta: con contactos de Poisson, los que se convencen también son de Poisson. A cuántos convence, en promedio: P_i(o) · comparte · alcance · convence · s̄_i(o). | `contagio.Contagio.afecta` |
-| F20 | **Una ronda de contagio.** Cada ronda llega una cohorte con la composición de la población. Quien llega, j, del grupo g, recibe mensajes de la opinión o a la tasa λ_j(o) = s_j(o) · (Σ_{i∈g} h_i P_i(o) tasa_i(o)/N_g + Σ_i (1 − h_i) P_i(o) tasa_i(o)/N), con tasa = comparte · alcance · convence. Con Λ = λ(favorable) + λ(adversa), llega sin opinión con probabilidad e^(−Λ) y con la opinión o con (1 − e^(−Λ)) · λ(o)/Λ: pesa el primer mensaje. Sus desenlaces son la mezcla de los exactos con cada opinión previa. La ronda 0 es el modelo sin contagio. Es de campo medio, exacta con una población grande, y cada corrida la compara con una simulación de agentes: debe quedar a menos de 3 errores estándar. | `contagio.Contagio.correr`, `contagio.comprobar` |
+| F1 | **(p10, p50, p90) からのベータ分布**。σ = (p90 − p10)/2.563、var = min(σ², 0.95·m(1−m))、ただし m = p50。続いて κ = m(1−m)/var − 1、α = max(mκ, 0.05)、β = max((1−m)κ, 0.05)。var = 0 ならパラメーターは固定されます。 | `incertidumbre.beta_desde` |
+| F2 | **Dirichlet(κ·p)**。κ は情報源によって決まります。アンカー 200、事前分布 12（10〜15）、定義またはコード 1,000。`kappa` を宣言すればそれが優先されます。 | `modelo.theta_sorteado` |
+| F3 | **K 回のエリシテーションの混合**。各回が F1 によるベータ分布を与えます。p̄ は K 回の平均です。混合の分散は mean(var_k + m_k²) − p̄² で、各回の分散と回同士のばらつきを足し合わせます。κ はモーメント法で求め、F1 の上限を適用します。p10 と p90 はそのベータ分布の分位点です。カテゴリー変数では κ = Σ p̄(1−p̄)/Σ var − 1。 | `incertidumbre.combinar_*` |
+| F4 | **共通乱数による祖先サンプリング**。確率変数ごとに一様乱数が一つあります。ブール変数は u < p なら `true`。カテゴリー変数は、累積確率が初めて u を超える値を取ります。log p は選んだ各値の log の和で、`transformar` がある場合は元の値の和です。 | `red.generar_red` |
+| F5 | **重要度の重み**。w = exp(log p − log q)。カバレッジ用のユーザーが、見つけるために膨らませた分に対してどれだけの母集団を代表するかです。 | `cobertura.cubrir_pares` |
+| F6 | **ペアごとのカバレッジ（貪欲法の AETG**）。ペアの全体は、平坦化したネットワーク q の N 人のユーザーで見積もります。各ラウンドで q から M 個の候補をサンプリングし、新しいペアを最も多くカバーする最初の候補を選びます。残りのペアがなくなるか、どの候補も追加しなくなったら終わります。 | `cobertura.cubrir_pares` |
+| F7 | **厳密な吸収**。深さに上限を設けた経路の和です。サイクルや長い経路で上限を超えた場合は、最後のフリクションで拡張した状態の上で B = (I − Q)⁻¹R を解きます。 | `cadena.Cadena.evaluar` |
+| F8 | **帰属**。帰属可能な各帰結は、経路上の最後のフリクションのルールに割り当てます。フリクションがあった場合、`con_friccion` の帰結が変わります。問い合わせは、フリクションのある問い合わせになります。経路にフリクションがなければ何にも帰属させませんが、損失だけは、どのルールでも説明できないため `sin_regla` とします。 | `cadena.Cadena._suma_por_caminos` |
+| F9 | **S 回のサンプリングの分位点**。q ≤ 0.5 のときは並べた値の ⌊q·S⌋ 番目、q > 0.5 のときは S − 1 − ⌊(1−q)·S⌋ 番目の要素です。対称になっていて、S = 200 なら p5、p50、p95 は 10、100、189 番目の要素です。 | `incertidumbre.cuantil` |
+| F10 | **Morris**。r 本の軌道と p 個の水準、Δ = p/(2(p−1))。各パラメーターは p10 + x·(p90 − p10)、ただし x ∈ [0, 1]。EE = ΔY/Δ（符号付き）。μ* は \|EE\| の平均、σ は EE の標準偏差です。 | `sensibilidad.morris` |
+| F11 | **順位の頑健性**。S 回のサンプリングを通じて、各ルールが損失と総フリクションのそれぞれで 1 位になる頻度と上位 3 位以内に入る頻度です。 | `incertidumbre.robustez` |
+| F12 | **忠実度**。\|宣言値 − 標本値\| ≤ 3·√(p(1−p)/n)。ネットワークの各ケースの各値と、宣言された周辺分布について確認します。 | `muestreo.fiel` |
+| F13 | **底を 2 とするジェンセン・シャノン情報量**。H(混合) − H の平均で、重みは等しく、値は 0 から log2(K) までです。エリシテーション同士と実行同士の安定性に、しきい値 0.05 で使います。 | `incertidumbre.jsd` |
+| F14 | **共役による補正**。Beta(α + s, β + f) と Dirichlet(κ·p + n)。p50 の事後分布は平均で、p10 と p90 は事後のベータ分布の分位点です。 | `calibracion` |
+| F15 | **強制アーク**。トレースのあるユーザーのうち、そのアークを含む最大確率の経路です。同率なら最初のものを選びます。 | `cadena.Cadena.mejor_camino` |
+| F16 | **注意の場と P(見つける)**。W × H px のウィンドウで見た画面の各インタラクティブ要素 i について、顕著性 = (面積/(W·H))^γ · min(1, ln c / ln 7)。c は WCAG のコントラスト（測定がなければ係数は 1）で、2 行に分かれたリンク（`fragmentos`）なら面積は各行の合計です。深さ = r^(max(0, y − H)/H)、y は上端。位置 = max(0, 1 − β·x/W)、x は水平方向の中心。a = 顕著性 · 深さ · 位置で、見えないか何かに覆われていれば 0 です。第一視線は s = a/Σa（Luce の選択）、P(見つける) = s/(1 − ρ(1 − s))。各視線は確率 s でその要素に落ち、そうでなければユーザーは確率 ρ で探し続けます。r、β、γ、ρ は `visual_retencion`、`visual_izquierda`、`visual_area`、`visual_persistencia` です。ヒートマップは、各セルに占めるボックス（またはその各行）の面積に応じて、各 s を 16 px のセルに配分します。ユーザーのウィンドウは、同じデバイス、同じブレークポイントのクラスで、幅の差、次に高さの差が最も小さいレンダリング済みのサイズです。 | `visual.medir`、`visual.mapa`、`visual.cercana`、`visual.imagen` |
+| F17 | **推定トークン数**。ファイルごとに トークン = ⌈バイト/3.5⌉ で、バイナリは数えません。リポジトリのクラスは、60,000 トークン未満なら小、600,000 以上なら大です。バッチは最大 50,000 トークンで合計 8 個まで、（優先度、フォルダー）の順、次にパスの順に詰めます。入りきらないものは索引にだけ残ります。テストは新しいバッチを開かず、余裕のある最初のバッチに入るか、索引にだけ残ります。 | `inventario.tokens`、`inventario.armar_lotes` |
+| F18 | **整合性の上下限**。標本値は大きな母集団での P(expr \| dado) で、`dado` を満たすユーザーは n 人です。標本値 − 上限 > 3·√(上限(1 − 上限)/n)、または 下限 − 標本値 > 3·√(下限(1 − 下限)/n) なら違反です。n = 0 なら判定しません。 | `personas.f18` |
+| F19 | **P(誰かに影響する)**。P_i(o) を、i の厳密な帰結のうち意見 o を残すものの和とすると（F7）、Σ_o P_i(o) · 共有_i(o) · (1 − exp(−到達_i(o) · 説得_i(o) · s̄_i(o)))。ここで s̄_i(o) = h_i · グループ内の s(o) の平均 + (1 − h_i) · 母集団の s(o) の平均で、s は聞き手の受容性、h_i は同類性です。これは厳密です。接触がポアソン分布なら、説得される人数もポアソン分布になります。平均して何人を説得するか：P_i(o) · 共有 · 到達 · 説得 · s̄_i(o)。 | `contagio.Contagio.afecta` |
+| F20 | **伝播の 1 ラウンド**。各ラウンドで、母集団と同じ構成のコホートが来ます。グループ g から来た人 j は、意見 o のメッセージを率 λ_j(o) = s_j(o) · (Σ_{i∈g} h_i P_i(o) 率_i(o)/N_g + Σ_i (1 − h_i) P_i(o) 率_i(o)/N) で受け取ります。ここで 率 = 共有 · 到達 · 説得。Λ = λ(好意的) + λ(否定的) とすると、確率 e^(−Λ) で意見を持たずに来て、(1 − e^(−Λ)) · λ(o)/Λ で意見 o を持って来ます。効くのは最初のメッセージです。その帰結は、事前の意見ごとの厳密な帰結の混合です。ラウンド 0 は伝播のないモデルです。平均場のモデルで、大きな母集団では厳密です。各実行はこれをエージェントのシミュレーションと比べ、差は標準誤差の 3 倍未満でなければなりません。 | `contagio.Contagio.correr`、`contagio.comprobar` |
 
-## Semillas por etapa
+## 段階ごとのシード
 
-Cada etapa tiene su propio generador, así que cambiar el tamaño de una no cambia los sorteos de las demás.
+各段階には専用の生成器があるので、ある段階の規模を変えても、ほかの段階のサンプリングは変わりません。
 
-| Etapa | Semilla |
+| 段階 | シード |
 |---|---|
-| Representativos | s |
-| Población grande | s + 1 |
-| Cobertura (universo y vueltas) | s + 2 |
-| Nombres sintéticos | s + 3 |
-| Usuarios de la incertidumbre y de Morris | s + 4 |
-| Sorteos de parámetros | s + 5 |
-| Morris (trayectorias) | s + 6 |
-| Usuarios de las hipótesis | s + 7 |
-| `statfish pantallas` (la muestra con que se eligen los tamaños) | s + 8 |
-| La simulación de agentes que comprueba F20 | s + 9 |
-| Morris de los supuestos del contagio | s + 10 |
-| Traza del usuario i (1, 2, …) | 100·s + i |
+| 代表的なユーザー | s |
+| 大きな母集団 | s + 1 |
+| カバレッジ（全体とラウンド） | s + 2 |
+| 合成した名前 | s + 3 |
+| 不確実性と Morris のユーザー | s + 4 |
+| パラメーターのサンプリング | s + 5 |
+| Morris（軌道） | s + 6 |
+| 仮説のユーザー | s + 7 |
+| `statfish pantallas`（サイズを選ぶためのサンプル） | s + 8 |
+| F20 を確かめるエージェントのシミュレーション | s + 9 |
+| 伝播の仮定の Morris | s + 10 |
+| ユーザー i のトレース（1, 2, …） | 100·s + i |
 
-## Beta: cuantiles
+## ベータ分布：分位点
 
-`beta_cdf` calcula la beta incompleta regularizada con la fracción continua de Lentz, y `beta_cuantil` la
-invierte por bisección en 80 pasos. Ambas son deterministas y solo usan la biblioteca estándar.
+`beta_cdf` は Lentz の連分数で正則化不完全ベータ関数を計算し、`beta_cuantil` は 80 ステップの二分法でその逆関数を求めます。どちらも決定的で、標準ライブラリだけを使います。

@@ -17,7 +17,7 @@ El sitio y la documentación están en siete idiomas. El español es el original
 
 1. Se cambia en español.
 2. Se cambia en los otros seis, con los términos del glosario de abajo.
-3. Si es un documento, se anota la huella nueva: `node scripts/huellas.mjs`.
+3. Si es un documento, se anota la huella del original con que se tradujo, documento por documento (`node scripts/huellas.mjs en/comandos.md de/comandos.md`) o un idioma entero (`node scripts/huellas.mjs en`).
 4. `pnpm test`.
 
 ## Qué comprueban las pruebas
@@ -27,6 +27,8 @@ El sitio y la documentación están en siete idiomas. El español es el original
 - Cada documento tiene los mismos títulos, tablas, listas, enlaces y código que el original, en el mismo orden.
 - No quedan frases en español.
 - El original no cambió desde que se tradujo.
+
+Las de los textos están en `tests/idiomas/textos.test.js` y las de los documentos, en `tests/documentacion/traducciones.test.js`. Un mensaje del motor citado entre comillas invertidas se escribe como lo dice el motor en cada idioma, y un número citado así, con el formato de cada idioma.
 
 No comprueban si una frase suena bien. Eso lo mira una persona que hable el idioma.
 
@@ -59,4 +61,7 @@ Un término se traduce siempre igual, en el sitio, la documentación y el inform
 | boca a boca, contagio | word of mouth, contagion | boca a boca, contágio | bouche-à-oreille, contagion | Mundpropaganda, Ansteckung | 口碑、传染 | 口コミ、伝播 |
 | arreglo | fix | correção | correctif | Korrektur | 修复 | 修正 |
 | enjambre | swarm | enxame | essaim | Schwarm | 智能体群 | スウォーム |
+| guion (del render y de la comprobación) | script | roteiro | scénario | Skript | 脚本 | スクリプト |
+| comprobación | check | verificação | vérification | Prüfung | 验证 | 検証 |
+| informe | report | relatório | rapport | Bericht | 报告 | レポート |
 | NSE | SES | NSE | NSE | SES | SES | SES |

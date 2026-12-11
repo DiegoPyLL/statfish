@@ -1,58 +1,58 @@
-# Ampliar Statfish y licencia
+# Statfish erweitern und Lizenz
 
-## El catálogo de patrones
+## Der Musterkatalog
 
-Un patrón es una fricción que ya apareció en un producto y que conviene buscar en los demás. Cada corrida revisa los que aplican a tus tecnologías:
+Ein Muster ist ein Reibungspunkt, der schon in einem Produkt aufgetreten ist und nach dem es sich in anderen zu suchen lohnt. Jeder Lauf prüft die, die auf deine Technologien zutreffen:
 
 ```bash
 statfish patrones statfish/2026-12-03-agendar --buscar
 ```
 
-El catálogo también guarda hipótesis descartadas, para no volver a proponerlas sin evidencia nueva.
+Der Katalog bewahrt auch verworfene Hypothesen auf, damit sie nicht ohne neue Belege wieder vorgeschlagen werden.
 
-| Patrón | Qué busca |
+| Muster | Wonach es sucht |
 |---|---|
-| `P-ANTIBOT-SILENCIO-SIN-JS` | Un filtro contra bots que responde «enviado» sin enviar nada |
-| `P-ESTADO-PERDIDO-ENTRE-PAGINAS` | Un botón que lleva a un formulario de otra página y pierde lo ya elegido |
-| `P-MISMO-TEXTO-DOS-DESTINOS` | El mismo texto de botón que lleva a lugares distintos |
-| `P-NOMBRE-SOLO-LETRAS` | Un campo de nombre que rechaza guion, punto o apóstrofo |
-| `P-RESPUESTA-SIN-JS-SIN-ENLACE` | Una respuesta sin JavaScript que pierde lo escrito |
-| `P-TURNSTILE-SIN-ESPERA` | Un envío que no espera la verificación de Turnstile |
-| `P-WEBMCP-SIN-ORIGIN-TRIAL` | Anotaciones WebMCP sin el token que las activa |
+| `P-ANTIBOT-SILENCIO-SIN-JS` | Ein Bot-Filter, der „gesendet“ antwortet, ohne etwas zu senden |
+| `P-ESTADO-PERDIDO-ENTRE-PAGINAS` | Ein Button, der zu einem Formular auf einer anderen Seite führt und das bereits Gewählte verliert |
+| `P-MISMO-TEXTO-DOS-DESTINOS` | Derselbe Button-Text, der an verschiedene Orte führt |
+| `P-NOMBRE-SOLO-LETRAS` | Ein Namensfeld, das Bindestrich, Punkt oder Apostroph ablehnt |
+| `P-RESPUESTA-SIN-JS-SIN-ENLACE` | Eine Antwort ohne JavaScript, bei der das Eingegebene verloren geht |
+| `P-TURNSTILE-SIN-ESPERA` | Ein Absenden, das nicht auf die Turnstile-Prüfung wartet |
+| `P-WEBMCP-SIN-ORIGIN-TRIAL` | WebMCP-Annotationen ohne das Token, das sie aktiviert |
 
-Para sumar uno, confirma el hallazgo en tu corrida y usa `/statfish:patron` con un clon del repositorio. El skill escribe el archivo, lo verifica y te muestra el cambio. El commit y el pull request se hacen solo si lo confirmas.
+Um eines hinzuzufügen, bestätige den Befund in deinem Lauf und nutze `/statfish:patron` mit einem Klon des Repositorys. Der Skill schreibt die Datei, prüft sie und zeigt dir die Änderung. Commit und Pull Request entstehen nur, wenn du bestätigst.
 
-## Las anclas
+## Die Anker
 
-Un ancla es una cifra pública con su fuente, su período y su vencimiento. Para ver las que trae el plugin:
+Ein Anker ist eine öffentliche Zahl mit ihrer Quelle, ihrem Zeitraum und ihrem Ablaufdatum. Um die zu sehen, die das Plugin mitbringt:
 
 ```bash
 statfish anclas --pais CL
 ```
 
-Hoy el registro cubre Chile. En otro país Statfish funciona igual: Claude Code consulta la fuente y la guarda en la corrida, o usa un rango si no hay una. El formato está en [Fuentes](../../../plugins/statfish/referencias/fuentes.md).
+Heute deckt das Register Chile ab. In einem anderen Land funktioniert Statfish genauso: Claude Code fragt die Quelle ab und legt sie im Lauf ab, oder es nutzt einen Bereich, wenn es keine gibt. Das Format steht in [Quellen](../../../plugins/statfish/referencias/fuentes.md).
 
-## Desarrollar el plugin
+## Das Plugin entwickeln
 
-Clona el repositorio y carga el plugin sin instalarlo. Los cambios se aplican en la siguiente sesión:
+Klone das Repository und lade das Plugin, ohne es zu installieren. Die Änderungen gelten ab der nächsten Sitzung:
 
 ```bash
 git clone https://github.com/DiegoPyLL/statfish
 claude --plugin-dir ./statfish/plugins/statfish
 ```
 
-| Carpeta de `plugins/statfish/` | Qué guarda |
+| Ordner in `plugins/statfish/` | Was er enthält |
 |---|---|
-| `skills/` y `agents/` | Las instrucciones de cada skill y cada agente |
-| `motor/statfish/` | El motor, en Python sin dependencias |
-| `render/` | Los scripts de Playwright: el render y el comprobador |
-| `datos/` | Las anclas y el catálogo de patrones |
-| `referencias/` | El método y los formatos. La referencia de esta página sale de ahí |
+| `skills/` und `agents/` | Die Anweisungen jedes Skills und jedes Agenten |
+| `motor/statfish/` | Die Engine, in Python ohne Abhängigkeiten |
+| `render/` | Die Playwright-Skripte: das Rendering und der Prüfer |
+| `datos/` | Die Anker und der Musterkatalog |
+| `referencias/` | Die Methode und die Formate. Die Referenz dieser Seite stammt von dort |
 
-Para saber si un cambio mejora lo que Statfish encuentra, la carpeta `banco/` del repositorio trae un sitio con defectos plantados, su clave y un puntuador.
+Um zu wissen, ob eine Änderung verbessert, was Statfish findet, enthält der Ordner `banco/` des Repositorys eine Website mit eingebauten Fehlern, den Lösungsschlüssel und ein Bewertungsskript.
 
-Los errores y las ideas van en los [issues del repositorio](https://github.com/DiegoPyLL/statfish/issues).
+Fehler und Ideen gehören in die [Issues des Repositorys](https://github.com/DiegoPyLL/statfish/issues).
 
-## Licencia
+## Lizenz
 
-Statfish se distribuye con [licencia MIT](https://github.com/DiegoPyLL/statfish/blob/plugin-statfish/LICENSE). Puedes usarlo, modificarlo y redistribuirlo, también en productos comerciales, si conservas el aviso de derechos. Las fotos, las fuentes y las skills de terceros conservan la suya.
+Statfish steht unter der [MIT-Lizenz](https://github.com/DiegoPyLL/statfish/blob/plugin-statfish/LICENSE). Du kannst es nutzen, ändern und weitergeben, auch in kommerziellen Produkten, solange du den Urheberrechtshinweis beibehältst. Fotos, Schriften und Skills Dritter behalten ihre eigene.

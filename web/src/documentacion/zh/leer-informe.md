@@ -1,67 +1,67 @@
-# Leer el informe
+# 阅读报告
 
-Los ejemplos de esta sección vienen de Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un caso real.
+本节的示例来自 Taller Brisa，一个测试网站。其中的数字只用于说明，并非来自真实案例。
 
-## Por dónde empezar
+## 从哪里开始
 
-1. **Lectura.** Responde tu pregunta en prosa, con lo principal primero.
-2. **Objetivos.** Cuántas personas logran lo que vinieron a hacer, en total y por perfil.
-3. **Hallazgos y reglas.** Qué fricción del código pesa más, con su cita.
-4. **Qué cambia si se arregla.** El efecto de cada arreglo sobre la misma población.
-5. **Qué supuesto conviene medir.** El dato que más movería el resultado si lo tuvieras.
+1. **解读**。用文字回答你的问题，最重要的放在最前面。
+2. **目标**。有多少人完成了他们来做的事，包括总体和各个画像。
+3. **发现与规则**。代码中哪个摩擦点影响最大，并附上引用。
+4. **修复后会有什么变化**。每项修复对同一人群的影响。
+5. **值得测量的假设**。如果拿到这个数据，结果会变化最大。
 
-El resto del informe muestra de dónde salió todo: los perfiles, las pantallas, la coherencia, la cobertura y la evidencia. La coherencia dice si tres revisores leyeron las personas y cuántas marcas dejaron. Si dice «sin revisión de coherencia», nadie revisó si las combinaciones de personas tienen sentido.
+报告的其余部分说明一切从何而来：画像、屏幕、一致性、覆盖和证据。一致性部分会说明是否有三个审阅代理读过这些人，以及他们留下了多少标记。如果写着“未经一致性审查”，就表示没有人检查过人物组合是否合理。
 
-## Las cuatro maneras de terminar
+## 四种结局
 
-Cada persona se clasifica según su propio objetivo, no según si hizo clic en algo.
+每个人都按其自身的目标分类，而不是看他是否点击了什么。
 
-| Categoría | Qué significa | En el ejemplo, de cada 100 |
+| 类别 | 含义 | 示例中每 100 人 |
 |---|---|---|
-| Logra su objetivo | Llegó por la ruta que el producto previó | 47,2 (de 29,8 a 67,8) |
-| Lo logra por otra ruta | Llegó por otro camino, como WhatsApp en vez del formulario | 12,8 (de 4,8 a 21,7) |
-| Termina en otro objetivo | Pidió algo distinto de lo que buscaba | 3,2 (de 0,7 a 6,2) |
-| No logra nada | Se fue, por el código o por decisión propia | 36,7 (de 24,8 a 51,1) |
+| 达成目标 | 通过产品预期的路径到达 | 47.2（29.8 至 67.8） |
+| 通过其他路径达成 | 通过其他途径到达，例如用 WhatsApp 而不是表单 | 12.8（4.8 至 21.7） |
+| 最终落在其他目标 | 申请了与原本所求不同的东西 | 3.2（0.7 至 6.2） |
+| 一无所获 | 离开了，原因是代码或自己的决定 | 36.7（24.8 至 51.1） |
 
-## Qué dice un intervalo
+## 区间说明什么
 
-Cada cifra lleva el rango en que cae al sortear todos los supuestos a la vez. En el informe va del percentil 5 al 95: en 9 de cada 10 sorteos, el resultado quedó ahí dentro.
+每个数字都带有一个范围：同时抽样所有假设时，它会落在这个范围内。报告中的区间从第 5 百分位到第 95 百分位：每 10 次抽样中有 9 次，结果落在其中。
 
-- **Un intervalo ancho** dice que la cifra depende de supuestos que el código no puede confirmar. No la uses como nivel.
-- **Dos intervalos que se cruzan** no prueban una diferencia. Para saber qué fricción pesa más, mira la robustez del orden.
+- **区间很宽**，说明这个数字取决于代码无法确认的假设。不要把它当作水平来用。
+- **两个区间相互重叠**，并不能证明存在差异。要知道哪个摩擦点影响更大，请看排序的稳健性。
 
-## Fricciones y pérdida
+## 摩擦点与流失
 
-Una fricción es una regla de tu código que puede hacer que alguien se vaya o se demore. El informe dice cuántas personas se pierden por cada una, de cada 1.000 que llegan. La pérdida de un camino se le asigna a la última fricción que tuvo.
+摩擦点是代码中可能让人离开或耽搁的一条规则。报告会给出每 1,000 名到访者中，有多少人因每个摩擦点而流失。一条路径上的流失归于它遇到的最后一个摩擦点。
 
-**La robustez del orden** dice en qué parte de los sorteos cada fricción queda primera. En el ejemplo, dos se disputan el primer lugar con un 52 % y un 46 %: conviene tratarlas como un empate. Si una queda primera en el 95 %, el orden es firme.
+**排序的稳健性**说明在多大比例的抽样中，每个摩擦点排在第一。示例中有两个摩擦点以 52% 和 46% 争夺第一：最好把它们当作并列。如果某一个在 95% 的抽样中排第一，排序就是稳固的。
 
-## Qué cambia si se arregla
+## 修复后会有什么变化
 
-Cada hipótesis cambia una sola cosa del modelo y la mide con la misma población, así que la diferencia se debe solo al arreglo.
+每个假说只改变模型中的一件事，并在同一人群上测量，因此差异只来自这项修复。
 
-Mira dos columnas: cuánto baja la pérdida y cuánto sube el logro. No siempre coinciden. Hay gente que deja de toparse con una fricción y aun así se va, por razones que no están en el código.
+看两列：流失下降了多少，达成上升了多少。两者并不总是一致。有些人不再遇到某个摩擦点，却仍然离开，原因不在代码里。
 
-## Qué supuesto conviene medir
+## 值得测量的假设
 
-La sensibilidad (método de Morris) recorre cada supuesto de un extremo al otro de su rango. La columna `μ*` dice cuántos puntos mueve el resultado. El primero de la lista es el dato real que más te conviene conseguir, y [calibrar](calibrar.md) lo incorpora.
+敏感性分析（Morris 方法）把每个假设从其范围的一端移到另一端。`μ*` 列说明它让结果变动了多少个百分点。列表中的第一个，就是最值得获取的真实数据，[校准](calibrar.md)会把它纳入模型。
 
-## Opinión y contagio
+## 看法与传染
 
-Aparece solo si la corrida declara `[contagio]`. Compara cada métrica sin boca a boca y después de varias rondas, con su intervalo. Si el intervalo de la diferencia cruza el cero, el modelo no sabe si el boca a boca ayuda o perjudica.
+只有当运行声明了 `[contagio]` 时才会出现。它比较每个指标在没有口碑时和经过几轮传播后的值，并附上区间。如果差值的区间跨过零，模型就无法判断口碑是有帮助还是有害。
 
-La tabla «Qué se cuenta en contra» ordena las fricciones por cuántas personas convencen en contra, y dice con qué frecuencia cada una queda primera en los sorteos. Al final, una línea compara la fórmula con una simulación de personas una por una. Si pasa de 3 errores estándar, no uses esas cifras.
+“人们反对时说什么”这张表，按摩擦点让多少人转为反对来排序，并说明每个摩擦点在抽样中排第一的频率。最后有一行，把公式与逐人模拟进行比较。如果偏差超过 3 个标准误，就不要使用这些数字。
 
-## Los perfiles
+## 画像
 
-Un perfil agrupa a personas que viven el producto de manera parecida. Su ficha muestra la combinación más representativa de género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla. Es siempre una persona que existe en la población simulada, no un promedio.
+画像把以相似方式体验产品的人归为一组。画像卡片显示性别、年龄、社会经济水平、技术水平、所在地、目标、需求、设备和屏幕中最具代表性的组合。它始终是模拟人群中真实存在的一个人，而不是平均值。
 
-La masa de un perfil es la parte de la población que representa. Un perfil con mala suerte y poca masa puede importar menos que uno regular con mucha.
+画像的质量是它所代表的人群比例。一个运气不好但质量很小的画像，可能不如一个表现一般但质量很大的画像重要。
 
-## Las planillas y los borradores
+## 表格与草稿
 
-- `salida/perfiles.csv` trae un perfil por fila y `salida/usuarios.csv`, una persona por fila. Se abren en cualquier hoja de cálculo.
-- En `usuarios.csv`, las filas de tipo `cobertura` son personas raras a propósito, para probar combinaciones poco comunes. No las promedies con las demás sin usar su columna `peso`.
-- `salida/issues/` trae un borrador por hallazgo, listo para convertirse en un issue. Nada se publica sin tu confirmación.
+- `salida/perfiles.csv` 每行一个画像，`salida/usuarios.csv` 每行一个人。任何电子表格软件都能打开。
+- 在 `usuarios.csv` 中，类型为 `cobertura` 的行是刻意选出的少见的人，用来测试不常见的组合。不使用它们的 `peso` 列，就不要把它们和其他行一起求平均。
+- `salida/issues/` 中每个发现有一份草稿，可以直接转成 issue。未经你确认，什么都不会发布。
 
-Cada columna y cada marcador están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+每一列和每个标记的说明见[报告与标记](../../../plugins/statfish/referencias/informe.md)。

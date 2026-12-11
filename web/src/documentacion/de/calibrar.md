@@ -1,56 +1,56 @@
-# Calibrar con datos reales
+# Mit echten Daten kalibrieren
 
-Si tienes conteos de tu producto, Statfish los usa para corregir sus supuestos. Entre más datos, más pesan frente al rango inicial.
+Wenn du Zählungen aus deinem Produkt hast, nutzt Statfish sie, um seine Annahmen zu korrigieren. Je mehr Daten, desto stärker wiegen sie gegenüber dem anfänglichen Bereich.
 
-## Qué datos sirven
+## Welche Daten taugen
 
-**Solo conteos agregados:** cuántas veces pasó algo y cuántas no. Nunca correos, direcciones IP, nombres ni registros de personas.
+**Nur aggregierte Zählungen:** wie oft etwas passiert ist und wie oft nicht. Niemals E-Mail-Adressen, IP-Adressen, Namen oder Datensätze von Personen.
 
-Empieza por el supuesto que encabeza «Qué supuesto conviene medir» en el informe. Es el que más mueve el resultado.
+Fang mit der Annahme an, die im Bericht unter „Welche Annahme sich zu messen lohnt“ oben steht. Sie bewegt das Ergebnis am stärksten.
 
-## Escribir los conteos
+## Die Zählungen schreiben
 
-Crea `conteos.toml`. Cada entrada apunta a un parámetro o a una distribución de `modelo.toml`:
+Lege `conteos.toml` an. Jeder Eintrag verweist auf einen Parameter oder eine Verteilung in `modelo.toml`:
 
 ```toml
 [[conteos]]
 parametro = "usa_whatsapp"
-exitos = 38          # los que escribieron por WhatsApp
-fracasos = 162       # los que no
-fuente = "clics en WhatsApp, noviembre 2026"
+exitos = 38          # die per WhatsApp geschrieben haben
+fracasos = 162       # die es nicht taten
+fuente = "Klicks auf WhatsApp, November 2026"
 
 [[conteos]]
 distribucion = "canal"
 n = { google = 120, redes = 50, directo = 20 }
-fuente = "analítica del sitio, noviembre 2026"
+fuente = "Web-Analyse der Website, November 2026"
 ```
 
-El conteo debe medir lo mismo que el parámetro. Si `usa_whatsapp` habla de quienes no encontraron el botón, contar a todas las visitas lo distorsiona. Ante la duda, deja ese dato fuera.
+Die Zählung muss dasselbe messen wie der Parameter. Wenn es bei `usa_whatsapp` um diejenigen geht, die den Button nicht gefunden haben, verzerrt es das Ergebnis, alle Besuche zu zählen. Lass diese Angabe im Zweifel weg.
 
-## Aplicarlos
+## Sie anwenden
 
 ```bash
 statfish calibrar statfish/2026-12-03-agendar --conteos conteos.toml
 statfish correr statfish/2026-12-03-agendar
 ```
 
-La primera orden muestra cuánto se movió cada supuesto y qué efecto tiene:
+Der erste Befehl zeigt, wie stark sich jede Annahme bewegt hat und welche Wirkung sie hat:
 
 ```text
-| Parámetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
+| Parameter | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
 |---|---|---|---|
 | usa_whatsapp | 25,00 % [12,00 %–40,00 %] | 200 | 19,41 % [16,02 %–22,92 %] |
 
-Efecto en las métricas (p50, misma población):
+Wirkung auf die Metriken (p50, dieselbe Population):
   solicitudes: 50,47 % → 50,47 % (0,00 pp)
   whatsapp: 12,85 % → 11,59 % (−1,26 pp)
   perdida: 21,61 % → 22,73 % (1,11 pp)
 ```
 
-Con 200 casos, el rango de `usa_whatsapp` se estrechó de 28 puntos a 7. La segunda orden escribe el informe calibrado. Si se detiene por un [marcador que no se resuelve](problemas.md#hay-marcadores-que-no-se-resuelven), esa frase del informe ya no aplica y hay que corregirla.
+Mit 200 Fällen ist der Bereich von `usa_whatsapp` von 28 Punkten auf 7 geschrumpft. Der zweite Befehl schreibt den kalibrierten Bericht. Hält er bei einem [Marker, der sich nicht auflösen lässt](problemas.md#hay-marcadores-que-no-se-resuelven), an, gilt dieser Satz des Berichts nicht mehr und muss korrigiert werden.
 
-Con `/statfish:calibrar`, Claude Code te ayuda a asociar cada conteo con su parámetro y avisa cuando uno no calza.
+Mit `/statfish:calibrar` hilft dir Claude Code, jede Zählung ihrem Parameter zuzuordnen, und warnt, wenn eine nicht passt.
 
-## Volver atrás
+## Zurück
 
-Borra `calibracion.toml` de la corrida y vuelve a correr. Los supuestos originales siguen en `modelo.toml`.
+Lösche `calibracion.toml` aus dem Lauf und starte ihn neu. Die ursprünglichen Annahmen stehen weiter in `modelo.toml`.

@@ -1,27 +1,27 @@
-# Privacidad y límites
+# プライバシーと制限
 
-## Qué pasa con tu código
+## コードがどう扱われるか
 
-- **Lo lee Claude Code,** igual que en cualquier otra tarea de tu sesión, con las condiciones de tu cuenta.
-- **El motor corre en tu máquina,** en Python y sin red. No envía telemetría.
-- **El render abre la dirección que le indicas** con un navegador local. Si apuntas a un servidor público, ese servidor verá las visitas.
-- **La comprobación no sale de tu máquina.** Solo acepta direcciones locales y bloquea los envíos que el guion no simula, para no mandar formularios reales.
-- **Puede consultar fuentes públicas,** como StatCounter o el INE, cuando falta una cifra. Guarda una copia en la corrida.
+- **読むのは Claude Code です**。セッションのほかの作業と同じく、あなたのアカウントの条件のもとで読みます。
+- **エンジンは手元のマシンで動きます**。Python で、ネットワークは使いません。テレメトリーも送りません。
+- **レンダリングは、指定したアドレスをローカルのブラウザーで開きます**。公開サーバーを指定すれば、そのサーバーには訪問が記録されます。
+- **検証はマシンの外に出ません**。ローカルのアドレスだけを受け付け、スクリプトがシミュレーションしていない送信はブロックするので、本物のフォームは送られません。
+- **数字が足りないときは公開された情報源を参照することがあります**。StatCounter や INE などで、実行の中にコピーを保存します。
 
-## Qué escribe y qué no
+## 書くものと書かないもの
 
-- Escribe solo en la carpeta de la corrida, `statfish/<fecha>-<nombre>/`. No toca el código de tu producto.
-- No crea issues, commits ni pull requests sin que lo confirmes. Tampoco instala Playwright ni levanta un servidor sin preguntar.
-- La corrida guarda extractos de tu código y, con render, capturas de tu producto. Tenlo presente antes de compartirla.
+- 書き込むのは実行のフォルダー `statfish/<fecha>-<nombre>/` だけです。プロダクトのコードには手を付けません。
+- あなたの確認なしに issue、コミット、プルリクエストを作ることはありません。聞かずに Playwright をインストールしたり、サーバーを立ち上げたりもしません。
+- 実行にはコードの抜粋が保存され、レンダリングした場合はプロダクトのスクリーンショットも保存されます。共有する前に、そのことを念頭に置いてください。
 
-## Datos personales
+## 個人データ
 
-Las personas simuladas son inventadas, y sus nombres salen de una lista. Statfish no necesita datos de tus usuarios, y la calibración acepta solo conteos agregados.
+シミュレーションする人々は架空の人物で、名前はリストから取ります。Statfish はユーザーのデータを必要とせず、補正も集計した件数しか受け付けません。
 
-## Lo que Statfish no hace
+## Statfish がしないこと
 
-- **No pronostica.** Sin datos, los niveles absolutos dependen de supuestos. Sirve para ordenar fricciones y comparar arreglos.
-- **El boca a boca es un modelo simple.** Con `[contagio]`, cada persona puede contar su experiencia a quienes llegan después, y el informe dice cuánto cambia eso. No simula conversaciones ni redes reales, y cuánto se cuenta y cuánto convence son supuestos con rango.
-- **Ejecuta tu producto solo si se lo permites.** El render abre pantallas y la comprobación repite los flujos de un guion. Un error que solo aparece en otras condiciones puede quedar fuera.
-- **No reemplaza hablar con personas.** Te dice dónde mirar primero.
-- **No lo encuentra todo.** La lectura del código la hace un modelo de lenguaje y puede pasar por alto una regla. Una búsqueda con reglas fijas le marca dónde mirar, pero tampoco llega a todo. Lo que sí informa trae su cita, para que lo compruebes.
+- **予測はしません**。データがなければ、絶対的な水準は仮定に左右されます。役に立つのは、フリクションの順位付けと修正案の比較です。
+- **口コミは単純なモデルです**。`[contagio]` を使うと、各人が後から来る人に体験を話せるようになり、それでどれだけ変わるかをレポートが示します。実際の会話やネットワークはシミュレーションせず、どれだけ話し、どれだけ説得するかは範囲付きの仮定です。
+- **プロダクトを動かすのは、あなたが許可したときだけです**。レンダリングは画面を開き、検証はスクリプトのフローを再生します。別の条件でしか出ないエラーは漏れることがあります。
+- **人と話すことの代わりにはなりません**。まずどこを見ればよいかを教えてくれます。
+- **すべてを見つけるわけではありません**。コードを読むのは言語モデルで、ルールを見落とすことがあります。固定ルールによる検索が見るべき場所に印を付けますが、それもすべてには届きません。報告するものには引用が付いているので、自分で確かめられます。

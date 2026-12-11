@@ -1,10 +1,8 @@
-# El método: por qué cada etapa
+# 方法：为什么要有每个阶段
 
-Statfish separa tres cosas. El código fija lo **posible** (soporte y restricciones). Las anclas y los priors
-fijan lo **probable**. Los datos, cuando existen, **corrigen** (calibración).
+Statfish 把三件事分开。代码确定什么是**可能的**（支撑集和约束）。锚点和先验确定什么是**很可能的**。有数据时，数据负责**修正**（校准）。
 
-El LLM se usa donde rinde: leer código, verbalizar distribuciones, juzgar la percepción de un paso y
-escribir el relato. No se usa donde falla: muestrear usuarios y predecir acciones.
+LLM 只用在它擅长的地方：阅读代码、用语言描述分布、判断某一步的感知，以及撰写叙述。它不用在它做不好的地方：抽样用户和预测行为。
 
 ```mermaid
 flowchart TB
@@ -19,72 +17,66 @@ flowchart TB
   E7 -.-> E3
 ```
 
-| Etapa | Técnica | Por qué esta y no otra | Fuente |
+| 阶段 | 技术 | 为什么选它而不选别的 | 来源 |
 |---|---|---|---|
-| 0. Inventario | Medir cada archivo (líneas, bytes, tokens ≈ bytes/3,5, F17) y repartir la lectura en lotes de a lo más 50.000 tokens, por prioridad y carpeta | El tamaño del repo decide cómo se lee: uno chico se lee entero; en uno grande, primero rutas, formularios, estilos y esquema, y del resto solo el índice. Leer todo no mejora el recall y gasta el contexto que después hace falta para el modelo. | — |
-| 1. Exploración | Primero un índice estructural y después lectura dirigida, un lote por subagente con contexto limpio; `archivo:línea` con extracto, siempre | El grafo del código mejora la localización (92,7 % a nivel de archivo). El agente principal solo lee el JSON compacto de cada lote. Sin evidencia, el agente inventa reglas plausibles: en el caso Volutus, tres resultaron falsas. | LocAgent, RepoGraph |
-| 1. Candidatos | Una búsqueda con reglas fijas de los lugares donde falla un flujo (errores capturados, 4xx y 5xx, esperas, validaciones, scripts ajenos), desde las entradas de la pregunta y siguiendo sus imports. El explorador responde cada uno | Un LLM que lee libre se salta fricciones: en la corrida de aceptación encontró 7 de 14. Una lista cerrada convierte el olvido en una respuesta pendiente. La lista dice dónde mirar, no que haya un problema. | Humanish (cada sospecha queda resuelta) |
-| 2. Descubrimientos | Unión determinista de los lotes: se deduplica por id o por cita y lo que no trae evidencia no entra | Dos exploradores pueden ver lo mismo; la unión no puede depender del orden en que terminan. Los descubrimientos son la semilla de las personas, los objetivos y el guion del render. | — |
-| 3. Variables | El código da el soporte y las restricciones (probabilidad 0) | El código muestra lo posible, no lo probable. Que el LLM invente el dominio mezcla las dos cosas. | Caso Volutus |
-| 3. Probabilidades | Anclas públicas para las marginales; para el resto, el LLM **verbaliza** p10, p50 y p90 en K = 5 llamadas independientes, que se juntan en una mezcla (F3) | El LLM describe una distribución mejor de lo que muestrea de ella. La verbalización se ancla a la forma de la pregunta, así que conviene darle evidencia. La mezcla de priors es actualizable. | Meister et al. (NAACL 2025), Evi-DA (2026), AutoElicit (ICML 2025) |
-| 3. Personas | Nueve dimensiones base (género, edad, NSE, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla) como variables de la red, con dependencias declaradas que `validar` verifica. El nivel tecnológico baja las probabilidades con multiplicadores que son priors con rango. | Si el objetivo se sortea sin mirar el NSE, las combinaciones salen con el producto de las marginales y aparecen personas sin sentido. La red condicional lo impide por construcción. Con los multiplicadores como parámetros, Morris dice cuánto pesa ese supuesto. | — |
-| 3. Perfiles | Partición de la red en regiones con masa; la ficha es la moda secuencial de las dimensiones | El perfil operacional: probar en proporción al uso. La ficha siempre es una persona que existe en la población. | Musa (1993) |
-| 3b. Coherencia | Restricciones (P = 0), cotas con la tolerancia de 3σ de F12 (F18) y tres revisores independientes que marcan combinaciones sin sentido; solo cuenta lo que marcan al menos dos | Lo imposible sale del código y lo improbable, de anclas o priors. El juicio de un LLM sirve para marcar una combinación rara, no para ponerle número: los revisores no cambian cifras, y el agente convierte cada marca en una restricción, una cota o una dependencia. | — |
-| 4. Render y campos | Playwright en pocos tamaños que cubren al menos el 90 % de la población, y un campo de atención por pantalla (F16): saliencia por área y contraste, caída con el scroll, sesgo hacia la izquierda y elección de Luce | El código no dice dónde queda un botón en cada tamaño ni si algo lo tapa; el render sí. F16 tiene cuatro parámetros con rango, así que P(encuentra) entra en la incertidumbre y en Morris, cosa que un juicio sobre la captura no permite. | Luce (1959); WCAG 2 (contraste); los estudios de scroll y de mirada de NN/g, como anclas de r y β |
-| 5. Flujos | Cadena de Markov de uso. La acción se sortea, la consecuencia sale del código y la percepción, de las 4 preguntas del recorrido cognitivo. | Los LLM aciertan el 11,86 % de las acciones reales y compran de más. El recorrido cognitivo con LLM encuentra problemas reales aunque no imite a una persona. | Whittaker y Thomason (1994); ShopCART (Lu et al. 2025); Wharton et al. |
-| 5. Objetivos | Cada desenlace se lee contra el objetivo del usuario: logra, otra ruta, otro objetivo u omite | Un contacto no es un éxito si la persona vino a otra cosa, y llegar por WhatsApp no es lo mismo que perderse. Separar las cuatro categorías muestra a quién le falla el flujo previsto. | — |
-| 5b. Comprobación | Un experimento de dos brazos en el navegador, el flujo normal y el flujo con la condición, tres veces cada uno y con un guion fijo | Que el código citado exista no prueba que la fricción ocurra. El brazo normal hace de control: sin él, un guion roto pasaría por fricción. Repetir separa lo que pasa siempre de lo inestable. | Gauntlet (repetir cada hallazgo y clasificarlo) |
-| 5c. Contagio (opcional) | Una cascada independiente entre cohortes: cada desenlace deja una opinión, quien la tiene puede contarla y quien llega después la trae como `opinion_previa`. Influencia y susceptibilidad por separado, homofilia explícita y un prior propio para lo bueno y para lo malo. F19 y F20 son exactas o de campo medio, y una simulación de agentes las comprueba en cada corrida | El boca a boca cambia quién llega y con qué idea, y eso lo puede leer la cadena. La cascada independiente da a cada persona una sola oportunidad de convencer a cada otra, con una probabilidad propia. Sin homofilia, el parecido entre quienes se hablan pasaría por contagio. | Kempe, Kleinberg y Tardos (2003); Aral y Walker (2012); Aral, Muchnik y Sundararajan (2009); East, Hammond y Wright (2007) |
-| 6. Usuarios | Primero la estructura (sorteo con semilla) y después el relato. Cobertura de pares con restricciones (AETG) y pesos p/q. | Cuanto más inventa el LLM sobre una persona, más se sesga. Entre el 50 y el 97 % de las fallas aparecen con uno o dos factores. | «LLM Generated Persona is a Promise with a Catch» (NeurIPS 2025); Kuhn y Wallace (2004), NIST |
-| 6. Resultados | Absorción exacta por usuario (F7), Monte Carlo sobre los parámetros (F9), Morris (F10), robustez del orden (F11), hipótesis como cambios de parámetros | Simular miles de usuarios con LLM para el agregado es caro y no reproducible. Morris primero, Sobol si hace falta. | Saltelli; JASSS 17(3):11 |
-| 7. Calibración | Beta-binomial y Dirichlet-multinomial con conteos sin datos personales (F14) | La diferencia entre prior y posterior mide cuánto dependía el resultado de los supuestos | — |
+| 0. 清单 | 测量每个文件（行数、字节数、token ≈ 字节/3.5，F17），并按优先级和文件夹把阅读分成每批最多 50,000 个 token 的批次 | 仓库的大小决定如何阅读：小仓库整体阅读；大仓库先读路由、表单、样式和数据结构，其余只看索引。全部阅读并不能提高召回率，反而会耗掉之后建模所需的上下文。 | — |
+| 1. 探索 | 先建立结构索引，再有针对性地阅读，每个子智能体一个批次，上下文干净；始终给出 `archivo:línea` 和摘录 | 代码图能改善定位（文件级达到 92.7%）。主智能体只读取每个批次的精简 JSON。没有证据时，智能体会编造看似合理的规则：在 Volutus 案例中，有三条被证明是错的。 | LocAgent、RepoGraph |
+| 1. 候选 | 用固定规则搜索流程会出错的地方（被捕获的错误、4xx 和 5xx、等待、校验、第三方脚本），从问题的入口出发并追踪其 import。探索代理逐一回答 | 自由阅读的 LLM 会漏掉摩擦点：在验收运行中，它只找到了 14 个中的 7 个。封闭的列表把遗漏变成待回答的问题。列表指出该看哪里，而不是断定有问题。 | Humanish（每个疑点都有结论） |
+| 2. 探索结果 | 确定性地合并各批次：按 id 或引用去重，没有证据的内容不纳入 | 两个探索代理可能看到同一件事；合并结果不能取决于它们完成的先后顺序。探索结果是人物、目标和渲染脚本的种子。 | — |
+| 3. 变量 | 代码给出支撑集和约束（概率为 0） | 代码显示的是可能，而不是很可能。让 LLM 编造取值范围会把两者混在一起。 | Volutus 案例 |
+| 3. 概率 | 边缘分布使用公开锚点；其余部分由 LLM 在 K = 5 次独立调用中**用语言描述** p10、p50 和 p90，再合并成一个混合分布（F3） | LLM 描述一个分布，比从中抽样做得更好。语言描述会受到提问方式的牵引，因此最好给它证据。先验的混合分布可以更新。 | Meister et al.（NAACL 2025）、Evi-DA（2026）、AutoElicit（ICML 2025） |
+| 3. 人物 | 九个基础维度（性别、年龄、社会经济水平、技术水平、所在地、目标、需求、设备和屏幕）作为网络中的变量，依赖关系需要声明，并由 `validar` 检查。技术水平通过乘数降低概率，这些乘数是带范围的先验。 | 如果抽样目标时不考虑社会经济水平，组合就会按边缘分布的乘积出现，产生说不通的人。条件网络从结构上避免了这一点。把乘数当作参数，Morris 就能说明这个假设的影响有多大。 | — |
+| 3. 画像 | 把网络划分为带质量的区域；画像卡片是各维度的序贯众数 | 运行剖面：按使用比例进行测试。画像卡片始终是人群中真实存在的一个人。 | Musa（1993） |
+| 3b. 一致性 | 约束（P = 0）、采用 F12 的 3σ 容差的界限（F18），以及三个独立审阅代理标出说不通的组合；至少两个代理都标出的才计入 | 不可能的情况来自代码，不太可能的情况来自锚点或先验。LLM 的判断适合标出奇怪的组合，而不适合给出数字：审阅代理不改动数字，由智能体把每个标记转换为约束、界限或依赖关系。 | — |
+| 4. 渲染与注意力场 | 用 Playwright 在少数几个覆盖至少 90% 人群的尺寸下渲染，并为每个屏幕建立注意力场（F16）：按面积和对比度计算显著性、随滚动衰减、偏向左侧，以及 Luce 选择 | 代码不会告诉你每个尺寸下按钮在哪里，也不会告诉你是否被遮挡；渲染可以。F16 有四个带范围的参数，因此 P(找到) 会进入不确定性和 Morris 分析，而对截图的主观判断做不到这一点。 | Luce（1959）；WCAG 2（对比度）；NN/g 关于滚动和视线的研究，作为 r 和 β 的锚点 |
+| 5. 流程 | 使用的马尔可夫链。行为是抽样得到的，后果来自代码，感知来自认知走查的 4 个问题。 | LLM 只能猜中 11.86% 的真实行为，而且会买得过多。用 LLM 做认知走查，即使不模仿真人，也能发现真实的问题。 | Whittaker 与 Thomason（1994）；ShopCART（Lu et al. 2025）；Wharton et al. |
+| 5. 目标 | 每个结局都对照用户的目标来解读：达成、其他路径、其他目标或一无所获 | 如果这个人是为别的事而来，一次联系就不算成功；通过 WhatsApp 到达也不同于迷失。区分这四个类别，能看出预期流程让谁失败了。 | — |
+| 5b. 验证 | 在浏览器中进行双臂实验：正常流程和带条件的流程，各运行三次，使用固定脚本 | 被引用的代码存在，并不能证明摩擦点会发生。正常流程这一臂起对照作用：没有它，一个坏掉的脚本会被当成摩擦点。重复运行能区分总会发生的情况和不稳定的情况。 | Gauntlet（重复每个发现并分类） |
+| 5c. 传染（可选） | 在各批到访者之间进行独立级联：每个结局留下一个看法，持有看法的人可以讲出去，之后到达的人会把它作为 `opinion_previa` 带来。影响力和易感性分开处理，同质性明确建模，好与坏各有自己的先验。F19 和 F20 是精确的或平均场的，每次运行都用智能体模拟来验证 | 口碑会改变谁来、带着什么想法来，而链条可以读取这些。独立级联让每个人对其他每个人只有一次说服的机会，并有各自的概率。没有同质性，相互交谈的人之间的相似性就会被当成传染。 | Kempe、Kleinberg 与 Tardos（2003）；Aral 与 Walker（2012）；Aral、Muchnik 与 Sundararajan（2009）；East、Hammond 与 Wright（2007） |
+| 6. 用户 | 先有结构（带种子的抽样），后有叙述。带约束的成对覆盖（AETG）和 p/q 权重。 | LLM 对一个人编造得越多，偏差就越大。50% 到 97% 的故障出现在一个或两个因子上。 | “LLM Generated Persona is a Promise with a Catch”（NeurIPS 2025）；Kuhn 与 Wallace（2004），NIST |
+| 6. 结果 | 每个用户的精确吸收（F7）、对参数的蒙特卡洛（F9）、Morris（F10）、排序的稳健性（F11）、以参数变化表示的假说 | 为了得到汇总结果而用 LLM 模拟成千上万的用户，成本高且无法复现。先做 Morris，需要时再做 Sobol。 | Saltelli；JASSS 17(3):11 |
+| 7. 校准 | 用不含个人数据的计数做 Beta-二项和 Dirichlet-多项更新（F14） | 先验与后验之间的差异，衡量了结果在多大程度上依赖于假设 | — |
 
-## Lo que se descartó
+## 放弃了什么
 
-| Alternativa | Por qué no |
+| 替代方案 | 为什么不用 |
 |---|---|
-| Pesos a ojo, como en la v0 de Volutus | El orden de los resultados dependía de los pesos asignados |
-| Pesos uniformes | Es el modelo nulo; sirve de comparación, no de prior |
-| Pedirle al LLM que genere usuarios o personas enteras | Homogeneiza y sesga |
-| Un enjambre de agentes que decide cada clic, como MiroFish o UXAgent | Caro (crece con agentes × rondas), no reproducible y sin validación publicada |
-| Leer el repo entero sin índice | Caro, y no mejora el recall |
-| Dimensiones independientes entre sí | Salen personas sin sentido, como una de NSE bajo con el objetivo de una de NSE alto |
-| La moda de cada dimensión como ficha | Puede juntar pedazos de subgrupos distintos y describir a alguien que nadie es |
-| Que un LLM decida qué opina cada persona, como en un enjambre | Los agentes de lenguaje tienden al consenso y a la información correcta, aunque se les pida otra cosa (Chuang et al., 2024). Además, no es reproducible |
-| Un render por perfil | Muchas capturas y ningún mapa compartible. Con pocos tamaños que cubren la masa, cada usuario usa el más cercano de su dispositivo y su clase de breakpoint. |
+| 凭感觉定权重，如 Volutus 的 v0 | 结果的排序取决于所分配的权重 |
+| 均匀权重 | 这是零模型；可以用来比较，不能当作先验 |
+| 让 LLM 生成完整的用户或人物 | 会趋同并产生偏差 |
+| 由智能体群决定每次点击，如 MiroFish 或 UXAgent | 成本高（随智能体 × 轮数增长），无法复现，也没有公开的验证 |
+| 不用索引阅读整个仓库 | 成本高，而且不能提高召回率 |
+| 彼此独立的维度 | 会产生说不通的人，例如社会经济水平低的人却有社会经济水平高的人的目标 |
+| 用每个维度的众数作为画像卡片 | 可能把不同子群的片段拼在一起，描述出一个根本不存在的人 |
+| 像智能体群那样让 LLM 决定每个人的看法 | 语言智能体倾向于达成共识并给出正确信息，即使要求它们不这样做（Chuang et al., 2024）。此外，它无法复现 |
+| 每个画像渲染一次 | 截图很多，却没有可共享的地图。用少数几个覆盖大部分人群的尺寸，每个用户使用与其设备和断点类别最接近的那个。 |
 
-## Qué se puede afirmar y qué no
+## 能断言什么，不能断言什么
 
-- **Con comprobación:** que la fricción ocurre en esas condiciones. No cuánta gente las tiene.
-- **Con contagio:** cuánto cambia el modelo si las opiniones circulan, con su intervalo, y qué fricción se cuenta más en
-  contra. No el tamaño del boca a boca real: cuánto se cuenta y cuánto convence son priors hasta calibrarlos.
-- **Sí:** qué fricciones existen (con evidencia), su **orden** y su robustez, quién las sufre, cuánto cambia
-  el modelo si cambia el código (hipótesis) y qué supuesto conviene medir primero (Morris).
-- **No sin datos:** los niveles absolutos (cuántos contactan, cuántos se van). Salen de priors de intención
-  que el código no puede informar. Se presentan como prior con intervalo.
-- **Con render:** dónde queda cada elemento en cada tamaño, y si algo lo tapa, es una medida. P(encuentra) es un
-  modelo con priors: vale más su orden entre elementos y tamaños que su nivel.
+- **有验证时**：摩擦点在这些条件下会发生。但不能断言有多少人处于这些条件下。
+- **有传染时**：看法流传时模型会变化多少（附区间），以及哪个摩擦点被说得最多的坏话。但不能断言真实口碑的规模：讲给多少人、多有说服力，在校准之前都是先验。
+- **可以**：存在哪些摩擦点（有证据）、它们的**排序**和稳健性、谁受到影响、代码改变时模型会变化多少（假说），以及最值得先测量哪个假设（Morris）。
+- **没有数据时不能**：绝对水平（多少人联系、多少人离开）。它们来自代码无法提供信息的意图先验，以带区间的先验呈现。
+- **有渲染时**：每个元素在每个尺寸下的位置以及是否被遮挡，是测量结果。P(找到) 是一个带先验的模型：它在元素之间、尺寸之间的排序比它的水平更有价值。
 
-## Elicitación: qué darle al agente `elicitador`
+## 引出：给 `elicitador` 智能体什么
 
-Para cada parámetro sin ancla, el mensaje lleva cuatro cosas:
+对每个没有锚点的参数，消息包含四项内容：
 
-1. **Id y definición exacta:** de quién es la probabilidad y condicionada a qué.
-2. **Evidencia:** `archivo:línea` con su extracto, y el ancla si informa algo.
-3. **Contexto:** producto, país, público y pregunta de la corrida.
-4. **El formato de salida**, que está en el propio agente.
+1. **Id 和精确定义**：这是谁的概率，以什么为条件。
+2. **证据**：`archivo:línea` 及其摘录，如果锚点能提供信息，也附上锚点。
+3. **上下文**：本次运行的产品、国家、受众和问题。
+4. **输出格式**，写在智能体本身之中。
 
-Las K llamadas van en paralelo y sin respuestas previas: si una ve a otra, ya no son independientes. Con la
-divergencia de Jensen-Shannon por encima de 0,05, la definición suele estar ambigua. Precísala antes de
-promediar.
+K 次调用并行进行，且不带之前的回答：如果一次调用看到了另一次的回答，它们就不再独立。如果 Jensen-Shannon 散度高于 0.05，通常说明定义有歧义。在求平均之前先把它明确。
 
-## Criterios del PoC
+## PoC 标准
 
-Del [análisis de viabilidad](../../../docs/viabilidad.md#criterios-para-un-poc) del repo:
+摘自仓库中的[可行性分析](../../../docs/viabilidad.md#criterios-para-un-poc)：
 
-- recall de reglas y variables ≥ 80 %, contra una anotación manual;
-- precisión de la evidencia ≥ 95 % (`statfish evidencia`);
-- divergencia de Jensen-Shannon ≤ 0,05 entre elicitaciones;
-- las fricciones comprobables, confirmadas en un navegador (`statfish-comprobar`);
-- 100 % de pares y de arcos, y ≥ 90 % de superficies por clase;
-- costo ≤ USD 10 y ≤ 30 min por corrida en un repo de unos 2 MB.
+- 规则和变量的召回率 ≥ 80%，以人工标注为基准；
+- 证据的精确率 ≥ 95%（`statfish evidencia`）；
+- 各次引出之间的 Jensen-Shannon 散度 ≤ 0.05；
+- 可验证的摩擦点在浏览器中得到确认（`statfish-comprobar`）；
+- 成对组合和弧覆盖 100%，各类别的界面覆盖 ≥ 90%；
+- 在约 2 MB 的仓库上，每次运行成本 ≤ 10 美元，耗时 ≤ 30 分钟。

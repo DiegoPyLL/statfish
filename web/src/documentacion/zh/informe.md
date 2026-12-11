@@ -1,128 +1,116 @@
-# Informe, lectura, hallazgos e issues
+# 报告、解读、发现与 issue
 
-`statfish correr` escribe `informe.md` con dos partes: las tablas fijas, que calcula el motor, y la
-`lectura.md` del agente con sus marcadores resueltos. **Ninguna cifra se escribe a mano.** Si el modelo
-cambia, se vuelve a correr y el texto se regenera; no se edita.
+`statfish correr` 写出的 `informe.md` 分为两部分：由引擎计算的固定表格，以及智能体写的 `lectura.md`，其中的标记已被解析。**任何数字都不手写**。如果模型改变了，就重新运行，文本会重新生成，而不是手动编辑。
 
-También escribe `informe.html`, con los mismos resultados y la misma lectura, y, con `[personas]`, dos planillas:
-`salida/perfiles.csv` y `salida/usuarios.csv`. Todo entra en el manifiesto, así que `reproducir` también lo compara
-byte a byte.
+它还会写出 `informe.html`，结果和解读与前者相同；使用 `[personas]` 时还会写出两张表格：`salida/perfiles.csv` 和 `salida/usuarios.csv`。所有文件都记入 manifest，因此 `reproducir` 也会逐字节比较它们。
 
-## Marcadores
+## 标记
 
-`{{ruta|filtro}}` toma un valor de `salida/resultados.json`, o de `contexto.toml` con el prefijo
-`contexto.`, y lo formatea:
+`{{ruta|filtro}}` 从 `salida/resultados.json` 中取一个值，或者加上前缀 `contexto.` 从 `contexto.toml` 中取值，并按运行的语言进行格式化：
 
-| Marcador | Resultado |
+| 标记 | 结果 |
 |---|---|
-| `{{metricas.perdida_por_codigo\|pct}}` | `1,3 %` |
-| `{{metricas.perdida_por_codigo\|pct:2}}` | `1,27 %` |
-| `{{metricas.contacto_total\|pp:1}}` | `23,6` (puntos, «de cada 100») |
-| `{{reglas.R9.perdida\|mil}}` | `3,59` («de cada 1.000») |
+| `{{metricas.perdida_por_codigo\|pct}}` | `1.3%` |
+| `{{metricas.perdida_por_codigo\|pct:2}}` | `1.27%` |
+| `{{metricas.contacto_total\|pp:1}}` | `23.6`（百分点，“每 100 人中”） |
+| `{{reglas.R9.perdida\|mil}}` | `3.59`（“每 1,000 人中”） |
 | `{{robustez.n}}` | `200` |
 | `{{morris.0.parametro\|texto}}` | `resuelve_nombre_claro` |
 | `{{contexto.repo.commit_corto\|texto}}` | `76b713a` |
-| `{{objetivos.categorias.logra.valor\|pct}}` | `58,8 %` |
-| `{{perfiles.P3.objetivos.logra.valor\|pct:0}}` | `41 %` |
-| `{{coherencia.0.muestra\|pct}}` | `3,2 %` |
-| `{{ ( hipotesis.todos.perdida_por_codigo - hipotesis.base.perdida_por_codigo ) / hipotesis.base.perdida_por_codigo \|pct:0}}` | `−67 %` |
+| `{{objetivos.categorias.logra.valor\|pct}}` | `58.8%` |
+| `{{perfiles.P3.objetivos.logra.valor\|pct:0}}` | `41%` |
+| `{{coherencia.0.muestra\|pct}}` | `3.2%` |
+| `{{ ( hipotesis.todos.perdida_por_codigo - hipotesis.base.perdida_por_codigo ) / hipotesis.base.perdida_por_codigo \|pct:0}}` | `−67%` |
 
-Estos son los filtros:
+过滤器如下：
 
-| Filtro | Qué hace |
+| 过滤器 | 作用 |
 |---|---|
-| `pct[:d]` | ×100 con `d` decimales (1 por defecto) y « %» |
-| `pp[:d]` | ×100, sin «%» (2 por defecto) |
-| `mil[:d]` | ×1.000 (2 por defecto) |
-| `dec[:d]` | El número, con `d` decimales (2 por defecto) |
-| `num[:c]` | `c` cifras significativas (3 por defecto) |
-| `entero` | Entero con punto de miles |
-| `texto` | El texto tal cual |
+| `pct[:d]` | ×100，保留 `d` 位小数（默认 1 位），并加上“%” |
+| `pp[:d]` | ×100，不加“%”（默认 2 位） |
+| `mil[:d]` | ×1,000（默认 2 位） |
+| `dec[:d]` | 数字本身，保留 `d` 位小数（默认 2 位） |
+| `num[:c]` | `c` 位有效数字（默认 3 位） |
+| `entero` | 带千位分隔符的整数 |
+| `texto` | 原样输出文本 |
 
-Sin filtro, un entero sale con `entero` y un decimal con `num`. Si la ruta no existe, el marcador queda
-sin resolver y `correr` falla, con la lista de los marcadores malos.
+没有过滤器时，整数按 `entero` 输出，小数按 `num` 输出。如果路径不存在，标记就无法解析，`correr` 会失败，并列出有问题的标记。
 
-Una expresión dentro de un marcador lleva espacios alrededor de cada operador y paréntesis: `+`, `-`, `*`,
-`/`, `(` y `)`. Los ids con signos, como `R1+R2`, funcionan en una ruta sola, sin espacios.
+标记中的表达式要在每个运算符和括号两侧加空格：`+`、`-`、`*`、`/`、`(` 和 `)`。带符号的 id，例如 `R1+R2`，只能单独作为路径使用，不加空格。
 
-## Qué hay en `resultados.json`
+## `resultados.json` 中有什么
 
-| Ruta | Qué es |
+| 路径 | 含义 |
 |---|---|
-| `metricas.<id>` | Cada métrica en p50, sobre la población grande |
-| `desenlaces.<id>` | Probabilidad de cada desenlace (de cada llegada) |
-| `intervalos.<métrica>.p5\|p50\|p95` | Intervalo de los sorteos (F9); también `intervalos.masa_<perfil>` |
-| `perfiles.<id>.masa`, `.masa_p5`, `.masa_p95`, `.n` | P(perfil) y su intervalo |
-| `perfiles.<id>.metricas.<m>`, `.desenlaces.<d>` | Dentro del perfil |
-| `perfiles.<id>.reglas.<regla>.perdida\|friccion` | Por cada usuario del perfil |
-| `reglas.<id>.perdida`, `.friccion`, `.total`, `.por_desenlace.<d>` | Por cada llegada |
-| `robustez.n`, `.top1_perdida.<regla>`, `.top3_perdida.<regla>`, `.top3_friccion.<regla>` | F11 |
-| `morris.<i>.parametro`, `.rango`, `.<métrica>.mu_estrella\|sigma` | F10, ordenado por `ordenar_por` |
-| `hipotesis.base\|<id>.<métrica>`, `.texto` | Cada escenario |
-| `cobertura.pares\|arcos\|superficies.…` | Cubiertos, universo y faltantes |
-| `fidelidad.declaradas`, `.automatica` | F12 |
-| `parametros.<id>.p50\|p10\|p90\|fuente\|texto` | Los supuestos usados |
-| `usuarios.total\|representativos\|cobertura` | Cuántos usuarios hay con traza |
-| `tamanos.<etapa>` | Los tamaños con que se corrió |
+| `metricas.<id>` | 每个指标在大人群上的 p50 |
+| `desenlaces.<id>` | 每个结局的概率（按每次到访） |
+| `intervalos.<métrica>.p5\|p50\|p95` | 抽样的区间（F9）；另有 `intervalos.masa_<perfil>` |
+| `perfiles.<id>.masa`、`.masa_p5`、`.masa_p95`、`.n` | P(画像) 及其区间 |
+| `perfiles.<id>.metricas.<m>`、`.desenlaces.<d>` | 画像内部的值 |
+| `perfiles.<id>.reglas.<regla>.perdida\|friccion` | 按画像中每个用户计 |
+| `reglas.<id>.perdida`、`.friccion`、`.total`、`.por_desenlace.<d>` | 按每次到访计 |
+| `robustez.n`、`.top1_perdida.<regla>`、`.top3_perdida.<regla>`、`.top3_friccion.<regla>` | F11 |
+| `morris.<i>.parametro`、`.rango`、`.<métrica>.mu_estrella\|sigma` | F10，按 `ordenar_por` 排序 |
+| `hipotesis.base\|<id>.<métrica>`、`.texto` | 每个情景 |
+| `cobertura.pares\|arcos\|superficies.…` | 已覆盖、全集和缺失项 |
+| `fidelidad.declaradas`、`.automatica` | F12 |
+| `parametros.<id>.p50\|p10\|p90\|fuente\|texto` | 使用的假设 |
+| `usuarios.total\|representativos\|cobertura` | 有轨迹的用户数量 |
+| `tamanos.<etapa>` | 运行时使用的规模 |
 
-Con `[personas]` y `[cadena.cumple]` hay además:
+使用 `[personas]` 和 `[cadena.cumple]` 时还有：
 
-| Ruta | Qué es |
+| 路径 | 含义 |
 |---|---|
-| `personas.dimensiones.<dimensión>`, `.extras`, `.depende` | Qué variable cumple cada dimensión y de qué depende cada una |
-| `objetivos.categorias.<cat>.valor\|p5\|p95` | `logra`, `otra_ruta`, `otro_objetivo` u `omite`, sobre la población grande y con el intervalo de los sorteos |
-| `objetivos.por_objetivo.<objetivo>.masa\|<cat>` | Cuántos traen ese objetivo y cómo terminan |
-| `objetivos.textos.<cat>`, `objetivos.cumple.<desenlace>.objetivo\|ruta` | Los textos de las categorías y la tabla `[cadena.cumple]` |
-| `intervalos.objetivo_<cat>`, `intervalos.objetivo_<cat>_<perfil>` | `.p5\|p50\|p95` de cada categoría, en total y por perfil |
-| `perfiles.<id>.texto`, `.objetivos.<cat>.valor\|p5\|p95` | Quién es y cómo le va con su objetivo |
-| `perfiles.<id>.ficha.ficha.combinacion.<dimensión>`, `.ficha.ficha.masa` | La ficha (moda secuencial) y la parte del perfil con esa combinación exacta |
-| `perfiles.<id>.ficha.comunes.<i>.combinacion\|masa`, `.ficha.marginales.<dimensión>.valor\|masa` | Las cinco combinaciones más comunes y la moda de cada dimensión |
-| `coherencia.<i>.id\|texto\|maximo\|minimo\|muestra\|n\|dentro` | Cada cota (F18) sobre la población grande; `dentro` es `true` si se cumple |
-| `hipotesis.<id>.objetivos.<cat>` | Las cuatro categorías en cada escenario |
+| `personas.dimensiones.<dimensión>`、`.extras`、`.depende` | 每个维度由哪个变量承担，以及各自依赖什么 |
+| `objetivos.categorias.<cat>.valor\|p5\|p95` | `logra`、`otra_ruta`、`otro_objetivo` 或 `omite`，在大人群上的值以及抽样区间 |
+| `objetivos.por_objetivo.<objetivo>.masa\|<cat>` | 带着该目标来的人有多少，以及他们如何结束 |
+| `objetivos.textos.<cat>`、`objetivos.cumple.<desenlace>.objetivo\|ruta` | 各类别的文本和 `[cadena.cumple]` 表 |
+| `intervalos.objetivo_<cat>`、`intervalos.objetivo_<cat>_<perfil>` | 每个类别的 `.p5\|p50\|p95`，总体和按画像 |
+| `perfiles.<id>.texto`、`.objetivos.<cat>.valor\|p5\|p95` | 这个画像是谁，以及其目标达成得怎样 |
+| `perfiles.<id>.ficha.ficha.combinacion.<dimensión>`、`.ficha.ficha.masa` | 画像卡片（序贯众数），以及画像中恰好是这个组合的比例 |
+| `perfiles.<id>.ficha.comunes.<i>.combinacion\|masa`、`.ficha.marginales.<dimensión>.valor\|masa` | 最常见的五个组合，以及每个维度的众数 |
+| `coherencia.<i>.id\|texto\|maximo\|minimo\|muestra\|n\|dentro` | 每个界限（F18）在大人群上的结果；满足时 `dentro` 为 `true` |
+| `hipotesis.<id>.objetivos.<cat>` | 每个情景中的四个类别 |
 
-Con render (`render/<pantalla>/<ancho>x<alto>.json`):
+有渲染时（`render/<pantalla>/<ancho>x<alto>.json`）：
 
-| Ruta | Qué es |
+| 路径 | 含义 |
 |---|---|
-| `visual.parametros.visual_retencion\|visual_izquierda\|visual_area\|visual_persistencia` | r, β, γ y ρ en p50 |
-| `visual.ventanas.<i>.id\|ancho\|alto\|clase\|dispositivo` | Los tamaños renderizados |
-| `visual.pantallas.<pantalla>.<ventana>.<elemento>.encuentra\|cuota\|estado` | F16 en p50: P(encuentra), la primera mirada y el estado («no está», «no se ve», «tapado» o vacío) |
-| `visual.perfiles.<id>` | La ventana de la ficha de cada perfil |
-| `visual.breakpoints` | Los cortes de ancho que separan las clases |
+| `visual.parametros.visual_retencion\|visual_izquierda\|visual_area\|visual_persistencia` | r、β、γ 和 ρ 的 p50 |
+| `visual.ventanas.<i>.id\|ancho\|alto\|clase\|dispositivo` | 已渲染的尺寸 |
+| `visual.pantallas.<pantalla>.<ventana>.<elemento>.encuentra\|cuota\|estado` | F16 的 p50：P(找到)、第一眼，以及状态（“不存在”“不可见”“被遮挡”或空） |
+| `visual.perfiles.<id>` | 每个画像卡片所在的窗口 |
+| `visual.breakpoints` | 划分类别的宽度断点 |
 
-Con `[contagio]`:
+使用 `[contagio]` 时：
 
-| Ruta | Qué es |
+| 路径 | 含义 |
 |---|---|
-| `contagio.metricas.<métrica>.sin\|con\|diferencia` | La métrica sin contagio (ronda 0) y en la última ronda, sobre la población grande |
-| `contagio.metricas.<métrica>.con_p5_p95.0\|1`, `.diferencia_p5_p95.0\|1` | p5 y p95 de los sorteos de los parámetros |
-| `contagio.objetivos.sin\|con.<cat>` | Las cuatro categorías, sin y con contagio |
-| `contagio.por_ronda.<t>.previa.ninguna\|favorable\|adversa` | Con qué opinión llega la cohorte t; `.metricas.<m>` y `.opinion.<o>`, con cuál sale |
-| `contagio.afecta.p\|favorable\|adversa` | F19 por llegada: P(afecta a alguien) y a cuántos convence de cada opinión; `.perfiles.<id>.…`, por perfil |
-| `contagio.reglas.<regla>.adversa` | A cuántos convence en contra cada fricción, por llegada (F8 aplicado a la opinión) |
-| `contagio.robustez.top1\|top3.<regla>` | F11 sobre ese orden |
-| `contagio.hipotesis.<id>.con\|sin.<métrica>` | Cada arreglo, con contagio |
-| `contagio.morris.<i>.parametro`, `.<métrica>.mu_estrella` | Morris de los supuestos del contagio |
-| `contagio.comprobacion.max_z\|dentro` | La comparación de F20 con la simulación de agentes |
+| `contagio.metricas.<métrica>.sin\|con\|diferencia` | 没有传染时（第 0 轮）和最后一轮的指标，在大人群上计算 |
+| `contagio.metricas.<métrica>.con_p5_p95.0\|1`、`.diferencia_p5_p95.0\|1` | 参数抽样的 p5 和 p95 |
+| `contagio.objetivos.sin\|con.<cat>` | 四个类别，没有传染和有传染时 |
+| `contagio.por_ronda.<t>.previa.ninguna\|favorable\|adversa` | 第 t 批到访者带着什么看法到来；`.metricas.<m>` 和 `.opinion.<o>` 表示带着什么离开 |
+| `contagio.afecta.p\|favorable\|adversa` | 每次到访的 F19：P(影响到某人)，以及每种看法说服了多少人；`.perfiles.<id>.…` 为按画像的值 |
+| `contagio.reglas.<regla>.adversa` | 每个摩擦点每次到访让多少人转为反对（F8 应用于看法） |
+| `contagio.robustez.top1\|top3.<regla>` | 该排序上的 F11 |
+| `contagio.hipotesis.<id>.con\|sin.<métrica>` | 每项修复在有传染时的结果 |
+| `contagio.morris.<i>.parametro`、`.<métrica>.mu_estrella` | 传染假设的 Morris 分析 |
+| `contagio.comprobacion.max_z\|dentro` | F20 与智能体模拟的比较 |
 
-Una ventana va tal cual en la ruta: `{{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}`.
+窗口原样写在路径中：`{{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}`。
 
 ## `lectura.md`
 
-Va en el informe, debajo de la cabecera:
+放在报告中、标题区下方：
 
-- **Primero lo principal:** el nivel con su intervalo, las fricciones que explican la pérdida, la pérdida
-  silenciosa si la hay y el orden robusto.
-- **Después qué cambia si se arregla** (hipótesis) y qué supuesto conviene medir (Morris).
-- **Separa lo que el código explica de lo que dependen los priors de intención.** Sin datos, el nivel total no
-  es una predicción.
-- **Las cifras, como marcadores.** `validar` avisa si encuentra porcentajes o decimales escritos a mano.
-- **Con personas**, di qué parte logra su objetivo, qué perfil queda peor y por qué. Con render, cita la
-  P(encuentra) del elemento que explica la diferencia entre tamaños.
+- **最重要的先说**：带区间的水平、解释流失的摩擦点、如果有的话还有无声流失，以及稳健的排序。
+- **然后说修复后会有什么变化**（假说），以及值得测量的假设（Morris）。
+- **把代码能解释的部分与取决于意图先验的部分分开**。没有数据时，总体水平不是预测。
+- **数字一律用标记**。`validar` 发现手写的百分比或小数时会提醒。
+- **有人物时**，说明多大比例达成了目标、哪个画像表现最差以及原因。有渲染时，引用能解释不同尺寸之间差异的那个元素的 P(找到)。
 
-En `informe.html`, `lectura.md` y los hallazgos se convierten con un Markdown chico: títulos, párrafos, listas,
-citas, tablas, **negrita**, *cursiva*, `código` y enlaces. Un enlace solo puede ir a `http(s)://`, a un ancla `#…` o
-a una ruta relativa; cualquier otro esquema queda como `#`.
+在 `informe.html` 中，`lectura.md` 和各项发现用一个小型 Markdown 转换：标题、段落、列表、引用、表格、**粗体**、*斜体*、`código` 和链接。链接只能指向 `http(s)://`、锚点 `#…` 或相对路径；其他任何协议都会变成 `#`。
 
 ## `hallazgos.toml`
 
@@ -131,103 +119,78 @@ a una ruta relativa; cualquier otro esquema queda como `#`.
 id = "H-R9"
 regla = "R9"
 patron = "P-MISMO-TEXTO-DOS-DESTINOS"
-titulo = "«Cuéntanos tu proyecto» lleva al brief en un lugar y al formulario en otro"
+titulo = "“Cuéntanos tu proyecto”在一处通向需求简报，在另一处通向表单"
 clase = "falla"                  # falla | confuso | funcion_que_falta | no_es_falla
 estado = "nuevo"                 # nuevo | confirmado | issue #77 | resuelto | descartado
 perfiles = ["S2"]
 commit = "76b713a"
 evidencia = [{ cita = "src/data/paginas-de-servicio.js:66", extracto = "proyecto: '/brief-web'," }]
-resumen = "La mayor pérdida en el {{robustez.top1_perdida.R9|pct}} de los sorteos."
+resumen = "在 {{robustez.top1_perdida.R9|pct}} 的抽样中流失最大。"
 cuerpo = '''
-## Qué pasa
-…con marcadores…
+## 发生了什么
+……带标记……
 '''
 ```
 
-- `resumen` va en la tabla de hallazgos del informe.
-- Si el hallazgo tiene `cuerpo`, `correr` escribe `salida/issues/<id>.md` con el título y el cuerpo
-  resueltos. El issue se crea con ese archivo, por ejemplo `gh issue create --body-file`, **solo con la
-  confirmación de quien corre la herramienta**.
-- `clase` es opcional y dice qué es el hallazgo: una falla, algo confuso, una función que falta o algo que no es una
-  falla. Lo último queda en el informe, pero no deja borrador.
-- Con [comprobación](comprobacion.md), el borrador cierra con la clase, «Cómo reproducirlo», qué debería pasar, qué pasa
-  y «Listo cuando». Los escribe el motor desde el guion: no los repitas en `cuerpo`.
-- Al reproducir en un commit nuevo, un hallazgo con evidencia vencida queda marcado como «posible arreglo,
-  verificar».
+- `resumen` 会放进报告的发现表中。
+- 如果发现带有 `cuerpo`，`correr` 会写出 `salida/issues/<id>.md`，其中的标题和正文都已解析。issue 用这个文件创建，例如 `gh issue create --body-file`，**且只有在运行工具的人确认后才创建**。
+- `clase` 是可选的，说明这个发现是什么：故障、令人困惑之处、缺少的功能，或不是故障的东西。最后一种会留在报告中，但不生成草稿。
+- 做了[验证](comprobacion.md)时，草稿结尾会列出类别、“如何复现”、应该发生什么、实际发生什么以及“完成标准”。这些由引擎根据脚本写出：不要在 `cuerpo` 中重复。
+- 在新的 commit 上复现时，证据已过期的发现会被标为“可能已修复，请核实”。
 
-## Las planillas
+## 表格
 
-Solo se escriben con `[personas]`. Son UTF-8, con coma como separador, punto decimal y fin de línea `\n`. Las
-probabilidades van como proporción, de 0 a 1, con 6 cifras significativas. Las columnas de las dimensiones llevan el
-nombre de la dimensión (`nivel_socioeconomico`), no el de la variable (`nse`): así dos productos dan planillas con
-el mismo esquema.
+只有使用 `[personas]` 时才写出。它们采用 UTF-8 编码，以逗号为分隔符，以点为小数点，行尾为 `\n`。概率以比例表示，从 0 到 1，保留 6 位有效数字。维度列使用维度的名称（`nivel_socioeconomico`），而不是变量的名称（`nse`）：这样两个产品得到的表格结构相同。
 
-**`salida/perfiles.csv`**, un perfil por fila:
+**`salida/perfiles.csv`**，每行一个画像：
 
-| Columnas | Qué son |
+| 列 | 含义 |
 |---|---|
-| `id`, `nombre`, `texto` | El perfil |
-| `masa`, `masa_p5`, `masa_p95`, `n` | P(perfil), su intervalo y cuántos usuarios de la población grande caen en él |
-| `ficha_masa`, `combinaciones_distintas` | La parte del perfil con la combinación exacta de la ficha, y cuántas combinaciones distintas hay |
-| `<dimensión>`, `<dimensión>_masa` | El valor de la ficha en cada dimensión y la parte del perfil que lo tiene |
-| `metrica_<id>` | Cada métrica dentro del perfil |
-| `objetivo_<cat>`, `objetivo_<cat>_p5`, `objetivo_<cat>_p95` | Las cuatro categorías, con su intervalo |
-| `regla_principal`, `regla_principal_perdida`, `regla_principal_friccion` | La regla que más pesa en el perfil |
+| `id`、`nombre`、`texto` | 画像 |
+| `masa`、`masa_p5`、`masa_p95`、`n` | P(画像)、其区间，以及大人群中有多少用户落入其中 |
+| `ficha_masa`、`combinaciones_distintas` | 画像中恰好是卡片组合的比例，以及有多少种不同的组合 |
+| `<dimensión>`、`<dimensión>_masa` | 卡片在每个维度上的值，以及画像中具有该值的比例 |
+| `metrica_<id>` | 画像内部的每个指标 |
+| `objetivo_<cat>`、`objetivo_<cat>_p5`、`objetivo_<cat>_p95` | 四个类别及其区间 |
+| `regla_principal`、`regla_principal_perdida`、`regla_principal_friccion` | 在该画像中影响最大的规则 |
 
-**`salida/usuarios.csv`**, un usuario con traza por fila:
+**`salida/usuarios.csv`**，每行一个有轨迹的用户：
 
-| Columnas | Qué son |
+| 列 | 含义 |
 |---|---|
-| `id`, `tipo`, `peso`, `perfil`, `nombre` | `tipo` es `representativo` o `cobertura`; `peso` es p/q y solo lo llevan los de cobertura, que son raros a propósito |
-| `<dimensión>`, extras, `ancho`, `alto` | Sus atributos |
-| `ventana` | Solo con render: el tamaño con que se miden sus `v.` |
-| `afecta`, `convence_favor`, `convence_contra` | Solo con `[contagio]`: F19 y a cuántos convence de cada opinión |
-| `objetivo_<cat>`, `metrica_<id>` | Lo esperado para ese usuario: probabilidades exactas |
-| `desenlace`, `categoria` | Lo que pasó en su traza sorteada |
-| `coherencia` | `ok`, o los ids de las cotas en cuyo conjunto improbable cae (separados por `;`) |
+| `id`、`tipo`、`peso`、`perfil`、`nombre` | `tipo` 为 `representativo` 或 `cobertura`；`peso` 为 p/q，只有覆盖用户才有，他们是刻意选出的少见的人 |
+| `<dimensión>`、额外属性、`ancho`、`alto` | 用户的属性 |
+| `ventana` | 仅在有渲染时：测量其 `v.` 所用的尺寸 |
+| `afecta`、`convence_favor`、`convence_contra` | 仅在使用 `[contagio]` 时：F19，以及每种看法说服了多少人 |
+| `objetivo_<cat>`、`metrica_<id>` | 对该用户的期望：精确概率 |
+| `desenlace`、`categoria` | 在其抽样轨迹中发生了什么 |
+| `coherencia` | `ok`，或用户落入其不太可能集合的那些界限的 id（以 `;` 分隔） |
 
 ## `informe.html`
 
-Un solo archivo, sin recursos externos: el CSS y un JS mínimo van dentro. Se abre desde la carpeta de la corrida,
-porque las capturas se enlazan por ruta relativa (`render/<pantalla>/<ventana>.png`); si una falta, el mapa de calor
-se ve igual sobre un fondo liso.
+单个文件，没有外部资源：CSS 和一段最小的 JS 都内嵌其中。它需要从运行的文件夹中打开，因为截图通过相对路径链接（`render/<pantalla>/<ventana>.png`）；如果缺少某张截图，热力图仍会显示在纯色背景上。
 
-Sus secciones, en orden: cifras clave, lectura, objetivos (barras apiladas al 100 % por perfil, con su intervalo),
-perfiles con su ficha, «Dónde se mira» (la tabla de P(encuentra) y, por pantalla y ventana, la captura con el mapa de
-calor de F16, un recuadro enfocable por cada elemento del guion y el enlace a su imagen), hallazgos, opinión y
-contagio (si hay `[contagio]`), reglas,
-hipótesis, sensibilidad, coherencia, usuarios sintéticos (los de cobertura van marcados como raros a propósito), lo
-que se leyó del código, y cobertura y evidencia. Cada gráfico tiene su tabla equivalente y un tooltip que se abre con
-el puntero o el teclado.
+各部分依次为：关键数字、解读、目标（按画像堆叠到 100% 的条形图，附区间）、带卡片的画像、“视线去向”（P(找到) 的表格，以及按屏幕和窗口给出的截图、F16 的热力图、脚本中每个元素的一个可聚焦方框和指向其图片的链接）、发现、看法与传染（如果有 `[contagio]`）、规则、假说、敏感性、一致性、合成用户（覆盖用户会标为刻意选出的少见的人）、从代码中读到的内容，以及覆盖与证据。每张图都有对应的表格，以及可以用指针或键盘打开的提示框。
 
-Con `[personas]`, «Coherencia de las personas» (en `informe.md` y en `informe.html`) empieza diciendo si hubo revisión
-de coherencia (etapa 3b): cuántos jueces, cuántas marcas quedaron con consenso y qué se decidió con cada una. Si falta
-`descubrimientos/revision/consenso.json`, dice que la corrida quedó «sin revisión de coherencia».
+使用 `[personas]` 时，“人物的一致性”（在 `informe.md` 和 `informe.html` 中）一开始会说明是否做过一致性审查（阶段 3b）：有几个评审、多少标记达成了共识，以及对每个标记作出了什么决定。如果缺少 `descubrimientos/revision/consenso.json`，就会说明这次运行“未经一致性审查”。
 
-## Las imágenes de F16
+## F16 的图片
 
-Con render, `statfish correr` y `statfish visual` dejan una imagen por pantalla y tamaño en
-`salida/visual/<pantalla>/<ancho>x<alto>.png`, para mirar el campo y juzgar si la medida tiene sentido:
+有渲染时，`statfish correr` 和 `statfish visual` 会为每个屏幕和尺寸在 `salida/visual/<pantalla>/<ancho>x<alto>.png` 中留下一张图片，用来查看注意力场，并判断测量是否合理：
 
-- **Arriba**, la pantalla, la ventana, los cuatro parámetros en p50 y la leyenda. Una variante muestra su CSS.
-- **Al medio**, la captura de la página completa. Encima va la primera mirada de cada elemento interactivo, en celdas
-  de 16 px con opacidad ∝ √(celda / máximo), el mismo naranja de `informe.html`. Una línea punteada marca cada
-  pantalla de scroll, con la parte de la atención que queda (r^k). Cada elemento del guion lleva un recuadro, uno por
-  línea si el enlace se parte, y una etiqueta con P(encuentra) y, entre paréntesis, la primera mirada.
-- **Abajo**, los elementos del guion que no compiten (no están, no se ven o algo los tapa) y un aviso si la captura
-  falta o no se pudo leer. Sin captura, la página es un esquema con la caja de cada elemento.
+- **上方**是屏幕、窗口、四个参数的 p50 和图例。变体会显示它的 CSS。
+- **中间**是整页截图。上面叠加每个交互元素的第一眼，以 16 px 的单元格显示，不透明度 ∝ √(单元格 / 最大值)，颜色与 `informe.html` 相同的橙色。一条虚线标出每一屏滚动的位置，并注明剩余的注意力份额（r^k）。脚本中的每个元素都有一个方框，链接折行时每行一个，并有一个标签写着 P(找到)，括号中是第一眼。
+- **下方**是不参与竞争的脚本元素（不存在、不可见或被遮挡），以及截图缺失或无法读取时的提示。没有截图时，页面是一张示意图，画出每个元素的方框。
 
-Los PNG los escribe el motor, sin dependencias. Los bytes comprimidos dependen de la versión de zlib; los píxeles no.
-Por eso el manifiesto guarda de cada imagen el sha256 de sus píxeles sin comprimir, y `reproducir` compara eso.
+PNG 由引擎写出，没有依赖。压缩后的字节取决于 zlib 的版本，像素则不然。因此 manifest 为每张图片保存其未压缩像素的 sha256，`reproducir` 比较的就是它。
 
 ## `relatos.toml`
 
 ```toml
 [[relatos]]
 id = "U13"
-huella = "1f0c…"                 # la de salida/usuarios.json
-texto = "Dueño de una cafetería y cliente de Volutus. Navega con JavaScript apagado…"
+huella = "1f0c…"                 # 即 salida/usuarios.json 的指纹
+texto = "一家咖啡馆的老板，也是 Volutus 的客户。浏览时关闭了 JavaScript……"
 ```
 
-El relato se escribe con los atributos ya fijos. Si el usuario cambia porque cambió el modelo, el informe lo
-marca como desactualizado.
+叙述是在属性已经固定之后写的。如果因为模型变化而导致用户改变，报告会把叙述标为已过时。

@@ -1,56 +1,56 @@
-# Calibrar con datos reales
+# Calibrar com dados reais
 
-Si tienes conteos de tu producto, Statfish los usa para corregir sus supuestos. Entre más datos, más pesan frente al rango inicial.
+Se você tem contagens do seu produto, o Statfish as usa para corrigir as suas premissas. Quanto mais dados, mais eles pesam frente à faixa inicial.
 
-## Qué datos sirven
+## Quais dados servem
 
-**Solo conteos agregados:** cuántas veces pasó algo y cuántas no. Nunca correos, direcciones IP, nombres ni registros de personas.
+**Só contagens agregadas:** quantas vezes algo aconteceu e quantas não. Nunca e-mails, endereços IP, nomes nem registros de pessoas.
 
-Empieza por el supuesto que encabeza «Qué supuesto conviene medir» en el informe. Es el que más mueve el resultado.
+Comece pela premissa que encabeça “Qual premissa convém medir” no relatório. É a que mais move o resultado.
 
-## Escribir los conteos
+## Escrever as contagens
 
-Crea `conteos.toml`. Cada entrada apunta a un parámetro o a una distribución de `modelo.toml`:
+Crie `conteos.toml`. Cada entrada aponta para um parâmetro ou uma distribuição de `modelo.toml`:
 
 ```toml
 [[conteos]]
 parametro = "usa_whatsapp"
-exitos = 38          # los que escribieron por WhatsApp
-fracasos = 162       # los que no
-fuente = "clics en WhatsApp, noviembre 2026"
+exitos = 38          # os que escreveram pelo WhatsApp
+fracasos = 162       # os que não
+fuente = "cliques no WhatsApp, novembro de 2026"
 
 [[conteos]]
 distribucion = "canal"
 n = { google = 120, redes = 50, directo = 20 }
-fuente = "analítica del sitio, noviembre 2026"
+fuente = "analytics do site, novembro de 2026"
 ```
 
-El conteo debe medir lo mismo que el parámetro. Si `usa_whatsapp` habla de quienes no encontraron el botón, contar a todas las visitas lo distorsiona. Ante la duda, deja ese dato fuera.
+A contagem deve medir o mesmo que o parâmetro. Se `usa_whatsapp` fala de quem não encontrou o botão, contar todas as visitas o distorce. Na dúvida, deixe esse dado de fora.
 
-## Aplicarlos
+## Aplicá-las
 
 ```bash
 statfish calibrar statfish/2026-12-03-agendar --conteos conteos.toml
 statfish correr statfish/2026-12-03-agendar
 ```
 
-La primera orden muestra cuánto se movió cada supuesto y qué efecto tiene:
+O primeiro comando mostra quanto cada premissa se moveu e que efeito tem:
 
 ```text
-| Parámetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
+| Parâmetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
 |---|---|---|---|
 | usa_whatsapp | 25,00 % [12,00 %–40,00 %] | 200 | 19,41 % [16,02 %–22,92 %] |
 
-Efecto en las métricas (p50, misma población):
+Efeito nas métricas (p50, mesma população):
   solicitudes: 50,47 % → 50,47 % (0,00 pp)
   whatsapp: 12,85 % → 11,59 % (−1,26 pp)
   perdida: 21,61 % → 22,73 % (1,11 pp)
 ```
 
-Con 200 casos, el rango de `usa_whatsapp` se estrechó de 28 puntos a 7. La segunda orden escribe el informe calibrado. Si se detiene por un [marcador que no se resuelve](problemas.md#hay-marcadores-que-no-se-resuelven), esa frase del informe ya no aplica y hay que corregirla.
+Com 200 casos, a faixa de `usa_whatsapp` se estreitou de 28 pontos para 7. O segundo comando escreve o relatório calibrado. Se ele parar por um [marcador que não se resolve](problemas.md#hay-marcadores-que-no-se-resuelven), essa frase do relatório já não se aplica e é preciso corrigi-la.
 
-Con `/statfish:calibrar`, Claude Code te ayuda a asociar cada conteo con su parámetro y avisa cuando uno no calza.
+Com `/statfish:calibrar`, o Claude Code ajuda a associar cada contagem ao seu parâmetro e avisa quando uma não bate.
 
-## Volver atrás
+## Voltar atrás
 
-Borra `calibracion.toml` de la corrida y vuelve a correr. Los supuestos originales siguen en `modelo.toml`.
+Apague `calibracion.toml` da execução e rode de novo. As premissas originais continuam em `modelo.toml`.

@@ -1,104 +1,104 @@
-# Problemas frecuentes
+# Problemas frequentes
 
-## Claude Code no encuentra `/statfish:simular`
+## O Claude Code não encontra `/statfish:simular`
 
-El plugin se carga al abrir la sesión. Reinicia Claude Code y revisa que aparezca activo:
+O plugin é carregado ao abrir a sessão. Reinicie o Claude Code e confira que ele aparece ativo:
 
 ```bash
 claude plugin list
 ```
 
-Si lo instalaste con `--scope project`, solo existe en ese repositorio.
+Se você o instalou com `--scope project`, ele só existe nesse repositório.
 
-## `statfish necesita Python 3.11 o más`
+## `statfish: Python 3.9.6 < 3.11`
 
-El `python3` de tu sistema es anterior. Instala una versión más nueva y comprueba que `python3 --version` la muestre en la misma terminal donde abres Claude Code.
+O `python3` do seu sistema é anterior ao 3.11. Instale uma versão mais nova e confira que `python3 --version` a mostra no mesmo terminal onde você abre o Claude Code.
 
 ## `command not found: statfish`
 
-La orden `statfish` solo existe dentro de Claude Code, con el plugin activo. En otra terminal, llama al motor por su ruta, como explica [Usar el motor sin Claude Code](instalar.md#usar-el-motor-sin-claude-code).
+O comando `statfish` só existe dentro do Claude Code, com o plugin ativo. Em outro terminal, chame o motor pelo caminho, como explica [Usar o motor sem o Claude Code](instalar.md#usar-el-motor-sin-claude-code).
 
-## La corrida no puede escribir sus archivos
+## A execução não consegue gravar seus arquivos
 
-La corrida prueba si puede guardar antes de gastar, y otra vez antes de escribir el modelo. Se detiene si le niegas el permiso para escribir en `statfish/`. Autoriza la escritura en esa carpeta y vuelve a empezar. Statfish no escribe en ninguna otra.
+A execução testa se consegue gravar antes de gastar, e de novo antes de escrever o modelo. Ela para se você negar a permissão para escrever em `statfish/`. Autorize a escrita nessa pasta e comece de novo. O Statfish não escreve em nenhuma outra.
 
-Si das el permiso al lanzar Claude Code, escribe la ruta absoluta de tu repositorio, con `//` adelante:
+Se você der a permissão ao abrir o Claude Code, escreva o caminho absoluto do seu repositório, com `//` na frente:
 
 ```bash
-claude --allowedTools "Write(//ruta/a/tu-repo/statfish/**)"
+claude --allowedTools "Write(//caminho/do/seu-repo/statfish/**)"
 ```
 
-Un permiso relativo, como `Write(statfish/**)`, se resuelve desde la carpeta en que está Claude Code en ese momento. Si cambia de carpeta, por ejemplo a la de la corrida, el mismo permiso apunta a otro lugar y cada escritura se niega, también la de los subagentes. El skill pide trabajar desde la raíz del repositorio, pero el permiso absoluto vale desde cualquier carpeta.
+Uma permissão relativa, como `Write(statfish/**)`, é resolvida a partir da pasta em que o Claude Code está naquele momento. Se ele muda de pasta, por exemplo para a da execução, a mesma permissão aponta para outro lugar e cada escrita é negada, inclusive a dos subagentes. O skill pede para trabalhar a partir da raiz do repositório, mas a permissão absoluta vale de qualquer pasta.
 
-## `las ramas suman 0.5, no 1`
+## `os ramos somam 0.5, não 1`
 
 ```text
-  ✗ estado portada (p50): las ramas suman 0.5, no 1
+  ✗ estado portada (p50): os ramos somam 0.5, não 1
 ```
 
-En ese estado de `modelo.toml` falta una salida, o dos probabilidades no son complementarias. Escribe una como `q` y la otra como `1 - q`, no como números redondeados.
+Nesse estado de `modelo.toml` falta uma saída, ou duas probabilidades não são complementares. Escreva uma como `q` e a outra como `1 - q`, não como números arredondados.
 
-## `no está copiada en anclas/`
+## `não está copiada em anclas/`
 
-El modelo usa una cifra pública que la corrida no guardó. Cópiala:
+O modelo usa um número público que a execução não guardou. Copie-o:
 
 ```bash
 statfish anclas --corrida statfish/2026-12-03-agendar --copiar
 ```
 
-## `hay marcadores que no se resuelven`
+## `há marcadores que não se resolvem`
 
 ```text
-statfish: hay marcadores que no se resuelven:
-  ✗ «robustez.top1_perdida.R1»: no existe «R1»
+statfish: há marcadores que não se resolvem:
+  ✗ «robustez.top1_perdida.R1»: «R1» não existe
 ```
 
-El texto de `lectura.md` o `hallazgos.toml` pide una cifra que ya no existe. Pasa al cambiar el modelo o al calibrar: en este ejemplo, `R1` dejó de quedar primera en algún sorteo. Corrige o borra esa frase y vuelve a correr.
+O texto de `lectura.md` ou `hallazgos.toml` pede um número que já não existe. Acontece ao mudar o modelo ou ao calibrar: neste exemplo, `R1` deixou de ficar em primeiro em algum sorteio. Corrija ou apague essa frase e rode de novo.
 
-## `parece una cifra escrita a mano`
+## `parece um número escrito à mão`
 
-Es un aviso, no un error. Las cifras de `lectura.md` van como marcadores para que se actualicen solas. Los formatos están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+É um aviso, não um erro. Os números de `lectura.md` vão como marcadores para que se atualizem sozinhos. Os formatos estão em [Relatório e marcadores](../../../plugins/statfish/referencias/informe.md).
 
-## Una cita sale `desplazada` o `vencida`
+## Uma citação sai `desplazada` ou `vencida`
 
-El código cambió desde la corrida. Una cita desplazada trae su ubicación nueva, y basta con copiarla:
+O código mudou desde a execução. Uma citação deslocada traz a sua localização nova, e basta copiá-la:
 
 ```text
-  ✗ app.js:3 [desplazada → app.js:12] el texto se movió — modelo.toml.reglas[R1].evidencia[0]
+  ✗ app.js:3 [deslocada → app.js:12] o texto se deslocou — modelo.toml.reglas[R1].evidencia[0]
 ```
 
-Una vencida ya no está en el código. Revisa si la fricción se arregló antes de borrarla.
+Uma vencida já não está no código. Verifique se o atrito foi corrigido antes de apagá-la.
 
-## `la corrida no tiene manifiesto.json`
+## `a execução não tem manifiesto.json`
 
-Solo se puede reproducir una corrida terminada. Complétala con `statfish correr`, sin `--rapido`.
+Só é possível reproduzir uma execução terminada. Complete-a com `statfish correr`, sem `--rapido`.
 
-## `no encuentro Playwright`
+## `não encontro o Playwright`
 
-El render necesita Playwright y no lo instala por su cuenta. El mensaje trae la orden exacta para tu sistema. También puedes seguir sin render: la corrida termina igual. Ver [Render de pantallas](render.md#instalar-playwright).
+O render precisa do Playwright e não o instala por conta própria. A mensagem traz o comando exato para o seu sistema. Você também pode seguir sem render: a execução termina do mesmo jeito. Veja [Render das telas](render.md#instalar-playwright).
 
-## Una fricción sale `no_comprobable`
+## Um atrito sai `no_comprobable`
 
-El comprobador no pudo concluir nada, y el motivo dice por qué. Lo más común es que el flujo normal no llegue porque envía un formulario que el guion no simula:
+O verificador não conseguiu concluir nada, e o motivo diz por quê. O mais comum é que o fluxo normal não chegue porque envia um formulário que o roteiro não simula:
 
 ```text
-R4: no_comprobable · el flujo normal no llega: […]. Envía POST /api/solicitud y el guion no lo simula
+R4: no_comprobable · o fluxo normal não chega: […]. Envia POST /api/solicitud e o roteiro não o simula
 ```
 
-Agrega esa respuesta en `simular`. Si el motivo es un selector, corrígelo en `pasos`. Ver [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+Adicione essa resposta em `simular`. Se o motivo é um seletor, corrija-o em `pasos`. Veja [Verificar atritos](../../../plugins/statfish/referencias/comprobacion.md).
 
-## `la comprobación dice que no ocurre, pero resta usuarios`
+## `a verificação diz que não acontece, mas tira usuários`
 
-El navegador mostró que la fricción no existe y el modelo la sigue contando. Quita esa rama del modelo. Si crees que el guion está mal, corrígelo y vuelve a comprobar.
+O navegador mostrou que o atrito não existe e o modelo continua a contá-lo. Retire esse ramo do modelo. Se você acha que o roteiro está errado, corrija-o e verifique de novo.
 
-## Un elemento sale con 0 % y en la pantalla se ve
+## Um elemento sai com 0% e na tela ele aparece
 
-El selector del guion apunta a otro elemento, o algo lo tapa en ese tamaño. Abre la imagen en `salida/visual/` y mira dónde quedó el recuadro. Si la medida es correcta, encontraste una fricción.
+O seletor do roteiro aponta para outro elemento, ou algo o cobre nesse tamanho. Abra a imagem em `salida/visual/` e veja onde ficou o quadro. Se a medida estiver certa, você encontrou um atrito.
 
-## El resultado cambia entre dos corridas completas
+## O resultado muda entre duas execuções completas
 
-El motor da siempre lo mismo con el mismo `modelo.toml`. Si pides `/statfish:simular` dos veces, en cambio, Claude Code vuelve a leer el código y puede armar un modelo algo distinto. Usa `statfish comparar` para ver cuánto cambió, y `statfish reproducir` para confirmar una corrida.
+O motor dá sempre o mesmo com o mesmo `modelo.toml`. Se você pedir `/statfish:simular` duas vezes, porém, o Claude Code volta a ler o código e pode montar um modelo um pouco diferente. Use `statfish comparar` para ver quanto mudou, e `statfish reproducir` para confirmar uma execução.
 
-## No está tu problema
+## O seu problema não está aqui
 
-Abre un [issue en GitHub](https://github.com/DiegoPyLL/statfish/issues) con la orden que usaste, su salida y la versión del plugin. Quita antes lo que no quieras publicar.
+Abra uma [issue no GitHub](https://github.com/DiegoPyLL/statfish/issues) com o comando que você usou, a saída dele e a versão do plugin. Antes, retire o que não quiser publicar.

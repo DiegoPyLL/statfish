@@ -1,67 +1,67 @@
-# Etapas y carpeta de la corrida
+# 実行の段階とフォルダー
 
-## Las etapas
+## 段階
 
-Cada etapa deja archivos en la corrida y se cierra con una orden del motor. Una interrupción no pierde lo que ya quedó escrito.
+各段階は実行の中にファイルを残し、エンジンのコマンドで締めくくられます。中断しても、すでに書かれたものは失われません。
 
-| Etapa | Quién | Qué pasa | Qué deja |
+| 段階 | 誰が | 何が起きるか | 残すもの |
 |---|---|---|---|
-| 0. Contexto e inventario | Motor | Detecta las tecnologías, mide cada archivo y reparte la lectura. Confirma que se puede guardar y busca los candidatos a fricción | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` |
-| 1. Exploración | Un explorador por lote | Busca objetivos, pantallas, reglas, entorno y público, y responde cada candidato | `descubrimientos/lotes/` |
-| 2. Descubrimientos | Motor y Claude Code | Une los lotes, verifica cada cita y revisa el catálogo de patrones | `descubrimientos/*.toml`, `recorrido.toml` |
-| 3. Personas y modelo | Claude Code y cinco elicitadores | Declara las personas y sus probabilidades, con fuentes públicas o rangos | `modelo/`, `anclas/`, `elicitacion/` |
-| 3b. Coherencia | Tres revisores | Marcan combinaciones sin sentido, y cada marca se vuelve una regla | `descubrimientos/revision/` |
-| 4. Render, opcional | Playwright | Mide dónde queda cada botón en cada tamaño de pantalla | `render/`, `salida/visual/` |
-| 5. Cadena y objetivos | Claude Code | Describe el camino de cada objetivo, paso a paso | `modelo/` |
-| 5b. Comprobación, opcional | Playwright | Corre cada fricción en un navegador y dice si ocurre | `comprobacion/` |
-| 5c. Contagio, opcional | Claude Code | Describe cuánto cuenta cada persona su experiencia y qué cambia en quien la escucha | `modelo/` |
-| 6. Resultados | Motor | Sortea la población, calcula y escribe el informe | `informe.html`, `informe.md`, `salida/` |
-| 7. Calibración, opcional | Tú y el motor | Corrige los supuestos con conteos reales | `calibracion.toml` |
+| 0. コンテキストと棚卸し | エンジン | 使われている技術を検出し、各ファイルを測り、読む作業を割り振る。保存できることを確認し、フリクション候補を探す | `contexto.toml`、`descubrimientos/inventario.json`、`descubrimientos/candidatos.json` |
+| 1. 探索 | バッチごとに一つのエクスプローラー | 目的、画面、ルール、環境、対象者を探し、各候補に答える | `descubrimientos/lotes/` |
+| 2. 調査結果 | エンジンと Claude Code | バッチをまとめ、各引用を検証し、パターンのカタログを確認する | `descubrimientos/*.toml`、`recorrido.toml` |
+| 3. 人とモデル | Claude Code と五つのエリシター | 公開された情報源か範囲をもとに、人とその確率を宣言する | `modelo/`、`anclas/`、`elicitacion/` |
+| 3b. 整合性 | 三つのレビュアー | 意味をなさない組み合わせに印を付け、各印がルールになる | `descubrimientos/revision/` |
+| 4. レンダリング（任意） | Playwright | 各画面サイズで各ボタンがどこにあるかを測る | `render/`、`salida/visual/` |
+| 5. チェーンと目的 | Claude Code | 各目的までの道筋を一歩ずつ記述する | `modelo/` |
+| 5b. 検証（任意） | Playwright | 各フリクションをブラウザーで実行し、起きるかどうかを示す | `comprobacion/` |
+| 5c. 伝播（任意） | Claude Code | 各人が自分の体験をどれだけ話し、聞いた人に何が変わるかを記述する | `modelo/` |
+| 6. 結果 | エンジン | 母集団をサンプリングし、計算してレポートを書く | `informe.html`、`informe.md`、`salida/` |
+| 7. 補正（任意） | あなたとエンジン | 実際の件数で仮定を補正する | `calibracion.toml` |
 
-## Cómo se reparte la lectura
+## 読む作業の割り振り
 
-El inventario estima los tokens de cada archivo y clasifica el repositorio. De eso depende cuántos exploradores trabajan.
+棚卸しは各ファイルのトークン数を見積もり、リポジトリをクラスに分けます。働くエクスプローラーの数はそれで決まります。
 
-| Clase | Tokens estimados | Cómo se lee |
+| クラス | 推定トークン数 | 読み方 |
 |---|---|---|
-| Chico | Menos de 60.000 | Claude Code lo lee entero, sin exploradores |
-| Mediano | De 60.000 a 600.000 | Un explorador por lote, en paralelo. Hasta ocho lotes, y lo que no cabe queda en el índice |
-| Grande | 600.000 o más | Solo los lotes prioritarios: rutas, formularios, estilos y esquema. Del resto queda el índice |
+| 小 | 60,000 未満 | Claude Code がエクスプローラーなしで全体を読む |
+| 中 | 60,000 から 600,000 | バッチごとに一つのエクスプローラーが並行して読む。最大八つのバッチで、収まらない部分は索引に残る |
+| 大 | 600,000 以上 | 優先バッチ（ルート、フォーム、スタイル、スキーマ）だけを読む。残りは索引だけになる |
 
-Para ver la clase de tu repositorio sin empezar una corrida:
+実行を始めずにリポジトリのクラスを見るには次のようにします。
 
 ```bash
 statfish inventario .
 ```
 
 ```text
-archivos: 6 (6 legibles) · líneas: 229 · bytes: 9.948 · tokens estimados: 2.846
-clase: chico · modo: directo
-por tipo (tokens): plantilla 1.628; estilo 615; codigo 481; contenido 122
+ファイル：6（読み取り可 6）· 行：229 · バイト：9,948 · 推定トークン：2,846
+クラス：小 · モード：直接
+種類別（トークン）：テンプレート 1,628; スタイル 615; コード 481; コンテンツ 122
 ```
 
-## La carpeta de la corrida
+## 実行のフォルダー
 
-Todo queda en `statfish/<fecha>-<nombre>/`, dentro de tu repositorio:
+すべてはリポジトリ内の `statfish/<fecha>-<nombre>/` に置かれます。
 
 ```text
 statfish/2026-12-03-agendar/
-├── contexto.toml         la pregunta, el commit y las tecnologías
-├── descubrimientos/      lo que se leyó del código, con citas
-├── recorrido.toml        la bitácora y los patrones revisados
-├── modelo/               personas, reglas, cadena e hipótesis, por partes
-├── anclas/               copia de las cifras públicas que se usan
-├── elicitacion/          los rangos que propuso cada elicitador
-├── render/               capturas y medidas, si hubo render
-├── comprobacion/         qué fricciones ocurren en un navegador, si se comprobó
-├── lectura.md            el texto del informe, con marcadores
-├── hallazgos.toml        cada hallazgo, con su estado
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/               resultados, planillas, imágenes y borradores
-└── manifiesto.json       la huella de cada entrada y cada salida
+├── contexto.toml         問い、コミット、使われている技術
+├── descubrimientos/      コードから読み取った内容と引用
+├── recorrido.toml        作業記録と確認済みのパターン
+├── modelo/               人、ルール、チェーン、仮説を分割して格納
+├── anclas/               使っている公開データのコピー
+├── elicitacion/          各エリシターが提案した範囲
+├── render/               レンダリングした場合のスクリーンショットと測定値
+├── comprobacion/         検証した場合、ブラウザーで起きるフリクション
+├── lectura.md            マーカー付きのレポート本文
+├── hallazgos.toml        各発見事項とその状態
+├── informe.html          読むためのレポート
+├── informe.md            同じ内容の Markdown 版
+├── salida/               結果、表、画像、下書き
+└── manifiesto.json       各入力と各出力のフィンガープリント
 ```
 
-`informe.*`, `salida/` y `manifiesto.json` los escribe el motor: no los edites. Para cambiar un resultado, cambia el modelo o `lectura.md` y vuelve a correr. Un modelo chico puede ir en un solo archivo, `modelo.toml`.
+`informe.*`、`salida/`、`manifiesto.json` はエンジンが書くので、編集しないでください。結果を変えたいときは、モデルか `lectura.md` を変えて実行し直します。小さなモデルなら一つのファイル `modelo.toml` にまとめられます。
 
-Puedes versionar la carpeta o ignorarla. Si la versionas, otra persona puede reproducir la corrida y comparar la siguiente. Antes, revisa que las capturas no muestren nada que no quieras publicar.
+フォルダーはバージョン管理に入れても、無視してもかまいません。入れておけば、ほかの人が実行を再現し、次の実行と比較できます。その前に、公開したくないものがスクリーンショットに写っていないか確認してください。

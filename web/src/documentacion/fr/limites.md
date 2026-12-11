@@ -1,27 +1,27 @@
-# Privacidad y límites
+# Vie privée et limites
 
-## Qué pasa con tu código
+## Ce qui arrive à votre code
 
-- **Lo lee Claude Code,** igual que en cualquier otra tarea de tu sesión, con las condiciones de tu cuenta.
-- **El motor corre en tu máquina,** en Python y sin red. No envía telemetría.
-- **El render abre la dirección que le indicas** con un navegador local. Si apuntas a un servidor público, ese servidor verá las visitas.
-- **La comprobación no sale de tu máquina.** Solo acepta direcciones locales y bloquea los envíos que el guion no simula, para no mandar formularios reales.
-- **Puede consultar fuentes públicas,** como StatCounter o el INE, cuando falta una cifra. Guarda una copia en la corrida.
+- **Claude Code le lit,** comme pour toute autre tâche de votre session, aux conditions de votre compte.
+- **Le moteur tourne sur votre machine,** en Python et sans réseau. Il n’envoie aucune télémétrie.
+- **Le rendu ouvre l’adresse que vous lui indiquez** avec un navigateur local. Si vous visez un serveur public, ce serveur verra les visites.
+- **La vérification ne sort pas de votre machine.** Elle n’accepte que des adresses locales et bloque les envois que le scénario ne simule pas, pour ne pas envoyer de vrais formulaires.
+- **Il peut consulter des sources publiques,** comme StatCounter ou l’INE, quand il manque un chiffre. Il en garde une copie dans l’exécution.
 
-## Qué escribe y qué no
+## Ce qu’il écrit et ce qu’il n’écrit pas
 
-- Escribe solo en la carpeta de la corrida, `statfish/<fecha>-<nombre>/`. No toca el código de tu producto.
-- No crea issues, commits ni pull requests sin que lo confirmes. Tampoco instala Playwright ni levanta un servidor sin preguntar.
-- La corrida guarda extractos de tu código y, con render, capturas de tu producto. Tenlo presente antes de compartirla.
+- Il n’écrit que dans le dossier de l’exécution, `statfish/<fecha>-<nombre>/`. Il ne touche pas au code de votre produit.
+- Il ne crée ni issues, ni commits, ni pull requests sans votre confirmation. Il n’installe pas non plus Playwright et ne lance pas de serveur sans demander.
+- L’exécution garde des extraits de votre code et, avec le rendu, des captures de votre produit. Gardez-le à l’esprit avant de la partager.
 
-## Datos personales
+## Données personnelles
 
-Las personas simuladas son inventadas, y sus nombres salen de una lista. Statfish no necesita datos de tus usuarios, y la calibración acepta solo conteos agregados.
+Les personnes simulées sont inventées, et leurs noms viennent d’une liste. Statfish n’a besoin d’aucune donnée sur vos utilisateurs, et le calibrage n’accepte que des comptages agrégés.
 
-## Lo que Statfish no hace
+## Ce que Statfish ne fait pas
 
-- **No pronostica.** Sin datos, los niveles absolutos dependen de supuestos. Sirve para ordenar fricciones y comparar arreglos.
-- **El boca a boca es un modelo simple.** Con `[contagio]`, cada persona puede contar su experiencia a quienes llegan después, y el informe dice cuánto cambia eso. No simula conversaciones ni redes reales, y cuánto se cuenta y cuánto convence son supuestos con rango.
-- **Ejecuta tu producto solo si se lo permites.** El render abre pantallas y la comprobación repite los flujos de un guion. Un error que solo aparece en otras condiciones puede quedar fuera.
-- **No reemplaza hablar con personas.** Te dice dónde mirar primero.
-- **No lo encuentra todo.** La lectura del código la hace un modelo de lenguaje y puede pasar por alto una regla. Una búsqueda con reglas fijas le marca dónde mirar, pero tampoco llega a todo. Lo que sí informa trae su cita, para que lo compruebes.
+- **Il ne fait pas de prévisions.** Sans données, les niveaux absolus dépendent de suppositions. Il sert à classer les frictions et à comparer les correctifs.
+- **Le bouche-à-oreille est un modèle simple.** Avec `[contagio]`, chaque personne peut raconter son expérience à ceux qui arrivent ensuite, et le rapport dit combien cela change. Il ne simule ni conversations ni réseaux réels, et combien on raconte et combien cela convainc sont des suppositions avec une plage.
+- **Il n’exécute votre produit que si vous le permettez.** Le rendu ouvre des écrans et la vérification rejoue les parcours d’un scénario. Une erreur qui n’apparaît que dans d’autres conditions peut passer inaperçue.
+- **Il ne remplace pas les conversations avec des personnes.** Il vous dit où regarder d’abord.
+- **Il ne trouve pas tout.** La lecture du code est faite par un modèle de langage, qui peut laisser passer une règle. Une recherche par règles fixes lui indique où regarder, mais elle n’atteint pas tout non plus. Ce qu’il rapporte porte sa citation, pour que vous puissiez le vérifier.

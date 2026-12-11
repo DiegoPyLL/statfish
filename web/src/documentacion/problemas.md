@@ -10,9 +10,9 @@ claude plugin list
 
 Si lo instalaste con `--scope project`, solo existe en ese repositorio.
 
-## `statfish necesita Python 3.11 o más`
+## `statfish: Python 3.9.6 < 3.11`
 
-El `python3` de tu sistema es anterior. Instala una versión más nueva y comprueba que `python3 --version` la muestre en la misma terminal donde abres Claude Code.
+El `python3` de tu sistema es anterior a 3.11. Instala una versión más nueva y comprueba que `python3 --version` la muestre en la misma terminal donde abres Claude Code.
 
 ## `command not found: statfish`
 

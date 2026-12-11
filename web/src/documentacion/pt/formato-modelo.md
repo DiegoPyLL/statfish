@@ -1,17 +1,12 @@
 # Formato de `modelo.toml`
 
-Un archivo por corrida. Lo lee `statfish validar` y lo calcula `statfish correr`. Las expresiones y
-plantillas siguen [expresiones.md](expresiones.md). `statfish contexto` deja en la corrida una plantilla que ya
-valida, para partir de ahí.
+Um arquivo por execução. `statfish validar` o lê e `statfish correr` o calcula. As expressões e os modelos de texto seguem [expresiones.md](expresiones.md). `statfish contexto` deixa na execução um modelo que já valida, para partir dali.
 
-**El orden importa.** El orden de los parámetros y de las distribuciones fija el orden de los sorteos de la
-incertidumbre. El de las variables es el orden de evaluación de la red: cada variable solo puede usar las
-anteriores. El de los casos y las ramas fija qué se aplica y en qué orden se suman las probabilidades. Con el
-mismo orden y la misma semilla salen los mismos bytes.
+**A ordem importa.** A ordem dos parâmetros e das distribuições fixa a ordem dos sorteios da incerteza. A das variáveis é a ordem de avaliação da rede: cada variável só pode usar as anteriores. A dos casos e dos ramos fixa o que se aplica e em que ordem as probabilidades são somadas. Com a mesma ordem e a mesma semente saem os mesmos bytes.
 
-## Un archivo o varias partes
+## Um arquivo ou várias partes
 
-El modelo puede ir entero en `modelo.toml` o repartido en `modelo/*.toml`:
+O modelo pode ir inteiro em `modelo.toml` ou repartido em `modelo/*.toml`:
 
 ```text
 modelo/
@@ -19,32 +14,30 @@ modelo/
 ├── 2-red.toml          [[parametros]], [[distribuciones]], [[variables]], [personas]
 ├── 3-reglas.toml       [[reglas]], [[restricciones]], [[coherencia]]
 ├── 4-cadena.toml       [cadena], [[estados]]
-└── 5-analisis.toml     [[metricas]], [[perfiles]], [[hipotesis]] y lo demás
+└── 5-analisis.toml     [[metricas]], [[perfiles]], [[hipotesis]] e o resto
 ```
 
-- Las partes se unen por orden de nombre, con los números como números: `2-…` va antes que `10-…`.
-- Las listas (`[[reglas]]`, `[[estados]]`) se juntan en ese orden. Las tablas se completan entre sí, y una misma clave en
-  dos partes es un error.
-- Si `modelo/` tiene alguna parte, `modelo.toml` no se usa. `validar` lo avisa, salvo que sea la plantilla sin cambios.
+- As partes são unidas por ordem de nome, com os números como números: `2-…` vai antes de `10-…`.
+- As listas (`[[reglas]]`, `[[estados]]`) se juntam nessa ordem. As tabelas se completam entre si, e uma mesma chave em duas partes é um erro.
+- Se `modelo/` tem alguma parte, `modelo.toml` não é usado. `validar` avisa, salvo se for o modelo sem mudanças.
 
-Escribir por partes evita perder el modelo entero si algo se corta. `statfish validar <corrida> --parcial` revisa lo que
-ya está: lo que falta queda como **pendiente** y lo mal escrito sigue siendo un error. Sin pendientes, valida completo.
+Escrever por partes evita perder o modelo inteiro se algo for interrompido. `statfish validar <corrida> --parcial` revisa o que já está: o que falta fica como **pendente** e o que está mal escrito continua sendo um erro. Sem pendentes, valida completo.
 
-## Cabecera y tamaños
+## Cabeçalho e tamanhos
 
 ```toml
 [modelo]
-nombre = "Volutus, landing: quién no logra cotizar ni contactar"
+nombre = "Volutus, landing: quem não consegue pedir orçamento nem entrar em contato"
 descripcion = "…"
-nota = "…"                     # aparece en el informe, debajo de la cabecera
+nota = "…"                     # aparece no relatório, abaixo do cabeçalho
 
 [corrida]
 semilla = 20261120
-uniformes = 26                 # opcional: uniformes por usuario (por defecto, los que usa la red)
-poblacion = 120000             # usuarios con desenlace exacto, parámetros en p50
-representativos = 12           # usuarios sorteados tal cual
-sorteos_parametros = 200       # sorteos de la incertidumbre (F9, F11)
-usuarios_incertidumbre = 3000  # misma población en cada sorteo
+uniformes = 26                 # opcional: uniformes por usuário (por padrão, os que a rede usa)
+poblacion = 120000             # usuários com desfecho exato, parâmetros em p50
+representativos = 12           # usuários sorteados tal como são
+sorteos_parametros = 200       # sorteios da incerteza (F9, F11)
+usuarios_incertidumbre = 3000  # mesma população em cada sorteio
 usuarios_hipotesis = 20000
 
 [informe]
@@ -52,121 +45,113 @@ titulo = "…"
 metricas_principales = ["contacto_total", "perdida_por_codigo", "con_friccion"]
 ```
 
-`statfish correr --rapido` divide los tamaños para iterar. El manifiesto deja constancia de que la corrida
-fue rápida.
+`statfish correr --rapido` divide os tamanhos para iterar. O manifesto registra que a execução foi rápida.
 
-## Parámetros
+## Parâmetros
 
 ```toml
 [[parametros]]
 id = "movil_si_redes"
-texto = "Celular, si llega por redes"
+texto = "Celular, se chega pelas redes sociais"
 p50 = 0.80
 p10 = 0.65
 p90 = 0.90
 fuente = "prior:elicitacion"          # ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
-anclas = ["statcounter-CL-plataforma-2026-10"]   # opcional: anclas que informan el prior
+anclas = ["statcounter-CL-plataforma-2026-10"]   # opcional: âncoras que informam o prior
 nota = "…"
 
 [[parametros]]
-id = "arreglo_r1"                     # interruptor de una hipótesis: vale false, no se sortea
-texto = "Arreglo de R1"
+id = "arreglo_r1"                     # interruptor de uma hipótese: vale false, não é sorteado
+texto = "Correção de R1"
 interruptor = true
 ```
 
-- Se exige 0 ≤ p10 ≤ p50 ≤ p90 ≤ 1.
-- En la incertidumbre cada parámetro se sortea con una Beta ajustada a sus cuantiles (F1).
-- Si p10 = p90, el parámetro queda fijo.
+- Exige-se 0 ≤ p10 ≤ p50 ≤ p90 ≤ 1.
+- Na incerteza, cada parâmetro é sorteado com uma Beta ajustada aos seus quantis (F1).
+- Se p10 = p90, o parâmetro fica fixo.
 
-## Distribuciones categóricas
+## Distribuições categóricas
 
 ```toml
 [[distribuciones]]
 id = "disp_base"
 valores = { escritorio = 0.5005, movil = 0.4912, tablet = 0.0083 }
-kappa = 200                                     # opcional: por defecto según la fuente (F2)
+kappa = 200                                     # opcional: por padrão segundo a fonte (F2)
 fuente = "ancla:statcounter-CL-plataforma-2026-10"
-nota = "Tablet ajustada a 0,83 % para que la suma dé 1."
+nota = "Tablet ajustado para 0,83% para que a soma dê 1."
 ```
 
-- Las probabilidades suman 1, con una tolerancia de 10⁻⁹.
-- En la incertidumbre cada distribución se sortea como Dirichlet(κ·p).
-- Con `fuente = "ancla:<id>"`, `validar` compara cada valor con el ancla copiada en `anclas/` y avisa si se
-  aparta más de 1 punto.
+- As probabilidades somam 1, com uma tolerância de 10⁻⁹.
+- Na incerteza, cada distribuição é sorteada como Dirichlet(κ·p).
+- Com `fuente = "ancla:<id>"`, `validar` compara cada valor com a âncora copiada em `anclas/` e avisa se ele se afasta mais de 1 ponto.
 
-## Variables (la red)
+## Variáveis (a rede)
 
 ```toml
 [[variables]]
 id = "dispositivo"
-valores = ["escritorio", "movil", "tablet"]     # el soporte, que sale del código
-uniforme = 2                                    # opcional: índice de su uniforme (F4)
+valores = ["escritorio", "movil", "tablet"]     # o suporte, que sai do código
+uniforme = 2                                    # opcional: índice do seu uniforme (F4)
 soporte = [{ cita = "CLAUDE.md:102-119", extracto = "## 5. Responsive Design" }]
-relato = false                                  # true: solo relato, no puede tocar el flujo
+relato = false                                  # true: só relato, não pode tocar o fluxo
 
-  [[variables.casos]]                           # se aplica el primero que calza
+  [[variables.casos]]                           # aplica-se o primeiro que bate
   si = "relacion == 'cliente_brief'"
-  dist = "disp_cliente"                         # una distribución declarada
+  dist = "disp_cliente"                         # uma distribuição declarada
 
   [[variables.casos]]
   si = "canal == 'redes'"
   dist = { movil = "p.movil_si_redes", tablet = "0.01", escritorio = "1 - p.movil_si_redes - 0.01" }
 
   [[variables.casos]]
-  dist = "disp_base"                            # sin si: siempre calza
+  dist = "disp_base"                            # sem si: sempre bate
 ```
 
-Cada caso lleva exactamente uno de estos:
+Cada caso leva exatamente um destes:
 
-| Clave | Qué hace | Consume su uniforme |
+| Chave | O que faz | Consome o seu uniforme |
 |---|---|---|
-| `valor = "<expresión>"` | Valor determinista | No |
-| `prob = "<expresión>"` | Booleana: `true` si u < p (la variable lleva `valores = [true, false]`) | Sí |
-| `dist = "<id>"` | Sortea de una distribución declarada | Sí |
-| `dist = { v = "<expr>", … }` | Sortea de una distribución en línea, con probabilidades como expresiones | Sí |
+| `valor = "<expresión>"` | Valor determinístico | Não |
+| `prob = "<expresión>"` | Booleana: `true` se u < p (a variável leva `valores = [true, false]`) | Sim |
+| `dist = "<id>"` | Sorteia de uma distribuição declarada | Sim |
+| `dist = { v = "<expr>", … }` | Sorteia de uma distribuição em linha, com probabilidades como expressões | Sim |
 
-Con `dist` pueden ir dos modificadores:
+Com `dist` podem ir dois modificadores:
 
-- **`inclinacion = { v = factor, … }`** multiplica cada probabilidad por su factor, que vale 1 si falta, y
-  normaliza. Una tabla vacía igual normaliza.
-- **`transformar = "<expresión con x>"`** cambia el valor sorteado `x` por otro. La probabilidad del valor
-  final suma la de los valores crudos que llevan a él.
+- **`inclinacion = { v = factor, … }`** multiplica cada probabilidade pelo seu fator, que vale 1 se faltar, e normaliza. Uma tabela vazia também normaliza.
+- **`transformar = "<expressão com x>"`** troca o valor sorteado `x` por outro. A probabilidade do valor final soma a dos valores brutos que levam a ele.
 
-Cada variable aleatoria tiene su propio uniforme. Por eso cambiar un peso no reordena a las demás (números
-aleatorios comunes, F4). Los índices explícitos se respetan; los demás toman el siguiente libre en orden de
-declaración.
+Cada variável aleatória tem o seu próprio uniforme. Por isso mudar um peso não reordena as demais (números aleatórios comuns, F4). Os índices explícitos são respeitados; os demais pegam o próximo livre em ordem de declaração.
 
-## Restricciones
+## Restrições
 
 ```toml
 [[restricciones]]
-texto = "iOS y iPadOS usan WebKit, sea cual sea el navegador"
+texto = "iOS e iPadOS usam WebKit, seja qual for o navegador"
 expr = "sistema not in ('ios', 'ipados') or motor == 'webkit'"
 evidencia = [{ cita = "CLAUDE.md:124", extracto = "…" }]
 ```
 
-`validar` las revisa sobre usuarios sorteados con p50, con la red aplanada y con parámetros sorteados.
-`correr` las revisa sobre todos los usuarios con traza.
+`validar` as revisa sobre usuários sorteados com p50, com a rede achatada e com parâmetros sorteados. `correr` as revisa sobre todos os usuários com rastro.
 
-## Personas
+## Pessoas
 
-`[personas]` dice qué variable de la red cumple cada dimensión base. Las nueve son obligatorias; `extras` suma
-otras variables a la ficha y a los CSV.
+`[personas]` diz qual variável da rede cumpre cada dimensão base. As nove são obrigatórias; `extras` soma outras variáveis à ficha e aos CSV.
 
 ```toml
 [personas]
 genero = "genero"
 edad = "edad"
-nivel_socioeconomico = "nse"         # los grupos del país: en Chile, los GSE de AIM o los quintiles de CASEN
+nivel_socioeconomico = "nse"         # os grupos do país: no Chile, os GSE da AIM ou os quintis da CASEN
 nivel_tecnologico = "nivel_tec"
 ubicacion = "zona"
-objetivo = "objetivo"                # lo que viene a lograr: sus valores son los de [cadena.cumple]
+objetivo = "objetivo"                # o que vem conseguir: os seus valores são os de [cadena.cumple]
 necesidad = "necesidad"
 dispositivo = "dispositivo"
-pantalla = "pantalla"                # valores «ANCHOxALTO» en px CSS
+pantalla = "pantalla"                # valores “LARGURAxALTURA” em px CSS
 extras = ["cliente"]
 
-[personas.depende]                   # de qué depende cada dimensión (o variable)
+[personas.depende]                   # de que depende cada dimensão (ou variável)
 objetivo = ["nivel_socioeconomico", "cliente"]
 necesidad = ["objetivo"]
 nivel_tecnologico = ["edad", "nivel_socioeconomico"]
@@ -175,128 +160,107 @@ pantalla = ["dispositivo", "nivel_socioeconomico"]
 ubicacion = ["nivel_socioeconomico"]
 ```
 
-- **Sin `[personas]`** el modelo corre igual que antes, pero sin ficha, sin planillas (`perfiles.csv` y
-  `usuarios.csv`) y sin coherencia. `validar` lo avisa.
-- **Dependencias.** `validar` revisa que los casos de cada dimensión lean, directa o indirectamente, cada
-  dependencia declarada. Si `objetivo` no lee `nse`, es un error: sin eso, una persona de NSE bajo puede salir con
-  el objetivo de una de NSE alto, con la frecuencia del producto de las marginales. Cada distribución condicional
-  («objetivo dado NSE D o E») se ancla o se elicita por separado.
-- **`pantalla`.** Sus valores son «ANCHOxALTO», por ejemplo `"360x800"`. El motor deriva `ancho` y `alto` como
-  variables numéricas, así que las expresiones pueden usar `ancho < 768`. No las declares.
-- **`genero`** debería ser de relato (`relato = true`). Si toca el flujo, `validar` avisa: solo lo hace con un
-  efecto declarado con fuente.
-- **Perfiles.** Con `[personas]`, cada perfil lleva `texto` (ver [Perfiles](#perfiles)).
+- **Sem `[personas]`** o modelo roda igual a antes, mas sem ficha, sem planilhas (`perfiles.csv` e `usuarios.csv`) e sem coerência. `validar` avisa.
+- **Dependências.** `validar` verifica se os casos de cada dimensão leem, direta ou indiretamente, cada dependência declarada. Se `objetivo` não lê `nse`, é um erro: sem isso, uma pessoa de NSE baixo pode sair com o objetivo de uma de NSE alto, com a frequência do produto das marginais. Cada distribuição condicional (“objetivo dado NSE D ou E”) é ancorada ou elicitada separadamente.
+- **`pantalla`.** Os seus valores são “LARGURAxALTURA”, por exemplo `"360x800"`. O motor deriva `ancho` e `alto` como variáveis numéricas, então as expressões podem usar `ancho < 768`. Não as declare.
+- **`genero`** deveria ser de relato (`relato = true`). Se toca o fluxo, `validar` avisa: só o faz com um efeito declarado com fonte.
+- **Perfis.** Com `[personas]`, cada perfil leva `texto` (veja [Perfis](#perfiles)).
 
-**El nivel tecnológico** es una convención, no una clave. Un nivel bajo baja las probabilidades de encontrar y de
-resolver con un multiplicador, que es un `[[parametros]]` con p10 y p90, así que entra en la incertidumbre y en
-Morris:
+**O nível tecnológico** é uma convenção, não uma chave. Um nível baixo baixa as probabilidades de encontrar e de resolver com um multiplicador, que é um `[[parametros]]` com p10 e p90, então entra na incerteza e em Morris:
 
 ```toml
 [estados.locales]
 tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
-q = "min(1, p.encuentra_cta * tec)"  # la rama complementaria es 1 - q
+q = "min(1, p.encuentra_cta * tec)"  # o ramo complementar é 1 - q
 ```
 
-**La ficha** de un perfil es la moda secuencial: en el orden de la red, el valor más común de cada dimensión entre
-quienes ya tienen los valores elegidos antes. Siempre es una persona que existe en la población. La moda de cada
-dimensión por separado no sirve, porque puede juntar pedazos de subgrupos distintos y describir a alguien que nadie
-es. Las cinco combinaciones completas más comunes y las marginales van aparte, como apoyo.
+**A ficha** de um perfil é a moda sequencial: na ordem da rede, o valor mais comum de cada dimensão entre quem já tem os valores escolhidos antes. É sempre uma pessoa que existe na população. A moda de cada dimensão separadamente não serve, porque pode juntar pedaços de subgrupos diferentes e descrever alguém que ninguém é. As cinco combinações completas mais comuns e as marginais vão à parte, como apoio.
 
-### Coherencia: lo improbable
+### Coerência: o improvável
 
-Lo imposible va en `[[restricciones]]`, que lo dejan en P = 0. Lo improbable va en `[[coherencia]]`, una cota
-sobre P(expr | dado):
+O impossível vai em `[[restricciones]]`, que o deixam em P = 0. O improvável vai em `[[coherencia]]`, um limite sobre P(expr | dado):
 
 ```toml
 [[coherencia]]
 id = "C1"
-texto = "Con NSE D o E, casi nadie busca el plan premium de $189.000"
+texto = "Com NSE D ou E, quase ninguém procura o plano premium de $189.000"
 expr = "objetivo == 'plan_premium'"
 dado = "nse in ('D', 'E')"           # opcional
-maximo = 0.06                        # maximo, minimo o los dos
+maximo = 0.06                        # maximo, minimo ou os dois
 fuente = "prior:elicitacion"         # opcional: ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
 evidencia = [{ cita = "index.html:37", extracto = "<p class=\"precio\">$189.000 al año</p>" }]
 nota = "…"
 ```
 
-- `expr` y `dado` solo usan variables del usuario, sin `p.` ni `d.`.
-- Se viola si la muestra se pasa de la cota en más de 3 desviaciones estándar de la cota (F18), así que una muestra
-  chica no da falsas alarmas.
-- `validar` la revisa con 1.500 usuarios en p50 y falla si se viola. `correr` la revisa sobre la población grande y
-  la deja en `resultados.json` (`coherencia`) y en el informe.
-- En `usuarios.csv`, la columna `coherencia` vale `ok` o los ids de las cotas en cuyo conjunto improbable cae el
-  usuario: rozarla no es un error, pero conviene mirarlo.
-- Las marcas de los revisores y lo que se hizo con cada una quedan en `descubrimientos/coherencia.toml`. `validar`
-  avisa las marcas sin decisión.
+- `expr` e `dado` só usam variáveis do usuário, sem `p.` nem `d.`.
+- É violado se a amostra passar do limite em mais de 3 desvios-padrão do limite (F18), então uma amostra pequena não dá falsos alarmes.
+- `validar` o revisa com 1.500 usuários em p50 e falha se ele for violado. `correr` o revisa sobre a população grande e o deixa em `resultados.json` (`coherencia`) e no relatório.
+- Em `usuarios.csv`, a coluna `coherencia` vale `ok` ou os ids dos limites em cujo conjunto improvável o usuário cai: roçar um deles não é um erro, mas convém olhar.
+- As marcas dos revisores e o que se fez com cada uma ficam em `descubrimientos/coherencia.toml`. `validar` avisa as marcas sem decisão.
 
-## Reglas
+## Regras
 
 ```toml
 [[reglas]]
 id = "R1"
-texto = "El nombre solo admite letras, marcas, espacio y apóstrofo recto"
-friccion = true                       # puede hacer perder o demorar el objetivo
-patron = "P-NOMBRE-SOLO-LETRAS"       # opcional: patrón del catálogo
-cw = ["sí", "sí", "sí", "en parte"]   # recorrido cognitivo: intenta, nota, asocia, ve el progreso
-nota_cw = "El aviso dice qué hacer, pero le pide escribir su nombre de otra forma."
+texto = "O nome só aceita letras, acentos, espaço e apóstrofo reto"
+friccion = true                       # pode fazer perder ou atrasar o objetivo
+patron = "P-NOMBRE-SOLO-LETRAS"       # opcional: padrão do catálogo
+cw = ["sí", "sí", "sí", "en parte"]   # percurso cognitivo: tenta, nota, associa, vê o progresso
+nota_cw = "O aviso diz o que fazer, mas pede para escrever o nome de outra forma."
 evidencia = [{ cita = "src/lib/contacto.js:89-91", extracto = "export const NOMBRE_VALIDO = …" }]
 ```
 
-La evidencia es obligatoria: sin cita no entra al modelo. Cada `cw` vale «sí», «no» o «en parte».
+A evidência é obrigatória: sem citação não entra no modelo. Cada `cw` vale “sí”, “no” ou “en parte”.
 
-Una cita a un repo relacionado (`statfish contexto --repo-relacionado <ruta>`) lleva el nombre de su carpeta
-adelante: `{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`. `statfish
-evidencia` la verifica contra ese repo y su commit. Un extracto que está entero dentro de un comentario sale marcado:
-`validar` avisa la regla de fricción que solo cita comentarios.
+Uma citação a um repositório relacionado (`statfish contexto --repo-relacionado <ruta>`) leva o nome da sua pasta na frente: `{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`. `statfish
+evidencia` a verifica contra esse repositório e o seu commit. Um trecho que está inteiro dentro de um comentário sai marcado: `validar` avisa a regra de atrito que só cita comentários.
 
-## La cadena de uso
+## A cadeia de uso
 
 ```toml
 [cadena]
 inicio = "inicio"
-profundidad_maxima = 30            # suma por caminos; si se pasa, se resuelve (I − Q)⁻¹R (F7)
+profundidad_maxima = 30            # soma por caminhos; se passar, resolve-se (I − Q)⁻¹R (F7)
 atribuibles = ["abandono_por_friccion", "perdida_silenciosa", "correo_directo", "contacto_con_friccion"]
-perdida = ["abandono_por_friccion", "perdida_silenciosa"]   # cuentan como «se pierden»
-con_friccion = { contacto = "contacto_con_friccion" }       # el desenlace cambia si hubo fricción
+perdida = ["abandono_por_friccion", "perdida_silenciosa"]   # contam como “se perdem”
+con_friccion = { contacto = "contacto_con_friccion" }       # o desfecho muda se houve atrito
 
-[cadena.desenlaces]                # id = texto; el orden es el de las tablas
-contacto = "Contacto sin fricción"
-contacto_con_friccion = "Contacto después de una fricción"
-abandono_por_friccion = "Se va por una fricción del código"
+[cadena.desenlaces]                # id = texto; a ordem é a das tabelas
+contacto = "Contato sem atrito"
+contacto_con_friccion = "Contato depois de um atrito"
+abandono_por_friccion = "Vai embora por um atrito do código"
 ```
 
-Con `[personas]`, `[cadena.cumple]` dice qué objetivo cumple cada desenlace y por qué ruta:
+Com `[personas]`, `[cadena.cumple]` diz que objetivo cada desfecho cumpre e por qual caminho:
 
 ```toml
-[cadena.cumple]                    # desenlace = { objetivo, ruta }
+[cadena.cumple]                    # desfecho = { objetivo, caminho }
 solicitud_basica = { objetivo = "agendar_basica", ruta = "prevista" }
 whatsapp_basica = { objetivo = "agendar_basica", ruta = "otra" }
 solicitud_premium = { objetivo = "plan_premium", ruta = "prevista" }
 ```
 
-Cada usuario se clasifica según su propio `objetivo`:
+Cada usuário é classificado pelo seu próprio `objetivo`:
 
-| Categoría | Cuándo |
+| Categoria | Quando |
 |---|---|
-| `logra` | El desenlace cumple su objetivo por la ruta prevista |
-| `otra_ruta` | Cumple su objetivo por otra ruta (`ruta = "otra"`) |
-| `otro_objetivo` | Cumple un objetivo que no es el suyo |
-| `omite` | El desenlace no está en `[cadena.cumple]`: no logra nada |
+| `logra` | O desfecho cumpre o seu objetivo pelo caminho previsto |
+| `otra_ruta` | Cumpre o seu objetivo por outro caminho (`ruta = "otra"`) |
+| `otro_objetivo` | Cumpre um objetivo que não é o seu |
+| `omite` | O desfecho não está em `[cadena.cumple]`: não consegue nada |
 
-`validar` revisa que cada desenlace exista y que cada objetivo sea un valor de la variable `objetivo`. Las cuatro
-categorías se calculan en total, por perfil, por objetivo y en cada sorteo de la incertidumbre.
+`validar` verifica se cada desfecho existe e se cada objetivo é um valor da variável `objetivo`. As quatro categorias são calculadas no total, por perfil, por objetivo e em cada sorteio da incerteza.
 
-Un estado puede tener argumentos (`args`), con `por_defecto` opcional, y locales (`locales`), que se evalúan
-en orden. Sus ramas van directas (`[[estados.ramas]]`) o por casos (`[[estados.casos]]`): se aplica el
-primer caso que calza, con sus propios `locales` y `ramas`.
+Um estado pode ter argumentos (`args`), com `por_defecto` opcional, e locais (`locales`), que são avaliados em ordem. Os seus ramos vão diretos (`[[estados.ramas]]`) ou por casos (`[[estados.casos]]`): aplica-se o primeiro caso que bate, com os seus próprios `locales` e `ramas`.
 
 ```toml
 [[estados]]
 id = "envio_correo"
 args = ["intento"]
 por_defecto = { intento = 1 }
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"   # plantilla: el estado en la traza
-superficies = ["POST /api/contacto"]                                     # se tocan al pasar por el estado
+nombre = "Envio por e-mail{' (2.ª tentativa)' if intento == 2 else ''}"   # modelo de texto: o estado no rastro
+superficies = ["POST /api/contacto"]                                     # são tocadas ao passar pelo estado
 
 [estados.locales]
 tn = "p.token_no_listo_normal if intento == 1 else 0.002"
@@ -304,107 +268,95 @@ tf = "p.turnstile_falla_normal"
 
   [[estados.ramas]]
   prob = "(1 - tn) * (1 - tf)"
-  va = "FIN:contacto"                 # FIN:<desenlace>, <estado> o $<argumento>
-  accion = "envía: «¡Gracias por escribirnos!»"
+  va = "FIN:contacto"                 # FIN:<desenlace>, <estado> ou $<argumento>
+  accion = "envia: «¡Gracias por escribirnos!»"
 
   [[estados.ramas]]
-  si = "agente"                       # opcional: la rama existe solo si calza
+  si = "agente"                       # opcional: o ramo só existe se bater
   prob = "tn"
   va = "tras_error"
-  con = { intento = "intento", causa = "'R4'" }   # argumentos del destino (expresiones)
-  accion = "envía antes de que llegue el token: 403"
-  arco = "403 sin token"              # opcional: identidad del arco en la cobertura (por defecto, accion)
-  regla = "R4"                        # plantilla: puede ser "{causa}"
-  superficies = ["aviso de error"]    # opcional: se tocan al tomar la rama
+  con = { intento = "intento", causa = "'R4'" }   # argumentos do destino (expressões)
+  accion = "envia antes de o token chegar: 403"
+  arco = "403 sem token"              # opcional: identidade do arco na cobertura (por padrão, accion)
+  regla = "R4"                        # modelo de texto: pode ser "{causa}"
+  superficies = ["aviso de erro"]     # opcional: são tocadas ao tomar o ramo
 ```
 
-Las reglas de cada estado:
+As regras de cada estado:
 
-- Las ramas de un estado suman 1 para cada usuario. `validar` lo revisa.
-- Las ramas con probabilidad 0 no existen: no se sortean, no se recorren y no cuentan como arcos.
-- El desenlace de un camino se atribuye a la **última regla de fricción** del camino (F8). Si el desenlace
-  está en `con_friccion` y hubo fricción, cambia.
-- Un arco es el par (estado, `arco` o `accion`), sin los argumentos. Las rutas concretas se modelan como
-  superficies.
-- Un destino `$siguiente` toma el estado de un argumento. Los argumentos que el destino no recibe salen de
-  su `por_defecto`.
+- Os ramos de um estado somam 1 para cada usuário. `validar` verifica isso.
+- Os ramos com probabilidade 0 não existem: não são sorteados, não são percorridos e não contam como arcos.
+- O desfecho de um caminho é atribuído à **última regra de atrito** do caminho (F8). Se o desfecho está em `con_friccion` e houve atrito, ele muda.
+- Um arco é o par (estado, `arco` ou `accion`), sem os argumentos. As rotas concretas são modeladas como superfícies.
+- Um destino `$siguiente` pega o estado de um argumento. Os argumentos que o destino não recebe saem do seu `por_defecto`.
 
-### Evidencia visual: `v.<pantalla>.<elemento>`
+### Evidência visual: `v.<pantalla>.<elemento>`
 
-Si la corrida tiene render (`render/<pantalla>/<ancho>x<alto>.json`), las expresiones de la cadena pueden usar
-`v.<pantalla>.<elemento>`: la probabilidad de que el usuario encuentre ese elemento en su ventana (F16).
+Se a execução tem render (`render/<pantalla>/<ancho>x<alto>.json`), as expressões da cadeia podem usar `v.<pantalla>.<elemento>`: a probabilidade de que o usuário encontre esse elemento na sua janela (F16).
 
 ```toml
 [estados.locales]
 q = "min(1, v.inicio.cta_portada * tec)"
 ```
 
-- **La ventana** de cada usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint
-  más cercano a su `pantalla`. Queda en la columna `ventana` de `usuarios.csv`.
-- **Dónde se usa.** Solo en la cadena: estados, casos y ramas, con sus locales y plantillas. En la red, las
-  métricas o los perfiles es un error.
-- **Qué revisa `validar`.** Que la pantalla y el elemento estén en el guion. Un elemento que el selector no
-  encuentra en algún tamaño da P = 0 ahí, con un aviso.
-- **Los cuatro parámetros de F16** son obligatorios con render. Son `[[parametros]]` comunes, con p10 a p90, así
-  que la incertidumbre y Morris los incluyen. No pueden ser interruptores.
-- **Un arreglo visual se mide, no se supone.** En `render/guion.json`, una variante es la misma `ruta` con otro `id` y
-  un `estilo`: el CSS del arreglo, que el render agrega antes de medir. La cadena la lee con el interruptor del
-  arreglo:
+- **A janela** de cada usuário é o tamanho renderizado do seu mesmo dispositivo e da sua mesma classe de breakpoint mais próximo da sua `pantalla`. Fica na coluna `ventana` de `usuarios.csv`.
+- **Onde se usa.** Só na cadeia: estados, casos e ramos, com os seus locais e modelos de texto. Na rede, nas métricas ou nos perfis é um erro.
+- **O que `validar` verifica.** Que a tela e o elemento estejam no roteiro. Um elemento que o seletor não encontra em algum tamanho dá P = 0 ali, com um aviso.
+- **Os quatro parâmetros de F16** são obrigatórios com render. São `[[parametros]]` comuns, com p10 a p90, então a incerteza e Morris os incluem. Não podem ser interruptores.
+- **Uma correção visual se mede, não se supõe.** Em `render/guion.json`, uma variante é a mesma `ruta` com outro `id` e um `estilo`: o CSS da correção, que o render adiciona antes de medir. A cadeia a lê com o interruptor da correção:
 
   ```toml
   locales = { q = "min(1, (v.inicio_r4.cta_premium if p.arreglo_r4 else v.inicio.cta_premium) * tec)" }
   ```
 
-  Si con el arreglo el usuario igual no encuentra el elemento, esa rama ya no es una fricción del código: va a
-  `FIN:abandono` y sin regla.
+  Se com a correção o usuário mesmo assim não encontra o elemento, esse ramo já não é um atrito do código: vai para `FIN:abandono` e sem regra.
 
-| Parámetro | Qué es | Símbolo |
+| Parâmetro | O que é | Símbolo |
 |---|---|---|
-| `visual_retencion` | La atención que queda después de cada pantalla de scroll | r |
-| `visual_izquierda` | El sesgo de la mirada hacia la izquierda | β |
-| `visual_area` | Cuánto pesa el área del elemento | γ |
-| `visual_persistencia` | La probabilidad de seguir buscando después de mirar otra cosa | ρ |
+| `visual_retencion` | A atenção que resta depois de cada tela de rolagem | r |
+| `visual_izquierda` | O viés do olhar para a esquerda | β |
+| `visual_area` | Quanto pesa a área do elemento | γ |
+| `visual_persistencia` | A probabilidade de continuar procurando depois de olhar outra coisa | ρ |
 
 ## Métricas
 
 ```toml
 [[metricas]]
 id = "perdida_por_codigo"
-texto = "Pérdida atribuible al código"
-expr = "abandono_por_friccion + perdida_silenciosa"   # suma de desenlaces, en este orden
+texto = "Perda atribuível ao código"
+expr = "abandono_por_friccion + perdida_silenciosa"   # soma de desfechos, nesta ordem
 ```
 
-## Perfiles
+## Perfis
 
 ```toml
-[[perfiles]]          # se aplica el primero que calza; el último debería ser si = "True"
+[[perfiles]]          # aplica-se o primeiro que bate; o último deveria ser si = "True"
 id = "S6"
-nombre = "Cliente con el link del brief"
+nombre = "Cliente com o link do brief"
 si = "relacion == 'cliente_brief'"
-texto = "Recibió el link del brief y viene a completarlo."   # obligatorio con [personas]
+texto = "Recebeu o link do brief e vem completá-lo."   # obrigatório com [personas]
 ```
 
-El informe los lista por id, en orden natural: S1, S2, …, S10. Con `[personas]`, `texto` dice en una frase quién es
-y a qué viene; va en la ficha, en el HTML y en `perfiles.csv`.
+O relatório os lista por id, em ordem natural: S1, S2, …, S10. Com `[personas]`, `texto` diz em uma frase quem é e a que vem; vai na ficha, no HTML e em `perfiles.csv`.
 
 ## Cobertura
 
 ```toml
-[[factores]]          # todos los pares de valores de estos factores deben aparecer (F6)
+[[factores]]          # todos os pares de valores destes fatores devem aparecer (F6)
 id = "plataforma"
 expr = "'android' if sistema == 'android' else 'otra'"
 
-[[superficies]]       # además de estas, cada regla cuenta como superficie
+[[superficies]]       # além destas, cada regra conta como superfície
 id = "/servicios/tiendas-online"
-clase = "página de servicio (src/paginas/Servicio.jsx)"   # clase de equivalencia
-usuario = "agente"    # opcional: se toca por el usuario, sin una rama propia
+clase = "página de serviço (src/paginas/Servicio.jsx)"   # classe de equivalência
+usuario = "agente"    # opcional: é tocada pelo usuário, sem um ramo próprio
 
 [cobertura]
-candidatos_universo = 60000      # usuarios de q para estimar el universo de pares
-candidatos_por_vuelta = 3000     # candidatos por vuelta del AETG
-universo_arcos = 20000           # de esos, cuántos se usan para el universo de arcos
+candidatos_universo = 60000      # usuários de q para estimar o universo de pares
+candidatos_por_vuelta = 3000     # candidatos por rodada do AETG
+universo_arcos = 20000           # desses, quantos se usam para o universo de arcos
 
-[cobertura.aplanada.parametros]  # q: la misma red con lo raro inflado
+[cobertura.aplanada.parametros]  # q: a mesma rede com o raro inflado
 js_off = 0.15
 
 [cobertura.aplanada.distribuciones]
@@ -412,57 +364,52 @@ canal = { google = 0.2, redes = 0.8 }
 servicio_base = "uniforme"
 ```
 
-## Sensibilidad
+## Sensibilidade
 
 ```toml
-[sensibilidad]        # Morris (F10); el orden de los parámetros fija los sorteos
+[sensibilidad]        # Morris (F10); a ordem dos parâmetros fixa os sorteios
 parametros = ["resuelve_nombre_claro", "pega_rapido_comparando"]
 metricas = ["contacto_total", "perdida_por_codigo"]
 ordenar_por = "perdida_por_codigo"
 trayectorias = 10
 niveles = 4
-usuarios = 2000       # los primeros de la población de incertidumbre
+usuarios = 2000       # os primeiros da população de incerteza
 ```
 
-## Hipótesis
+## Hipóteses
 
 ```toml
-[[hipotesis]]         # solo cambios de parámetros; un arreglo es un interruptor
+[[hipotesis]]         # só mudanças de parâmetros; uma correção é um interruptor
 id = "r9"
-texto = "R9: «Cuéntanos tu proyecto» de la cabecera al formulario"
+texto = "R9: «Cuéntanos tu proyecto» do cabeçalho para o formulário"
 cambios = { usa_cta_brief_web = 0.0 }
 ```
 
-## Opinión y contagio
+## Opinião e contágio
 
-Opcional. Sin `[contagio]` cada usuario recorre el producto solo y el resultado no cambia en nada. Con la sección, cada
-uno sale con una opinión según cómo le fue y puede contarla a quienes llegan después:
+Opcional. Sem `[contagio]` cada usuário percorre o produto sozinho e o resultado não muda em nada. Com a seção, cada um sai com uma opinião segundo como foi para ele e pode contá-la a quem chega depois:
 
 ```toml
 [contagio]
-texto = "El boca a boca entre clientes"
-comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"   # P(cuenta su experiencia)
-alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"             # a cuántas personas llega, en promedio
-convence = "p.convence"                     # P(quien escucha le cree)
-susceptible = "1"                           # opcional: cuánto le cree quien escucha, de 0 a 1
-homofilia = "p.homofilia"                   # opcional: la parte de quienes escuchan que es de su mismo grupo
-grupo = "cliente"                           # opcional: qué es «su grupo»; por defecto, su perfil
-rondas = 4                                  # opcional (5): cuántas cohortes nuevas llegan
-agentes = 1500                              # opcional (2.000): personas de la simulación que comprueba F20
-repeticiones = 30                           # opcional (40): repeticiones de esa simulación
+texto = "O boca a boca entre clientes"
+comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"   # P(conta a sua experiência)
+alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"             # a quantas pessoas chega, em média
+convence = "p.convence"                     # P(quem escuta acredita)
+susceptible = "1"                           # opcional: quanto quem escuta acredita, de 0 a 1
+homofilia = "p.homofilia"                   # opcional: a parte de quem escuta que é do seu mesmo grupo
+grupo = "cliente"                           # opcional: o que é “o seu grupo”; por padrão, o seu perfil
+rondas = 4                                  # opcional (5): quantas coortes novas chegam
+agentes = 1500                              # opcional (2.000): pessoas da simulação que verifica F20
+repeticiones = 30                           # opcional (40): repetições dessa simulação
 
-[contagio.opinion]                          # con qué opinión deja cada desenlace; los que no están, no opinan
+[contagio.opinion]                          # com que opinião cada desfecho deixa; os que não estão não opinam
 solicitud_basica = "favorable"
 abandono_por_friccion = "adversa"
 ```
 
-- **Quién cuenta y quién escucha.** `comparte`, `alcance` y `convence` describen a quien cuenta y `susceptible`, a quien
-  escucha. Las cuatro pueden leer `opinion`, la opinión que se cuenta (`favorable` o `adversa`), y las variables del
-  usuario. `homofilia` y `grupo` solo leen variables. Todo lo que es probabilidad va entre 0 y 1; `alcance`, desde 0.
-- **Lo bueno y lo malo, con su propio prior.** El motor no supone que una mala experiencia se cuente más. Si el modelo
-  lo dice, que sea con un prior con rango para cada una.
-- **`opinion_previa`.** Con la sección, el motor agrega esta variable: lo que trae quien llega, `ninguna`, `favorable`
-  o `adversa`. Solo la cadena la puede leer, porque cambia de una ronda a otra:
+- **Quem conta e quem escuta.** `comparte`, `alcance` e `convence` descrevem quem conta e `susceptible`, quem escuta. As quatro podem ler `opinion`, a opinião que se conta (`favorable` ou `adversa`), e as variáveis do usuário. `homofilia` e `grupo` só leem variáveis. Tudo o que é probabilidade vai entre 0 e 1; `alcance`, a partir de 0.
+- **O bom e o ruim, com o seu próprio prior.** O motor não supõe que uma experiência ruim se conte mais. Se o modelo disser isso, que seja com um prior com faixa para cada uma.
+- **`opinion_previa`.** Com a seção, o motor adiciona esta variável: o que traz quem chega, `ninguna`, `favorable` ou `adversa`. Só a cadeia pode lê-la, porque muda de uma rodada para outra:
 
   ```toml
   [[estados]]
@@ -470,26 +417,23 @@ abandono_por_friccion = "adversa"
   locales = { desiste = "p.desiste_si_adversa if opinion_previa == 'adversa' else 0.0" }
   ```
 
-  `validar` revisa la cadena con cada opinión previa y avisa si nadie la lee: entonces las opiniones se cuentan, pero no
-  cambian lo que hace nadie.
-- **Las fórmulas.** F19 es la probabilidad de que cada usuario convenza a alguien. F20 lleva las opiniones de una
-  cohorte a la siguiente (ver [formulas.md](formulas.md)). La ronda 0 es el modelo sin contagio.
-- **Sensibilidad.** `sensibilidad = ["…"]` dice qué supuestos entran en su Morris. Por defecto, los que usan las
-  expresiones de la sección y tienen rango.
+  `validar` verifica a cadeia com cada opinião prévia e avisa se ninguém a lê: então as opiniões são contadas, mas não mudam o que ninguém faz.
+- **As fórmulas.** F19 é a probabilidade de que cada usuário convença alguém. F20 leva as opiniões de uma coorte à seguinte (veja [formulas.md](formulas.md)). A rodada 0 é o modelo sem contágio.
+- **Sensibilidade.** `sensibilidad = ["…"]` diz quais premissas entram no seu Morris. Por padrão, as que as expressões da seção usam e que têm faixa.
 
-## Fidelidad del generador
+## Fidelidade do gerador
 
-Además de la revisión automática de cada caso de la red (F12), se pueden declarar marginales:
+Além da revisão automática de cada caso da rede (F12), podem-se declarar marginais:
 
 ```toml
 [[fidelidad]]
-texto = "iOS, dado celular (ancla)"
+texto = "iOS, dado celular (âncora)"
 expr = "sistema == 'ios'"
 dado = "dispositivo == 'movil'"
 declarada = "d.sistema_movil.ios"
 ```
 
-## Nombres sintéticos
+## Nomes sintéticos
 
 ```toml
 [nombres.listas]
@@ -499,7 +443,7 @@ otro = ["Alex", "Ariel"]
 apellido = ["González", "Muñoz"]
 empresa = ["Reparto Rápido SpA"]
 
-[[nombres.casos]]     # se aplica el primero que calza; sorteos en orden, el último gana
+[[nombres.casos]]     # aplica-se o primeiro que bate; sorteios em ordem, o último ganha
 si = "cliente == 'empresa'"
 sorteos = ["e:empresa"]
 plantilla = "{e}"
@@ -514,39 +458,36 @@ sorteos = ["n:otro", "a:apellido"]
 plantilla = "{n} {a}"
 ```
 
-Los nombres no son de personas reales. Si uno se repite, se sortea de nuevo. Con `[personas]`, el nombre tiene que
-calzar con el género: separa las listas por género y elige la lista con el `si` de cada caso. Si ningún caso lee
-la variable de `genero`, `validar` avisa.
+Os nomes não são de pessoas reais. Se um se repete, é sorteado de novo. Com `[personas]`, o nome tem que bater com o gênero: separe as listas por gênero e escolha a lista com o `si` de cada caso. Se nenhum caso lê a variável de `genero`, `validar` avisa.
 
-## Los otros archivos de la corrida
+## Os outros arquivos da execução
 
-| Archivo | Quién lo escribe | Qué guarda |
+| Arquivo | Quem o escreve | O que guarda |
 |---|---|---|
-| `contexto.toml` | `statfish contexto` | Pregunta, país, público, fecha, repo y su ruta relativa, commit, stack |
-| `descubrimientos/inventario.json` | `statfish contexto` o `statfish inventario` | Archivos con líneas, bytes, tokens (F17) y tipo; la clase del repo y los lotes de lectura |
-| `descubrimientos/candidatos.json` | `statfish candidatos` | Los lugares donde puede fallar un flujo, por lote, y cuántos quedaron fuera del tope o del flujo |
-| `descubrimientos/lotes/<lote>.json` | Los agentes `explorador` | Lo que encontró cada lote, con evidencia, y su respuesta a cada candidato |
-| `descubrimientos/candidatos.toml` | `statfish descubrimientos` | Qué se respondió por cada candidato y por qué |
-| `descubrimientos/*.toml` | `statfish descubrimientos` y el agente | `producto`, `marca`, `objetivos`, `pantallas`, `reglas`, `entorno`, `audiencia` y `datos`, unidos y con cita; `lotes.toml` es la bitácora de lo leído |
-| `descubrimientos/revision/` | `statfish revision` y los agentes `revisor` | `muestra.json`, las marcas `k*.json` y `consenso.json` |
-| `descubrimientos/coherencia.toml` | El agente | Qué se hizo con cada marca: restricción, cota, dependencia o descartada |
-| `recorrido.toml` | El agente | Bitácora, mapa del código, checklist de patrones, hipótesis descartadas |
-| `anclas/` | `statfish anclas --copiar` o el agente | Copias de las anclas que usa la corrida |
-| `elicitacion/k*.json` | El agente `elicitador` | Las K respuestas, tal cual |
-| `elicitacion/combinada.json` | `statfish elicitar combinar` | La mezcla (F3) y la divergencia (F13) |
-| `relatos.toml` | El agente | Una línea por usuario, con su `huella` |
-| `hallazgos.toml`, `lectura.md` | El agente | Con marcadores (ver [informe.md](informe.md)) |
-| `conteos.toml`, `calibracion.toml` | El agente y `statfish calibrar` | Conteos reales y parámetros posteriores |
-| `render/pantallas.json` | `statfish pantallas` | Los tamaños que se renderizan, por qué se eligió cada uno, su masa y qué parte de cada perfil queda cubierta |
-| `render/guion.json` | `statfish pantallas` (desde `pantallas.toml`) y el agente | Por pantalla: ruta, pasos (`click`, `llenar`, `elegir`, `esperar`, `tecla`), elementos `{id: selector}` y, en una variante, `estilo`: el CSS de un arreglo |
-| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render` (Playwright) | La captura de la página completa y la medida de cada elemento: caja, si se ve, si algo lo tapa y su contraste. Un enlace partido en dos líneas trae `fragmentos`, una caja por línea |
-| `comprobacion/guion.json` | El agente | Cómo comprobar cada fricción en un navegador (ver [comprobacion.md](comprobacion.md)) |
-| `comprobacion/resultados.json` | `statfish-comprobar` (Playwright) | Si cada fricción ocurre, y qué vio el usuario |
-| `salida/`, `informe.md`, `informe.html`, `manifiesto.json` | `statfish correr` | Lo calculado; no se edita a mano |
+| `contexto.toml` | `statfish contexto` | Pergunta, país, público, data, idioma do relatório, repositório e o seu caminho relativo, commit, stack |
+| `descubrimientos/inventario.json` | `statfish contexto` ou `statfish inventario` | Arquivos com linhas, bytes, tokens (F17) e tipo; a classe do repositório e os lotes de leitura |
+| `descubrimientos/candidatos.json` | `statfish candidatos` | Os lugares onde um fluxo pode falhar, por lote, e quantos ficaram de fora pelo teto ou pelo fluxo |
+| `descubrimientos/lotes/<lote>.json` | Os agentes `explorador` | O que cada lote encontrou, com evidência, e a sua resposta a cada candidato |
+| `descubrimientos/candidatos.toml` | `statfish descubrimientos` | O que se respondeu para cada candidato e por quê |
+| `descubrimientos/*.toml` | `statfish descubrimientos` e o agente | `producto`, `marca`, `objetivos`, `pantallas`, `reglas`, `entorno`, `audiencia` e `datos`, unidos e com citação; `lotes.toml` é o diário do que foi lido |
+| `descubrimientos/revision/` | `statfish revision` e os agentes `revisor` | `muestra.json`, as marcas `k*.json` e `consenso.json` |
+| `descubrimientos/coherencia.toml` | O agente | O que se fez com cada marca: restrição, limite, dependência ou descartada |
+| `recorrido.toml` | O agente | Diário de bordo, mapa do código, checklist de padrões, hipóteses descartadas |
+| `anclas/` | `statfish anclas --copiar` ou o agente | Cópias das âncoras que a execução usa |
+| `elicitacion/k*.json` | O agente `elicitador` | As K respostas, tal como vieram |
+| `elicitacion/combinada.json` | `statfish elicitar combinar` | A mistura (F3) e a divergência (F13) |
+| `relatos.toml` | O agente | Uma linha por usuário, com a sua `huella` |
+| `hallazgos.toml`, `lectura.md` | O agente | Com marcadores (veja [informe.md](informe.md)) |
+| `conteos.toml`, `calibracion.toml` | O agente e `statfish calibrar` | Contagens reais e parâmetros posteriores |
+| `render/pantallas.json` | `statfish pantallas` | Os tamanhos que se renderizam, por que cada um foi escolhido, a sua massa e que parte de cada perfil fica coberta |
+| `render/guion.json` | `statfish pantallas` (a partir de `pantallas.toml`) e o agente | Por tela: rota, passos (`click`, `llenar`, `elegir`, `esperar`, `tecla`), elementos `{id: selector}` e, em uma variante, `estilo`: o CSS de uma correção |
+| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render` (Playwright) | A captura da página completa e a medida de cada elemento: caixa, se está visível, se algo o cobre e o seu contraste. Um link partido em duas linhas traz `fragmentos`, uma caixa por linha |
+| `comprobacion/guion.json` | O agente | Como verificar cada atrito em um navegador (veja [comprobacion.md](comprobacion.md)) |
+| `comprobacion/resultados.json` | `statfish-comprobar` (Playwright) | Se cada atrito acontece, e o que o usuário viu |
+| `salida/`, `informe.md`, `informe.html`, `manifiesto.json` | `statfish correr` | O calculado; não se edita à mão |
 
-Lo nuevo en `salida/`, junto a `resultados.json` y los demás:
+O que há de novo em `salida/`, junto a `resultados.json` e os demais:
 
-- `perfiles.csv` y `usuarios.csv`: UTF-8, coma como separador y punto decimal (ver [informe.md](informe.md)).
-- `visual/<pantalla>/<ancho>x<alto>.json`: el campo de atención en p50 y el mapa de calor de cada render.
-- `visual/<pantalla>/<ancho>x<alto>.png`: el mismo campo como imagen, para mirarlo (ver [informe.md](informe.md)).
-  También lo escribe `statfish visual`.
+- `perfiles.csv` e `usuarios.csv`: UTF-8, vírgula como separador e ponto decimal (veja [informe.md](informe.md)).
+- `visual/<pantalla>/<ancho>x<alto>.json`: o campo de atenção em p50 e o mapa de calor de cada render.
+- `visual/<pantalla>/<ancho>x<alto>.png`: o mesmo campo como imagem, para olhá-lo (veja [informe.md](informe.md)). `statfish visual` também o escreve.

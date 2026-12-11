@@ -1,29 +1,29 @@
-# Glosario
+# Glossário
 
-| Término | Qué significa |
+| Termo | O que significa |
 |---|---|
-| Ancla | Una cifra pública con fuente, período y vencimiento, como el reparto entre celular y escritorio |
-| Arco | Una transición entre dos pasos de la cadena de uso |
-| Cadena de uso | El mapa de pasos que recorre una persona, con la probabilidad de cada salida. Es una cadena de Markov |
-| Candidato | Un lugar del código donde un flujo puede fallar. Lo marca el motor y el explorador dice si es una fricción |
-| Cita | La prueba de una afirmación: `archivo:línea` y el texto exacto de esas líneas |
-| Comprobación | Correr una fricción en un navegador, con y sin la condición que la provoca, para ver si ocurre |
-| Contagio | El boca a boca entre quienes llegan: cada persona puede contar su experiencia y convencer a otras |
-| Corrida | Una pregunta respondida, con todos sus archivos, en una carpeta |
-| Cota | Un tope para una combinación improbable, como un plan caro en un hogar de bajos ingresos |
-| Desenlace | Cómo termina el recorrido de una persona |
-| Elicitación | Pedirle a un modelo que describa el rango de una probabilidad, varias veces y por separado |
-| Fricción | Una regla del código que puede hacer que alguien se vaya o se demore |
-| Hipótesis | Un arreglo posible, que se prueba en el modelo con la misma población |
-| Manifiesto | La lista de entradas y salidas de una corrida, con la huella de cada una |
-| Masa | La parte de la población que representa un perfil |
-| p10, p50 y p90 | Los percentiles de un supuesto. El p50 es el valor central, y entre p10 y p90 cae 8 de cada 10 veces |
-| P(encuentra) | La probabilidad de que una persona dé con un elemento en su pantalla |
-| Opinión previa | Lo que trae una persona por lo que le contaron: ninguna, favorable o adversa |
-| Perfil | Un grupo de personas que viven el producto de manera parecida |
-| Posterior | Un supuesto ya corregido con conteos reales |
-| Prior | Un supuesto con rango, antes de tener datos |
-| Red de personas | Las variables que describen a cada persona y cómo dependen unas de otras. Es una red bayesiana |
-| Semilla | El número que fija el sorteo. La misma semilla repite el mismo resultado |
-| Traza | El recorrido de una persona, paso a paso |
-| Ventana | El tamaño de pantalla con que se mide lo que ve una persona |
+| Âncora | Um número público com fonte, período e validade, como a divisão entre celular e desktop |
+| Arco | Uma transição entre dois passos da cadeia de uso |
+| Atrito | Uma regra do código que pode fazer alguém ir embora ou demorar |
+| Cadeia de uso | O mapa de passos que uma pessoa percorre, com a probabilidade de cada saída. É uma cadeia de Markov |
+| Candidato | Um lugar do código onde um fluxo pode falhar. O motor o marca e o explorador diz se é um atrito |
+| Citação | A prova de uma afirmação: `archivo:línea` e o texto exato dessas linhas |
+| Contágio | O boca a boca entre quem chega: cada pessoa pode contar a sua experiência e convencer outras |
+| Desfecho | Como termina o percurso de uma pessoa |
+| Elicitação | Pedir a um modelo que descreva a faixa de uma probabilidade, várias vezes e separadamente |
+| Execução | Uma pergunta respondida, com todos os seus arquivos, em uma pasta |
+| Hipótese | Uma correção possível, que se testa no modelo com a mesma população |
+| Janela | O tamanho de tela com que se mede o que uma pessoa vê |
+| Limite | Um teto para uma combinação improvável, como um plano caro em um lar de baixa renda |
+| Manifesto | A lista de entradas e saídas de uma execução, com a impressão digital de cada uma |
+| Massa | A parte da população que um perfil representa |
+| Opinião prévia | O que uma pessoa traz pelo que lhe contaram: nenhuma, favorável ou adversa |
+| P(encontra) | A probabilidade de que uma pessoa dê com um elemento na sua tela |
+| p10, p50 e p90 | Os percentis de uma premissa. O p50 é o valor central, e entre p10 e p90 cai 8 de cada 10 vezes |
+| Perfil | Um grupo de pessoas que vivem o produto de maneira parecida |
+| Posterior | Uma premissa já corrigida com contagens reais |
+| Prior | Uma premissa com faixa, antes de ter dados |
+| Rastro | O percurso de uma pessoa, passo a passo |
+| Rede de pessoas | As variáveis que descrevem cada pessoa e como dependem umas das outras. É uma rede bayesiana |
+| Semente | O número que fixa o sorteio. A mesma semente repete o mesmo resultado |
+| Verificação | Rodar um atrito em um navegador, com e sem a condição que o provoca, para ver se ele acontece |

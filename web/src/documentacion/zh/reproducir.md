@@ -1,62 +1,62 @@
-# Reproducir y comparar
+# 复现与比较
 
-## Reproducir una corrida
+## 复现一次运行
 
 ```bash
 statfish reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula todo en una carpeta temporal, con la misma semilla, y compara cada salida con la guardada. No usa la red ni un modelo de lenguaje. Termina con una de estas respuestas:
+它在一个临时文件夹中用同一个种子重新计算全部内容，并把每个输出与保存的输出进行比较。它既不联网，也不使用语言模型。结束时给出以下答案之一：
 
-| Respuesta | Qué significa |
+| 答案 | 含义 |
 |---|---|
-| `reproducible: los mismos bytes` | Las salidas son idénticas |
-| `reproducible: los mismos bytes (en las imágenes, los mismos píxeles)` | Lo mismo, con render. De un PNG se comparan los píxeles, porque su compresión depende del sistema |
-| `NO reproducible: hay salidas distintas` | Algo cambió. La lista de arriba dice qué archivo |
+| `可复现：字节完全相同` | 输出完全相同 |
+| `可复现：字节完全相同（图片则像素相同）` | 同上，但有渲染。PNG 比较的是像素，因为它的压缩方式取决于系统 |
+| `不可复现：有输出不同` | 有东西变了。上面的列表会指出是哪个文件 |
 
-Si no es reproducible, mira primero si la salida nombra entradas que cambiaron. Si editaste `modelo.toml`, las salidas viejas ya no corresponden y basta con `statfish correr`. Si ninguna entrada cambió, compara las versiones del motor que muestra la primera línea.
+如果不可复现，先看输出中是否列出了发生变化的输入。如果你编辑过 `modelo.toml`，旧的输出就不再对应，运行 `statfish correr` 即可。如果没有任何输入变化，就比较第一行显示的引擎版本。
 
-La orden sale con código 1 cuando hay diferencias, así que sirve en integración continua.
+存在差异时命令以代码 1 退出，因此可用于持续集成。
 
-## Revisar la evidencia después de cambiar el código
+## 改动代码后检查证据
 
-La misma orden vuelve a buscar cada cita en tu commit actual:
+同一条命令会在你当前的 commit 中重新查找每条引用：
 
-| Estado | Qué significa | Qué hacer |
+| 状态 | 含义 | 怎么做 |
 |---|---|---|
-| `vigente` | El extracto sigue en esa línea | Nada |
-| `desplazada` | El extracto se movió | Usar la cita nueva que sugiere |
-| `vencida` | El extracto ya no está | Revisar: quizás alguien arregló la fricción |
+| `vigente` | 摘录仍在那一行 | 不用处理 |
+| `desplazada` | 摘录移动了位置 | 使用它建议的新引用 |
+| `vencida` | 摘录已经不在了 | 检查一下：也许有人修复了这个摩擦点 |
 
-Las citas de un repositorio relacionado se buscan en ese repositorio. Una cita vigente cuyo extracto es solo un comentario sale marcada aparte: el código no la contradice, pero tampoco la prueba.
+相关仓库的引用会在那个仓库中查找。如果一条有效引用的摘录只是一条注释，它会被单独标出：代码与它并不矛盾，但也无法证明它。
 
-Si vence la evidencia de un hallazgo, el motor lo avisa. Con `/statfish:reproducir`, Claude Code lee además el código actual y te dice si la fricción sigue. El hallazgo pasa a `resuelto` solo si lo confirmas.
+如果某个发现的证据过期，引擎会给出提示。使用 `/statfish:reproducir` 时，Claude Code 还会阅读当前代码，告诉你这个摩擦点是否仍然存在。只有经你确认，这个发现才会变为 `resuelto`。
 
-## Comparar dos corridas
+## 比较两次运行
 
-Sirve para ver qué cambió después de un arreglo, o entre dos versiones de tu producto:
+用来查看一次修复之后，或产品两个版本之间发生了什么变化：
 
 ```bash
 statfish comparar statfish/2026-12-03-agendar statfish/2026-12-03-agendar-semilla-7
 ```
 
 ```text
-| Métrica | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Diferencia (pp) |
+| 指标 | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | 差值（pp） |
 |---|---|---|---|
-| perdida | 21,48 % | 21,61 % | 0,13 |
-| solicitudes | 50,46 % | 50,33 % | −0,14 |
-| whatsapp | 12,82 % | 12,88 % | 0,06 |
+| perdida | 21.48% | 21.61% | 0.13 |
+| solicitudes | 50.46% | 50.33% | −0.14 |
+| whatsapp | 12.82% | 12.88% | 0.06 |
 
-JSD de los desenlaces: 0,0000 · de los perfiles: 0,0000 (umbral 0,05)
-Tres fricciones principales: R4, R3, R1 → R4, R3, R1
+结局的 JSD：0.0000 · 画像的 JSD：0.0000（阈值 0.05）
+三个主要摩擦点：R4, R3, R1 → R4, R3, R1
 ```
 
-Las columnas llevan el nombre de cada carpeta. En este ejemplo el modelo es el mismo y solo cambia la semilla: las diferencias son ruido del sorteo. Un cambio real las supera con claridad, o mueve el orden de las fricciones.
+各列以文件夹的名称命名。在这个示例中模型相同，只是种子不同：这些差异是抽样噪声。真正的变化会明显超过它们，或者改变摩擦点的排序。
 
-## Cambiar la semilla
+## 更换种子
 
 ```bash
 statfish correr statfish/2026-12-03-agendar --semilla 7
 ```
 
-Sobrescribe las salidas de esa corrida. Para conservar las dos, copia antes la carpeta.
+它会覆盖这次运行的输出。想保留两份结果，请先复制文件夹。

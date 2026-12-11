@@ -1,18 +1,17 @@
-# Fuentes: anclas y literatura
+# Quellen: Anker und Literatur
 
-## Registro de anclas
+## Register der Anker
 
-Viven en `datos/anclas/<fuente>/<país>/<periodo>.toml`. Cada archivo agrupa las anclas de una fuente, un
-país y un período:
+Sie liegen in `datos/anclas/<fuente>/<país>/<periodo>.toml`. Jede Datei fasst die Anker einer Quelle, eines Landes und eines Zeitraums zusammen:
 
 ```toml
 fuente = "statcounter"
 titulo_fuente = "StatCounter Global Stats"
 pais = "CL"
-pais_nombre = "chile"            # para la plantilla de URL
+pais_nombre = "chile"            # für die URL-Vorlage
 periodo = "2026-10"
-consultado = 2026-11-20          # cuándo se leyó
-vigencia_meses = 6               # cuánto dura antes de volver a consultarla
+consultado = 2026-11-20          # wann sie gelesen wurde
+vigencia_meses = 6               # wie lange sie gilt, bevor sie neu abgefragt wird
 unidad = "%"
 
 [[anclas]]
@@ -20,82 +19,73 @@ id = "statcounter-CL-plataforma-2026-10"
 titulo = "Plataforma (escritorio, celular, tablet), Chile, oct-2026"
 url = "https://gs.statcounter.com/platform-market-share/desktop-mobile-tablet/chile"
 plantilla_url = "https://gs.statcounter.com/platform-market-share/desktop-mobile-tablet/{pais_nombre}"
-valores = { escritorio = 50.05, movil = 49.12, tablet = 0.84 }   # tal como se publican
+valores = { escritorio = 50.05, movil = 49.12, tablet = 0.84 }   # so wie veröffentlicht
 ```
 
-**Orden de resolución** de cada peso:
+**Auflösungsreihenfolge** jedes Gewichts:
 
-1. Un ancla vigente del registro para el país y el período: `statfish anclas --pais CL`.
-2. Si falta o venció, el agente la consulta con su `plantilla_url`, guarda la copia en `anclas/` de la
-   corrida con este mismo formato y propone sumarla al registro del plugin.
-3. Si no hay fuente pública, un prior de K elicitaciones independientes, marcado como prior en el informe.
+1. Ein gültiger Anker aus dem Register für das Land und den Zeitraum: `statfish anclas --pais CL`.
+2. Fehlt er oder ist er abgelaufen, fragt der Agent ihn über seine `plantilla_url` ab, legt die Kopie im Format oben in `anclas/` des Laufs ab und schlägt vor, ihn ins Register des Plugins aufzunehmen.
+3. Gibt es keine öffentliche Quelle, ein Prior aus K unabhängigen Befragungen, im Bericht als Prior gekennzeichnet.
 
-La corrida guarda una copia de cada ancla que usa (`statfish anclas --corrida <corrida> --copiar`), así que
-se puede reproducir aunque el registro cambie. El motor nunca accede a la red: las consultas las hace el
-agente y quedan guardadas.
+Der Lauf bewahrt eine Kopie jedes verwendeten Ankers auf (`statfish anclas --corrida <corrida> --copiar`), sodass er sich reproduzieren lässt, auch wenn sich das Register ändert. Die Engine greift nie aufs Netz zu: Die Abfragen macht der Agent, und sie bleiben gespeichert.
 
-### Anclas iniciales
+### Anfängliche Anker
 
-Todas se consultaron para el caso Volutus el 2026-11-20:
+Alle wurden für den Fall Volutus am 2026-11-20 abgefragt:
 
-| Id | Qué | Vigencia |
+| Id | Was | Gültigkeit |
 |---|---|---|
-| `statcounter-CL-plataforma-2026-10` | Escritorio, celular y tablet en Chile | 6 meses |
-| `statcounter-CL-sistema-movil-2026-10` | Android e iOS en Chile | 6 meses |
-| `statcounter-CL-sistema-escritorio-2026-10` | Windows, macOS y Linux en Chile | 6 meses |
-| `statcounter-CL-navegador-2026-10` | Navegadores en Chile, todas las plataformas | 6 meses |
-| `sii-CL-empresas-tamano-2024` | Empresas con ventas por tamaño (SII) | 12 meses |
-| `ine-CL-empresas-activas-2025` | Empresas activas (INE) | 12 meses |
-| `webmcp-estado-2026-11` | Estado de WebMCP: origin trials y soporte | 2 meses |
+| `statcounter-CL-plataforma-2026-10` | Desktop, Handy und Tablet in Chile | 6 Monate |
+| `statcounter-CL-sistema-movil-2026-10` | Android und iOS in Chile | 6 Monate |
+| `statcounter-CL-sistema-escritorio-2026-10` | Windows, macOS und Linux in Chile | 6 Monate |
+| `statcounter-CL-navegador-2026-10` | Browser in Chile, alle Plattformen | 6 Monate |
+| `sii-CL-empresas-tamano-2024` | Unternehmen mit Umsatz nach Größe (SII) | 12 Monate |
+| `ine-CL-empresas-activas-2025` | Aktive Unternehmen (INE) | 12 Monate |
+| `webmcp-estado-2026-11` | Stand von WebMCP: Origin Trials und Unterstützung | 2 Monate |
 
-## Literatura por técnica
+## Literatur nach Technik
 
-- **Perfil operacional y cadena de uso.**
-  - Musa, «Operational profiles in software-reliability engineering», IEEE Software, 1993.
-  - [Whittaker y Thomason, 1994](https://www.site.uottawa.ca/~gvj/papers/Software%20Engineering%20IEEE%20Transactions%20on%201994%20Whittaker.pdf).
-  - [Perfil operacional, ACM Computing Surveys](https://dl.acm.org/doi/abs/10.1145/2518106).
-- **Distribuciones verbalizadas y mezcla de priors.**
+- **Operationales Profil und Nutzungskette.**
+  - Musa, „Operational profiles in software-reliability engineering“, IEEE Software, 1993.
+  - [Whittaker und Thomason, 1994](https://www.site.uottawa.ca/~gvj/papers/Software%20Engineering%20IEEE%20Transactions%20on%201994%20Whittaker.pdf).
+  - [Operationales Profil, ACM Computing Surveys](https://dl.acm.org/doi/abs/10.1145/2518106).
+- **Verbalisierte Verteilungen und Mischung von Priors.**
   - [Meister et al., NAACL 2025](https://arxiv.org/abs/2411.05403).
   - [Evi-DA](https://arxiv.org/pdf/2603.13305).
   - [AutoElicit, ICML 2025](https://arxiv.org/abs/2411.17284).
   - [Wisdom of the silicon crowd](https://www.science.org/doi/10.1126/sciadv.adp1528).
-  - Para respuestas tipo escala: [SSR, Maier et al. 2025](https://arxiv.org/abs/2510.08338).
-- **Personas sintéticas, estructura antes que relato.**
+  - Für Antworten auf einer Skala: [SSR, Maier et al. 2025](https://arxiv.org/abs/2510.08338).
+- **Synthetische Personas, Struktur vor Erzählung.**
   - [LLM Generated Persona is a Promise with a Catch, NeurIPS 2025](https://arxiv.org/abs/2503.16527).
-  - [Revisión de 81 artículos](https://arxiv.org/abs/2504.04927).
+  - [Übersicht über 81 Arbeiten](https://arxiv.org/abs/2504.04927).
   - [Verbalized Sampling](https://arxiv.org/abs/2510.01171).
-- **Pruebas combinatorias.** Kuhn y Wallace (2004); [Kuhn, NIST](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=910001).
-- **Sensibilidad.** Morris (1991); Saltelli; [JASSS 17(3):11](https://jasss.soc.surrey.ac.uk/17/3/11.html).
-- **LLM como usuarios** (por qué no deciden acciones).
+- **Kombinatorisches Testen.** Kuhn und Wallace (2004); [Kuhn, NIST](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=910001).
+- **Sensitivität.** Morris (1991); Saltelli; [JASSS 17(3):11](https://jasss.soc.surrey.ac.uk/17/3/11.html).
+- **LLMs als Nutzer** (warum sie keine Aktionen entscheiden).
   - [ShopCART, Lu et al. 2025](https://arxiv.org/abs/2503.20749).
   - [UXAgent](https://arxiv.org/abs/2502.12561).
   - [Generative Agent Simulations of 1,000 People](https://arxiv.org/abs/2411.10109).
-- **Recorrido cognitivo con LLM.**
+- **Cognitive Walkthrough mit LLMs.**
   - [Synthetic Cognitive Walkthrough](https://arxiv.org/pdf/2512.03568).
-  - [GenderMag con agentes](https://dl.acm.org/doi/full/10.1145/3801978).
-- **Opinión y contagio.**
-  - [Kempe, Kleinberg y Tardos, KDD 2003](https://www.cs.cornell.edu/home/kleinber/kdd03-inf.pdf): la cascada
-    independiente.
-  - [Aral y Walker, Science 2012](https://pubmed.ncbi.nlm.nih.gov/22722253/): influencia y susceptibilidad, por separado.
-  - [Aral, Muchnik y Sundararajan, PNAS 2009](https://www.pnas.org/doi/10.1073/pnas.0908800106): la homofilia puede
-    pasar por contagio.
-  - [East, Hammond y Wright, IJRM 2007](https://researchinnovation.kingston.ac.uk/en/publications/the-relative-incidence-of-positive-and-negative-word-of-mouth-a-m-2/):
-    el boca a boca positivo es unas 3 veces más frecuente que el negativo.
-  - [East, Hammond y Lomax, IJRM 2008](https://ideas.repec.org/a/eee/ijrema/v25y2008i3p215-224.html): el positivo
-    suele mover más la probabilidad de compra.
-  - [Chuang et al., Findings of NAACL 2024](https://aclanthology.org/2024.findings-naacl.211/): los agentes de lenguaje
-    tienden al consenso, por eso no deciden opiniones.
-  - [MiroFish](https://github.com/666ghj/MiroFish): el peso de influencia y la postura de cada agente, como referencia.
-    Su código es AGPL-3.0 y no se usa.
-- **Comprobar hallazgos en un navegador.**
-  - [Humanish](https://github.com/danielgwilson/humanish): un banco con defectos plantados y cada sospecha resuelta.
-  - [Gauntlet](https://github.com/jesposito/gauntlet): repetir cada hallazgo y clasificarlo.
-- **Código y agentes.**
+  - [GenderMag mit Agenten](https://dl.acm.org/doi/full/10.1145/3801978).
+- **Meinung und Ansteckung.**
+  - [Kempe, Kleinberg und Tardos, KDD 2003](https://www.cs.cornell.edu/home/kleinber/kdd03-inf.pdf): die unabhängige Kaskade.
+  - [Aral und Walker, Science 2012](https://pubmed.ncbi.nlm.nih.gov/22722253/): Einfluss und Empfänglichkeit, getrennt.
+  - [Aral, Muchnik und Sundararajan, PNAS 2009](https://www.pnas.org/doi/10.1073/pnas.0908800106): Homophilie kann als Ansteckung durchgehen.
+  - [East, Hammond und Wright, IJRM 2007](https://researchinnovation.kingston.ac.uk/en/publications/the-relative-incidence-of-positive-and-negative-word-of-mouth-a-m-2/): positive Mundpropaganda ist etwa 3-mal so häufig wie negative.
+  - [East, Hammond und Lomax, IJRM 2008](https://ideas.repec.org/a/eee/ijrema/v25y2008i3p215-224.html): die positive bewegt die Kaufwahrscheinlichkeit meist stärker.
+  - [Chuang et al., Findings of NAACL 2024](https://aclanthology.org/2024.findings-naacl.211/): Sprachagenten neigen zum Konsens, deshalb entscheiden sie keine Meinungen.
+  - [MiroFish](https://github.com/666ghj/MiroFish): das Einflussgewicht und die Haltung jedes Agenten, als Referenz. Sein Code steht unter AGPL-3.0 und wird nicht verwendet.
+- **Befunde in einem Browser prüfen.**
+  - [Humanish](https://github.com/danielgwilson/humanish): ein Prüfstand mit eingebauten Fehlern, jeder Verdacht aufgelöst.
+  - [Gauntlet](https://github.com/jesposito/gauntlet): jeden Befund wiederholen und einordnen.
+- **Code und Agenten.**
   - [LocAgent](https://arxiv.org/abs/2503.09089).
   - [RepoGraph](https://github.com/ozyyshr/RepoGraph).
   - [AutoE2E](https://arxiv.org/abs/2408.01894).
-- **Comparación con enjambres.**
+- **Vergleich mit Schwärmen.**
   - [MiroFish](https://github.com/666ghj/MiroFish).
-  - [Prueba de WPP](https://cms.research.wpp.com/?research_feed=mirofish-is-swarm-intelligence-worth-the-cloud-bill).
+  - [Der Test von WPP](https://cms.research.wpp.com/?research_feed=mirofish-is-swarm-intelligence-worth-the-cloud-bill).
 
-La lista completa, con el contexto de cada una, está en `docs/viabilidad.md#fuentes` del repo.
+Die vollständige Liste, mit dem Kontext jedes Eintrags, steht in `docs/viabilidad.md#fuentes` des Repositorys.

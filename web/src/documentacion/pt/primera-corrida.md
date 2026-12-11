@@ -1,48 +1,50 @@
-# Tu primera corrida
+# Sua primeira execução
 
-## Antes de empezar
+## Antes de começar
 
-- Abre Claude Code en la raíz del repositorio de tu producto.
-- **Deja tus cambios en un commit.** La evidencia queda atada a un commit, y con cambios sueltos las citas pueden dejar de calzar.
-- Piensa en un solo flujo. Una pregunta acotada da un modelo más chico y un informe más claro.
+- Abra o Claude Code na raiz do repositório do seu produto.
+- **Deixe as suas mudanças em um commit.** A evidência fica presa a um commit, e com mudanças soltas as citações podem deixar de bater.
+- Pense em um único fluxo. Uma pergunta delimitada dá um modelo menor e um relatório mais claro.
 
-## Haz la pregunta
+## Faça a pergunta
 
 ```claude
-/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"
+/statfish:simular "Quem não consegue entrar em contato, em qual passo e por quê?"
 ```
 
-Una buena pregunta nombra lo que la persona intenta lograr. Otras que funcionan:
+Uma boa pergunta nomeia o que a pessoa tenta conseguir. Outras que funcionam:
 
-- «¿Quién no termina el registro y en qué campo se va?»
-- «¿Quién abandona el pago desde el celular?»
-- «¿Quién busca el plan anual y termina en el mensual?»
+- “Quem não termina o cadastro e em qual campo desiste?”
+- “Quem abandona o pagamento pelo celular?”
+- “Quem procura o plano anual e acaba no mensal?”
 
-También puedes pedirlo con tus palabras. Claude Code usa el skill cuando le pides simular usuarios o buscar las fricciones de un flujo.
+Você também pode pedir com as suas palavras. O Claude Code usa o skill quando você pede para simular usuários ou buscar os atritos de um fluxo.
 
-## Lo que te va a preguntar
+O relatório sai no idioma da sua pergunta: espanhol, inglês, português, francês, alemão, chinês ou japonês. Com outro idioma, sai em inglês.
 
-- **El país y el público,** si el código no los deja claros. De ahí salen las cifras públicas que se usan, como el reparto entre celular y escritorio.
-- **Permiso para escribir** en la carpeta `statfish/` de tu repositorio. Es el único lugar donde escribe, y sin ese permiso la corrida no puede avanzar. Si lo das con `--allowedTools`, usa la ruta absoluta, como explica [La corrida no puede escribir sus archivos](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
-- **Si quieres el render,** la dirección donde corre tu producto y tu autorización para instalar Playwright si falta. Puedes decir que no: la corrida sigue, con supuestos en lugar de medidas.
+## O que ele vai perguntar
 
-## Cuánto tarda y cuánto cuesta
+- **O país e o público,** se o código não deixar claro. Daí saem os números públicos usados, como a divisão entre celular e desktop.
+- **Permissão para escrever** na pasta `statfish/` do seu repositório. É o único lugar onde ele escreve, e sem essa permissão a execução não avança. Se você der a permissão com `--allowedTools`, use o caminho absoluto, como explica [A execução não consegue gravar seus arquivos](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
+- **Se você quiser o render,** o endereço onde o seu produto roda e a sua autorização para instalar o Playwright se ele faltar. Você pode dizer que não: a execução segue, com premissas no lugar de medidas.
 
-El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 40.000 personas, tarda unos segundos.
+## Quanto demora e quanto custa
 
-El análisis de viabilidad del proyecto estima unos US$ 2,8 con Claude Sonnet 5.5 para un repositorio mediano, y unos US$ 5,6 con Claude Opus 5.5. Son estimaciones, no mediciones, y un repositorio más grande cuesta más.
+O gasto está em ler o código, não na quantidade de pessoas. O motor calcula a população na sua máquina sem gastar tokens: a execução de exemplo, com 40.000 pessoas, leva poucos segundos.
 
-## Lo que recibes
+A análise de viabilidade do projeto estima cerca de US$ 2,8 com o Claude Sonnet 5.5 para um repositório médio, e cerca de US$ 5,6 com o Claude Opus 5.5. São estimativas, não medições, e um repositório maior custa mais.
 
-Al terminar, Claude Code resume la respuesta y te deja las rutas de los archivos. Empieza por `informe.html`, que se abre en cualquier navegador:
+## O que você recebe
+
+Ao terminar, o Claude Code resume a resposta e deixa os caminhos dos arquivos. Comece por `informe.html`, que abre em qualquer navegador:
 
 ```text
 statfish/2026-12-03-agendar/
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/perfiles.csv   un perfil por fila
-├── salida/usuarios.csv   una persona por fila
-└── manifiesto.json       la huella de cada archivo
+├── informe.html          o relatório, para ler
+├── informe.md            o mesmo, em Markdown
+├── salida/perfiles.csv   um perfil por linha
+├── salida/usuarios.csv   uma pessoa por linha
+└── manifiesto.json       a impressão digital de cada arquivo
 ```
 
-Sigue con [Leer el informe](leer-informe.md).
+Continue em [Ler o relatório](leer-informe.md).

@@ -1,23 +1,23 @@
-# Qué es y qué responde
+# What it is and what it answers
 
-Statfish es un plugin de Claude Code que simula a los usuarios de tu producto a partir de su código. Responde una pregunta concreta: **quién no logra qué, en qué paso y por qué, y qué cambia si lo arreglas.**
+Statfish is a Claude Code plugin that simulates the users of your product from its code. It answers one concrete question: **who fails to do what, at which step and why, and what changes if you fix it.**
 
-No necesita datos de tus usuarios. Lee el repositorio, arma una población de personas coherentes con tu producto y las hace recorrer sus flujos. Cada fricción del informe cita el `archivo:línea` que la causa.
+It needs no data about your users. It reads the repository, builds a population of people consistent with your product and walks them through its flows. Every friction in the report cites the `archivo:línea` that causes it.
 
-## Quién hace qué
+## Who does what
 
-| Parte | Qué hace | Qué no hace |
+| Part | What it does | What it does not do |
 |---|---|---|
-| Claude Code | Lee el código, junta la evidencia, propone rangos de probabilidad y redacta la lectura | No sortea personas ni decide lo que hacen |
-| El motor `statfish` | Sortea la población con una semilla, calcula los desenlaces y escribe el informe | No usa un modelo de lenguaje ni la red |
-| El render, opcional | Abre tu producto en varios tamaños de pantalla y mide qué se ve | No navega ni envía formularios por su cuenta |
+| Claude Code | Reads the code, gathers the evidence, proposes probability ranges and writes the reading | Does not draw people or decide what they do |
+| The `statfish` engine | Draws the population with a seed, computes the outcomes and writes the report | Uses no language model and no network |
+| The renderer, optional | Opens your product at several screen sizes and measures what is visible | Does not browse or submit forms on its own |
 
-Esa división es lo que hace reproducible el resultado: con las mismas entradas y la misma semilla salen los mismos bytes.
+That split is what makes the result reproducible: the same inputs and the same seed give the same bytes.
 
-## Qué puedes afirmar con un informe
+## What you can claim with a report
 
-- **Sí:** qué fricciones existen, en qué orden pesan, quién las sufre y cuánto cambia el modelo si cambias el código.
-- **Con cuidado:** los niveles, como «47 de cada 100 lo logran». Salen de supuestos con rango, así que van siempre con su intervalo.
-- **No:** pronósticos de ventas o de tráfico. Las cifras describen el modelo, no el mercado.
+- **Yes:** which frictions exist, in what order they weigh, who suffers them and how much the model changes if you change the code.
+- **With care:** the levels, such as “47 out of every 100 succeed”. They come from assumptions with a range, so they always go with their interval.
+- **No:** sales or traffic forecasts. The figures describe the model, not the market.
 
-El detalle está en [Privacidad y límites](limites.md) y en [El método](../../../plugins/statfish/referencias/metodo.md).
+The details are in [Privacy and limits](limites.md) and in [The method](../../../plugins/statfish/referencias/metodo.md).

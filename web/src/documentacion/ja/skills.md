@@ -1,14 +1,14 @@
-# Skills y agentes
+# Skill とエージェント
 
-Los skills son las órdenes que escribes en Claude Code. Los agentes los lanza el skill por su cuenta: no necesitas llamarlos.
+skill は Claude Code に書くコマンドです。エージェントは skill が自分で起動するので、呼び出す必要はありません。
 
 ## `/statfish:simular`
 
 ```claude
-/statfish:simular "¿Quién no logra agendar, en qué paso y por qué?"
+/statfish:simular "予約できないのは誰で、どのステップで、なぜか？"
 ```
 
-La corrida completa, de la pregunta al informe. Es el único skill que Claude Code también puede usar por iniciativa propia, cuando le pides simular usuarios o estimar qué cambia con un arreglo.
+問いからレポートまでの実行全体です。Claude Code が自分の判断でも使える唯一の skill で、ユーザーのシミュレーションや、修正で何が変わるかの見積もりを頼むと使われます。
 
 ## `/statfish:reproducir`
 
@@ -16,7 +16,7 @@ La corrida completa, de la pregunta al informe. Es el único skill que Claude Co
 /statfish:reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula una corrida, compara cada salida byte a byte y revisa si las citas siguen vigentes en tu código actual. Sin argumento usa la corrida más reciente. Ver [Reproducir y comparar](reproducir.md).
+実行を再計算し、各出力をバイト単位で比較し、引用が現在のコードでもまだ有効かを確認します。引数がなければ最新の実行を使います。[再現と比較](reproducir.md)を参照してください。
 
 ## `/statfish:calibrar`
 
@@ -24,7 +24,7 @@ Recalcula una corrida, compara cada salida byte a byte y revisa si las citas sig
 /statfish:calibrar statfish/2026-12-03-agendar conteos.toml
 ```
 
-Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar con datos reales](calibrar.md).
+個人データなしで、実際の件数を使って仮定を補正します。[実データで補正する](calibrar.md)を参照してください。
 
 ## `/statfish:patron`
 
@@ -32,16 +32,16 @@ Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar co
 /statfish:patron statfish/2026-12-03-agendar H-R1
 ```
 
-Convierte un hallazgo confirmado en una entrada del catálogo compartido, para que la próxima corrida lo busque en otros productos. Necesita un clon del repositorio del plugin. Ver [Ampliar Statfish](ampliar.md).
+確認済みの発見事項を共有カタログの項目に変え、次の実行でほかのプロダクトでも探せるようにします。プラグインのリポジトリのクローンが必要です。[Statfish を拡張する](ampliar.md)を参照してください。
 
-## Los agentes
+## エージェント
 
-Cada uno trabaja con su propio contexto, sin ver las respuestas de los demás.
+各エージェントは自分のコンテキストで作業し、ほかのエージェントの答えは見ません。
 
-| Agente | Cuántos | Qué hace | Qué puede usar |
+| エージェント | 数 | すること | 使えるもの |
 |---|---|---|---|
-| `statfish:explorador` | Uno por lote de archivos | Lee su lote, anota lo que encontró con `archivo:línea` y responde cada candidato a fricción | Leer y buscar archivos, y guardar su respuesta |
-| `statfish:elicitador` | Cinco | Propone el rango de cada supuesto que no tiene una fuente pública | Guardar su respuesta. No lee nada, así no ve la de los demás |
-| `statfish:revisor` | Tres | Marca las personas que no tienen sentido. Cuenta lo que marcan al menos dos | Leer la muestra y guardar su respuesta |
+| `statfish:explorador` | ファイルのバッチごとに一つ | 自分のバッチを読み、見つけたことを `archivo:línea` 付きで記録し、フリクション候補の一つひとつに答える | ファイルの読み取りと検索、自分の答えの保存 |
+| `statfish:elicitador` | 五つ | 公開された情報源のない仮定それぞれについて範囲を提案する | 自分の答えの保存。何も読まないので、ほかの答えも見ない |
+| `statfish:revisor` | 三つ | 意味をなさない人に印を付ける。少なくとも二つが印を付けたものを数える | サンプルの読み取りと自分の答えの保存 |
 
-Cada uno guarda su propio archivo en la corrida, para que una interrupción no pierda su trabajo. Ninguno cambia cifras ni escribe en tu código. El explorador y el revisor usan Sonnet, que cuesta menos.
+各エージェントは実行の中に自分のファイルを保存するので、中断されても作業は失われません。どのエージェントも数字を変えず、あなたのコードにも書き込みません。エクスプローラーとレビュアーは費用の安い Sonnet を使います。

@@ -1,74 +1,60 @@
-# Expresiones y plantillas
+# Expressions and templates
 
-Las condiciones, probabilidades y valores de `modelo.toml` son expresiones: un subconjunto seguro de
-Python. El motor valida cada una sobre `ast` antes de compilarla, así que una expresión que se sale de la
-lista es un error de `validar`, no una ejecución.
+The conditions, probabilities and values in `modelo.toml` are expressions: a safe subset of Python. The engine validates each one over `ast` before compiling it, so an expression that steps outside the list is a `validar` error, not an execution.
 
-## Qué se permite
+## What is allowed
 
-| Elemento | Ejemplo |
+| Element | Example |
 |---|---|
-| Atributos del usuario | `canal`, `js_off` |
-| Argumentos y locales del estado | `intento`, `q` |
-| Parámetros | `p.movil_si_redes` |
-| Valor de una distribución | `d.sistema_movil.ios` |
-| P(encuentra) de un elemento, con render (F16) | `v.portada.cta_agendar` |
-| Números, textos y `True`/`False` | `0.01`, `'redes'` |
-| Comparaciones | `==`, `!=`, `<`, `<=`, `>`, `>=` |
-| Pertenencia | `in`, `not in`, con tuplas o listas literales: `sistema in ('ios', 'ipados')` |
-| Lógica | `and`, `or`, `not` |
-| Aritmética | `+`, `-`, `*`, `/` y el signo `-x` |
-| Condicional | `x if c else y` |
-| Funciones | `min(a, b, …)` y `max(a, b, …)` |
+| Attributes of the user | `canal`, `js_off` |
+| Arguments and locals of the state | `intento`, `q` |
+| Parameters | `p.movil_si_redes` |
+| Value of a distribution | `d.sistema_movil.ios` |
+| P(finds) of an element, with rendering (F16) | `v.portada.cta_agendar` |
+| Numbers, strings and `True`/`False` | `0.01`, `'redes'` |
+| Comparisons | `==`, `!=`, `<`, `<=`, `>`, `>=` |
+| Membership | `in`, `not in`, with literal tuples or lists: `sistema in ('ios', 'ipados')` |
+| Logic | `and`, `or`, `not` |
+| Arithmetic | `+`, `-`, `*`, `/` and the sign `-x` |
+| Conditional | `x if c else y` |
+| Functions | `min(a, b, …)` and `max(a, b, …)` |
 
-No se permite nada más: ni llamadas a otras funciones, ni subíndices, ni `**`, ni comprensiones, ni
-f-strings, ni lambdas, ni atributos fuera de `p.`, `d.` y `v.`. Tampoco se permiten nombres que empiecen con `_`.
-`p`, `d`, `v`, `min`, `max`, `True`, `False` y `None` no pueden ser ids de variables, argumentos ni locales.
+Nothing else is allowed: no calls to other functions, no subscripts, no `**`, no comprehensions, no f-strings, no lambdas, no attributes outside `p.`, `d.` and `v.`. Names that start with `_` are not allowed either. `p`, `d`, `v`, `min`, `max`, `True`, `False` and `None` cannot be ids of variables, arguments or locals.
 
-**`v.<pantalla>.<elemento>`** vale la probabilidad de que el usuario encuentre ese elemento del guion en su ventana:
-el tamaño renderizado de su dispositivo y su clase de breakpoint más cercano a su `pantalla`. `validar` revisa que la
-pantalla y el elemento existan en `render/`. Se recalcula con los parámetros `visual_*` de cada sorteo, así que la
-incertidumbre lo incluye. La pantalla puede ser una variante del guion, la misma ruta con el CSS de un arreglo
-(`v.inicio_r4.cta_premium`): así una hipótesis visual lee su propio render.
+**`v.<pantalla>.<elemento>`** is the probability that the user finds that element of the script in their window: the rendered size of their device and their breakpoint class closest to their `pantalla`. `validar` checks that the screen and the element exist in `render/`. It is recomputed with the `visual_*` parameters of each draw, so the uncertainty includes it. The screen can be a variant of the script, the same route with the CSS of a fix (`v.inicio_r4.cta_premium`): that way a visual hypothesis reads its own rendering.
 
-## Qué puede usar cada expresión
+## What each expression can use
 
-| Dónde | Nombres disponibles |
+| Where | Available names |
 |---|---|
-| Casos de una variable (`si`, `valor`, `prob`, `dist`) | Las variables declaradas **antes**; `p.` y `d.` |
-| `transformar` | `x`, el valor sorteado, más lo anterior |
-| Estados (`si`, `prob`, `con`, `locales`) | Todas las variables, los `args` del estado y sus `locales` (en orden); `v.` si hay render |
-| Perfiles, factores, restricciones, superficies (`usuario`) | Todas las variables |
-| `[[coherencia]]` (`expr`, `dado`) | Solo las variables del usuario: sin `p.`, `d.` ni `v.` |
-| Métricas | Los ids de los desenlaces |
-| `fidelidad.declarada` | Solo `p.`, `d.` y números |
-| `aplica_si` de un patrón | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` y `pais` |
+| Cases of a variable (`si`, `valor`, `prob`, `dist`) | The variables declared **before**, plus `p.` and `d.` |
+| `transformar` | `x`, the drawn value, plus the above |
+| States (`si`, `prob`, `con`, `locales`) | All the variables, the state’s `args` and its `locales` (in order), and `v.` if there is rendering |
+| Profiles, factors, constraints, surfaces (`usuario`) | All the variables |
+| `[[coherencia]]` (`expr`, `dado`) | Only the user’s variables: no `p.`, `d.` or `v.` |
+| Metrics | The ids of the outcomes |
+| `fidelidad.declarada` | Only `p.`, `d.` and numbers |
+| `aplica_si` of a pattern | `rasgos`, `formularios`, `paginas`, `origin_trial`, `idioma` and `pais` |
 
-Las variables con `relato = true` no se pueden usar en la cadena. Con una dimensión `pantalla` en `[personas]`, el
-motor agrega `ancho` y `alto` (números, en px CSS), que se usan como cualquier variable: `ancho < 768`. `v.` solo
-vale en la cadena: en la red, las métricas o los perfiles es un error.
+Variables with `relato = true` cannot be used in the chain. With a `pantalla` dimension in `[personas]`, the engine adds `ancho` and `alto` (numbers, in CSS px), which are used like any variable: `ancho < 768`. `v.` only works in the chain: in the network, the metrics or the profiles it is an error.
 
-**Sumas y orden.** La aritmética es la de Python, de izquierda a derecha: `1 - a - b` es `(1 - a) - b`. Si
-una probabilidad se escribe distinto, por ejemplo `1 - (a + b)`, el resultado puede cambiar en el último
-dígito. Para reproducir un modelo anterior, copia las expresiones tal cual.
+**Sums and order.** The arithmetic is Python’s, from left to right: `1 - a - b` is `(1 - a) - b`. If a probability is written differently, for example `1 - (a + b)`, the result can change in the last digit. To reproduce an earlier model, copy the expressions as they are.
 
-## Plantillas de texto
+## Text templates
 
-`accion`, `arco`, `regla`, `nombre` y `superficies` son plantillas: texto fijo con expresiones entre llaves.
+`accion`, `arco`, `regla`, `nombre` and `superficies` are templates: fixed text with expressions between braces.
 
 ```toml
-accion = "llega a {'/' if destino == 'home' else ruta_servicio}"
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"
+accion = "arrives at {'/' if destino == 'home' else ruta_servicio}"
+nombre = "Sent by email{' (2nd attempt)' if intento == 2 else ''}"
 regla = "{causa}"
 ```
 
-- `{{` y `}}` escriben una llave literal.
-- Una plantilla de `regla` que da texto vacío equivale a no tener regla.
+- `{{` and `}}` write a literal brace.
+- A `regla` template that yields empty text is the same as having no rule.
 
-## Errores comunes
+## Common errors
 
-- **`usa «x», que no es una variable definida antes`:** mueve la variable que se usa más arriba.
-- **`las ramas suman 0.999…`:** alguna rama falta o una probabilidad está mal compuesta. Las ramas
-  complementarias se escriben como `1 - q` y `q`, no con valores redondeados.
-- **`probabilidades fuera de [0, 1]` con parámetros sorteados:** una expresión del tipo `1 - a - b` puede
-  quedar negativa en los extremos. Usa `max(1 - a - b, 0)` solo si el caso lo justifica: cambia el modelo.
+- **`uses “x”, which is not a variable defined earlier`:** move the variable being used further up.
+- **`the branches add up to 0.999…`:** some branch is missing or a probability is badly composed. Complementary branches are written as `1 - q` and `q`, not with rounded values.
+- **`probabilities fall outside [0, 1]` with drawn parameters:** an expression of the type `1 - a - b` can turn negative at the extremes. Use `max(1 - a - b, 0)` only if the case justifies it: it changes the model.

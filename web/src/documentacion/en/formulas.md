@@ -1,52 +1,49 @@
-# Fórmulas fijas
+# Fixed formulas
 
-Cada fórmula está implementada una sola vez en el motor y tiene un test con valores conocidos: F1 a F15 en
-`tests/test_formulas.py`, F16 en `tests/test_visual.py`, F17 y F18 en `tests/test_personas.py`, y F19 y F20 en `tests/test_contagio.py`. Si cambia una
-fórmula, cambian los bytes de las corridas: sube la versión del motor.
+Each formula is implemented only once in the engine and has a test with known values: F1 to F15 in `tests/test_formulas.py`, F16 in `tests/test_visual.py`, F17 and F18 in `tests/test_personas.py`, and F19 and F20 in `tests/test_contagio.py`. If a formula changes, the bytes of the runs change: bump the engine version.
 
-| Id | Fórmula | Dónde |
+| Id | Formula | Where |
 |---|---|---|
-| F1 | **Beta desde (p10, p50, p90).** σ = (p90 − p10)/2,563 y var = min(σ², 0,95·m(1−m)), con m = p50. Luego κ = m(1−m)/var − 1, α = máx(mκ; 0,05) y β = máx((1−m)κ; 0,05). Si var = 0, el parámetro queda fijo. | `incertidumbre.beta_desde` |
-| F2 | **Dirichlet(κ·p).** κ según la fuente: ancla 200, prior 12 (de 10 a 15), definición o código 1.000. Un `kappa` declarado manda. | `modelo.theta_sorteado` |
-| F3 | **Mezcla de K elicitaciones.** Cada una da una Beta por F1. p̄ es la media de las K. La varianza de la mezcla es media(var_k + m_k²) − p̄²: suma la de cada elicitación y la dispersión entre ellas. κ sale por momentos, con el tope de F1. p10 y p90 son los cuantiles de esa Beta. En las categóricas, κ = Σ p̄(1−p̄)/Σ var − 1. | `incertidumbre.combinar_*` |
-| F4 | **Muestreo ancestral con números aleatorios comunes.** Hay un uniforme por variable aleatoria. Una booleana es `true` si u < p. Una categórica toma el primer valor cuya acumulada supera u. log p suma el log de cada valor elegido, o la suma de los crudos si hay `transformar`. | `red.generar_red` |
-| F5 | **Peso de importancia.** w = exp(log p − log q): cuánta población representa un usuario de cobertura frente a lo que se infló para encontrarlo. | `cobertura.cubrir_pares` |
-| F6 | **Cobertura por pares (AETG voraz).** El universo de pares se estima con N usuarios de la red aplanada q. En cada vuelta se sortean M candidatos de q y se elige el primero que cubre más pares nuevos. Termina cuando no quedan pares o ningún candidato suma. | `cobertura.cubrir_pares` |
-| F7 | **Absorción exacta.** Suma por caminos con profundidad acotada. Si se pasa, por ciclos o caminos largos, se resuelve B = (I − Q)⁻¹R sobre estados aumentados con la última fricción. | `cadena.Cadena.evaluar` |
-| F8 | **Atribución.** Cada desenlace atribuible se asigna a la última regla de fricción del camino. Si hubo fricción, el desenlace de `con_friccion` cambia: contacto pasa a contacto con fricción. Sin fricción en el camino no se atribuye a nada, salvo una pérdida, que queda como `sin_regla` porque ninguna regla la explica. | `cadena.Cadena._suma_por_caminos` |
-| F9 | **Cuantiles de S sorteos.** Para q ≤ 0,5, el elemento ⌊q·S⌋ de los valores ordenados; para q > 0,5, el elemento S − 1 − ⌊(1−q)·S⌋. Es simétrico: con S = 200, p5, p50 y p95 son los elementos 10, 100 y 189. | `incertidumbre.cuantil` |
-| F10 | **Morris.** r trayectorias y p niveles, con Δ = p/(2(p−1)). Cada parámetro vale p10 + x·(p90 − p10), con x ∈ [0, 1]. EE = ΔY/Δ, con su signo. μ* es la media de \|EE\| y σ la desviación estándar de EE. | `sensibilidad.morris` |
-| F11 | **Robustez del orden.** La frecuencia con que cada regla queda 1.ª y entre las 3 primeras, por pérdida y por fricción total, a través de los S sorteos. | `incertidumbre.robustez` |
-| F12 | **Fidelidad.** \|declarada − muestra\| ≤ 3·√(p(1−p)/n). Se revisa para cada valor de cada caso de la red, más las marginales declaradas. | `muestreo.fiel` |
-| F13 | **Divergencia de Jensen-Shannon en base 2.** H(mezcla) − media de H, con pesos iguales, de 0 a log2(K). Se usa para la estabilidad entre elicitaciones y entre corridas, con umbral 0,05. | `incertidumbre.jsd` |
-| F14 | **Calibración conjugada.** Beta(α + s, β + f) y Dirichlet(κ·p + n). El posterior de p50 es la media; p10 y p90 son los cuantiles de la Beta posterior. | `calibracion` |
-| F15 | **Arco forzado.** Entre los usuarios con traza, el camino de máxima probabilidad que contiene el arco. Ante un empate gana el primero. | `cadena.Cadena.mejor_camino` |
-| F16 | **Campo de atención y P(encuentra).** Para cada elemento interactivo i de una pantalla vista en una ventana de W × H px: saliencia = (área/(W·H))^γ · mín(1; ln c / ln 7), con c el contraste WCAG (sin medida, el factor vale 1) y el área de sus líneas si es un enlace partido en dos (`fragmentos`); profundidad = r^(máx(0; y − H)/H), con y el borde de arriba; posición = máx(0; 1 − β·x/W), con x el centro horizontal. a = saliencia · profundidad · posición, y 0 si no se ve o algo lo tapa. La primera mirada es s = a/Σa (elección de Luce) y P(encuentra) = s/(1 − ρ(1 − s)): cada mirada cae en el elemento con probabilidad s y, si no, el usuario sigue buscando con probabilidad ρ. r, β, γ y ρ son `visual_retencion`, `visual_izquierda`, `visual_area` y `visual_persistencia`. El mapa de calor reparte cada s en celdas de 16 px según el área de la caja (o de sus líneas) en cada celda. La ventana de un usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint con menor diferencia de ancho y luego de alto. | `visual.medir`, `visual.mapa`, `visual.cercana`, `visual.imagen` |
-| F17 | **Tokens estimados.** tokens = ⌈bytes/3,5⌉ por archivo; un binario no cuenta. Clase del repo: chico bajo 60 000 tokens, grande desde 600 000. Los lotes, de a lo más 50 000 tokens y 8 en total, se llenan por (prioridad, carpeta) y luego por ruta; lo que no cabe queda solo en el índice. Las pruebas no abren lotes: entran en el primero al que le sobra espacio, o quedan solo en el índice. | `inventario.tokens`, `inventario.armar_lotes` |
-| F18 | **Cota de coherencia.** La muestra es P(expr \| dado) en la población grande, con n usuarios que cumplen `dado`. Se viola si muestra − máximo > 3·√(máximo(1 − máximo)/n), o si mínimo − muestra > 3·√(mínimo(1 − mínimo)/n). Con n = 0 no se juzga. | `personas.f18` |
-| F19 | **P(afecta a alguien).** Con P_i(o) la suma de los desenlaces exactos de i que dejan la opinión o (F7): Σ_o P_i(o) · comparte_i(o) · (1 − exp(−alcance_i(o) · convence_i(o) · s̄_i(o))), con s̄_i(o) = h_i · media de s(o) en su grupo + (1 − h_i) · media de s(o) en la población, donde s es la susceptibilidad de quien escucha y h_i la homofilia. Es exacta: con contactos de Poisson, los que se convencen también son de Poisson. A cuántos convence, en promedio: P_i(o) · comparte · alcance · convence · s̄_i(o). | `contagio.Contagio.afecta` |
-| F20 | **Una ronda de contagio.** Cada ronda llega una cohorte con la composición de la población. Quien llega, j, del grupo g, recibe mensajes de la opinión o a la tasa λ_j(o) = s_j(o) · (Σ_{i∈g} h_i P_i(o) tasa_i(o)/N_g + Σ_i (1 − h_i) P_i(o) tasa_i(o)/N), con tasa = comparte · alcance · convence. Con Λ = λ(favorable) + λ(adversa), llega sin opinión con probabilidad e^(−Λ) y con la opinión o con (1 − e^(−Λ)) · λ(o)/Λ: pesa el primer mensaje. Sus desenlaces son la mezcla de los exactos con cada opinión previa. La ronda 0 es el modelo sin contagio. Es de campo medio, exacta con una población grande, y cada corrida la compara con una simulación de agentes: debe quedar a menos de 3 errores estándar. | `contagio.Contagio.correr`, `contagio.comprobar` |
+| F1 | **Beta from (p10, p50, p90).** σ = (p90 − p10)/2.563 and var = min(σ², 0.95·m(1−m)), with m = p50. Then κ = m(1−m)/var − 1, α = max(mκ, 0.05) and β = max((1−m)κ, 0.05). If var = 0, the parameter stays fixed. | `incertidumbre.beta_desde` |
+| F2 | **Dirichlet(κ·p).** κ by source: anchor 200, prior 12 (from 10 to 15), definition or code 1,000. A declared `kappa` takes precedence. | `modelo.theta_sorteado` |
+| F3 | **Mixture of K elicitations.** Each one gives a Beta by F1. p̄ is the mean of the K. The variance of the mixture is mean(var_k + m_k²) − p̄²: it adds up the variance of each elicitation and the spread between them. κ comes from the moments, with the cap of F1. p10 and p90 are the quantiles of that Beta. For categorical ones, κ = Σ p̄(1−p̄)/Σ var − 1. | `incertidumbre.combinar_*` |
+| F4 | **Ancestral sampling with common random numbers.** There is one uniform per random variable. A boolean is `true` if u < p. A categorical takes the first value whose cumulative exceeds u. log p adds up the log of each chosen value, or the sum of the raw ones if there is `transformar`. | `red.generar_red` |
+| F5 | **Importance weight.** w = exp(log p − log q): how much population a coverage user represents compared with how much it was inflated to find it. | `cobertura.cubrir_pares` |
+| F6 | **Pairwise coverage (greedy AETG).** The universe of pairs is estimated with N users of the flattened network q. In each round M candidates are drawn from q and the first one that covers the most new pairs is chosen. It ends when no pairs remain or no candidate adds any. | `cobertura.cubrir_pares` |
+| F7 | **Exact absorption.** Sum over paths with bounded depth. If it is exceeded, because of cycles or long paths, B = (I − Q)⁻¹R is solved over states augmented with the last friction. | `cadena.Cadena.evaluar` |
+| F8 | **Attribution.** Each attributable outcome is assigned to the last friction rule on the path. If there was friction, the outcome of `con_friccion` changes: contact becomes contact with friction. With no friction on the path it is attributed to nothing, except a loss, which stays as `sin_regla` because no rule explains it. | `cadena.Cadena._suma_por_caminos` |
+| F9 | **Quantiles of S draws.** For q ≤ 0.5, the element ⌊q·S⌋ of the sorted values; for q > 0.5, the element S − 1 − ⌊(1−q)·S⌋. It is symmetric: with S = 200, p5, p50 and p95 are the elements 10, 100 and 189. | `incertidumbre.cuantil` |
+| F10 | **Morris.** r trajectories and p levels, with Δ = p/(2(p−1)). Each parameter is p10 + x·(p90 − p10), with x ∈ [0, 1]. EE = ΔY/Δ, with its sign. μ* is the mean of \|EE\| and σ the standard deviation of EE. | `sensibilidad.morris` |
+| F11 | **Robustness of the order.** How often each rule comes 1st and among the top 3, by loss and by total friction, across the S draws. | `incertidumbre.robustez` |
+| F12 | **Fidelity.** \|declared − sample\| ≤ 3·√(p(1−p)/n). It is checked for each value of each case of the network, plus the declared marginals. | `muestreo.fiel` |
+| F13 | **Jensen-Shannon divergence in base 2.** H(mixture) − mean of H, with equal weights, from 0 to log2(K). It is used for the stability between elicitations and between runs, with a threshold of 0.05. | `incertidumbre.jsd` |
+| F14 | **Conjugate calibration.** Beta(α + s, β + f) and Dirichlet(κ·p + n). The posterior p50 is the mean; p10 and p90 are the quantiles of the posterior Beta. | `calibracion` |
+| F15 | **Forced arc.** Among the users with a trace, the path of maximum probability that contains the arc. In a tie, the first one wins. | `cadena.Cadena.mejor_camino` |
+| F16 | **Attention field and P(finds).** For each interactive element i of a screen seen in a window of W × H px: salience = (area/(W·H))^γ · min(1, ln c / ln 7), with c the WCAG contrast (without a measurement, the factor is 1) and the area of its lines if it is a link split in two (`fragmentos`); depth = r^(max(0, y − H)/H), with y the top edge; position = max(0, 1 − β·x/W), with x the horizontal center. a = salience · depth · position, and 0 if it is not visible or something covers it. The first look is s = a/Σa (Luce’s choice) and P(finds) = s/(1 − ρ(1 − s)): each look falls on the element with probability s and, if not, the user keeps looking with probability ρ. r, β, γ and ρ are `visual_retencion`, `visual_izquierda`, `visual_area` and `visual_persistencia`. The heat map spreads each s over 16 px cells according to the area of the box (or of its lines) in each cell. A user’s window is the rendered size of the same device and the same breakpoint class with the smallest difference in width and then in height. | `visual.medir`, `visual.mapa`, `visual.cercana`, `visual.imagen` |
+| F17 | **Estimated tokens.** tokens = ⌈bytes/3.5⌉ per file; a binary does not count. Class of the repo: small under 60,000 tokens, large from 600,000. The batches, of at most 50,000 tokens and 8 in total, are filled by (priority, folder) and then by path; what does not fit stays only in the index. Tests do not open batches: they go into the first one with room to spare, or stay only in the index. | `inventario.tokens`, `inventario.armar_lotes` |
+| F18 | **Coherence bound.** The sample is P(expr \| dado) in the large population, with n users who meet `dado`. It is violated if sample − maximum > 3·√(maximum(1 − maximum)/n), or if minimum − sample > 3·√(minimum(1 − minimum)/n). With n = 0 it is not judged. | `personas.f18` |
+| F19 | **P(affects someone).** With P_i(o) the sum of the exact outcomes of i that leave the opinion o (F7): Σ_o P_i(o) · shares_i(o) · (1 − exp(−reach_i(o) · convinces_i(o) · s̄_i(o))), with s̄_i(o) = h_i · mean of s(o) in their group + (1 − h_i) · mean of s(o) in the population, where s is the susceptibility of the listener and h_i the homophily. It is exact: with Poisson contacts, those who are convinced are also Poisson. How many it convinces, on average: P_i(o) · shares · reach · convinces · s̄_i(o). | `contagio.Contagio.afecta` |
+| F20 | **One round of contagion.** Each round a cohort arrives with the composition of the population. The arriving person j, from group g, receives messages of opinion o at the rate λ_j(o) = s_j(o) · (Σ_{i∈g} h_i P_i(o) rate_i(o)/N_g + Σ_i (1 − h_i) P_i(o) rate_i(o)/N), with rate = shares · reach · convinces. With Λ = λ(favorable) + λ(adverse), they arrive with no opinion with probability e^(−Λ) and with the opinion o with (1 − e^(−Λ)) · λ(o)/Λ: the first message counts. Their outcomes are the mixture of the exact ones with each prior opinion. Round 0 is the model without contagion. It is mean-field, exact with a large population, and each run compares it with an agent simulation: it must stay within 3 standard errors. | `contagio.Contagio.correr`, `contagio.comprobar` |
 
-## Semillas por etapa
+## Seeds by stage
 
-Cada etapa tiene su propio generador, así que cambiar el tamaño de una no cambia los sorteos de las demás.
+Each stage has its own generator, so changing the size of one does not change the draws of the others.
 
-| Etapa | Semilla |
+| Stage | Seed |
 |---|---|
-| Representativos | s |
-| Población grande | s + 1 |
-| Cobertura (universo y vueltas) | s + 2 |
-| Nombres sintéticos | s + 3 |
-| Usuarios de la incertidumbre y de Morris | s + 4 |
-| Sorteos de parámetros | s + 5 |
-| Morris (trayectorias) | s + 6 |
-| Usuarios de las hipótesis | s + 7 |
-| `statfish pantallas` (la muestra con que se eligen los tamaños) | s + 8 |
-| La simulación de agentes que comprueba F20 | s + 9 |
-| Morris de los supuestos del contagio | s + 10 |
-| Traza del usuario i (1, 2, …) | 100·s + i |
+| Representatives | s |
+| Large population | s + 1 |
+| Coverage (universe and rounds) | s + 2 |
+| Synthetic names | s + 3 |
+| Users of the uncertainty and of Morris | s + 4 |
+| Draws of parameters | s + 5 |
+| Morris (trajectories) | s + 6 |
+| Users of the hypotheses | s + 7 |
+| `statfish pantallas` (the sample used to choose the sizes) | s + 8 |
+| The agent simulation that checks F20 | s + 9 |
+| Morris of the contagion assumptions | s + 10 |
+| Trace of user i (1, 2, …) | 100·s + i |
 
-## Beta: cuantiles
+## Beta: quantiles
 
-`beta_cdf` calcula la beta incompleta regularizada con la fracción continua de Lentz, y `beta_cuantil` la
-invierte por bisección en 80 pasos. Ambas son deterministas y solo usan la biblioteca estándar.
+`beta_cdf` computes the regularized incomplete beta with Lentz’s continued fraction, and `beta_cuantil` inverts it by bisection in 80 steps. Both are deterministic and use only the standard library.

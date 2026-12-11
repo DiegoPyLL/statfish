@@ -1,71 +1,71 @@
-# Instalar, actualizar y quitar
+# インストール、更新、削除
 
-## Requisitos
+## 必要なもの
 
-| Qué | Para qué |
+| もの | 用途 |
 |---|---|
-| Claude Code, con soporte de plugins | Leer el código y conducir la corrida |
-| Python 3.11 o más | El motor. No instala dependencias |
-| Node 18 o más, con Playwright | Solo para el [render de pantallas](render.md), que es opcional |
+| プラグインに対応した Claude Code | コードを読み、実行を進める |
+| Python 3.11 以降 | エンジン。依存パッケージは何もインストールしません |
+| Node 18 以降と Playwright | 任意の[画面のレンダリング](render.md)にだけ使います |
 
-Comprueba tu versión de Python antes de empezar:
+始める前に Python のバージョンを確認してください。
 
 ```bash
 python3 --version
 ```
 
-## Instalar
+## インストール
 
-En la terminal, una vez por persona:
+ターミナルで、一人につき一度だけ実行します。
 
 ```bash
 claude plugin marketplace add DiegoPyLL/statfish
 claude plugin install statfish@statfish
 ```
 
-Desde Claude Code 2.1.275 basta con una orden, que agrega el marketplace si falta:
+Claude Code 2.1.275 以降は一つのコマンドで済みます。marketplace がなければ追加されます。
 
 ```bash
 claude plugin install statfish --marketplace DiegoPyLL/statfish
 ```
 
-Después abre una sesión nueva de Claude Code en el repositorio que quieres analizar. Si ya tenías una abierta, reiníciala para que cargue el plugin.
+そのあと、分析したいリポジトリで Claude Code の新しいセッションを開きます。すでに開いていた場合は、プラグインを読み込むために再起動してください。
 
-Por defecto queda instalado para ti, en todos tus proyectos. Con `--scope project` queda activo solo en el repositorio actual.
+既定では、あなた自身のすべてのプロジェクトにインストールされます。`--scope project` を付けると、現在のリポジトリでだけ有効になります。
 
-## Comprobar que quedó bien
+## 正しく入ったか確認する
 
 ```bash
 claude plugin details statfish
 ```
 
-Debe mostrar cuatro skills (`calibrar`, `patron`, `reproducir` y `simular`) y tres agentes (`elicitador`, `explorador` y `revisor`).
+四つの skill（`calibrar`、`patron`、`reproducir`、`simular`）と三つのエージェント（`elicitador`、`explorador`、`revisor`）が表示されるはずです。
 
-## Actualizar
+## 更新
 
 ```bash
 claude plugin marketplace update statfish
 claude plugin update statfish@statfish
 ```
 
-Reinicia Claude Code para aplicar la versión nueva. Tus corridas no cambian: cada una guarda en su manifiesto la versión del motor con que se calculó.
+新しいバージョンを反映するには Claude Code を再起動します。これまでの実行は変わりません。各実行は、計算に使ったエンジンのバージョンを manifest に記録しています。
 
-## Quitar
+## 削除
 
 ```bash
 claude plugin uninstall statfish@statfish
 claude plugin marketplace remove statfish
 ```
 
-Las carpetas `statfish/` de tus repositorios se quedan. Son tuyas y puedes borrarlas cuando quieras.
+リポジトリの `statfish/` フォルダーは残ります。あなたのものなので、いつでも削除できます。
 
-## Usar el motor sin Claude Code
+## Claude Code なしでエンジンを使う
 
-El motor es un programa de Python que corre solo. Sirve para recalcular una corrida en otra máquina o en integración continua. Clona el repositorio y llámalo por su ruta:
+エンジンは単独で動く Python プログラムです。別のマシンや継続的インテグレーションで実行を再計算するのに使えます。リポジトリをクローンし、パスを指定して呼び出します。
 
 ```bash
 git clone https://github.com/DiegoPyLL/statfish
 python3 statfish/plugins/statfish/bin/statfish --help
 ```
 
-Dentro de Claude Code, con el plugin activo, basta con escribir `statfish`. En Windows, usa `python` en lugar de `python3`.
+プラグインが有効な Claude Code の中なら、`statfish` と書くだけで足ります。Windows では `python3` の代わりに `python` を使います。

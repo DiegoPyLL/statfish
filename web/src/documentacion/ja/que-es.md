@@ -1,23 +1,23 @@
-# Qué es y qué responde
+# Statfish とは、何に答えるのか
 
-Statfish es un plugin de Claude Code que simula a los usuarios de tu producto a partir de su código. Responde una pregunta concreta: **quién no logra qué, en qué paso y por qué, y qué cambia si lo arreglas.**
+Statfish は、プロダクトのコードからそのユーザーをシミュレーションする Claude Code のプラグインです。答えるのは一つの具体的な問いです。**誰が、どのステップで、なぜ何をできずにいるのか。そして直すと何が変わるのか。**
 
-No necesita datos de tus usuarios. Lee el repositorio, arma una población de personas coherentes con tu producto y las hace recorrer sus flujos. Cada fricción del informe cita el `archivo:línea` que la causa.
+ユーザーのデータは必要ありません。リポジトリを読み、プロダクトに合った人々の母集団をつくり、その人たちにフローをたどらせます。レポートの各フリクションには、その原因となる `archivo:línea` が引用されます。
 
-## Quién hace qué
+## 誰が何をするか
 
-| Parte | Qué hace | Qué no hace |
+| 部分 | すること | しないこと |
 |---|---|---|
-| Claude Code | Lee el código, junta la evidencia, propone rangos de probabilidad y redacta la lectura | No sortea personas ni decide lo que hacen |
-| El motor `statfish` | Sortea la población con una semilla, calcula los desenlaces y escribe el informe | No usa un modelo de lenguaje ni la red |
-| El render, opcional | Abre tu producto en varios tamaños de pantalla y mide qué se ve | No navega ni envía formularios por su cuenta |
+| Claude Code | コードを読み、根拠を集め、確率の範囲を提案し、読み解きを書く | 人をサンプリングせず、その人たちの行動も決めない |
+| エンジン `statfish` | シードで母集団をサンプリングし、帰結を計算してレポートを書く | 言語モデルもネットワークも使わない |
+| レンダリング（任意） | 複数の画面サイズでプロダクトを開き、何が見えているかを測る | 自分からは操作もフォーム送信もしない |
 
-Esa división es lo que hace reproducible el resultado: con las mismas entradas y la misma semilla salen los mismos bytes.
+この分担があるから結果を再現できます。同じ入力と同じシードからは、同じバイト列が得られます。
 
-## Qué puedes afirmar con un informe
+## レポートから言えること
 
-- **Sí:** qué fricciones existen, en qué orden pesan, quién las sufre y cuánto cambia el modelo si cambias el código.
-- **Con cuidado:** los niveles, como «47 de cada 100 lo logran». Salen de supuestos con rango, así que van siempre con su intervalo.
-- **No:** pronósticos de ventas o de tráfico. Las cifras describen el modelo, no el mercado.
+- **言える**：どのフリクションがあるか、どの順に重いか、誰が影響を受けるか、コードを変えるとモデルがどれだけ変わるか。
+- **慎重に**：「100 人中 47 人が達成」のような水準。範囲付きの仮定から出るので、必ず区間と一緒に示します。
+- **言えない**：売上や流入の予測。数字が表すのはモデルであって、市場ではありません。
 
-El detalle está en [Privacidad y límites](limites.md) y en [El método](../../../plugins/statfish/referencias/metodo.md).
+詳しくは[プライバシーと制限](limites.md)と[手法](../../../plugins/statfish/referencias/metodo.md)にあります。

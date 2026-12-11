@@ -1,52 +1,49 @@
-# Fórmulas fijas
+# 固定公式
 
-Cada fórmula está implementada una sola vez en el motor y tiene un test con valores conocidos: F1 a F15 en
-`tests/test_formulas.py`, F16 en `tests/test_visual.py`, F17 y F18 en `tests/test_personas.py`, y F19 y F20 en `tests/test_contagio.py`. Si cambia una
-fórmula, cambian los bytes de las corridas: sube la versión del motor.
+每个公式在引擎中只实现一次，并有一个使用已知值的测试：F1 至 F15 在 `tests/test_formulas.py` 中，F16 在 `tests/test_visual.py` 中，F17 和 F18 在 `tests/test_personas.py` 中，F19 和 F20 在 `tests/test_contagio.py` 中。如果某个公式改变，运行输出的字节也会改变：请提升引擎版本。
 
-| Id | Fórmula | Dónde |
+| Id | 公式 | 位置 |
 |---|---|---|
-| F1 | **Beta desde (p10, p50, p90).** σ = (p90 − p10)/2,563 y var = min(σ², 0,95·m(1−m)), con m = p50. Luego κ = m(1−m)/var − 1, α = máx(mκ; 0,05) y β = máx((1−m)κ; 0,05). Si var = 0, el parámetro queda fijo. | `incertidumbre.beta_desde` |
-| F2 | **Dirichlet(κ·p).** κ según la fuente: ancla 200, prior 12 (de 10 a 15), definición o código 1.000. Un `kappa` declarado manda. | `modelo.theta_sorteado` |
-| F3 | **Mezcla de K elicitaciones.** Cada una da una Beta por F1. p̄ es la media de las K. La varianza de la mezcla es media(var_k + m_k²) − p̄²: suma la de cada elicitación y la dispersión entre ellas. κ sale por momentos, con el tope de F1. p10 y p90 son los cuantiles de esa Beta. En las categóricas, κ = Σ p̄(1−p̄)/Σ var − 1. | `incertidumbre.combinar_*` |
-| F4 | **Muestreo ancestral con números aleatorios comunes.** Hay un uniforme por variable aleatoria. Una booleana es `true` si u < p. Una categórica toma el primer valor cuya acumulada supera u. log p suma el log de cada valor elegido, o la suma de los crudos si hay `transformar`. | `red.generar_red` |
-| F5 | **Peso de importancia.** w = exp(log p − log q): cuánta población representa un usuario de cobertura frente a lo que se infló para encontrarlo. | `cobertura.cubrir_pares` |
-| F6 | **Cobertura por pares (AETG voraz).** El universo de pares se estima con N usuarios de la red aplanada q. En cada vuelta se sortean M candidatos de q y se elige el primero que cubre más pares nuevos. Termina cuando no quedan pares o ningún candidato suma. | `cobertura.cubrir_pares` |
-| F7 | **Absorción exacta.** Suma por caminos con profundidad acotada. Si se pasa, por ciclos o caminos largos, se resuelve B = (I − Q)⁻¹R sobre estados aumentados con la última fricción. | `cadena.Cadena.evaluar` |
-| F8 | **Atribución.** Cada desenlace atribuible se asigna a la última regla de fricción del camino. Si hubo fricción, el desenlace de `con_friccion` cambia: contacto pasa a contacto con fricción. Sin fricción en el camino no se atribuye a nada, salvo una pérdida, que queda como `sin_regla` porque ninguna regla la explica. | `cadena.Cadena._suma_por_caminos` |
-| F9 | **Cuantiles de S sorteos.** Para q ≤ 0,5, el elemento ⌊q·S⌋ de los valores ordenados; para q > 0,5, el elemento S − 1 − ⌊(1−q)·S⌋. Es simétrico: con S = 200, p5, p50 y p95 son los elementos 10, 100 y 189. | `incertidumbre.cuantil` |
-| F10 | **Morris.** r trayectorias y p niveles, con Δ = p/(2(p−1)). Cada parámetro vale p10 + x·(p90 − p10), con x ∈ [0, 1]. EE = ΔY/Δ, con su signo. μ* es la media de \|EE\| y σ la desviación estándar de EE. | `sensibilidad.morris` |
-| F11 | **Robustez del orden.** La frecuencia con que cada regla queda 1.ª y entre las 3 primeras, por pérdida y por fricción total, a través de los S sorteos. | `incertidumbre.robustez` |
-| F12 | **Fidelidad.** \|declarada − muestra\| ≤ 3·√(p(1−p)/n). Se revisa para cada valor de cada caso de la red, más las marginales declaradas. | `muestreo.fiel` |
-| F13 | **Divergencia de Jensen-Shannon en base 2.** H(mezcla) − media de H, con pesos iguales, de 0 a log2(K). Se usa para la estabilidad entre elicitaciones y entre corridas, con umbral 0,05. | `incertidumbre.jsd` |
-| F14 | **Calibración conjugada.** Beta(α + s, β + f) y Dirichlet(κ·p + n). El posterior de p50 es la media; p10 y p90 son los cuantiles de la Beta posterior. | `calibracion` |
-| F15 | **Arco forzado.** Entre los usuarios con traza, el camino de máxima probabilidad que contiene el arco. Ante un empate gana el primero. | `cadena.Cadena.mejor_camino` |
-| F16 | **Campo de atención y P(encuentra).** Para cada elemento interactivo i de una pantalla vista en una ventana de W × H px: saliencia = (área/(W·H))^γ · mín(1; ln c / ln 7), con c el contraste WCAG (sin medida, el factor vale 1) y el área de sus líneas si es un enlace partido en dos (`fragmentos`); profundidad = r^(máx(0; y − H)/H), con y el borde de arriba; posición = máx(0; 1 − β·x/W), con x el centro horizontal. a = saliencia · profundidad · posición, y 0 si no se ve o algo lo tapa. La primera mirada es s = a/Σa (elección de Luce) y P(encuentra) = s/(1 − ρ(1 − s)): cada mirada cae en el elemento con probabilidad s y, si no, el usuario sigue buscando con probabilidad ρ. r, β, γ y ρ son `visual_retencion`, `visual_izquierda`, `visual_area` y `visual_persistencia`. El mapa de calor reparte cada s en celdas de 16 px según el área de la caja (o de sus líneas) en cada celda. La ventana de un usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint con menor diferencia de ancho y luego de alto. | `visual.medir`, `visual.mapa`, `visual.cercana`, `visual.imagen` |
-| F17 | **Tokens estimados.** tokens = ⌈bytes/3,5⌉ por archivo; un binario no cuenta. Clase del repo: chico bajo 60 000 tokens, grande desde 600 000. Los lotes, de a lo más 50 000 tokens y 8 en total, se llenan por (prioridad, carpeta) y luego por ruta; lo que no cabe queda solo en el índice. Las pruebas no abren lotes: entran en el primero al que le sobra espacio, o quedan solo en el índice. | `inventario.tokens`, `inventario.armar_lotes` |
-| F18 | **Cota de coherencia.** La muestra es P(expr \| dado) en la población grande, con n usuarios que cumplen `dado`. Se viola si muestra − máximo > 3·√(máximo(1 − máximo)/n), o si mínimo − muestra > 3·√(mínimo(1 − mínimo)/n). Con n = 0 no se juzga. | `personas.f18` |
-| F19 | **P(afecta a alguien).** Con P_i(o) la suma de los desenlaces exactos de i que dejan la opinión o (F7): Σ_o P_i(o) · comparte_i(o) · (1 − exp(−alcance_i(o) · convence_i(o) · s̄_i(o))), con s̄_i(o) = h_i · media de s(o) en su grupo + (1 − h_i) · media de s(o) en la población, donde s es la susceptibilidad de quien escucha y h_i la homofilia. Es exacta: con contactos de Poisson, los que se convencen también son de Poisson. A cuántos convence, en promedio: P_i(o) · comparte · alcance · convence · s̄_i(o). | `contagio.Contagio.afecta` |
-| F20 | **Una ronda de contagio.** Cada ronda llega una cohorte con la composición de la población. Quien llega, j, del grupo g, recibe mensajes de la opinión o a la tasa λ_j(o) = s_j(o) · (Σ_{i∈g} h_i P_i(o) tasa_i(o)/N_g + Σ_i (1 − h_i) P_i(o) tasa_i(o)/N), con tasa = comparte · alcance · convence. Con Λ = λ(favorable) + λ(adversa), llega sin opinión con probabilidad e^(−Λ) y con la opinión o con (1 − e^(−Λ)) · λ(o)/Λ: pesa el primer mensaje. Sus desenlaces son la mezcla de los exactos con cada opinión previa. La ronda 0 es el modelo sin contagio. Es de campo medio, exacta con una población grande, y cada corrida la compara con una simulación de agentes: debe quedar a menos de 3 errores estándar. | `contagio.Contagio.correr`, `contagio.comprobar` |
+| F1 | **由 (p10, p50, p90) 得到 Beta**。σ = (p90 − p10)/2.563，var = min(σ², 0.95·m(1−m))，其中 m = p50。然后 κ = m(1−m)/var − 1，α = max(mκ, 0.05)，β = max((1−m)κ, 0.05)。如果 var = 0，参数保持固定。 | `incertidumbre.beta_desde` |
+| F2 | **Dirichlet(κ·p)**。κ 取决于来源：锚点 200，先验 12（10 到 15），定义或代码 1,000。声明了 `kappa` 时以它为准。 | `modelo.theta_sorteado` |
+| F3 | **K 次引出的混合**。每次引出按 F1 得到一个 Beta。p̄ 是 K 次的均值。混合的方差为 mean(var_k + m_k²) − p̄²：它把每次引出的方差与它们之间的离散程度相加。κ 由矩法得到，并采用 F1 的上限。p10 和 p90 是这个 Beta 的分位数。对分类变量，κ = Σ p̄(1−p̄)/Σ var − 1。 | `incertidumbre.combinar_*` |
+| F4 | **使用公共随机数的祖先抽样**。每个随机变量有一个均匀随机数。布尔变量在 u < p 时为 `true`。分类变量取累积概率首次超过 u 的值。log p 是每个所选值的 log 之和；如果有 `transformar`，则是原始值的和。 | `red.generar_red` |
+| F5 | **重要性权重**。w = exp(log p − log q)：一个覆盖用户代表多少人群，相对于为了找到它而放大的程度。 | `cobertura.cubrir_pares` |
+| F6 | **成对覆盖（贪心 AETG）**。用扁平化网络 q 中的 N 个用户估计成对组合的全集。每一轮从 q 中抽取 M 个候选，选出第一个覆盖新组合最多的候选。当没有剩余组合或没有候选能增加覆盖时结束。 | `cobertura.cubrir_pares` |
+| F7 | **精确吸收**。在深度有限的路径上求和。如果因为循环或长路径而超出限制，就在加上最后一个摩擦点的扩展状态上求解 B = (I − Q)⁻¹R。 | `cadena.Cadena.evaluar` |
+| F8 | **归因**。每个可归因的结局都归于路径上最后一条摩擦规则。如果出现过摩擦，`con_friccion` 的结局会改变：联系变为带摩擦的联系。路径上没有摩擦时不归因于任何规则，流失除外：流失记为 `sin_regla`，因为没有规则能解释它。 | `cadena.Cadena._suma_por_caminos` |
+| F9 | **S 次抽样的分位数**。当 q ≤ 0.5 时，取排序后第 ⌊q·S⌋ 个元素；当 q > 0.5 时，取第 S − 1 − ⌊(1−q)·S⌋ 个元素。它是对称的：S = 200 时，p5、p50 和 p95 分别是第 10、100 和 189 个元素。 | `incertidumbre.cuantil` |
+| F10 | **Morris**。r 条轨迹、p 个水平，Δ = p/(2(p−1))。每个参数取 p10 + x·(p90 − p10)，其中 x ∈ [0, 1]。EE = ΔY/Δ，保留符号。μ* 是 \|EE\| 的均值，σ 是 EE 的标准差。 | `sensibilidad.morris` |
+| F11 | **排序的稳健性**。在 S 次抽样中，每条规则按流失和按总摩擦排第 1 以及进入前 3 的频率。 | `incertidumbre.robustez` |
+| F12 | **保真度**。\|声明值 − 样本值\| ≤ 3·√(p(1−p)/n)。对网络中每个情形的每个取值进行检查，另加声明的边缘分布。 | `muestreo.fiel` |
+| F13 | **以 2 为底的 Jensen-Shannon 散度**。H(混合) − H 的均值，权重相等，取值从 0 到 log2(K)。用于衡量各次引出之间以及各次运行之间的稳定性，阈值为 0.05。 | `incertidumbre.jsd` |
+| F14 | **共轭校准**。Beta(α + s, β + f) 和 Dirichlet(κ·p + n)。p50 的后验为均值，p10 和 p90 为后验 Beta 的分位数。 | `calibracion` |
+| F15 | **强制弧**。在有轨迹的用户中，包含该弧且概率最大的路径。出现并列时取第一个。 | `cadena.Cadena.mejor_camino` |
+| F16 | **注意力场与 P(找到)**。对在 W × H px 窗口中看到的屏幕上的每个交互元素 i：显著性 = (面积/(W·H))^γ · min(1, ln c / ln 7)，其中 c 是 WCAG 对比度（没有测量时该因子为 1）；如果是被折成两行的链接（`fragmentos`），面积取各行之和；深度 = r^(max(0, y − H)/H)，其中 y 是上边缘；位置 = max(0, 1 − β·x/W)，其中 x 是水平中心。a = 显著性 · 深度 · 位置；如果元素不可见或被遮挡，a 为 0。第一眼为 s = a/Σa（Luce 选择），P(找到) = s/(1 − ρ(1 − s))：每一眼以概率 s 落在该元素上，否则用户以概率 ρ 继续寻找。r、β、γ 和 ρ 分别是 `visual_retencion`、`visual_izquierda`、`visual_area` 和 `visual_persistencia`。热力图按方框（或其各行）在每个单元格中的面积，把每个 s 分配到 16 px 的单元格中。用户的窗口是同一设备、同一断点类别中，宽度差最小、其次高度差最小的已渲染尺寸。 | `visual.medir`、`visual.mapa`、`visual.cercana`、`visual.imagen` |
+| F17 | **估计 token 数**。每个文件的 token 数 = ⌈字节数/3.5⌉，二进制文件不计入。仓库类别：低于 60,000 个 token 为小，600,000 个起为大。批次每个最多 50,000 个 token，总共 8 个，按（优先级，文件夹）再按路径填充，放不下的只留在索引中。测试不开新批次：它们放进第一个还有空间的批次，否则只留在索引中。 | `inventario.tokens`、`inventario.armar_lotes` |
+| F18 | **一致性界限**。样本值是大人群中的 P(expr \| dado)，满足 `dado` 的用户有 n 个。如果样本值 − 上限 > 3·√(上限(1 − 上限)/n)，或下限 − 样本值 > 3·√(下限(1 − 下限)/n)，则违反界限。n = 0 时不作判断。 | `personas.f18` |
+| F19 | **P(影响到某人)**。设 P_i(o) 为 i 的精确结局中留下看法 o 的那些之和（F7）：Σ_o P_i(o) · 分享_i(o) · (1 − exp(−范围_i(o) · 说服_i(o) · s̄_i(o)))，其中 s̄_i(o) = h_i · 其群体中 s(o) 的均值 + (1 − h_i) · 人群中 s(o) 的均值，s 是听者的易感性，h_i 是同质性。它是精确的：接触次数服从泊松分布时，被说服的人数也服从泊松分布。平均说服的人数：P_i(o) · 分享 · 范围 · 说服 · s̄_i(o)。 | `contagio.Contagio.afecta` |
+| F20 | **一轮传染**。每一轮都有一批构成与人群相同的人到达。来自群体 g 的到达者 j，以速率 λ_j(o) = s_j(o) · (Σ_{i∈g} h_i P_i(o) 速率_i(o)/N_g + Σ_i (1 − h_i) P_i(o) 速率_i(o)/N) 收到看法 o 的消息，其中速率 = 分享 · 范围 · 说服。设 Λ = λ(正面) + λ(负面)，到达者以概率 e^(−Λ) 不带看法，以 (1 − e^(−Λ)) · λ(o)/Λ 带着看法 o：起作用的是第一条消息。其结局是带各种先前看法时精确结局的混合。第 0 轮是没有传染的模型。这是平均场模型，在大人群下是精确的，每次运行都会把它与智能体模拟进行比较：偏差必须小于 3 个标准误。 | `contagio.Contagio.correr`、`contagio.comprobar` |
 
-## Semillas por etapa
+## 各阶段的种子
 
-Cada etapa tiene su propio generador, así que cambiar el tamaño de una no cambia los sorteos de las demás.
+每个阶段都有自己的生成器，因此改变某个阶段的规模不会改变其他阶段的抽样。
 
-| Etapa | Semilla |
+| 阶段 | 种子 |
 |---|---|
-| Representativos | s |
-| Población grande | s + 1 |
-| Cobertura (universo y vueltas) | s + 2 |
-| Nombres sintéticos | s + 3 |
-| Usuarios de la incertidumbre y de Morris | s + 4 |
-| Sorteos de parámetros | s + 5 |
-| Morris (trayectorias) | s + 6 |
-| Usuarios de las hipótesis | s + 7 |
-| `statfish pantallas` (la muestra con que se eligen los tamaños) | s + 8 |
-| La simulación de agentes que comprueba F20 | s + 9 |
-| Morris de los supuestos del contagio | s + 10 |
-| Traza del usuario i (1, 2, …) | 100·s + i |
+| 代表性用户 | s |
+| 大人群 | s + 1 |
+| 覆盖（全集与各轮） | s + 2 |
+| 合成姓名 | s + 3 |
+| 不确定性与 Morris 的用户 | s + 4 |
+| 参数抽样 | s + 5 |
+| Morris（轨迹） | s + 6 |
+| 假说的用户 | s + 7 |
+| `statfish pantallas`（用于选择尺寸的样本） | s + 8 |
+| 验证 F20 的智能体模拟 | s + 9 |
+| 传染假设的 Morris | s + 10 |
+| 用户 i 的轨迹（1, 2, …） | 100·s + i |
 
-## Beta: cuantiles
+## Beta：分位数
 
-`beta_cdf` calcula la beta incompleta regularizada con la fracción continua de Lentz, y `beta_cuantil` la
-invierte por bisección en 80 pasos. Ambas son deterministas y solo usan la biblioteca estándar.
+`beta_cdf` 用 Lentz 连分式计算正则化不完全 Beta 函数，`beta_cuantil` 用 80 步二分法求它的反函数。两者都是确定性的，只使用标准库。

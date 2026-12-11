@@ -1,27 +1,27 @@
-# Privacidad y límites
+# Privacidade e limites
 
-## Qué pasa con tu código
+## O que acontece com o seu código
 
-- **Lo lee Claude Code,** igual que en cualquier otra tarea de tu sesión, con las condiciones de tu cuenta.
-- **El motor corre en tu máquina,** en Python y sin red. No envía telemetría.
-- **El render abre la dirección que le indicas** con un navegador local. Si apuntas a un servidor público, ese servidor verá las visitas.
-- **La comprobación no sale de tu máquina.** Solo acepta direcciones locales y bloquea los envíos que el guion no simula, para no mandar formularios reales.
-- **Puede consultar fuentes públicas,** como StatCounter o el INE, cuando falta una cifra. Guarda una copia en la corrida.
+- **Quem o lê é o Claude Code,** igual a qualquer outra tarefa da sua sessão, com as condições da sua conta.
+- **O motor roda na sua máquina,** em Python e sem rede. Não envia telemetria.
+- **O render abre o endereço que você indica** com um navegador local. Se você apontar para um servidor público, esse servidor verá as visitas.
+- **A verificação não sai da sua máquina.** Só aceita endereços locais e bloqueia os envios que o roteiro não simula, para não mandar formulários reais.
+- **Pode consultar fontes públicas,** como o StatCounter ou o INE, quando falta um número. Guarda uma cópia na execução.
 
-## Qué escribe y qué no
+## O que ele escreve e o que não
 
-- Escribe solo en la carpeta de la corrida, `statfish/<fecha>-<nombre>/`. No toca el código de tu producto.
-- No crea issues, commits ni pull requests sin que lo confirmes. Tampoco instala Playwright ni levanta un servidor sin preguntar.
-- La corrida guarda extractos de tu código y, con render, capturas de tu producto. Tenlo presente antes de compartirla.
+- Escreve só na pasta da execução, `statfish/<fecha>-<nombre>/`. Não mexe no código do seu produto.
+- Não cria issues, commits nem pull requests sem a sua confirmação. Também não instala o Playwright nem sobe um servidor sem perguntar.
+- A execução guarda trechos do seu código e, com render, capturas do seu produto. Tenha isso em mente antes de compartilhá-la.
 
-## Datos personales
+## Dados pessoais
 
-Las personas simuladas son inventadas, y sus nombres salen de una lista. Statfish no necesita datos de tus usuarios, y la calibración acepta solo conteos agregados.
+As pessoas simuladas são inventadas, e os nomes delas saem de uma lista. O Statfish não precisa de dados dos seus usuários, e a calibração aceita só contagens agregadas.
 
-## Lo que Statfish no hace
+## O que o Statfish não faz
 
-- **No pronostica.** Sin datos, los niveles absolutos dependen de supuestos. Sirve para ordenar fricciones y comparar arreglos.
-- **El boca a boca es un modelo simple.** Con `[contagio]`, cada persona puede contar su experiencia a quienes llegan después, y el informe dice cuánto cambia eso. No simula conversaciones ni redes reales, y cuánto se cuenta y cuánto convence son supuestos con rango.
-- **Ejecuta tu producto solo si se lo permites.** El render abre pantallas y la comprobación repite los flujos de un guion. Un error que solo aparece en otras condiciones puede quedar fuera.
-- **No reemplaza hablar con personas.** Te dice dónde mirar primero.
-- **No lo encuentra todo.** La lectura del código la hace un modelo de lenguaje y puede pasar por alto una regla. Una búsqueda con reglas fijas le marca dónde mirar, pero tampoco llega a todo. Lo que sí informa trae su cita, para que lo compruebes.
+- **Não faz previsões.** Sem dados, os níveis absolutos dependem de premissas. Serve para ordenar atritos e comparar correções.
+- **O boca a boca é um modelo simples.** Com `[contagio]`, cada pessoa pode contar a sua experiência a quem chega depois, e o relatório diz quanto isso muda. Não simula conversas nem redes reais, e quanto se conta e quanto convence são premissas com faixa.
+- **Só executa o seu produto se você permitir.** O render abre telas e a verificação repete os fluxos de um roteiro. Um erro que só aparece em outras condições pode ficar de fora.
+- **Não substitui falar com pessoas.** Diz onde olhar primeiro.
+- **Não encontra tudo.** A leitura do código é feita por um modelo de linguagem, que pode deixar passar uma regra. Uma busca com regras fixas marca onde olhar, mas também não chega a tudo. O que ele informa traz a sua citação, para que você confira.

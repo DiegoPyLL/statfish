@@ -1,104 +1,104 @@
-# Problemas frecuentes
+# 常见故障
 
-## Claude Code no encuentra `/statfish:simular`
+## Claude Code 找不到 `/statfish:simular`
 
-El plugin se carga al abrir la sesión. Reinicia Claude Code y revisa que aparezca activo:
+插件在打开会话时加载。重启 Claude Code，并检查它是否显示为已启用：
 
 ```bash
 claude plugin list
 ```
 
-Si lo instalaste con `--scope project`, solo existe en ese repositorio.
+如果你是用 `--scope project` 安装的，它只存在于那个仓库中。
 
-## `statfish necesita Python 3.11 o más`
+## `statfish: Python 3.9.6 < 3.11`
 
-El `python3` de tu sistema es anterior. Instala una versión más nueva y comprueba que `python3 --version` la muestre en la misma terminal donde abres Claude Code.
+你系统中的 `python3` 低于 3.11。请安装更新的版本，并在打开 Claude Code 的同一个终端中确认 `python3 --version` 显示的是新版本。
 
 ## `command not found: statfish`
 
-La orden `statfish` solo existe dentro de Claude Code, con el plugin activo. En otra terminal, llama al motor por su ruta, como explica [Usar el motor sin Claude Code](instalar.md#usar-el-motor-sin-claude-code).
+`statfish` 命令只存在于启用了插件的 Claude Code 中。在其他终端里，请按路径调用引擎，详见[不用 Claude Code 使用引擎](instalar.md#usar-el-motor-sin-claude-code)。
 
-## La corrida no puede escribir sus archivos
+## 运行无法写入自己的文件
 
-La corrida prueba si puede guardar antes de gastar, y otra vez antes de escribir el modelo. Se detiene si le niegas el permiso para escribir en `statfish/`. Autoriza la escritura en esa carpeta y vuelve a empezar. Statfish no escribe en ninguna otra.
+运行会在产生花费之前测试能否保存，并在写入模型之前再测试一次。如果你拒绝它写入 `statfish/` 的权限，它就会停下。请允许写入该文件夹，然后重新开始。Statfish 不会写入其他任何文件夹。
 
-Si das el permiso al lanzar Claude Code, escribe la ruta absoluta de tu repositorio, con `//` adelante:
+如果在启动 Claude Code 时授予权限，请写出仓库的绝对路径，并在前面加上 `//`：
 
 ```bash
-claude --allowedTools "Write(//ruta/a/tu-repo/statfish/**)"
+claude --allowedTools "Write(//path/to/your-repo/statfish/**)"
 ```
 
-Un permiso relativo, como `Write(statfish/**)`, se resuelve desde la carpeta en que está Claude Code en ese momento. Si cambia de carpeta, por ejemplo a la de la corrida, el mismo permiso apunta a otro lugar y cada escritura se niega, también la de los subagentes. El skill pide trabajar desde la raíz del repositorio, pero el permiso absoluto vale desde cualquier carpeta.
+相对路径的权限，例如 `Write(statfish/**)`，是从 Claude Code 当时所在的文件夹解析的。如果它切换了文件夹，例如切到运行的文件夹，同一个权限就会指向别处，每次写入都会被拒绝，子智能体的写入也一样。skill 要求从仓库根目录工作，但绝对路径的权限在任何文件夹下都有效。
 
-## `las ramas suman 0.5, no 1`
+## `分支之和为 0.5，而不是 1`
 
 ```text
-  ✗ estado portada (p50): las ramas suman 0.5, no 1
+  ✗ 状态 portada（p50）：分支之和为 0.5，而不是 1
 ```
 
-En ese estado de `modelo.toml` falta una salida, o dos probabilidades no son complementarias. Escribe una como `q` y la otra como `1 - q`, no como números redondeados.
+`modelo.toml` 的这个状态缺少一个出口，或者两个概率并不互补。把一个写成 `q`，另一个写成 `1 - q`，不要写成四舍五入的数字。
 
-## `no está copiada en anclas/`
+## `未复制到 anclas/`
 
-El modelo usa una cifra pública que la corrida no guardó. Cópiala:
+模型使用了一个运行没有保存的公开数字。复制它：
 
 ```bash
 statfish anclas --corrida statfish/2026-12-03-agendar --copiar
 ```
 
-## `hay marcadores que no se resuelven`
+## `有无法解析的标记`
 
 ```text
-statfish: hay marcadores que no se resuelven:
-  ✗ «robustez.top1_perdida.R1»: no existe «R1»
+statfish：有无法解析的标记：
+  ✗ «robustez.top1_perdida.R1»：«R1» 不存在
 ```
 
-El texto de `lectura.md` o `hallazgos.toml` pide una cifra que ya no existe. Pasa al cambiar el modelo o al calibrar: en este ejemplo, `R1` dejó de quedar primera en algún sorteo. Corrige o borra esa frase y vuelve a correr.
+`lectura.md` 或 `hallazgos.toml` 的文本引用了一个已经不存在的数字。这会在修改模型或校准后发生：在这个例子中，`R1` 在某次抽样中不再排第一。修改或删除那句话，然后重新运行。
 
-## `parece una cifra escrita a mano`
+## `看起来像手写的数字`
 
-Es un aviso, no un error. Las cifras de `lectura.md` van como marcadores para que se actualicen solas. Los formatos están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+这是提醒，不是错误。`lectura.md` 中的数字要写成标记，这样它们会自动更新。格式见[报告与标记](../../../plugins/statfish/referencias/informe.md)。
 
-## Una cita sale `desplazada` o `vencida`
+## 某条引用显示为 `desplazada` 或 `vencida`
 
-El código cambió desde la corrida. Una cita desplazada trae su ubicación nueva, y basta con copiarla:
+自运行以来代码发生了变化。已移位的引用会附带新位置，复制过来即可：
 
 ```text
-  ✗ app.js:3 [desplazada → app.js:12] el texto se movió — modelo.toml.reglas[R1].evidencia[0]
+  ✗ app.js:3 [已移位 → app.js:12] 文本已移动 — modelo.toml.reglas[R1].evidencia[0]
 ```
 
-Una vencida ya no está en el código. Revisa si la fricción se arregló antes de borrarla.
+已过期的引用已经不在代码中了。删除它之前，先检查这个摩擦点是否已被修复。
 
-## `la corrida no tiene manifiesto.json`
+## `本次运行没有 manifiesto.json`
 
-Solo se puede reproducir una corrida terminada. Complétala con `statfish correr`, sin `--rapido`.
+只有完成的运行才能复现。请用 `statfish correr` 完成它，不要加 `--rapido`。
 
-## `no encuentro Playwright`
+## `找不到 Playwright`
 
-El render necesita Playwright y no lo instala por su cuenta. El mensaje trae la orden exacta para tu sistema. También puedes seguir sin render: la corrida termina igual. Ver [Render de pantallas](render.md#instalar-playwright).
+渲染需要 Playwright，但不会自行安装。提示信息中带有适用于你系统的确切命令。你也可以不做渲染继续：运行照样会完成。见[屏幕渲染](render.md#instalar-playwright)。
 
-## Una fricción sale `no_comprobable`
+## 某个摩擦点显示为 `no_comprobable`
 
-El comprobador no pudo concluir nada, y el motivo dice por qué. Lo más común es que el flujo normal no llegue porque envía un formulario que el guion no simula:
+验证器无法得出结论，原因说明了为什么。最常见的情况是正常流程无法到达，因为它提交了一个脚本没有模拟的表单：
 
 ```text
-R4: no_comprobable · el flujo normal no llega: […]. Envía POST /api/solicitud y el guion no lo simula
+R4: no_comprobable · 正常流程未到达：[…]。它发送 POST /api/solicitud，而脚本没有模拟它
 ```
 
-Agrega esa respuesta en `simular`. Si el motivo es un selector, corrígelo en `pasos`. Ver [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+在 `simular` 中加入这个响应。如果原因是选择器，就在 `pasos` 中修正它。见[验证摩擦点](../../../plugins/statfish/referencias/comprobacion.md)。
 
-## `la comprobación dice que no ocurre, pero resta usuarios`
+## `验证表明它不会发生，但它让用户流失了`
 
-El navegador mostró que la fricción no existe y el modelo la sigue contando. Quita esa rama del modelo. Si crees que el guion está mal, corrígelo y vuelve a comprobar.
+浏览器显示这个摩擦点并不存在，模型却仍在计入它。把那个分支从模型中去掉。如果你认为脚本有误，修正后重新验证。
 
-## Un elemento sale con 0 % y en la pantalla se ve
+## 某个元素显示为 0%，但屏幕上能看到它
 
-El selector del guion apunta a otro elemento, o algo lo tapa en ese tamaño. Abre la imagen en `salida/visual/` y mira dónde quedó el recuadro. Si la medida es correcta, encontraste una fricción.
+脚本中的选择器指向了另一个元素，或者在那个尺寸下有东西遮住了它。打开 `salida/visual/` 中的图片，看看方框落在哪里。如果测量是正确的，那你就找到了一个摩擦点。
 
-## El resultado cambia entre dos corridas completas
+## 两次完整运行的结果不同
 
-El motor da siempre lo mismo con el mismo `modelo.toml`. Si pides `/statfish:simular` dos veces, en cambio, Claude Code vuelve a leer el código y puede armar un modelo algo distinto. Usa `statfish comparar` para ver cuánto cambió, y `statfish reproducir` para confirmar una corrida.
+同一个 `modelo.toml`，引擎给出的结果总是相同。但如果你两次调用 `/statfish:simular`，Claude Code 会重新阅读代码，可能构建出略有不同的模型。用 `statfish comparar` 查看变化有多大，用 `statfish reproducir` 确认一次运行。
 
-## No está tu problema
+## 这里没有你的问题
 
-Abre un [issue en GitHub](https://github.com/DiegoPyLL/statfish/issues) con la orden que usaste, su salida y la versión del plugin. Quita antes lo que no quieras publicar.
+在 GitHub 上开一个 [issue](https://github.com/DiegoPyLL/statfish/issues)，写明你使用的命令、它的输出和插件版本。先删掉你不想公开的内容。

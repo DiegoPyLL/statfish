@@ -1,62 +1,62 @@
-# Reproducir y comparar
+# Reproduce and compare
 
-## Reproducir una corrida
+## Reproduce a run
 
 ```bash
 statfish reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula todo en una carpeta temporal, con la misma semilla, y compara cada salida con la guardada. No usa la red ni un modelo de lenguaje. Termina con una de estas respuestas:
+It recomputes everything in a temporary folder, with the same seed, and compares each output with the saved one. It uses neither the network nor a language model. It ends with one of these answers:
 
-| Respuesta | Qué significa |
+| Answer | What it means |
 |---|---|
-| `reproducible: los mismos bytes` | Las salidas son idénticas |
-| `reproducible: los mismos bytes (en las imágenes, los mismos píxeles)` | Lo mismo, con render. De un PNG se comparan los píxeles, porque su compresión depende del sistema |
-| `NO reproducible: hay salidas distintas` | Algo cambió. La lista de arriba dice qué archivo |
+| `reproducible: the same bytes` | The outputs are identical |
+| `reproducible: the same bytes (in the images, the same pixels)` | The same, with rendering. For a PNG the pixels are compared, because its compression depends on the system |
+| `NOT reproducible: some outputs differ` | Something changed. The list above says which file |
 
-Si no es reproducible, mira primero si la salida nombra entradas que cambiaron. Si editaste `modelo.toml`, las salidas viejas ya no corresponden y basta con `statfish correr`. Si ninguna entrada cambió, compara las versiones del motor que muestra la primera línea.
+If it is not reproducible, first check whether the output names inputs that changed. If you edited `modelo.toml`, the old outputs no longer match and `statfish correr` is enough. If no input changed, compare the engine versions shown on the first line.
 
-La orden sale con código 1 cuando hay diferencias, así que sirve en integración continua.
+The command exits with code 1 when there are differences, so it works in continuous integration.
 
-## Revisar la evidencia después de cambiar el código
+## Check the evidence after changing the code
 
-La misma orden vuelve a buscar cada cita en tu commit actual:
+The same command looks for each citation again in your current commit:
 
-| Estado | Qué significa | Qué hacer |
+| Status | What it means | What to do |
 |---|---|---|
-| `vigente` | El extracto sigue en esa línea | Nada |
-| `desplazada` | El extracto se movió | Usar la cita nueva que sugiere |
-| `vencida` | El extracto ya no está | Revisar: quizás alguien arregló la fricción |
+| `vigente` | The excerpt is still on that line | Nothing |
+| `desplazada` | The excerpt moved | Use the new citation it suggests |
+| `vencida` | The excerpt is gone | Check: maybe someone fixed the friction |
 
-Las citas de un repositorio relacionado se buscan en ese repositorio. Una cita vigente cuyo extracto es solo un comentario sale marcada aparte: el código no la contradice, pero tampoco la prueba.
+The citations of a related repository are looked up in that repository. A current citation whose excerpt is only a comment is flagged separately: the code does not contradict it, but it does not prove it either.
 
-Si vence la evidencia de un hallazgo, el motor lo avisa. Con `/statfish:reproducir`, Claude Code lee además el código actual y te dice si la fricción sigue. El hallazgo pasa a `resuelto` solo si lo confirmas.
+If the evidence of a finding expires, the engine says so. With `/statfish:reproducir`, Claude Code also reads the current code and tells you whether the friction is still there. The finding becomes `resuelto` only if you confirm it.
 
-## Comparar dos corridas
+## Compare two runs
 
-Sirve para ver qué cambió después de un arreglo, o entre dos versiones de tu producto:
+It shows what changed after a fix, or between two versions of your product:
 
 ```bash
 statfish comparar statfish/2026-12-03-agendar statfish/2026-12-03-agendar-semilla-7
 ```
 
 ```text
-| Métrica | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Diferencia (pp) |
+| Metric | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Difference (pp) |
 |---|---|---|---|
-| perdida | 21,48 % | 21,61 % | 0,13 |
-| solicitudes | 50,46 % | 50,33 % | −0,14 |
-| whatsapp | 12,82 % | 12,88 % | 0,06 |
+| perdida | 21.48% | 21.61% | 0.13 |
+| solicitudes | 50.46% | 50.33% | −0.14 |
+| whatsapp | 12.82% | 12.88% | 0.06 |
 
-JSD de los desenlaces: 0,0000 · de los perfiles: 0,0000 (umbral 0,05)
-Tres fricciones principales: R4, R3, R1 → R4, R3, R1
+JSD of the outcomes: 0.0000 · of the profiles: 0.0000 (threshold 0.05)
+Top three frictions: R4, R3, R1 → R4, R3, R1
 ```
 
-Las columnas llevan el nombre de cada carpeta. En este ejemplo el modelo es el mismo y solo cambia la semilla: las diferencias son ruido del sorteo. Un cambio real las supera con claridad, o mueve el orden de las fricciones.
+The columns carry the name of each folder. In this example the model is the same and only the seed changes: the differences are noise from the draw. A real change clearly exceeds them, or moves the order of the frictions.
 
-## Cambiar la semilla
+## Change the seed
 
 ```bash
 statfish correr statfish/2026-12-03-agendar --semilla 7
 ```
 
-Sobrescribe las salidas de esa corrida. Para conservar las dos, copia antes la carpeta.
+It overwrites the outputs of that run. To keep both, copy the folder first.

@@ -1,40 +1,40 @@
-# Render de pantallas
+# Screen rendering
 
-El render es opcional. Abre tu producto en los tamaños de pantalla que cubren a la mayoría y mide qué botones se ven, cuáles se tapan y cuáles quedan bajo el pliegue. Sin él, encontrar un botón queda como un supuesto con rango.
+Rendering is optional. It opens your product at the screen sizes that cover most people and measures which buttons are visible, which are covered and which sit below the fold. Without it, finding a button stays an assumption with a range.
 
-Durante una corrida lo conduce Claude Code. Estas son las órdenes, por si quieres hacerlo tú.
+During a run, Claude Code drives it. These are the commands, in case you want to do it yourself.
 
-## Instalar Playwright
+## Install Playwright
 
-Statfish busca Playwright en el repositorio que analizas, en su propia caché y junto al plugin. Si no lo encuentra, se detiene y muestra la orden exacta para instalarlo en la caché, sin tocar tu proyecto. En macOS y Linux es esta (en Windows, la caché está en `%LOCALAPPDATA%\statfish\render`):
+Statfish looks for Playwright in the repository you analyze, in its own cache and next to the plugin. If it does not find it, it stops and shows the exact command to install it in the cache, without touching your project. On macOS and Linux it is this one (on Windows, the cache is in `%LOCALAPPDATA%\statfish\render`):
 
 ```bash
 npm install --prefix ~/.cache/statfish/render playwright
 npx --prefix ~/.cache/statfish/render playwright install chromium
 ```
 
-Si ya tienes un Chromium, instala solo `playwright-core` e indica el navegador con `--navegador`.
+If you already have a Chromium, install only `playwright-core` and point to the browser with `--navegador`.
 
-## Elegir los tamaños
+## Choose the sizes
 
 ```bash
 statfish pantallas statfish/2026-12-03-agendar
 ```
 
 ```text
-5 tamaños cubren 100,0 % de la población (pedido: 90,0 %; breakpoints: 768)
-    1366x768  escritorio, clase ≥768: 24,1 % de los usuarios (el más chico)
-   1920x1080  escritorio, clase ≥768: 15,3 % de los usuarios (masa)
-     360x640  movil (táctil), clase <768: 8,2 % de los usuarios (el más chico)
-     360x800  movil (táctil), clase <768: 51,5 % de los usuarios (masa)
-    768x1024  tablet (táctil), clase ≥768: 0,8 % de los usuarios (el más chico)
+5 sizes cover 100.0% of the population (requested: 90.0%; breakpoints: 768)
+    1366x768  escritorio, class ≥768: 24.1% of the users (the smallest)
+   1920x1080  escritorio, class ≥768: 15.3% of the users (mass)
+     360x640  movil (touch), class <768: 8.2% of the users (the smallest)
+     360x800  movil (touch), class <768: 51.5% of the users (mass)
+    768x1024  tablet (touch), class ≥768: 0.8% of the users (the smallest)
 ```
 
-Escribe `render/pantallas.json`, con los tamaños, y `render/guion.json`, con lo que hay que abrir.
+It writes `render/pantallas.json`, with the sizes, and `render/guion.json`, with what has to be opened.
 
-## Revisar el guion
+## Review the script
 
-Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que importan, cada uno con su selector:
+Each screen has its route, the steps to reach it and the elements that matter, each one with its selector:
 
 ```json
 {
@@ -53,41 +53,41 @@ Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que im
 }
 ```
 
-Los pasos sirven para pantallas que no tienen una dirección propia, como un menú abierto. Pueden ser `click`, `llenar`, `elegir`, `esperar` y `tecla`.
+The steps are for screens that have no address of their own, such as an open menu. They can be `click`, `llenar`, `elegir`, `esperar` and `tecla`.
 
-## Abrir y medir
+## Open and measure
 
-Con tu producto corriendo en el mismo commit de la corrida:
+With your product running on the same commit as the run:
 
 ```bash
 node plugins/statfish/bin/statfish-render statfish/2026-12-03-agendar --url http://127.0.0.1:8000/
 statfish visual statfish/2026-12-03-agendar
 ```
 
-La primera ruta es la del plugin: en un clon del repositorio, o en la carpeta donde lo instaló Claude Code. Un sitio estático no necesita servidor, porque `--url` también acepta una carpeta, como `file:///ruta/al/sitio/`.
+The first path is the plugin’s: in a clone of the repository, or in the folder where Claude Code installed it. A static site needs no server, because `--url` also accepts a folder, such as `file:///ruta/al/sitio/`.
 
-Antes de medir, el render espera a que la página deje de cambiar, hasta 10 segundos. Si una pantalla falla, sigue con las demás, y al final lista las que fallaron y sale con código 1.
+Before measuring, the renderer waits for the page to stop changing, for up to 10 seconds. If a screen fails, it goes on with the others, and at the end it lists the ones that failed and exits with code 1.
 
-`statfish visual` resume la medida de cada elemento:
+`statfish visual` sums up the measurement of each element:
 
 ```text
 inicio
-  360x800 (movil): 7 elementos interactivos a la vista; la página mide 1529 px de alto
-    cta_cabecera             encuentra   0,0 %  (primera mirada 0,0 %)  · no se ve
-    cta_portada              encuentra  74,2 %  (primera mirada 30,2 %)
-    cta_premium              encuentra  34,1 %  (primera mirada 7,2 %)
+  360x800 (movil): 7 interactive elements in sight; the page is 1529 px tall
+    cta_cabecera             finds   0.0%  (first look 0.0%)  · not visible
+    cta_portada              finds  74.2%  (first look 30.2%)
+    cta_premium              finds  34.1%  (first look 7.2%)
 ```
 
-- **Encuentra** es la probabilidad de que alguien que busca ese elemento dé con él.
-- **Primera mirada** es la parte de la atención que se lleva al llegar, entre todo lo que compite con él.
+- **Finds** is the probability that someone looking for that element comes across it.
+- **First look** is the share of attention it takes on arrival, among everything that competes with it.
 
-## Mirar las imágenes
+## Look at the images
 
-Antes de usar una cifra, abre `salida/visual/<pantalla>/<ancho>x<alto>.png`. Muestra la captura con la atención encima y un recuadro por elemento. Comprueba que cada recuadro esté donde corresponde. Si no calza, corrige el selector en el guion y repite.
+Before using a figure, open `salida/visual/<pantalla>/<ancho>x<alto>.png`. It shows the screenshot with the attention on top and one box per element. Check that each box is where it belongs. If it does not match, fix the selector in the script and repeat.
 
-## Medir un arreglo visual
+## Measure a visual fix
 
-Para saber si un cambio de estilo ayuda, agrega al guion la misma ruta con otro `id` y el CSS del arreglo en `estilo`. El render lo aplica antes de medir, sin tocar tu código:
+To know whether a style change helps, add to the script the same route with another `id` and the CSS of the fix in `estilo`. The renderer applies it before measuring, without touching your code:
 
 ```json
 {

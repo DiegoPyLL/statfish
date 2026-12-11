@@ -1,27 +1,27 @@
-# Privacidad y límites
+# 隐私与局限
 
-## Qué pasa con tu código
+## 你的代码会怎样
 
-- **Lo lee Claude Code,** igual que en cualquier otra tarea de tu sesión, con las condiciones de tu cuenta.
-- **El motor corre en tu máquina,** en Python y sin red. No envía telemetría.
-- **El render abre la dirección que le indicas** con un navegador local. Si apuntas a un servidor público, ese servidor verá las visitas.
-- **La comprobación no sale de tu máquina.** Solo acepta direcciones locales y bloquea los envíos que el guion no simula, para no mandar formularios reales.
-- **Puede consultar fuentes públicas,** como StatCounter o el INE, cuando falta una cifra. Guarda una copia en la corrida.
+- **由 Claude Code 阅读**，和你会话中的其他任务一样，遵循你账户的条款。
+- **引擎在你的机器上运行**，使用 Python，不联网。它不发送任何遥测数据。
+- **渲染会用本地浏览器打开你指定的地址**。如果你指向公共服务器，那台服务器会看到这些访问。
+- **验证不会离开你的机器**。它只接受本地地址，并拦截脚本没有模拟的提交，以免发出真实的表单。
+- **缺少某个数字时，它可能查询公开来源**，例如 StatCounter 或 INE。它会在运行中保存一份副本。
 
-## Qué escribe y qué no
+## 它写什么、不写什么
 
-- Escribe solo en la carpeta de la corrida, `statfish/<fecha>-<nombre>/`. No toca el código de tu producto.
-- No crea issues, commits ni pull requests sin que lo confirmes. Tampoco instala Playwright ni levanta un servidor sin preguntar.
-- La corrida guarda extractos de tu código y, con render, capturas de tu producto. Tenlo presente antes de compartirla.
+- 它只写入运行的文件夹 `statfish/<fecha>-<nombre>/`。它不改动你产品的代码。
+- 未经你确认，它不会创建 issue、commit 或 pull request。它也不会在未询问的情况下安装 Playwright 或启动服务器。
+- 运行会保存你代码的摘录，做了渲染时还会保存你产品的截图。分享之前请记住这一点。
 
-## Datos personales
+## 个人数据
 
-Las personas simuladas son inventadas, y sus nombres salen de una lista. Statfish no necesita datos de tus usuarios, y la calibración acepta solo conteos agregados.
+模拟的人都是虚构的，名字来自一份名单。Statfish 不需要你用户的任何数据，校准也只接受汇总计数。
 
-## Lo que Statfish no hace
+## Statfish 不做什么
 
-- **No pronostica.** Sin datos, los niveles absolutos dependen de supuestos. Sirve para ordenar fricciones y comparar arreglos.
-- **El boca a boca es un modelo simple.** Con `[contagio]`, cada persona puede contar su experiencia a quienes llegan después, y el informe dice cuánto cambia eso. No simula conversaciones ni redes reales, y cuánto se cuenta y cuánto convence son supuestos con rango.
-- **Ejecuta tu producto solo si se lo permites.** El render abre pantallas y la comprobación repite los flujos de un guion. Un error que solo aparece en otras condiciones puede quedar fuera.
-- **No reemplaza hablar con personas.** Te dice dónde mirar primero.
-- **No lo encuentra todo.** La lectura del código la hace un modelo de lenguaje y puede pasar por alto una regla. Una búsqueda con reglas fijas le marca dónde mirar, pero tampoco llega a todo. Lo que sí informa trae su cita, para que lo compruebes.
+- **它不做预测**。没有数据时，绝对水平取决于假设。它的用途是给摩擦点排序、比较修复方案。
+- **口碑是一个简单模型**。使用 `[contagio]` 时，每个人可以把自己的经历讲给后来的人，报告会说明这带来多大变化。它不模拟真实的对话或社交网络，讲给多少人、多有说服力都是带范围的假设。
+- **只有在你允许时，它才运行你的产品**。渲染会打开屏幕，验证会重放脚本中的流程。只在其他条件下才出现的错误可能会被漏掉。
+- **它不能代替与人交谈**。它告诉你应该先看哪里。
+- **它不会找出所有问题**。代码由语言模型阅读，可能会漏掉某条规则。基于固定规则的搜索会为它标出该看的地方，但同样不能覆盖一切。它报告的内容都附有引用，方便你核实。

@@ -1,40 +1,40 @@
-# Render de pantallas
+# Rendering der Bildschirme
 
-El render es opcional. Abre tu producto en los tamaños de pantalla que cubren a la mayoría y mide qué botones se ven, cuáles se tapan y cuáles quedan bajo el pliegue. Sin él, encontrar un botón queda como un supuesto con rango.
+Das Rendering ist optional. Es öffnet dein Produkt in den Bildschirmgrößen, die die meisten abdecken, und misst, welche Buttons sichtbar sind, welche verdeckt und welche unterhalb des sichtbaren Bereichs liegen. Ohne Rendering bleibt das Finden eines Buttons eine Annahme mit Bereich.
 
-Durante una corrida lo conduce Claude Code. Estas son las órdenes, por si quieres hacerlo tú.
+Während eines Laufs steuert es Claude Code. Das sind die Befehle, falls du es selbst machen willst.
 
-## Instalar Playwright
+## Playwright installieren
 
-Statfish busca Playwright en el repositorio que analizas, en su propia caché y junto al plugin. Si no lo encuentra, se detiene y muestra la orden exacta para instalarlo en la caché, sin tocar tu proyecto. En macOS y Linux es esta (en Windows, la caché está en `%LOCALAPPDATA%\statfish\render`):
+Statfish sucht Playwright im analysierten Repository, im eigenen Cache und neben dem Plugin. Findet es nichts, hält es an und zeigt den genauen Befehl, um es im Cache zu installieren, ohne dein Projekt anzufassen. Unter macOS und Linux ist es dieser (unter Windows liegt der Cache in `%LOCALAPPDATA%\statfish\render`):
 
 ```bash
 npm install --prefix ~/.cache/statfish/render playwright
 npx --prefix ~/.cache/statfish/render playwright install chromium
 ```
 
-Si ya tienes un Chromium, instala solo `playwright-core` e indica el navegador con `--navegador`.
+Wenn du schon ein Chromium hast, installiere nur `playwright-core` und gib den Browser mit `--navegador` an.
 
-## Elegir los tamaños
+## Die Größen wählen
 
 ```bash
 statfish pantallas statfish/2026-12-03-agendar
 ```
 
 ```text
-5 tamaños cubren 100,0 % de la población (pedido: 90,0 %; breakpoints: 768)
-    1366x768  escritorio, clase ≥768: 24,1 % de los usuarios (el más chico)
-   1920x1080  escritorio, clase ≥768: 15,3 % de los usuarios (masa)
-     360x640  movil (táctil), clase <768: 8,2 % de los usuarios (el más chico)
-     360x800  movil (táctil), clase <768: 51,5 % de los usuarios (masa)
-    768x1024  tablet (táctil), clase ≥768: 0,8 % de los usuarios (el más chico)
+5 Größen decken 100,0 % der Population ab (verlangt: 90,0 %; Breakpoints: 768)
+    1366x768  escritorio, Klasse ≥768: 24,1 % der Nutzer (das kleinste)
+   1920x1080  escritorio, Klasse ≥768: 15,3 % der Nutzer (Masse)
+     360x640  movil (Touch), Klasse <768: 8,2 % der Nutzer (das kleinste)
+     360x800  movil (Touch), Klasse <768: 51,5 % der Nutzer (Masse)
+    768x1024  tablet (Touch), Klasse ≥768: 0,8 % der Nutzer (das kleinste)
 ```
 
-Escribe `render/pantallas.json`, con los tamaños, y `render/guion.json`, con lo que hay que abrir.
+Es schreibt `render/pantallas.json` mit den Größen und `render/guion.json` mit dem, was geöffnet werden muss.
 
-## Revisar el guion
+## Das Skript prüfen
 
-Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que importan, cada uno con su selector:
+Jeder Bildschirm hat seine Route, die Schritte, um ihn zu erreichen, und die wichtigen Elemente, jedes mit seinem Selektor:
 
 ```json
 {
@@ -53,41 +53,41 @@ Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que im
 }
 ```
 
-Los pasos sirven para pantallas que no tienen una dirección propia, como un menú abierto. Pueden ser `click`, `llenar`, `elegir`, `esperar` y `tecla`.
+Die Schritte sind für Bildschirme ohne eigene Adresse da, etwa ein geöffnetes Menü. Sie können `click`, `llenar`, `elegir`, `esperar` und `tecla` sein.
 
-## Abrir y medir
+## Öffnen und messen
 
-Con tu producto corriendo en el mismo commit de la corrida:
+Mit deinem Produkt, das auf demselben Commit wie der Lauf läuft:
 
 ```bash
 node plugins/statfish/bin/statfish-render statfish/2026-12-03-agendar --url http://127.0.0.1:8000/
 statfish visual statfish/2026-12-03-agendar
 ```
 
-La primera ruta es la del plugin: en un clon del repositorio, o en la carpeta donde lo instaló Claude Code. Un sitio estático no necesita servidor, porque `--url` también acepta una carpeta, como `file:///ruta/al/sitio/`.
+Der erste Pfad ist der des Plugins: in einem Klon des Repositorys oder in dem Ordner, in den Claude Code es installiert hat. Eine statische Website braucht keinen Server, denn `--url` nimmt auch einen Ordner an, etwa `file:///ruta/al/sitio/`.
 
-Antes de medir, el render espera a que la página deje de cambiar, hasta 10 segundos. Si una pantalla falla, sigue con las demás, y al final lista las que fallaron y sale con código 1.
+Vor dem Messen wartet das Rendering, bis sich die Seite nicht mehr ändert, bis zu 10 Sekunden. Scheitert ein Bildschirm, macht es mit den anderen weiter, listet am Ende die gescheiterten auf und endet mit Code 1.
 
-`statfish visual` resume la medida de cada elemento:
+`statfish visual` fasst die Messung jedes Elements zusammen:
 
 ```text
 inicio
-  360x800 (movil): 7 elementos interactivos a la vista; la página mide 1529 px de alto
-    cta_cabecera             encuentra   0,0 %  (primera mirada 0,0 %)  · no se ve
-    cta_portada              encuentra  74,2 %  (primera mirada 30,2 %)
-    cta_premium              encuentra  34,1 %  (primera mirada 7,2 %)
+  360x800 (movil): 7 sichtbare interaktive Elemente; die Seite ist 1529 px hoch
+    cta_cabecera             findet   0,0 %  (erster Blick 0,0 %)  · nicht sichtbar
+    cta_portada              findet  74,2 %  (erster Blick 30,2 %)
+    cta_premium              findet  34,1 %  (erster Blick 7,2 %)
 ```
 
-- **Encuentra** es la probabilidad de que alguien que busca ese elemento dé con él.
-- **Primera mirada** es la parte de la atención que se lleva al llegar, entre todo lo que compite con él.
+- **Findet** ist die Wahrscheinlichkeit, dass jemand, der dieses Element sucht, darauf stößt.
+- **Erster Blick** ist der Anteil der Aufmerksamkeit, den es beim Ankommen bekommt, unter allem, was mit ihm konkurriert.
 
-## Mirar las imágenes
+## Die Bilder ansehen
 
-Antes de usar una cifra, abre `salida/visual/<pantalla>/<ancho>x<alto>.png`. Muestra la captura con la atención encima y un recuadro por elemento. Comprueba que cada recuadro esté donde corresponde. Si no calza, corrige el selector en el guion y repite.
+Bevor du eine Zahl verwendest, öffne `salida/visual/<pantalla>/<ancho>x<alto>.png`. Es zeigt den Screenshot mit der Aufmerksamkeit darüber und einem Rahmen pro Element. Prüfe, dass jeder Rahmen an der richtigen Stelle sitzt. Wenn nicht, korrigiere den Selektor im Skript und wiederhole.
 
-## Medir un arreglo visual
+## Eine visuelle Korrektur messen
 
-Para saber si un cambio de estilo ayuda, agrega al guion la misma ruta con otro `id` y el CSS del arreglo en `estilo`. El render lo aplica antes de medir, sin tocar tu código:
+Um zu wissen, ob eine Stiländerung hilft, füge dem Skript dieselbe Route mit einer anderen `id` und dem CSS der Korrektur in `estilo` hinzu. Das Rendering wendet es vor dem Messen an, ohne deinen Code anzufassen:
 
 ```json
 {

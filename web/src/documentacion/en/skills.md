@@ -1,14 +1,14 @@
-# Skills y agentes
+# Skills and agents
 
-Los skills son las órdenes que escribes en Claude Code. Los agentes los lanza el skill por su cuenta: no necesitas llamarlos.
+Skills are the commands you type in Claude Code. The agents are launched by the skill on its own: you do not need to call them.
 
 ## `/statfish:simular`
 
 ```claude
-/statfish:simular "¿Quién no logra agendar, en qué paso y por qué?"
+/statfish:simular "Who fails to book, at which step and why?"
 ```
 
-La corrida completa, de la pregunta al informe. Es el único skill que Claude Code también puede usar por iniciativa propia, cuando le pides simular usuarios o estimar qué cambia con un arreglo.
+The whole run, from the question to the report. It is the only skill that Claude Code can also use on its own initiative, when you ask it to simulate users or to estimate what a fix changes.
 
 ## `/statfish:reproducir`
 
@@ -16,7 +16,7 @@ La corrida completa, de la pregunta al informe. Es el único skill que Claude Co
 /statfish:reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula una corrida, compara cada salida byte a byte y revisa si las citas siguen vigentes en tu código actual. Sin argumento usa la corrida más reciente. Ver [Reproducir y comparar](reproducir.md).
+Recomputes a run, compares each output byte by byte and checks whether the citations still hold in your current code. Without an argument it uses the most recent run. See [Reproduce and compare](reproducir.md).
 
 ## `/statfish:calibrar`
 
@@ -24,7 +24,7 @@ Recalcula una corrida, compara cada salida byte a byte y revisa si las citas sig
 /statfish:calibrar statfish/2026-12-03-agendar conteos.toml
 ```
 
-Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar con datos reales](calibrar.md).
+Corrects the assumptions with real counts, without personal data. See [Calibrate with real data](calibrar.md).
 
 ## `/statfish:patron`
 
@@ -32,16 +32,16 @@ Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar co
 /statfish:patron statfish/2026-12-03-agendar H-R1
 ```
 
-Convierte un hallazgo confirmado en una entrada del catálogo compartido, para que la próxima corrida lo busque en otros productos. Necesita un clon del repositorio del plugin. Ver [Ampliar Statfish](ampliar.md).
+Turns a confirmed finding into an entry of the shared catalog, so that the next run looks for it in other products. It needs a clone of the plugin repository. See [Extend Statfish](ampliar.md).
 
-## Los agentes
+## The agents
 
-Cada uno trabaja con su propio contexto, sin ver las respuestas de los demás.
+Each one works with its own context, without seeing the answers of the others.
 
-| Agente | Cuántos | Qué hace | Qué puede usar |
+| Agent | How many | What it does | What it can use |
 |---|---|---|---|
-| `statfish:explorador` | Uno por lote de archivos | Lee su lote, anota lo que encontró con `archivo:línea` y responde cada candidato a fricción | Leer y buscar archivos, y guardar su respuesta |
-| `statfish:elicitador` | Cinco | Propone el rango de cada supuesto que no tiene una fuente pública | Guardar su respuesta. No lee nada, así no ve la de los demás |
-| `statfish:revisor` | Tres | Marca las personas que no tienen sentido. Cuenta lo que marcan al menos dos | Leer la muestra y guardar su respuesta |
+| `statfish:explorador` | One per batch of files | Reads its batch, notes what it found with `archivo:línea` and answers each friction candidate | Read and search files, and save its answer |
+| `statfish:elicitador` | Five | Proposes the range of each assumption that has no public source | Save its answer. It reads nothing, so it does not see the others’ answers |
+| `statfish:revisor` | Three | Flags the people that make no sense. What at least two of them flag is counted | Read the sample and save its answer |
 
-Cada uno guarda su propio archivo en la corrida, para que una interrupción no pierda su trabajo. Ninguno cambia cifras ni escribe en tu código. El explorador y el revisor usan Sonnet, que cuesta menos.
+Each one saves its own file in the run, so that an interruption does not lose its work. None of them changes figures or writes in your code. The explorer and the reviewer use Sonnet, which costs less.

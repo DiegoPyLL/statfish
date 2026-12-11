@@ -1,128 +1,116 @@
-# Informe, lectura, hallazgos e issues
+# レポート、読み解き、発見事項、issue
 
-`statfish correr` escribe `informe.md` con dos partes: las tablas fijas, que calcula el motor, y la
-`lectura.md` del agente con sus marcadores resueltos. **Ninguna cifra se escribe a mano.** Si el modelo
-cambia, se vuelve a correr y el texto se regenera; no se edita.
+`statfish correr` が書く `informe.md` は二つの部分からなります。エンジンが計算する固定の表と、マーカーを解決したエージェントの `lectura.md` です。**手で書く数字は一つもありません**。モデルが変われば実行し直し、テキストを再生成します。編集はしません。
 
-También escribe `informe.html`, con los mismos resultados y la misma lectura, y, con `[personas]`, dos planillas:
-`salida/perfiles.csv` y `salida/usuarios.csv`. Todo entra en el manifiesto, así que `reproducir` también lo compara
-byte a byte.
+同じ結果と同じ読み解きを持つ `informe.html` も書き、`[personas]` があれば二つの表 `salida/perfiles.csv` と `salida/usuarios.csv` も書きます。すべて manifest に入るので、`reproducir` はこれらもバイト単位で比べます。
 
-## Marcadores
+## マーカー
 
-`{{ruta|filtro}}` toma un valor de `salida/resultados.json`, o de `contexto.toml` con el prefijo
-`contexto.`, y lo formatea:
+`{{ruta|filtro}}` は `salida/resultados.json` から、または接頭辞 `contexto.` を付けて `contexto.toml` から値を取り、実行の言語で書式を整えます。
 
-| Marcador | Resultado |
+| マーカー | 結果 |
 |---|---|
-| `{{metricas.perdida_por_codigo\|pct}}` | `1,3 %` |
-| `{{metricas.perdida_por_codigo\|pct:2}}` | `1,27 %` |
-| `{{metricas.contacto_total\|pp:1}}` | `23,6` (puntos, «de cada 100») |
-| `{{reglas.R9.perdida\|mil}}` | `3,59` («de cada 1.000») |
+| `{{metricas.perdida_por_codigo\|pct}}` | `1.3%` |
+| `{{metricas.perdida_por_codigo\|pct:2}}` | `1.27%` |
+| `{{metricas.contacto_total\|pp:1}}` | `23.6`（ポイント、「100 人あたり」） |
+| `{{reglas.R9.perdida\|mil}}` | `3.59`（「1,000 人あたり」） |
 | `{{robustez.n}}` | `200` |
 | `{{morris.0.parametro\|texto}}` | `resuelve_nombre_claro` |
 | `{{contexto.repo.commit_corto\|texto}}` | `76b713a` |
-| `{{objetivos.categorias.logra.valor\|pct}}` | `58,8 %` |
-| `{{perfiles.P3.objetivos.logra.valor\|pct:0}}` | `41 %` |
-| `{{coherencia.0.muestra\|pct}}` | `3,2 %` |
-| `{{ ( hipotesis.todos.perdida_por_codigo - hipotesis.base.perdida_por_codigo ) / hipotesis.base.perdida_por_codigo \|pct:0}}` | `−67 %` |
+| `{{objetivos.categorias.logra.valor\|pct}}` | `58.8%` |
+| `{{perfiles.P3.objetivos.logra.valor\|pct:0}}` | `41%` |
+| `{{coherencia.0.muestra\|pct}}` | `3.2%` |
+| `{{ ( hipotesis.todos.perdida_por_codigo - hipotesis.base.perdida_por_codigo ) / hipotesis.base.perdida_por_codigo \|pct:0}}` | `−67%` |
 
-Estos son los filtros:
+フィルターは次のとおりです。
 
-| Filtro | Qué hace |
+| フィルター | すること |
 |---|---|
-| `pct[:d]` | ×100 con `d` decimales (1 por defecto) y « %» |
-| `pp[:d]` | ×100, sin «%» (2 por defecto) |
-| `mil[:d]` | ×1.000 (2 por defecto) |
-| `dec[:d]` | El número, con `d` decimales (2 por defecto) |
-| `num[:c]` | `c` cifras significativas (3 por defecto) |
-| `entero` | Entero con punto de miles |
-| `texto` | El texto tal cual |
+| `pct[:d]` | ×100 して小数 `d` 桁（既定は 1）にし、「%」を付ける |
+| `pp[:d]` | ×100 して「%」は付けない（既定は 2） |
+| `mil[:d]` | ×1,000（既定は 2） |
+| `dec[:d]` | 数値そのものを小数 `d` 桁で（既定は 2） |
+| `num[:c]` | 有効数字 `c` 桁（既定は 3） |
+| `entero` | 桁区切りの付いた整数 |
+| `texto` | テキストをそのまま |
 
-Sin filtro, un entero sale con `entero` y un decimal con `num`. Si la ruta no existe, el marcador queda
-sin resolver y `correr` falla, con la lista de los marcadores malos.
+フィルターがなければ、整数は `entero`、小数は `num` で出力します。パスが存在しなければマーカーは解決されないまま残り、`correr` は問題のあるマーカーの一覧を出して失敗します。
 
-Una expresión dentro de un marcador lleva espacios alrededor de cada operador y paréntesis: `+`, `-`, `*`,
-`/`, `(` y `)`. Los ids con signos, como `R1+R2`, funcionan en una ruta sola, sin espacios.
+マーカーの中の式では、各演算子とかっこの前後に空白を入れます。`+`、`-`、`*`、`/`、`(`、`)` です。`R1+R2` のような記号を含む id は、空白なしでパス単独なら使えます。
 
-## Qué hay en `resultados.json`
+## `resultados.json` の中身
 
-| Ruta | Qué es |
+| パス | 意味 |
 |---|---|
-| `metricas.<id>` | Cada métrica en p50, sobre la población grande |
-| `desenlaces.<id>` | Probabilidad de cada desenlace (de cada llegada) |
-| `intervalos.<métrica>.p5\|p50\|p95` | Intervalo de los sorteos (F9); también `intervalos.masa_<perfil>` |
-| `perfiles.<id>.masa`, `.masa_p5`, `.masa_p95`, `.n` | P(perfil) y su intervalo |
-| `perfiles.<id>.metricas.<m>`, `.desenlaces.<d>` | Dentro del perfil |
-| `perfiles.<id>.reglas.<regla>.perdida\|friccion` | Por cada usuario del perfil |
-| `reglas.<id>.perdida`, `.friccion`, `.total`, `.por_desenlace.<d>` | Por cada llegada |
-| `robustez.n`, `.top1_perdida.<regla>`, `.top3_perdida.<regla>`, `.top3_friccion.<regla>` | F11 |
-| `morris.<i>.parametro`, `.rango`, `.<métrica>.mu_estrella\|sigma` | F10, ordenado por `ordenar_por` |
-| `hipotesis.base\|<id>.<métrica>`, `.texto` | Cada escenario |
-| `cobertura.pares\|arcos\|superficies.…` | Cubiertos, universo y faltantes |
-| `fidelidad.declaradas`, `.automatica` | F12 |
-| `parametros.<id>.p50\|p10\|p90\|fuente\|texto` | Los supuestos usados |
-| `usuarios.total\|representativos\|cobertura` | Cuántos usuarios hay con traza |
-| `tamanos.<etapa>` | Los tamaños con que se corrió |
+| `metricas.<id>` | 大きな母集団での各指標の p50 |
+| `desenlaces.<id>` | 各帰結の確率（来訪あたり） |
+| `intervalos.<métrica>.p5\|p50\|p95` | サンプリングの区間（F9）。`intervalos.masa_<perfil>` もあります |
+| `perfiles.<id>.masa`、`.masa_p5`、`.masa_p95`、`.n` | P(プロファイル) とその区間 |
+| `perfiles.<id>.metricas.<m>`、`.desenlaces.<d>` | プロファイル内の値 |
+| `perfiles.<id>.reglas.<regla>.perdida\|friccion` | プロファイルのユーザーあたり |
+| `reglas.<id>.perdida`、`.friccion`、`.total`、`.por_desenlace.<d>` | 来訪あたり |
+| `robustez.n`、`.top1_perdida.<regla>`、`.top3_perdida.<regla>`、`.top3_friccion.<regla>` | F11 |
+| `morris.<i>.parametro`、`.rango`、`.<métrica>.mu_estrella\|sigma` | F10。`ordenar_por` の順 |
+| `hipotesis.base\|<id>.<métrica>`、`.texto` | 各シナリオ |
+| `cobertura.pares\|arcos\|superficies.…` | カバー済み、全体、不足分 |
+| `fidelidad.declaradas`、`.automatica` | F12 |
+| `parametros.<id>.p50\|p10\|p90\|fuente\|texto` | 使った仮定 |
+| `usuarios.total\|representativos\|cobertura` | トレースのあるユーザーの数 |
+| `tamanos.<etapa>` | 実行に使った規模 |
 
-Con `[personas]` y `[cadena.cumple]` hay además:
+`[personas]` と `[cadena.cumple]` があれば、さらに次のものがあります。
 
-| Ruta | Qué es |
+| パス | 意味 |
 |---|---|
-| `personas.dimensiones.<dimensión>`, `.extras`, `.depende` | Qué variable cumple cada dimensión y de qué depende cada una |
-| `objetivos.categorias.<cat>.valor\|p5\|p95` | `logra`, `otra_ruta`, `otro_objetivo` u `omite`, sobre la población grande y con el intervalo de los sorteos |
-| `objetivos.por_objetivo.<objetivo>.masa\|<cat>` | Cuántos traen ese objetivo y cómo terminan |
-| `objetivos.textos.<cat>`, `objetivos.cumple.<desenlace>.objetivo\|ruta` | Los textos de las categorías y la tabla `[cadena.cumple]` |
-| `intervalos.objetivo_<cat>`, `intervalos.objetivo_<cat>_<perfil>` | `.p5\|p50\|p95` de cada categoría, en total y por perfil |
-| `perfiles.<id>.texto`, `.objetivos.<cat>.valor\|p5\|p95` | Quién es y cómo le va con su objetivo |
-| `perfiles.<id>.ficha.ficha.combinacion.<dimensión>`, `.ficha.ficha.masa` | La ficha (moda secuencial) y la parte del perfil con esa combinación exacta |
-| `perfiles.<id>.ficha.comunes.<i>.combinacion\|masa`, `.ficha.marginales.<dimensión>.valor\|masa` | Las cinco combinaciones más comunes y la moda de cada dimensión |
-| `coherencia.<i>.id\|texto\|maximo\|minimo\|muestra\|n\|dentro` | Cada cota (F18) sobre la población grande; `dentro` es `true` si se cumple |
-| `hipotesis.<id>.objetivos.<cat>` | Las cuatro categorías en cada escenario |
+| `personas.dimensiones.<dimensión>`、`.extras`、`.depende` | 各次元をどの変数が担い、それぞれが何に依存するか |
+| `objetivos.categorias.<cat>.valor\|p5\|p95` | 大きな母集団での `logra`、`otra_ruta`、`otro_objetivo`、`omite` と、サンプリングの区間 |
+| `objetivos.por_objetivo.<objetivo>.masa\|<cat>` | その目的を持って来る人の数と、どう終わるか |
+| `objetivos.textos.<cat>`、`objetivos.cumple.<desenlace>.objetivo\|ruta` | 区分のテキストと `[cadena.cumple]` の表 |
+| `intervalos.objetivo_<cat>`、`intervalos.objetivo_<cat>_<perfil>` | 各区分の `.p5\|p50\|p95`、全体とプロファイル別 |
+| `perfiles.<id>.texto`、`.objetivos.<cat>.valor\|p5\|p95` | どんな人で、目的に対してどうなるか |
+| `perfiles.<id>.ficha.ficha.combinacion.<dimensión>`、`.ficha.ficha.masa` | カード（逐次的な最頻値）と、そのとおりの組み合わせを持つプロファイルの割合 |
+| `perfiles.<id>.ficha.comunes.<i>.combinacion\|masa`、`.ficha.marginales.<dimensión>.valor\|masa` | 最も多い五つの組み合わせと、各次元の最頻値 |
+| `coherencia.<i>.id\|texto\|maximo\|minimo\|muestra\|n\|dentro` | 大きな母集団での各上下限（F18）。満たしていれば `dentro` は `true` |
+| `hipotesis.<id>.objetivos.<cat>` | 各シナリオでの四つの区分 |
 
-Con render (`render/<pantalla>/<ancho>x<alto>.json`):
+レンダリングがあれば（`render/<pantalla>/<ancho>x<alto>.json`）：
 
-| Ruta | Qué es |
+| パス | 意味 |
 |---|---|
-| `visual.parametros.visual_retencion\|visual_izquierda\|visual_area\|visual_persistencia` | r, β, γ y ρ en p50 |
-| `visual.ventanas.<i>.id\|ancho\|alto\|clase\|dispositivo` | Los tamaños renderizados |
-| `visual.pantallas.<pantalla>.<ventana>.<elemento>.encuentra\|cuota\|estado` | F16 en p50: P(encuentra), la primera mirada y el estado («no está», «no se ve», «tapado» o vacío) |
-| `visual.perfiles.<id>` | La ventana de la ficha de cada perfil |
-| `visual.breakpoints` | Los cortes de ancho que separan las clases |
+| `visual.parametros.visual_retencion\|visual_izquierda\|visual_area\|visual_persistencia` | r、β、γ、ρ の p50 |
+| `visual.ventanas.<i>.id\|ancho\|alto\|clase\|dispositivo` | レンダリングしたサイズ |
+| `visual.pantallas.<pantalla>.<ventana>.<elemento>.encuentra\|cuota\|estado` | F16 の p50：P(見つける)、第一視線、状態（「存在しない」「見えない」「隠れている」または空） |
+| `visual.perfiles.<id>` | 各プロファイルのカードのウィンドウ |
+| `visual.breakpoints` | クラスを分ける幅の区切り |
 
-Con `[contagio]`:
+`[contagio]` があれば：
 
-| Ruta | Qué es |
+| パス | 意味 |
 |---|---|
-| `contagio.metricas.<métrica>.sin\|con\|diferencia` | La métrica sin contagio (ronda 0) y en la última ronda, sobre la población grande |
-| `contagio.metricas.<métrica>.con_p5_p95.0\|1`, `.diferencia_p5_p95.0\|1` | p5 y p95 de los sorteos de los parámetros |
-| `contagio.objetivos.sin\|con.<cat>` | Las cuatro categorías, sin y con contagio |
-| `contagio.por_ronda.<t>.previa.ninguna\|favorable\|adversa` | Con qué opinión llega la cohorte t; `.metricas.<m>` y `.opinion.<o>`, con cuál sale |
-| `contagio.afecta.p\|favorable\|adversa` | F19 por llegada: P(afecta a alguien) y a cuántos convence de cada opinión; `.perfiles.<id>.…`, por perfil |
-| `contagio.reglas.<regla>.adversa` | A cuántos convence en contra cada fricción, por llegada (F8 aplicado a la opinión) |
-| `contagio.robustez.top1\|top3.<regla>` | F11 sobre ese orden |
-| `contagio.hipotesis.<id>.con\|sin.<métrica>` | Cada arreglo, con contagio |
-| `contagio.morris.<i>.parametro`, `.<métrica>.mu_estrella` | Morris de los supuestos del contagio |
-| `contagio.comprobacion.max_z\|dentro` | La comparación de F20 con la simulación de agentes |
+| `contagio.metricas.<métrica>.sin\|con\|diferencia` | 大きな母集団での、伝播なし（ラウンド 0）と最後のラウンドの指標 |
+| `contagio.metricas.<métrica>.con_p5_p95.0\|1`、`.diferencia_p5_p95.0\|1` | パラメーターのサンプリングの p5 と p95 |
+| `contagio.objetivos.sin\|con.<cat>` | 伝播なしとありでの四つの区分 |
+| `contagio.por_ronda.<t>.previa.ninguna\|favorable\|adversa` | コホート t がどんな意見を持って来るか。`.metricas.<m>` と `.opinion.<o>` はどんな意見で去るか |
+| `contagio.afecta.p\|favorable\|adversa` | 来訪あたりの F19：P(誰かに影響する) と、各意見で何人を説得するか。`.perfiles.<id>.…` はプロファイル別 |
+| `contagio.reglas.<regla>.adversa` | 各フリクションが来訪あたり何人を否定的にさせるか（F8 を意見に適用） |
+| `contagio.robustez.top1\|top3.<regla>` | その順位についての F11 |
+| `contagio.hipotesis.<id>.con\|sin.<métrica>` | 伝播ありでの各修正 |
+| `contagio.morris.<i>.parametro`、`.<métrica>.mu_estrella` | 伝播の仮定の Morris |
+| `contagio.comprobacion.max_z\|dentro` | F20 とエージェントのシミュレーションの比較 |
 
-Una ventana va tal cual en la ruta: `{{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}`.
+ウィンドウはそのままパスに入れます：`{{visual.pantallas.inicio.360x800.cta_portada.encuentra|pct:0}}`。
 
 ## `lectura.md`
 
-Va en el informe, debajo de la cabecera:
+レポートのヘッダーの下に入ります。
 
-- **Primero lo principal:** el nivel con su intervalo, las fricciones que explican la pérdida, la pérdida
-  silenciosa si la hay y el orden robusto.
-- **Después qué cambia si se arregla** (hipótesis) y qué supuesto conviene medir (Morris).
-- **Separa lo que el código explica de lo que dependen los priors de intención.** Sin datos, el nivel total no
-  es una predicción.
-- **Las cifras, como marcadores.** `validar` avisa si encuentra porcentajes o decimales escritos a mano.
-- **Con personas**, di qué parte logra su objetivo, qué perfil queda peor y por qué. Con render, cita la
-  P(encuentra) del elemento que explica la diferencia entre tamaños.
+- **重要なことから先に**：区間付きの水準、損失を説明するフリクション、あれば静かな損失、頑健な順位。
+- **次に、修正すると何が変わるか**（仮説）と、測る価値のある仮定（Morris）。
+- **コードで説明できることと、意図の事前分布に左右されることを分ける**。データがなければ、全体の水準は予測ではありません。
+- **数字はマーカーで書く**。手で書いた割合や小数を見つけると、`validar` が警告します。
+- **人がいる場合は**、目的を達成する割合、最も悪いプロファイルとその理由を書きます。レンダリングがあれば、サイズ間の差を説明する要素の P(見つける) を引用します。
 
-En `informe.html`, `lectura.md` y los hallazgos se convierten con un Markdown chico: títulos, párrafos, listas,
-citas, tablas, **negrita**, *cursiva*, `código` y enlaces. Un enlace solo puede ir a `http(s)://`, a un ancla `#…` o
-a una ruta relativa; cualquier otro esquema queda como `#`.
+`informe.html` では、`lectura.md` と発見事項を小さな Markdown で変換します。見出し、段落、リスト、引用、表、**太字**、*斜体*、`código`、リンクです。リンクの行き先は `http(s)://`、アンカー `#…`、相対パスのいずれかに限られ、ほかのスキームは `#` になります。
 
 ## `hallazgos.toml`
 
@@ -131,103 +119,78 @@ a una ruta relativa; cualquier otro esquema queda como `#`.
 id = "H-R9"
 regla = "R9"
 patron = "P-MISMO-TEXTO-DOS-DESTINOS"
-titulo = "«Cuéntanos tu proyecto» lleva al brief en un lugar y al formulario en otro"
+titulo = "「Cuéntanos tu proyecto」が、ある場所ではブリーフへ、別の場所ではフォームへ進む"
 clase = "falla"                  # falla | confuso | funcion_que_falta | no_es_falla
 estado = "nuevo"                 # nuevo | confirmado | issue #77 | resuelto | descartado
 perfiles = ["S2"]
 commit = "76b713a"
 evidencia = [{ cita = "src/data/paginas-de-servicio.js:66", extracto = "proyecto: '/brief-web'," }]
-resumen = "La mayor pérdida en el {{robustez.top1_perdida.R9|pct}} de los sorteos."
+resumen = "{{robustez.top1_perdida.R9|pct}} のサンプリングで最大の損失。"
 cuerpo = '''
-## Qué pasa
-…con marcadores…
+## 何が起きるか
+……マーカー付き……
 '''
 ```
 
-- `resumen` va en la tabla de hallazgos del informe.
-- Si el hallazgo tiene `cuerpo`, `correr` escribe `salida/issues/<id>.md` con el título y el cuerpo
-  resueltos. El issue se crea con ese archivo, por ejemplo `gh issue create --body-file`, **solo con la
-  confirmación de quien corre la herramienta**.
-- `clase` es opcional y dice qué es el hallazgo: una falla, algo confuso, una función que falta o algo que no es una
-  falla. Lo último queda en el informe, pero no deja borrador.
-- Con [comprobación](comprobacion.md), el borrador cierra con la clase, «Cómo reproducirlo», qué debería pasar, qué pasa
-  y «Listo cuando». Los escribe el motor desde el guion: no los repitas en `cuerpo`.
-- Al reproducir en un commit nuevo, un hallazgo con evidencia vencida queda marcado como «posible arreglo,
-  verificar».
+- `resumen` はレポートの発見事項の表に入ります。
+- 発見事項に `cuerpo` があれば、`correr` はタイトルと本文を解決した `salida/issues/<id>.md` を書きます。issue はそのファイルで作ります（たとえば `gh issue create --body-file`）。**ツールを実行する人が確認したときだけです**。
+- `clase` は任意で、発見事項の種類を示します。不具合、わかりにくいこと、足りない機能、不具合ではないもの、のいずれかです。最後のものはレポートには残りますが、下書きは作りません。
+- [検証](comprobacion.md)がある場合、下書きは分類、「再現手順」、起きるべきこと、実際に起きること、「完了条件」で終わります。これらはエンジンがスクリプトから書くので、`cuerpo` で繰り返さないでください。
+- 新しいコミットで再現すると、根拠が失効した発見事項には「修正済みの可能性あり、要確認」の印が付きます。
 
-## Las planillas
+## 表
 
-Solo se escriben con `[personas]`. Son UTF-8, con coma como separador, punto decimal y fin de línea `\n`. Las
-probabilidades van como proporción, de 0 a 1, con 6 cifras significativas. Las columnas de las dimensiones llevan el
-nombre de la dimensión (`nivel_socioeconomico`), no el de la variable (`nse`): así dos productos dan planillas con
-el mismo esquema.
+`[personas]` があるときだけ書きます。UTF-8 で、区切りはコンマ、小数点はピリオド、行末は `\n` です。確率は 0 から 1 の割合で、有効数字 6 桁で書きます。次元の列には、変数名（`nse`）ではなく次元名（`nivel_socioeconomico`）を付けます。こうすると、二つのプロダクトで同じスキーマの表になります。
 
-**`salida/perfiles.csv`**, un perfil por fila:
+**`salida/perfiles.csv`**、1 行に 1 プロファイル：
 
-| Columnas | Qué son |
+| 列 | 意味 |
 |---|---|
-| `id`, `nombre`, `texto` | El perfil |
-| `masa`, `masa_p5`, `masa_p95`, `n` | P(perfil), su intervalo y cuántos usuarios de la población grande caen en él |
-| `ficha_masa`, `combinaciones_distintas` | La parte del perfil con la combinación exacta de la ficha, y cuántas combinaciones distintas hay |
-| `<dimensión>`, `<dimensión>_masa` | El valor de la ficha en cada dimensión y la parte del perfil que lo tiene |
-| `metrica_<id>` | Cada métrica dentro del perfil |
-| `objetivo_<cat>`, `objetivo_<cat>_p5`, `objetivo_<cat>_p95` | Las cuatro categorías, con su intervalo |
-| `regla_principal`, `regla_principal_perdida`, `regla_principal_friccion` | La regla que más pesa en el perfil |
+| `id`、`nombre`、`texto` | プロファイル |
+| `masa`、`masa_p5`、`masa_p95`、`n` | P(プロファイル)、その区間、大きな母集団のうち何人が入るか |
+| `ficha_masa`、`combinaciones_distintas` | カードのとおりの組み合わせを持つプロファイルの割合と、異なる組み合わせの数 |
+| `<dimensión>`、`<dimensión>_masa` | 各次元でのカードの値と、それを持つプロファイルの割合 |
+| `metrica_<id>` | プロファイル内の各指標 |
+| `objetivo_<cat>`、`objetivo_<cat>_p5`、`objetivo_<cat>_p95` | 四つの区分と、その区間 |
+| `regla_principal`、`regla_principal_perdida`、`regla_principal_friccion` | プロファイルで最も重いルール |
 
-**`salida/usuarios.csv`**, un usuario con traza por fila:
+**`salida/usuarios.csv`**、1 行にトレースのあるユーザー 1 人：
 
-| Columnas | Qué son |
+| 列 | 意味 |
 |---|---|
-| `id`, `tipo`, `peso`, `perfil`, `nombre` | `tipo` es `representativo` o `cobertura`; `peso` es p/q y solo lo llevan los de cobertura, que son raros a propósito |
-| `<dimensión>`, extras, `ancho`, `alto` | Sus atributos |
-| `ventana` | Solo con render: el tamaño con que se miden sus `v.` |
-| `afecta`, `convence_favor`, `convence_contra` | Solo con `[contagio]`: F19 y a cuántos convence de cada opinión |
-| `objetivo_<cat>`, `metrica_<id>` | Lo esperado para ese usuario: probabilidades exactas |
-| `desenlace`, `categoria` | Lo que pasó en su traza sorteada |
-| `coherencia` | `ok`, o los ids de las cotas en cuyo conjunto improbable cae (separados por `;`) |
+| `id`、`tipo`、`peso`、`perfil`、`nombre` | `tipo` は `representativo` か `cobertura`。`peso` は p/q で、意図的に珍しく選んだカバレッジ用のユーザーだけが持ちます |
+| `<dimensión>`、追加属性、`ancho`、`alto` | その属性 |
+| `ventana` | レンダリングがあるときだけ：その `v.` を測るサイズ |
+| `afecta`、`convence_favor`、`convence_contra` | `[contagio]` があるときだけ：F19 と、各意見で何人を説得するか |
+| `objetivo_<cat>`、`metrica_<id>` | そのユーザーについての期待値：厳密な確率 |
+| `desenlace`、`categoria` | サンプリングしたトレースで起きたこと |
+| `coherencia` | `ok`、または、そのユーザーが入るありそうにない集合を持つ上下限の id（`;` 区切り） |
 
 ## `informe.html`
 
-Un solo archivo, sin recursos externos: el CSS y un JS mínimo van dentro. Se abre desde la carpeta de la corrida,
-porque las capturas se enlazan por ruta relativa (`render/<pantalla>/<ventana>.png`); si una falta, el mapa de calor
-se ve igual sobre un fondo liso.
+外部リソースのない単一のファイルで、CSS と最小限の JS は中に入っています。スクリーンショットは相対パス（`render/<pantalla>/<ventana>.png`）でリンクしているので、実行のフォルダーから開きます。一つ欠けていても、ヒートマップは無地の背景の上にそのまま表示されます。
 
-Sus secciones, en orden: cifras clave, lectura, objetivos (barras apiladas al 100 % por perfil, con su intervalo),
-perfiles con su ficha, «Dónde se mira» (la tabla de P(encuentra) y, por pantalla y ventana, la captura con el mapa de
-calor de F16, un recuadro enfocable por cada elemento del guion y el enlace a su imagen), hallazgos, opinión y
-contagio (si hay `[contagio]`), reglas,
-hipótesis, sensibilidad, coherencia, usuarios sintéticos (los de cobertura van marcados como raros a propósito), lo
-que se leyó del código, y cobertura y evidencia. Cada gráfico tiene su tabla equivalente y un tooltip que se abre con
-el puntero o el teclado.
+セクションの順は次のとおりです。主要な数字、読み解き、目的（プロファイルごとに 100% まで積み上げた棒と区間）、カード付きのプロファイル、「視線の行き先」（P(見つける) の表と、画面とウィンドウごとのスクリーンショット、F16 のヒートマップ、スクリプトの各要素のフォーカス可能な枠、その画像へのリンク）、発見事項、意見と伝播（`[contagio]` がある場合）、ルール、仮説、感度、整合性、合成ユーザー（カバレッジ用は意図的に珍しいものとして印が付きます）、コードから読み取った内容、カバレッジと根拠。各グラフには同等の表と、ポインターかキーボードで開くツールチップがあります。
 
-Con `[personas]`, «Coherencia de las personas» (en `informe.md` y en `informe.html`) empieza diciendo si hubo revisión
-de coherencia (etapa 3b): cuántos jueces, cuántas marcas quedaron con consenso y qué se decidió con cada una. Si falta
-`descubrimientos/revision/consenso.json`, dice que la corrida quedó «sin revisión de coherencia».
+`[personas]` があれば、「ペルソナの整合性」（`informe.md` と `informe.html`）は、整合性レビュー（段階 3b）があったかどうかから始まります。評価者の数、合意に達した印の数、それぞれについて何を決めたかです。`descubrimientos/revision/consenso.json` がなければ、実行が「整合性レビューなし」のままだと書かれます。
 
-## Las imágenes de F16
+## F16 の画像
 
-Con render, `statfish correr` y `statfish visual` dejan una imagen por pantalla y tamaño en
-`salida/visual/<pantalla>/<ancho>x<alto>.png`, para mirar el campo y juzgar si la medida tiene sentido:
+レンダリングがあれば、`statfish correr` と `statfish visual` は、画面とサイズごとに一つの画像を `salida/visual/<pantalla>/<ancho>x<alto>.png` に残します。注意の場を見て、測定が筋の通ったものか判断するためです。
 
-- **Arriba**, la pantalla, la ventana, los cuatro parámetros en p50 y la leyenda. Una variante muestra su CSS.
-- **Al medio**, la captura de la página completa. Encima va la primera mirada de cada elemento interactivo, en celdas
-  de 16 px con opacidad ∝ √(celda / máximo), el mismo naranja de `informe.html`. Una línea punteada marca cada
-  pantalla de scroll, con la parte de la atención que queda (r^k). Cada elemento del guion lleva un recuadro, uno por
-  línea si el enlace se parte, y una etiqueta con P(encuentra) y, entre paréntesis, la primera mirada.
-- **Abajo**, los elementos del guion que no compiten (no están, no se ven o algo los tapa) y un aviso si la captura
-  falta o no se pudo leer. Sin captura, la página es un esquema con la caja de cada elemento.
+- **上部**：画面、ウィンドウ、四つのパラメーターの p50、凡例。変種なら CSS も示します。
+- **中央**：ページ全体のスクリーンショット。その上に、各インタラクティブ要素の第一視線を 16 px のセルで重ねます。不透明度は √(セル / 最大値) に比例し、色は `informe.html` と同じオレンジです。点線がスクロールの各画面を示し、残る注意の割合（r^k）を添えます。スクリプトの各要素には枠が付き（リンクが折り返すなら行ごとに一つ）、P(見つける) と、かっこ内に第一視線を書いたラベルが付きます。
+- **下部**：競合しないスクリプトの要素（存在しない、見えない、何かに覆われている）と、スクリーンショットがないか読めなかった場合の通知。スクリーンショットがなければ、ページは各要素の箱を描いた略図になります。
 
-Los PNG los escribe el motor, sin dependencias. Los bytes comprimidos dependen de la versión de zlib; los píxeles no.
-Por eso el manifiesto guarda de cada imagen el sha256 de sus píxeles sin comprimir, y `reproducir` compara eso.
+PNG はエンジンが依存パッケージなしで書きます。圧縮後のバイト列は zlib のバージョンに左右されますが、ピクセルは左右されません。そのため manifest には各画像の非圧縮ピクセルの sha256 を保存し、`reproducir` はそれを比べます。
 
 ## `relatos.toml`
 
 ```toml
 [[relatos]]
 id = "U13"
-huella = "1f0c…"                 # la de salida/usuarios.json
-texto = "Dueño de una cafetería y cliente de Volutus. Navega con JavaScript apagado…"
+huella = "1f0c…"                 # salida/usuarios.json のもの
+texto = "カフェの経営者で、Volutus の顧客。JavaScript をオフにして閲覧している……"
 ```
 
-El relato se escribe con los atributos ya fijos. Si el usuario cambia porque cambió el modelo, el informe lo
-marca como desactualizado.
+物語は、属性がすでに固定された状態で書きます。モデルが変わってユーザーが変わると、レポートはその物語を古いものとして印を付けます。

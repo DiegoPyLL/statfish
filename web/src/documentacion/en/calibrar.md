@@ -1,56 +1,56 @@
-# Calibrar con datos reales
+# Calibrate with real data
 
-Si tienes conteos de tu producto, Statfish los usa para corregir sus supuestos. Entre más datos, más pesan frente al rango inicial.
+If you have counts from your product, Statfish uses them to correct its assumptions. The more data, the more they weigh against the initial range.
 
-## Qué datos sirven
+## Which data work
 
-**Solo conteos agregados:** cuántas veces pasó algo y cuántas no. Nunca correos, direcciones IP, nombres ni registros de personas.
+**Only aggregate counts:** how many times something happened and how many times it did not. Never emails, IP addresses, names or records of people.
 
-Empieza por el supuesto que encabeza «Qué supuesto conviene medir» en el informe. Es el que más mueve el resultado.
+Start with the assumption at the top of “Which assumption is worth measuring” in the report. It is the one that moves the result the most.
 
-## Escribir los conteos
+## Write the counts
 
-Crea `conteos.toml`. Cada entrada apunta a un parámetro o a una distribución de `modelo.toml`:
+Create `conteos.toml`. Each entry points to a parameter or a distribution in `modelo.toml`:
 
 ```toml
 [[conteos]]
 parametro = "usa_whatsapp"
-exitos = 38          # los que escribieron por WhatsApp
-fracasos = 162       # los que no
-fuente = "clics en WhatsApp, noviembre 2026"
+exitos = 38          # those who wrote on WhatsApp
+fracasos = 162       # those who did not
+fuente = "WhatsApp clicks, November 2026"
 
 [[conteos]]
 distribucion = "canal"
 n = { google = 120, redes = 50, directo = 20 }
-fuente = "analítica del sitio, noviembre 2026"
+fuente = "site analytics, November 2026"
 ```
 
-El conteo debe medir lo mismo que el parámetro. Si `usa_whatsapp` habla de quienes no encontraron el botón, contar a todas las visitas lo distorsiona. Ante la duda, deja ese dato fuera.
+The count must measure the same thing as the parameter. If `usa_whatsapp` is about those who did not find the button, counting all visits distorts it. When in doubt, leave that data out.
 
-## Aplicarlos
+## Apply them
 
 ```bash
 statfish calibrar statfish/2026-12-03-agendar --conteos conteos.toml
 statfish correr statfish/2026-12-03-agendar
 ```
 
-La primera orden muestra cuánto se movió cada supuesto y qué efecto tiene:
+The first command shows how much each assumption moved and what effect it has:
 
 ```text
-| Parámetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
+| Parameter | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
 |---|---|---|---|
-| usa_whatsapp | 25,00 % [12,00 %–40,00 %] | 200 | 19,41 % [16,02 %–22,92 %] |
+| usa_whatsapp | 25.00% [12.00%–40.00%] | 200 | 19.41% [16.02%–22.92%] |
 
-Efecto en las métricas (p50, misma población):
-  solicitudes: 50,47 % → 50,47 % (0,00 pp)
-  whatsapp: 12,85 % → 11,59 % (−1,26 pp)
-  perdida: 21,61 % → 22,73 % (1,11 pp)
+Effect on the metrics (p50, same population):
+  solicitudes: 50.47% → 50.47% (0.00 pp)
+  whatsapp: 12.85% → 11.59% (−1.26 pp)
+  perdida: 21.61% → 22.73% (1.11 pp)
 ```
 
-Con 200 casos, el rango de `usa_whatsapp` se estrechó de 28 puntos a 7. La segunda orden escribe el informe calibrado. Si se detiene por un [marcador que no se resuelve](problemas.md#hay-marcadores-que-no-se-resuelven), esa frase del informe ya no aplica y hay que corregirla.
+With 200 cases, the range of `usa_whatsapp` narrowed from 28 points to 7. The second command writes the calibrated report. If it stops on a [marker that does not resolve](problemas.md#hay-marcadores-que-no-se-resuelven), that sentence of the report no longer applies and has to be corrected.
 
-Con `/statfish:calibrar`, Claude Code te ayuda a asociar cada conteo con su parámetro y avisa cuando uno no calza.
+With `/statfish:calibrar`, Claude Code helps you match each count with its parameter and warns you when one does not fit.
 
-## Volver atrás
+## Go back
 
-Borra `calibracion.toml` de la corrida y vuelve a correr. Los supuestos originales siguen en `modelo.toml`.
+Delete `calibracion.toml` from the run and run it again. The original assumptions are still in `modelo.toml`.

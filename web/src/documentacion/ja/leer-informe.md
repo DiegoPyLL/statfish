@@ -1,67 +1,67 @@
-# Leer el informe
+# レポートを読む
 
-Los ejemplos de esta sección vienen de Taller Brisa, un sitio de prueba. Las cifras son ilustrativas y no vienen de un caso real.
+この節の例は、テスト用のサイト Taller Brisa のものです。数字は説明のためのもので、実際の事例から得たものではありません。
 
-## Por dónde empezar
+## どこから読むか
 
-1. **Lectura.** Responde tu pregunta en prosa, con lo principal primero.
-2. **Objetivos.** Cuántas personas logran lo que vinieron a hacer, en total y por perfil.
-3. **Hallazgos y reglas.** Qué fricción del código pesa más, con su cita.
-4. **Qué cambia si se arregla.** El efecto de cada arreglo sobre la misma población.
-5. **Qué supuesto conviene medir.** El dato que más movería el resultado si lo tuvieras.
+1. **読み解き**。問いに文章で答えます。重要なことから先に書かれています。
+2. **目的**。来た目的を果たせた人の数を、全体とプロファイル別に示します。
+3. **発見事項とルール**。コードのどのフリクションが最も重いかを、引用とともに示します。
+4. **修正すると何が変わるか**。同じ母集団に対する各修正の効果です。
+5. **測る価値のある仮定**。手に入れば結果を最も大きく動かすデータです。
 
-El resto del informe muestra de dónde salió todo: los perfiles, las pantallas, la coherencia, la cobertura y la evidencia. La coherencia dice si tres revisores leyeron las personas y cuántas marcas dejaron. Si dice «sin revisión de coherencia», nadie revisó si las combinaciones de personas tienen sentido.
+レポートの残りの部分は、すべてがどこから来たかを示します。プロファイル、画面、整合性、カバレッジ、根拠です。整合性の部分には、三つのレビュアーが人々を読んだか、いくつ印を付けたかが書かれます。「整合性レビューなし」とあれば、人々の組み合わせが筋の通ったものか、誰も確認していません。
 
-## Las cuatro maneras de terminar
+## 終わり方は四つ
 
-Cada persona se clasifica según su propio objetivo, no según si hizo clic en algo.
+各人は、何かをクリックしたかどうかではなく、その人自身の目的によって分類されます。
 
-| Categoría | Qué significa | En el ejemplo, de cada 100 |
+| 区分 | 意味 | 例での 100 人あたり |
 |---|---|---|
-| Logra su objetivo | Llegó por la ruta que el producto previó | 47,2 (de 29,8 a 67,8) |
-| Lo logra por otra ruta | Llegó por otro camino, como WhatsApp en vez del formulario | 12,8 (de 4,8 a 21,7) |
-| Termina en otro objetivo | Pidió algo distinto de lo que buscaba | 3,2 (de 0,7 a 6,2) |
-| No logra nada | Se fue, por el código o por decisión propia | 36,7 (de 24,8 a 51,1) |
+| 目的を達成 | プロダクトが想定したルートで到達した | 47.2（29.8〜67.8） |
+| 別ルートで達成 | フォームの代わりに WhatsApp を使うなど、別の道で到達した | 12.8（4.8〜21.7） |
+| 別の目的で終わる | 探していたものとは別のものを申し込んだ | 3.2（0.7〜6.2） |
+| 何も達成しない | コードのせいか、自分の判断で去った | 36.7（24.8〜51.1） |
 
-## Qué dice un intervalo
+## 区間が示すもの
 
-Cada cifra lleva el rango en que cae al sortear todos los supuestos a la vez. En el informe va del percentil 5 al 95: en 9 de cada 10 sorteos, el resultado quedó ahí dentro.
+各数字には、すべての仮定を同時にサンプリングしたときに入る範囲が付いています。レポートでは 5 パーセンタイルから 95 パーセンタイルまでです。10 回のサンプリングのうち 9 回は、結果がその中に収まりました。
 
-- **Un intervalo ancho** dice que la cifra depende de supuestos que el código no puede confirmar. No la uses como nivel.
-- **Dos intervalos que se cruzan** no prueban una diferencia. Para saber qué fricción pesa más, mira la robustez del orden.
+- **区間が広い**ときは、コードでは確かめられない仮定に数字が左右されています。水準として使わないでください。
+- **二つの区間が重なっている**だけでは、差があるとは言えません。どのフリクションが重いかを知るには、順位の頑健性を見ます。
 
-## Fricciones y pérdida
+## フリクションと損失
 
-Una fricción es una regla de tu código que puede hacer que alguien se vaya o se demore. El informe dice cuántas personas se pierden por cada una, de cada 1.000 que llegan. La pérdida de un camino se le asigna a la última fricción que tuvo.
+フリクションとは、人を去らせたり遅らせたりしうるコード上のルールです。レポートは、来訪 1,000 人あたり何人が各フリクションで失われるかを示します。ある経路での損失は、その経路が最後に出会ったフリクションに割り当てられます。
 
-**La robustez del orden** dice en qué parte de los sorteos cada fricción queda primera. En el ejemplo, dos se disputan el primer lugar con un 52 % y un 46 %: conviene tratarlas como un empate. Si una queda primera en el 95 %, el orden es firme.
+**順位の頑健性**は、サンプリングのうちどれだけの割合で各フリクションが 1 位になるかを示します。例では二つが 52% と 46% で 1 位を争っており、同順位として扱うのが適切です。一つが 95% で 1 位なら、順位は確かです。
 
-## Qué cambia si se arregla
+## 修正すると何が変わるか
 
-Cada hipótesis cambia una sola cosa del modelo y la mide con la misma población, así que la diferencia se debe solo al arreglo.
+各仮説はモデルの一点だけを変え、同じ母集団で測ります。そのため、差は修正だけによるものです。
 
-Mira dos columnas: cuánto baja la pérdida y cuánto sube el logro. No siempre coinciden. Hay gente que deja de toparse con una fricción y aun así se va, por razones que no están en el código.
+見るべき列は二つです。損失がどれだけ下がるかと、達成がどれだけ上がるか。この二つはいつも一致するとは限りません。フリクションに当たらなくなっても、コードにはない理由で去る人もいます。
 
-## Qué supuesto conviene medir
+## 測る価値のある仮定
 
-La sensibilidad (método de Morris) recorre cada supuesto de un extremo al otro de su rango. La columna `μ*` dice cuántos puntos mueve el resultado. El primero de la lista es el dato real que más te conviene conseguir, y [calibrar](calibrar.md) lo incorpora.
+感度分析（Morris 法）は、各仮定をその範囲の端から端まで動かします。`μ*` の列は、それが結果を何ポイント動かすかを示します。リストの先頭が、最も手に入れる価値のある実データで、[補正](calibrar.md)でそれを取り込めます。
 
-## Opinión y contagio
+## 意見と伝播
 
-Aparece solo si la corrida declara `[contagio]`. Compara cada métrica sin boca a boca y después de varias rondas, con su intervalo. Si el intervalo de la diferencia cruza el cero, el modelo no sabe si el boca a boca ayuda o perjudica.
+実行が `[contagio]` を宣言しているときだけ表示されます。各指標を、口コミなしの場合と何ラウンドか経た後とで、区間付きで比べます。差の区間がゼロをまたぐなら、モデルには口コミが助けになるのか害になるのかがわかりません。
 
-La tabla «Qué se cuenta en contra» ordena las fricciones por cuántas personas convencen en contra, y dice con qué frecuencia cada una queda primera en los sorteos. Al final, una línea compara la fórmula con una simulación de personas una por una. Si pasa de 3 errores estándar, no uses esas cifras.
+「否定的に語られること」の表は、各フリクションが何人を否定的にさせるかで並べ、サンプリングで各フリクションが 1 位になる頻度も示します。最後の行では、計算式を一人ずつのシミュレーションと比べます。差が標準誤差の 3 倍を超えたら、その数字は使わないでください。
 
-## Los perfiles
+## プロファイル
 
-Un perfil agrupa a personas que viven el producto de manera parecida. Su ficha muestra la combinación más representativa de género, edad, nivel socioeconómico, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla. Es siempre una persona que existe en la población simulada, no un promedio.
+プロファイルは、プロダクトを似たように体験する人々をまとめたものです。そのカードには、性別、年齢、社会経済的水準、技術的水準、所在地、目的、ニーズ、デバイス、画面の、最も代表的な組み合わせが示されます。それは平均ではなく、シミュレーションした母集団に実在する一人です。
 
-La masa de un perfil es la parte de la población que representa. Un perfil con mala suerte y poca masa puede importar menos que uno regular con mucha.
+プロファイルの質量とは、それが代表する母集団の割合です。不運でも質量の小さいプロファイルは、平凡でも質量の大きいプロファイルより重要度が低いことがあります。
 
-## Las planillas y los borradores
+## 表と下書き
 
-- `salida/perfiles.csv` trae un perfil por fila y `salida/usuarios.csv`, una persona por fila. Se abren en cualquier hoja de cálculo.
-- En `usuarios.csv`, las filas de tipo `cobertura` son personas raras a propósito, para probar combinaciones poco comunes. No las promedies con las demás sin usar su columna `peso`.
-- `salida/issues/` trae un borrador por hallazgo, listo para convertirse en un issue. Nada se publica sin tu confirmación.
+- `salida/perfiles.csv` は 1 行に 1 プロファイル、`salida/usuarios.csv` は 1 行に 1 人です。どの表計算ソフトでも開けます。
+- `usuarios.csv` で種類が `cobertura` の行は、珍しい組み合わせを試すために意図的に選んだ珍しい人々です。`peso` の列を使わずに、ほかの行と平均しないでください。
+- `salida/issues/` には発見事項ごとに一つの下書きがあり、そのまま issue にできます。あなたの確認なしに公開されるものはありません。
 
-Cada columna y cada marcador están en [Informe y marcadores](../../../plugins/statfish/referencias/informe.md).
+各列と各マーカーの説明は[レポートとマーカー](../../../plugins/statfish/referencias/informe.md)にあります。

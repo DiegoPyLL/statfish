@@ -1,29 +1,29 @@
-# Glosario
+# 术语表
 
-| Término | Qué significa |
+| 术语 | 含义 |
 |---|---|
-| Ancla | Una cifra pública con fuente, período y vencimiento, como el reparto entre celular y escritorio |
-| Arco | Una transición entre dos pasos de la cadena de uso |
-| Cadena de uso | El mapa de pasos que recorre una persona, con la probabilidad de cada salida. Es una cadena de Markov |
-| Candidato | Un lugar del código donde un flujo puede fallar. Lo marca el motor y el explorador dice si es una fricción |
-| Cita | La prueba de una afirmación: `archivo:línea` y el texto exacto de esas líneas |
-| Comprobación | Correr una fricción en un navegador, con y sin la condición que la provoca, para ver si ocurre |
-| Contagio | El boca a boca entre quienes llegan: cada persona puede contar su experiencia y convencer a otras |
-| Corrida | Una pregunta respondida, con todos sus archivos, en una carpeta |
-| Cota | Un tope para una combinación improbable, como un plan caro en un hogar de bajos ingresos |
-| Desenlace | Cómo termina el recorrido de una persona |
-| Elicitación | Pedirle a un modelo que describa el rango de una probabilidad, varias veces y por separado |
-| Fricción | Una regla del código que puede hacer que alguien se vaya o se demore |
-| Hipótesis | Un arreglo posible, que se prueba en el modelo con la misma población |
-| Manifiesto | La lista de entradas y salidas de una corrida, con la huella de cada una |
-| Masa | La parte de la población que representa un perfil |
-| p10, p50 y p90 | Los percentiles de un supuesto. El p50 es el valor central, y entre p10 y p90 cae 8 de cada 10 veces |
-| P(encuentra) | La probabilidad de que una persona dé con un elemento en su pantalla |
-| Opinión previa | Lo que trae una persona por lo que le contaron: ninguna, favorable o adversa |
-| Perfil | Un grupo de personas que viven el producto de manera parecida |
-| Posterior | Un supuesto ya corregido con conteos reales |
-| Prior | Un supuesto con rango, antes de tener datos |
-| Red de personas | Las variables que describen a cada persona y cómo dependen unas de otras. Es una red bayesiana |
-| Semilla | El número que fija el sorteo. La misma semilla repite el mismo resultado |
-| Traza | El recorrido de una persona, paso a paso |
-| Ventana | El tamaño de pantalla con que se mide lo que ve una persona |
+| 锚点 | 一个附有来源、时期和有效期的公开数字，例如手机与桌面电脑的比例 |
+| 弧 | 使用链中两个步骤之间的一次转移 |
+| 使用链 | 一个人经过的步骤地图，附有每个出口的概率。它是一条马尔可夫链 |
+| 候选 | 代码中流程可能出错的地方。由引擎标出，再由探索代理判断它是否为摩擦点 |
+| 引用 | 一项论断的证据：`archivo:línea` 以及这些行的原文 |
+| 验证 | 在浏览器中运行一个摩擦点，分别带上和不带上引发它的条件，看它是否发生 |
+| 传染 | 到访者之间的口碑：每个人都可以讲述自己的经历并说服别人 |
+| 运行 | 一个已回答的问题，连同它的所有文件，放在一个文件夹中 |
+| 界限 | 不太可能出现的组合的上限，例如低收入家庭选择昂贵方案 |
+| 结局 | 一个人的路径如何结束 |
+| 引出 | 让模型多次、分别描述某个概率的范围 |
+| 摩擦点 | 代码中可能让人离开或耽搁的一条规则 |
+| 假说 | 一个可能的修复，在模型中用同一人群进行检验 |
+| 清单（manifest） | 一次运行的输入和输出列表，附有每一项的指纹 |
+| 质量 | 一个画像所代表的人群比例 |
+| p10、p50 和 p90 | 一个假设的百分位数。p50 是中心值，每 10 次中有 8 次落在 p10 与 p90 之间 |
+| P(找到) | 一个人在屏幕上碰到某个元素的概率 |
+| 先前看法 | 一个人因为听别人说过而带来的看法：没有、正面或负面 |
+| 画像 | 以相似方式体验产品的一组人 |
+| 后验 | 已经用真实计数修正过的假设 |
+| 先验 | 有数据之前的一个带范围的假设 |
+| 人物网络 | 描述每个人的变量，以及它们之间如何相互依赖。它是一个贝叶斯网络 |
+| 种子 | 决定抽样结果的数字。相同的种子会得到相同的结果 |
+| 轨迹 | 一个人的路径，逐步记录 |
+| 窗口 | 用来测量一个人看到什么的屏幕尺寸 |

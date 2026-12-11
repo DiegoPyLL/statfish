@@ -1,14 +1,14 @@
-# Skills y agentes
+# Skills e agentes
 
-Los skills son las órdenes que escribes en Claude Code. Los agentes los lanza el skill por su cuenta: no necesitas llamarlos.
+Os skills são os comandos que você escreve no Claude Code. Os agentes são lançados pelo próprio skill: você não precisa chamá-los.
 
 ## `/statfish:simular`
 
 ```claude
-/statfish:simular "¿Quién no logra agendar, en qué paso y por qué?"
+/statfish:simular "Quem não consegue agendar, em qual passo e por quê?"
 ```
 
-La corrida completa, de la pregunta al informe. Es el único skill que Claude Code también puede usar por iniciativa propia, cuando le pides simular usuarios o estimar qué cambia con un arreglo.
+A execução completa, da pergunta ao relatório. É o único skill que o Claude Code também pode usar por iniciativa própria, quando você pede para simular usuários ou estimar o que muda com uma correção.
 
 ## `/statfish:reproducir`
 
@@ -16,7 +16,7 @@ La corrida completa, de la pregunta al informe. Es el único skill que Claude Co
 /statfish:reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula una corrida, compara cada salida byte a byte y revisa si las citas siguen vigentes en tu código actual. Sin argumento usa la corrida más reciente. Ver [Reproducir y comparar](reproducir.md).
+Recalcula uma execução, compara cada saída byte a byte e verifica se as citações continuam valendo no seu código atual. Sem argumento, usa a execução mais recente. Veja [Reproduzir e comparar](reproducir.md).
 
 ## `/statfish:calibrar`
 
@@ -24,7 +24,7 @@ Recalcula una corrida, compara cada salida byte a byte y revisa si las citas sig
 /statfish:calibrar statfish/2026-12-03-agendar conteos.toml
 ```
 
-Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar con datos reales](calibrar.md).
+Corrige as premissas com contagens reais, sem dados pessoais. Veja [Calibrar com dados reais](calibrar.md).
 
 ## `/statfish:patron`
 
@@ -32,16 +32,16 @@ Corrige los supuestos con conteos reales, sin datos personales. Ver [Calibrar co
 /statfish:patron statfish/2026-12-03-agendar H-R1
 ```
 
-Convierte un hallazgo confirmado en una entrada del catálogo compartido, para que la próxima corrida lo busque en otros productos. Necesita un clon del repositorio del plugin. Ver [Ampliar Statfish](ampliar.md).
+Converte um achado confirmado em uma entrada do catálogo compartilhado, para que a próxima execução o procure em outros produtos. Precisa de um clone do repositório do plugin. Veja [Ampliar o Statfish](ampliar.md).
 
-## Los agentes
+## Os agentes
 
-Cada uno trabaja con su propio contexto, sin ver las respuestas de los demás.
+Cada um trabalha com o seu próprio contexto, sem ver as respostas dos outros.
 
-| Agente | Cuántos | Qué hace | Qué puede usar |
+| Agente | Quantos | O que faz | O que pode usar |
 |---|---|---|---|
-| `statfish:explorador` | Uno por lote de archivos | Lee su lote, anota lo que encontró con `archivo:línea` y responde cada candidato a fricción | Leer y buscar archivos, y guardar su respuesta |
-| `statfish:elicitador` | Cinco | Propone el rango de cada supuesto que no tiene una fuente pública | Guardar su respuesta. No lee nada, así no ve la de los demás |
-| `statfish:revisor` | Tres | Marca las personas que no tienen sentido. Cuenta lo que marcan al menos dos | Leer la muestra y guardar su respuesta |
+| `statfish:explorador` | Um por lote de arquivos | Lê o seu lote, anota o que encontrou com `archivo:línea` e responde cada candidato a atrito | Ler e buscar arquivos, e guardar a sua resposta |
+| `statfish:elicitador` | Cinco | Propõe a faixa de cada premissa que não tem fonte pública | Guardar a sua resposta. Não lê nada, assim não vê a dos outros |
+| `statfish:revisor` | Três | Marca as pessoas que não fazem sentido. Conta o que pelo menos dois marcam | Ler a amostra e guardar a sua resposta |
 
-Cada uno guarda su propio archivo en la corrida, para que una interrupción no pierda su trabajo. Ninguno cambia cifras ni escribe en tu código. El explorador y el revisor usan Sonnet, que cuesta menos.
+Cada um guarda o seu próprio arquivo na execução, para que uma interrupção não perca o trabalho. Nenhum muda números nem escreve no seu código. O explorador e o revisor usam o Sonnet, que custa menos.

@@ -1,56 +1,56 @@
-# Calibrar con datos reales
+# 実データで補正する
 
-Si tienes conteos de tu producto, Statfish los usa para corregir sus supuestos. Entre más datos, más pesan frente al rango inicial.
+プロダクトの件数データがあれば、Statfish はそれを使って仮定を補正します。データが多いほど、初めの範囲に比べて重みが増します。
 
-## Qué datos sirven
+## 使えるデータ
 
-**Solo conteos agregados:** cuántas veces pasó algo y cuántas no. Nunca correos, direcciones IP, nombres ni registros de personas.
+**集計した件数だけ**：何かが起きた回数と起きなかった回数です。メールアドレス、IP アドレス、氏名、個人の記録は決して使いません。
 
-Empieza por el supuesto que encabeza «Qué supuesto conviene medir» en el informe. Es el que más mueve el resultado.
+レポートの「測る価値のある仮定」の先頭にある仮定から始めます。結果を最も大きく動かすものです。
 
-## Escribir los conteos
+## 件数を書く
 
-Crea `conteos.toml`. Cada entrada apunta a un parámetro o a una distribución de `modelo.toml`:
+`conteos.toml` を作ります。各項目は `modelo.toml` のパラメーターか分布を指します。
 
 ```toml
 [[conteos]]
 parametro = "usa_whatsapp"
-exitos = 38          # los que escribieron por WhatsApp
-fracasos = 162       # los que no
-fuente = "clics en WhatsApp, noviembre 2026"
+exitos = 38          # WhatsApp で連絡した人
+fracasos = 162       # しなかった人
+fuente = "WhatsApp のクリック数、2026 年 11 月"
 
 [[conteos]]
 distribucion = "canal"
 n = { google = 120, redes = 50, directo = 20 }
-fuente = "analítica del sitio, noviembre 2026"
+fuente = "サイトのアクセス解析、2026 年 11 月"
 ```
 
-El conteo debe medir lo mismo que el parámetro. Si `usa_whatsapp` habla de quienes no encontraron el botón, contar a todas las visitas lo distorsiona. Ante la duda, deja ese dato fuera.
+件数はパラメーターと同じものを測っていなければなりません。`usa_whatsapp` がボタンを見つけられなかった人についてのものなら、すべての訪問を数えると歪みます。迷ったら、そのデータは外してください。
 
-## Aplicarlos
+## 適用する
 
 ```bash
 statfish calibrar statfish/2026-12-03-agendar --conteos conteos.toml
 statfish correr statfish/2026-12-03-agendar
 ```
 
-La primera orden muestra cuánto se movió cada supuesto y qué efecto tiene:
+最初のコマンドは、各仮定がどれだけ動き、どんな影響があるかを示します。
 
 ```text
-| Parámetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |
+| パラメーター | 事前 p50 [p10–p90] | n | 事後 p50 [p10–p90] |
 |---|---|---|---|
-| usa_whatsapp | 25,00 % [12,00 %–40,00 %] | 200 | 19,41 % [16,02 %–22,92 %] |
+| usa_whatsapp | 25.00% [12.00%–40.00%] | 200 | 19.41% [16.02%–22.92%] |
 
-Efecto en las métricas (p50, misma población):
-  solicitudes: 50,47 % → 50,47 % (0,00 pp)
-  whatsapp: 12,85 % → 11,59 % (−1,26 pp)
-  perdida: 21,61 % → 22,73 % (1,11 pp)
+指標への影響（p50、同じ母集団）：
+  solicitudes：50.47% → 50.47%（0.00 pp）
+  whatsapp：12.85% → 11.59%（−1.26 pp）
+  perdida：21.61% → 22.73%（1.11 pp）
 ```
 
-Con 200 casos, el rango de `usa_whatsapp` se estrechó de 28 puntos a 7. La segunda orden escribe el informe calibrado. Si se detiene por un [marcador que no se resuelve](problemas.md#hay-marcadores-que-no-se-resuelven), esa frase del informe ya no aplica y hay que corregirla.
+200 件で、`usa_whatsapp` の範囲は 28 ポイントから 7 ポイントに狭まりました。2 番目のコマンドは補正後のレポートを書きます。[解決できないマーカー](problemas.md#hay-marcadores-que-no-se-resuelven)で止まった場合、レポートのその文はもう当てはまらないので、直す必要があります。
 
-Con `/statfish:calibrar`, Claude Code te ayuda a asociar cada conteo con su parámetro y avisa cuando uno no calza.
+`/statfish:calibrar` を使うと、Claude Code が各件数を対応するパラメーターに結びつける手伝いをし、合わないものがあれば知らせます。
 
-## Volver atrás
+## 元に戻す
 
-Borra `calibracion.toml` de la corrida y vuelve a correr. Los supuestos originales siguen en `modelo.toml`.
+実行から `calibracion.toml` を削除して、もう一度実行します。元の仮定は `modelo.toml` に残っています。

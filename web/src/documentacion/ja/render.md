@@ -1,40 +1,40 @@
-# Render de pantallas
+# 画面のレンダリング
 
-El render es opcional. Abre tu producto en los tamaños de pantalla que cubren a la mayoría y mide qué botones se ven, cuáles se tapan y cuáles quedan bajo el pliegue. Sin él, encontrar un botón queda como un supuesto con rango.
+レンダリングは任意です。大多数をカバーする画面サイズでプロダクトを開き、どのボタンが見えているか、どれが隠れているか、どれがスクロールしないと見えない位置にあるかを測ります。レンダリングがなければ、ボタンを見つけられるかどうかは範囲付きの仮定のままです。
 
-Durante una corrida lo conduce Claude Code. Estas son las órdenes, por si quieres hacerlo tú.
+実行中は Claude Code が進めます。自分で行う場合のために、コマンドを載せておきます。
 
-## Instalar Playwright
+## Playwright をインストールする
 
-Statfish busca Playwright en el repositorio que analizas, en su propia caché y junto al plugin. Si no lo encuentra, se detiene y muestra la orden exacta para instalarlo en la caché, sin tocar tu proyecto. En macOS y Linux es esta (en Windows, la caché está en `%LOCALAPPDATA%\statfish\render`):
+Statfish は、分析するリポジトリ、自分のキャッシュ、プラグインの隣の順に Playwright を探します。見つからなければ止まり、プロジェクトには手を付けずにキャッシュへインストールするための正確なコマンドを表示します。macOS と Linux では次のとおりです（Windows ではキャッシュは `%LOCALAPPDATA%\statfish\render` にあります）。
 
 ```bash
 npm install --prefix ~/.cache/statfish/render playwright
 npx --prefix ~/.cache/statfish/render playwright install chromium
 ```
 
-Si ya tienes un Chromium, instala solo `playwright-core` e indica el navegador con `--navegador`.
+すでに Chromium があるなら、`playwright-core` だけをインストールし、`--navegador` でブラウザーを指定します。
 
-## Elegir los tamaños
+## サイズを選ぶ
 
 ```bash
 statfish pantallas statfish/2026-12-03-agendar
 ```
 
 ```text
-5 tamaños cubren 100,0 % de la población (pedido: 90,0 %; breakpoints: 768)
-    1366x768  escritorio, clase ≥768: 24,1 % de los usuarios (el más chico)
-   1920x1080  escritorio, clase ≥768: 15,3 % de los usuarios (masa)
-     360x640  movil (táctil), clase <768: 8,2 % de los usuarios (el más chico)
-     360x800  movil (táctil), clase <768: 51,5 % de los usuarios (masa)
-    768x1024  tablet (táctil), clase ≥768: 0,8 % de los usuarios (el más chico)
+5 個のサイズで母集団の 100.0% をカバー（要求：90.0%、ブレークポイント：768）
+    1366x768  escritorio、クラス ≥768：ユーザーの 24.1%（最小）
+   1920x1080  escritorio、クラス ≥768：ユーザーの 15.3%（質量）
+     360x640  movil（タッチ）、クラス <768：ユーザーの 8.2%（最小）
+     360x800  movil（タッチ）、クラス <768：ユーザーの 51.5%（質量）
+    768x1024  tablet（タッチ）、クラス ≥768：ユーザーの 0.8%（最小）
 ```
 
-Escribe `render/pantallas.json`, con los tamaños, y `render/guion.json`, con lo que hay que abrir.
+サイズを記した `render/pantallas.json` と、開くべきものを記した `render/guion.json` を書き出します。
 
-## Revisar el guion
+## スクリプトを確認する
 
-Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que importan, cada uno con su selector:
+各画面には、そのルート、そこへたどり着く手順、重要な要素があり、要素にはそれぞれセレクターが付いています。
 
 ```json
 {
@@ -53,41 +53,41 @@ Cada pantalla lleva su ruta, los pasos para llegar a ella y los elementos que im
 }
 ```
 
-Los pasos sirven para pantallas que no tienen una dirección propia, como un menú abierto. Pueden ser `click`, `llenar`, `elegir`, `esperar` y `tecla`.
+手順は、開いたメニューのように自分のアドレスを持たない画面に使います。`click`、`llenar`、`elegir`、`esperar`、`tecla` が使えます。
 
-## Abrir y medir
+## 開いて測る
 
-Con tu producto corriendo en el mismo commit de la corrida:
+実行と同じコミットでプロダクトを動かした状態で、次のようにします。
 
 ```bash
 node plugins/statfish/bin/statfish-render statfish/2026-12-03-agendar --url http://127.0.0.1:8000/
 statfish visual statfish/2026-12-03-agendar
 ```
 
-La primera ruta es la del plugin: en un clon del repositorio, o en la carpeta donde lo instaló Claude Code. Un sitio estático no necesita servidor, porque `--url` también acepta una carpeta, como `file:///ruta/al/sitio/`.
+最初のパスはプラグインのものです。リポジトリのクローンか、Claude Code がインストールしたフォルダーを指します。静的サイトならサーバーは要りません。`--url` は `file:///ruta/al/sitio/` のようなフォルダーも受け付けます。
 
-Antes de medir, el render espera a que la página deje de cambiar, hasta 10 segundos. Si una pantalla falla, sigue con las demás, y al final lista las que fallaron y sale con código 1.
+測る前に、レンダリングはページの変化が止まるまで最大 10 秒待ちます。ある画面で失敗してもほかの画面を続け、最後に失敗した画面を一覧にしてコード 1 で終了します。
 
-`statfish visual` resume la medida de cada elemento:
+`statfish visual` は各要素の測定結果をまとめます。
 
 ```text
 inicio
-  360x800 (movil): 7 elementos interactivos a la vista; la página mide 1529 px de alto
-    cta_cabecera             encuentra   0,0 %  (primera mirada 0,0 %)  · no se ve
-    cta_portada              encuentra  74,2 %  (primera mirada 30,2 %)
-    cta_premium              encuentra  34,1 %  (primera mirada 7,2 %)
+  360x800（movil）：表示されているインタラクティブ要素 7 個、ページの高さ 1529 px
+    cta_cabecera             見つける   0.0%  （第一視線 0.0%）  · 見えない
+    cta_portada              見つける  74.2%  （第一視線 30.2%）
+    cta_premium              見つける  34.1%  （第一視線 7.2%）
 ```
 
-- **Encuentra** es la probabilidad de que alguien que busca ese elemento dé con él.
-- **Primera mirada** es la parte de la atención que se lleva al llegar, entre todo lo que compite con él.
+- **見つける**は、その要素を探している人がそれに行き当たる確率です。
+- **第一視線**は、競合するものすべての中で、来たときにその要素が得る注意の割合です。
 
-## Mirar las imágenes
+## 画像を見る
 
-Antes de usar una cifra, abre `salida/visual/<pantalla>/<ancho>x<alto>.png`. Muestra la captura con la atención encima y un recuadro por elemento. Comprueba que cada recuadro esté donde corresponde. Si no calza, corrige el selector en el guion y repite.
+数字を使う前に `salida/visual/<pantalla>/<ancho>x<alto>.png` を開きます。スクリーンショットに注意の分布を重ね、要素ごとに枠を描いたものです。各枠が正しい位置にあるか確かめてください。合っていなければ、スクリプトのセレクターを直してやり直します。
 
-## Medir un arreglo visual
+## 見た目の修正を測る
 
-Para saber si un cambio de estilo ayuda, agrega al guion la misma ruta con otro `id` y el CSS del arreglo en `estilo`. El render lo aplica antes de medir, sin tocar tu código:
+スタイルの変更が効くかを知るには、同じルートを別の `id` でスクリプトに加え、修正の CSS を `estilo` に書きます。レンダリングは、コードには手を付けずに、測る前にそれを適用します。
 
 ```json
 {

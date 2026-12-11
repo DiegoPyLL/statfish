@@ -1,10 +1,8 @@
-# El método: por qué cada etapa
+# The method: why each stage
 
-Statfish separa tres cosas. El código fija lo **posible** (soporte y restricciones). Las anclas y los priors
-fijan lo **probable**. Los datos, cuando existen, **corrigen** (calibración).
+Statfish separates three things. The code fixes what is **possible** (support and constraints). The anchors and the priors fix what is **probable**. The data, when they exist, **correct** (calibration).
 
-El LLM se usa donde rinde: leer código, verbalizar distribuciones, juzgar la percepción de un paso y
-escribir el relato. No se usa donde falla: muestrear usuarios y predecir acciones.
+The LLM is used where it performs: reading code, verbalizing distributions, judging the perception of a step and writing the story. It is not used where it fails: sampling users and predicting actions.
 
 ```mermaid
 flowchart TB
@@ -19,72 +17,66 @@ flowchart TB
   E7 -.-> E3
 ```
 
-| Etapa | Técnica | Por qué esta y no otra | Fuente |
+| Stage | Technique | Why this one and not another | Source |
 |---|---|---|---|
-| 0. Inventario | Medir cada archivo (líneas, bytes, tokens ≈ bytes/3,5, F17) y repartir la lectura en lotes de a lo más 50.000 tokens, por prioridad y carpeta | El tamaño del repo decide cómo se lee: uno chico se lee entero; en uno grande, primero rutas, formularios, estilos y esquema, y del resto solo el índice. Leer todo no mejora el recall y gasta el contexto que después hace falta para el modelo. | — |
-| 1. Exploración | Primero un índice estructural y después lectura dirigida, un lote por subagente con contexto limpio; `archivo:línea` con extracto, siempre | El grafo del código mejora la localización (92,7 % a nivel de archivo). El agente principal solo lee el JSON compacto de cada lote. Sin evidencia, el agente inventa reglas plausibles: en el caso Volutus, tres resultaron falsas. | LocAgent, RepoGraph |
-| 1. Candidatos | Una búsqueda con reglas fijas de los lugares donde falla un flujo (errores capturados, 4xx y 5xx, esperas, validaciones, scripts ajenos), desde las entradas de la pregunta y siguiendo sus imports. El explorador responde cada uno | Un LLM que lee libre se salta fricciones: en la corrida de aceptación encontró 7 de 14. Una lista cerrada convierte el olvido en una respuesta pendiente. La lista dice dónde mirar, no que haya un problema. | Humanish (cada sospecha queda resuelta) |
-| 2. Descubrimientos | Unión determinista de los lotes: se deduplica por id o por cita y lo que no trae evidencia no entra | Dos exploradores pueden ver lo mismo; la unión no puede depender del orden en que terminan. Los descubrimientos son la semilla de las personas, los objetivos y el guion del render. | — |
-| 3. Variables | El código da el soporte y las restricciones (probabilidad 0) | El código muestra lo posible, no lo probable. Que el LLM invente el dominio mezcla las dos cosas. | Caso Volutus |
-| 3. Probabilidades | Anclas públicas para las marginales; para el resto, el LLM **verbaliza** p10, p50 y p90 en K = 5 llamadas independientes, que se juntan en una mezcla (F3) | El LLM describe una distribución mejor de lo que muestrea de ella. La verbalización se ancla a la forma de la pregunta, así que conviene darle evidencia. La mezcla de priors es actualizable. | Meister et al. (NAACL 2025), Evi-DA (2026), AutoElicit (ICML 2025) |
-| 3. Personas | Nueve dimensiones base (género, edad, NSE, nivel tecnológico, ubicación, objetivo, necesidad, dispositivo y pantalla) como variables de la red, con dependencias declaradas que `validar` verifica. El nivel tecnológico baja las probabilidades con multiplicadores que son priors con rango. | Si el objetivo se sortea sin mirar el NSE, las combinaciones salen con el producto de las marginales y aparecen personas sin sentido. La red condicional lo impide por construcción. Con los multiplicadores como parámetros, Morris dice cuánto pesa ese supuesto. | — |
-| 3. Perfiles | Partición de la red en regiones con masa; la ficha es la moda secuencial de las dimensiones | El perfil operacional: probar en proporción al uso. La ficha siempre es una persona que existe en la población. | Musa (1993) |
-| 3b. Coherencia | Restricciones (P = 0), cotas con la tolerancia de 3σ de F12 (F18) y tres revisores independientes que marcan combinaciones sin sentido; solo cuenta lo que marcan al menos dos | Lo imposible sale del código y lo improbable, de anclas o priors. El juicio de un LLM sirve para marcar una combinación rara, no para ponerle número: los revisores no cambian cifras, y el agente convierte cada marca en una restricción, una cota o una dependencia. | — |
-| 4. Render y campos | Playwright en pocos tamaños que cubren al menos el 90 % de la población, y un campo de atención por pantalla (F16): saliencia por área y contraste, caída con el scroll, sesgo hacia la izquierda y elección de Luce | El código no dice dónde queda un botón en cada tamaño ni si algo lo tapa; el render sí. F16 tiene cuatro parámetros con rango, así que P(encuentra) entra en la incertidumbre y en Morris, cosa que un juicio sobre la captura no permite. | Luce (1959); WCAG 2 (contraste); los estudios de scroll y de mirada de NN/g, como anclas de r y β |
-| 5. Flujos | Cadena de Markov de uso. La acción se sortea, la consecuencia sale del código y la percepción, de las 4 preguntas del recorrido cognitivo. | Los LLM aciertan el 11,86 % de las acciones reales y compran de más. El recorrido cognitivo con LLM encuentra problemas reales aunque no imite a una persona. | Whittaker y Thomason (1994); ShopCART (Lu et al. 2025); Wharton et al. |
-| 5. Objetivos | Cada desenlace se lee contra el objetivo del usuario: logra, otra ruta, otro objetivo u omite | Un contacto no es un éxito si la persona vino a otra cosa, y llegar por WhatsApp no es lo mismo que perderse. Separar las cuatro categorías muestra a quién le falla el flujo previsto. | — |
-| 5b. Comprobación | Un experimento de dos brazos en el navegador, el flujo normal y el flujo con la condición, tres veces cada uno y con un guion fijo | Que el código citado exista no prueba que la fricción ocurra. El brazo normal hace de control: sin él, un guion roto pasaría por fricción. Repetir separa lo que pasa siempre de lo inestable. | Gauntlet (repetir cada hallazgo y clasificarlo) |
-| 5c. Contagio (opcional) | Una cascada independiente entre cohortes: cada desenlace deja una opinión, quien la tiene puede contarla y quien llega después la trae como `opinion_previa`. Influencia y susceptibilidad por separado, homofilia explícita y un prior propio para lo bueno y para lo malo. F19 y F20 son exactas o de campo medio, y una simulación de agentes las comprueba en cada corrida | El boca a boca cambia quién llega y con qué idea, y eso lo puede leer la cadena. La cascada independiente da a cada persona una sola oportunidad de convencer a cada otra, con una probabilidad propia. Sin homofilia, el parecido entre quienes se hablan pasaría por contagio. | Kempe, Kleinberg y Tardos (2003); Aral y Walker (2012); Aral, Muchnik y Sundararajan (2009); East, Hammond y Wright (2007) |
-| 6. Usuarios | Primero la estructura (sorteo con semilla) y después el relato. Cobertura de pares con restricciones (AETG) y pesos p/q. | Cuanto más inventa el LLM sobre una persona, más se sesga. Entre el 50 y el 97 % de las fallas aparecen con uno o dos factores. | «LLM Generated Persona is a Promise with a Catch» (NeurIPS 2025); Kuhn y Wallace (2004), NIST |
-| 6. Resultados | Absorción exacta por usuario (F7), Monte Carlo sobre los parámetros (F9), Morris (F10), robustez del orden (F11), hipótesis como cambios de parámetros | Simular miles de usuarios con LLM para el agregado es caro y no reproducible. Morris primero, Sobol si hace falta. | Saltelli; JASSS 17(3):11 |
-| 7. Calibración | Beta-binomial y Dirichlet-multinomial con conteos sin datos personales (F14) | La diferencia entre prior y posterior mide cuánto dependía el resultado de los supuestos | — |
+| 0. Inventory | Measure each file (lines, bytes, tokens ≈ bytes/3.5, F17) and split the reading into batches of at most 50,000 tokens, by priority and folder | The size of the repo decides how it is read: a small one is read whole; in a large one, first routes, forms, styles and schema, and of the rest only the index. Reading everything does not improve recall and uses up the context that is needed later for the model. | — |
+| 1. Exploration | First a structural index and then targeted reading, one batch per subagent with a clean context; `archivo:línea` with an excerpt, always | The code graph improves localization (92.7% at file level). The main agent only reads the compact JSON of each batch. Without evidence, the agent invents plausible rules: in the Volutus case, three turned out to be false. | LocAgent, RepoGraph |
+| 1. Candidates | A search with fixed rules for the places where a flow fails (caught errors, 4xx and 5xx, waits, validations, third-party scripts), from the entry points of the question and following their imports. The explorer answers each one | An LLM reading freely skips frictions: in the acceptance run it found 7 of 14. A closed list turns forgetting into a pending answer. The list says where to look, not that there is a problem. | Humanish (each suspicion gets resolved) |
+| 2. Discoveries | Deterministic merge of the batches: deduplicated by id or by citation, and whatever has no evidence does not get in | Two explorers can see the same thing; the merge cannot depend on the order in which they finish. The discoveries are the seed of the people, the goals and the rendering script. | — |
+| 3. Variables | The code gives the support and the constraints (probability 0) | The code shows what is possible, not what is probable. Letting the LLM invent the domain mixes the two. | Volutus case |
+| 3. Probabilities | Public anchors for the marginals; for the rest, the LLM **verbalizes** p10, p50 and p90 in K = 5 independent calls, which are joined in a mixture (F3) | The LLM describes a distribution better than it samples from it. Verbalization anchors to the form of the question, so it is worth giving it evidence. The mixture of priors can be updated. | Meister et al. (NAACL 2025), Evi-DA (2026), AutoElicit (ICML 2025) |
+| 3. People | Nine base dimensions (gender, age, SES, technology level, location, goal, need, device and screen) as variables of the network, with declared dependencies that `validar` verifies. The technology level lowers the probabilities with multipliers that are priors with a range. | If the goal is drawn without looking at SES, the combinations come out with the product of the marginals and people that make no sense appear. The conditional network prevents it by construction. With the multipliers as parameters, Morris says how much that assumption weighs. | — |
+| 3. Profiles | Partition of the network into regions with mass; the card is the sequential mode of the dimensions | The operational profile: test in proportion to use. The card is always a person who exists in the population. | Musa (1993) |
+| 3b. Coherence | Constraints (P = 0), bounds with the 3σ tolerance of F12 (F18) and three independent reviewers who flag combinations that make no sense; only what at least two flag counts | The impossible comes from the code and the improbable from anchors or priors. An LLM’s judgment serves to flag an odd combination, not to put a number on it: the reviewers do not change figures, and the agent turns each flag into a constraint, a bound or a dependency. | — |
+| 4. Rendering and fields | Playwright at a few sizes that cover at least 90% of the population, and an attention field per screen (F16): salience by area and contrast, decay with scroll, leftward bias and Luce’s choice | The code does not say where a button sits at each size or whether something covers it; the renderer does. F16 has four parameters with a range, so P(finds) enters the uncertainty and Morris, which a judgment about the screenshot does not allow. | Luce (1959); WCAG 2 (contrast); NN/g’s scroll and gaze studies, as anchors for r and β |
+| 5. Flows | Markov usage chain. The action is drawn, the consequence comes from the code and the perception from the 4 questions of the cognitive walkthrough. | LLMs get 11.86% of real actions right and buy too much. The cognitive walkthrough with LLMs finds real problems even though it does not imitate a person. | Whittaker and Thomason (1994); ShopCART (Lu et al. 2025); Wharton et al. |
+| 5. Goals | Each outcome is read against the user’s goal: reaches it, another path, another goal or nothing | A contact is not a success if the person came for something else, and getting there by WhatsApp is not the same as getting lost. Separating the four categories shows whom the intended flow fails. | — |
+| 5b. Check | A two-arm experiment in the browser, the normal flow and the flow with the condition, three times each and with a fixed script | That the cited code exists does not prove that the friction happens. The normal arm acts as a control: without it, a broken script would pass for a friction. Repeating separates what always happens from what is unstable. | Gauntlet (repeat each finding and classify it) |
+| 5c. Contagion (optional) | An independent cascade between cohorts: each outcome leaves an opinion, whoever holds it can tell it, and whoever arrives later brings it as `opinion_previa`. Influence and susceptibility separately, explicit homophily and its own prior for the good and for the bad. F19 and F20 are exact or mean-field, and an agent simulation checks them in each run | Word of mouth changes who arrives and with what idea, and the chain can read that. The independent cascade gives each person a single chance to convince each other person, with its own probability. Without homophily, the similarity between those who talk would pass for contagion. | Kempe, Kleinberg and Tardos (2003); Aral and Walker (2012); Aral, Muchnik and Sundararajan (2009); East, Hammond and Wright (2007) |
+| 6. Users | First the structure (seeded draw) and then the story. Pairwise coverage with constraints (AETG) and p/q weights. | The more the LLM invents about a person, the more biased it gets. Between 50 and 97% of failures appear with one or two factors. | “LLM Generated Persona is a Promise with a Catch” (NeurIPS 2025); Kuhn and Wallace (2004), NIST |
+| 6. Results | Exact absorption per user (F7), Monte Carlo over the parameters (F9), Morris (F10), robustness of the order (F11), hypotheses as parameter changes | Simulating thousands of users with an LLM for the aggregate is expensive and not reproducible. Morris first, Sobol if needed. | Saltelli; JASSS 17(3):11 |
+| 7. Calibration | Beta-binomial and Dirichlet-multinomial with counts without personal data (F14) | The difference between prior and posterior measures how much the result depended on the assumptions | — |
 
-## Lo que se descartó
+## What was discarded
 
-| Alternativa | Por qué no |
+| Alternative | Why not |
 |---|---|
-| Pesos a ojo, como en la v0 de Volutus | El orden de los resultados dependía de los pesos asignados |
-| Pesos uniformes | Es el modelo nulo; sirve de comparación, no de prior |
-| Pedirle al LLM que genere usuarios o personas enteras | Homogeneiza y sesga |
-| Un enjambre de agentes que decide cada clic, como MiroFish o UXAgent | Caro (crece con agentes × rondas), no reproducible y sin validación publicada |
-| Leer el repo entero sin índice | Caro, y no mejora el recall |
-| Dimensiones independientes entre sí | Salen personas sin sentido, como una de NSE bajo con el objetivo de una de NSE alto |
-| La moda de cada dimensión como ficha | Puede juntar pedazos de subgrupos distintos y describir a alguien que nadie es |
-| Que un LLM decida qué opina cada persona, como en un enjambre | Los agentes de lenguaje tienden al consenso y a la información correcta, aunque se les pida otra cosa (Chuang et al., 2024). Además, no es reproducible |
-| Un render por perfil | Muchas capturas y ningún mapa compartible. Con pocos tamaños que cubren la masa, cada usuario usa el más cercano de su dispositivo y su clase de breakpoint. |
+| Eyeballed weights, as in Volutus v0 | The order of the results depended on the weights assigned |
+| Uniform weights | It is the null model; it serves as a comparison, not as a prior |
+| Asking the LLM to generate whole users or personas | It homogenizes and biases |
+| A swarm of agents that decides each click, like MiroFish or UXAgent | Expensive (grows with agents × rounds), not reproducible and with no published validation |
+| Reading the whole repo without an index | Expensive, and it does not improve recall |
+| Dimensions independent of each other | People that make no sense come out, such as one with low SES and the goal of one with high SES |
+| The mode of each dimension as the card | It can join pieces of different subgroups and describe someone nobody is |
+| Letting an LLM decide what each person thinks, as in a swarm | Language agents tend toward consensus and correct information, even when asked otherwise (Chuang et al., 2024). Besides, it is not reproducible |
+| One rendering per profile | Many screenshots and no shareable map. With a few sizes that cover the mass, each user uses the closest one for their device and breakpoint class. |
 
-## Qué se puede afirmar y qué no
+## What can be claimed and what cannot
 
-- **Con comprobación:** que la fricción ocurre en esas condiciones. No cuánta gente las tiene.
-- **Con contagio:** cuánto cambia el modelo si las opiniones circulan, con su intervalo, y qué fricción se cuenta más en
-  contra. No el tamaño del boca a boca real: cuánto se cuenta y cuánto convence son priors hasta calibrarlos.
-- **Sí:** qué fricciones existen (con evidencia), su **orden** y su robustez, quién las sufre, cuánto cambia
-  el modelo si cambia el código (hipótesis) y qué supuesto conviene medir primero (Morris).
-- **No sin datos:** los niveles absolutos (cuántos contactan, cuántos se van). Salen de priors de intención
-  que el código no puede informar. Se presentan como prior con intervalo.
-- **Con render:** dónde queda cada elemento en cada tamaño, y si algo lo tapa, es una medida. P(encuentra) es un
-  modelo con priors: vale más su orden entre elementos y tamaños que su nivel.
+- **With a check:** that the friction happens under those conditions. Not how many people have them.
+- **With contagion:** how much the model changes if opinions circulate, with its interval, and which friction is talked about most against the product. Not the size of real word of mouth: how much is told and how much it convinces are priors until calibrated.
+- **Yes:** which frictions exist (with evidence), their **order** and their robustness, who suffers them, how much the model changes if the code changes (hypotheses) and which assumption is worth measuring first (Morris).
+- **Not without data:** the absolute levels (how many get in touch, how many leave). They come from intention priors that the code cannot inform. They are presented as a prior with an interval.
+- **With rendering:** where each element sits at each size, and whether something covers it, is a measurement. P(finds) is a model with priors: its order across elements and sizes is worth more than its level.
 
-## Elicitación: qué darle al agente `elicitador`
+## Elicitation: what to give the `elicitador` agent
 
-Para cada parámetro sin ancla, el mensaje lleva cuatro cosas:
+For each parameter without an anchor, the message carries four things:
 
-1. **Id y definición exacta:** de quién es la probabilidad y condicionada a qué.
-2. **Evidencia:** `archivo:línea` con su extracto, y el ancla si informa algo.
-3. **Contexto:** producto, país, público y pregunta de la corrida.
-4. **El formato de salida**, que está en el propio agente.
+1. **Id and exact definition:** whose probability it is and conditioned on what.
+2. **Evidence:** `archivo:línea` with its excerpt, and the anchor if it informs something.
+3. **Context:** product, country, audience and question of the run.
+4. **The output format**, which is in the agent itself.
 
-Las K llamadas van en paralelo y sin respuestas previas: si una ve a otra, ya no son independientes. Con la
-divergencia de Jensen-Shannon por encima de 0,05, la definición suele estar ambigua. Precísala antes de
-promediar.
+The K calls go in parallel and without previous answers: if one sees another, they are no longer independent. With the Jensen-Shannon divergence above 0.05, the definition is usually ambiguous. Make it precise before averaging.
 
-## Criterios del PoC
+## PoC criteria
 
-Del [análisis de viabilidad](../../../docs/viabilidad.md#criterios-para-un-poc) del repo:
+From the repo’s [feasibility analysis](../../../docs/viabilidad.md#criterios-para-un-poc):
 
-- recall de reglas y variables ≥ 80 %, contra una anotación manual;
-- precisión de la evidencia ≥ 95 % (`statfish evidencia`);
-- divergencia de Jensen-Shannon ≤ 0,05 entre elicitaciones;
-- las fricciones comprobables, confirmadas en un navegador (`statfish-comprobar`);
-- 100 % de pares y de arcos, y ≥ 90 % de superficies por clase;
-- costo ≤ USD 10 y ≤ 30 min por corrida en un repo de unos 2 MB.
+- recall of rules and variables ≥ 80%, against a manual annotation;
+- precision of the evidence ≥ 95% (`statfish evidencia`);
+- Jensen-Shannon divergence ≤ 0.05 between elicitations;
+- the checkable frictions, confirmed in a browser (`statfish-comprobar`);
+- 100% of pairs and arcs, and ≥ 90% of surfaces per class;
+- cost ≤ USD 10 and ≤ 30 min per run on a repo of about 2 MB.

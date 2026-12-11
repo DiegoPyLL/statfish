@@ -1,62 +1,62 @@
-# Reproducir y comparar
+# Reproduire et comparer
 
-## Reproducir una corrida
+## Reproduire une exécution
 
 ```bash
 statfish reproducir statfish/2026-12-03-agendar
 ```
 
-Recalcula todo en una carpeta temporal, con la misma semilla, y compara cada salida con la guardada. No usa la red ni un modelo de lenguaje. Termina con una de estas respuestas:
+Recalcule tout dans un dossier temporaire, avec la même graine, et compare chaque sortie avec celle qui est enregistrée. N’utilise ni le réseau ni un modèle de langage. Se termine par l’une de ces réponses :
 
-| Respuesta | Qué significa |
+| Réponse | Ce que cela signifie |
 |---|---|
-| `reproducible: los mismos bytes` | Las salidas son idénticas |
-| `reproducible: los mismos bytes (en las imágenes, los mismos píxeles)` | Lo mismo, con render. De un PNG se comparan los píxeles, porque su compresión depende del sistema |
-| `NO reproducible: hay salidas distintas` | Algo cambió. La lista de arriba dice qué archivo |
+| `reproductible : les mêmes octets` | Les sorties sont identiques |
+| `reproductible : les mêmes octets (dans les images, les mêmes pixels)` | La même chose, avec rendu. Pour un PNG, on compare les pixels, car sa compression dépend du système |
+| `NON reproductible : des sorties diffèrent` | Quelque chose a changé. La liste au-dessus indique quel fichier |
 
-Si no es reproducible, mira primero si la salida nombra entradas que cambiaron. Si editaste `modelo.toml`, las salidas viejas ya no corresponden y basta con `statfish correr`. Si ninguna entrada cambió, compara las versiones del motor que muestra la primera línea.
+Si ce n’est pas reproductible, regardez d’abord si la sortie nomme des entrées qui ont changé. Si vous avez modifié `modelo.toml`, les anciennes sorties ne correspondent plus et `statfish correr` suffit. Si aucune entrée n’a changé, comparez les versions du moteur affichées sur la première ligne.
 
-La orden sale con código 1 cuando hay diferencias, así que sirve en integración continua.
+La commande sort avec le code 1 quand il y a des différences, elle sert donc en intégration continue.
 
-## Revisar la evidencia después de cambiar el código
+## Vérifier les preuves après avoir changé le code
 
-La misma orden vuelve a buscar cada cita en tu commit actual:
+La même commande recherche chaque citation dans votre commit actuel :
 
-| Estado | Qué significa | Qué hacer |
+| État | Ce que cela signifie | Que faire |
 |---|---|---|
-| `vigente` | El extracto sigue en esa línea | Nada |
-| `desplazada` | El extracto se movió | Usar la cita nueva que sugiere |
-| `vencida` | El extracto ya no está | Revisar: quizás alguien arregló la fricción |
+| `vigente` | L’extrait est toujours à cette ligne | Rien |
+| `desplazada` | L’extrait a bougé | Utiliser la nouvelle citation proposée |
+| `vencida` | L’extrait n’est plus là | Vérifier : quelqu’un a peut-être corrigé la friction |
 
-Las citas de un repositorio relacionado se buscan en ese repositorio. Una cita vigente cuyo extracto es solo un comentario sale marcada aparte: el código no la contradice, pero tampoco la prueba.
+Les citations d’un dépôt lié sont recherchées dans ce dépôt. Une citation valide dont l’extrait n’est qu’un commentaire est signalée à part : le code ne la contredit pas, mais ne la prouve pas non plus.
 
-Si vence la evidencia de un hallazgo, el motor lo avisa. Con `/statfish:reproducir`, Claude Code lee además el código actual y te dice si la fricción sigue. El hallazgo pasa a `resuelto` solo si lo confirmas.
+Si la preuve d’un constat expire, le moteur le signale. Avec `/statfish:reproducir`, Claude Code lit aussi le code actuel et vous dit si la friction est toujours là. Le constat passe à `resuelto` seulement si vous le confirmez.
 
-## Comparar dos corridas
+## Comparer deux exécutions
 
-Sirve para ver qué cambió después de un arreglo, o entre dos versiones de tu producto:
+Sert à voir ce qui a changé après un correctif, ou entre deux versions de votre produit :
 
 ```bash
 statfish comparar statfish/2026-12-03-agendar statfish/2026-12-03-agendar-semilla-7
 ```
 
 ```text
-| Métrica | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Diferencia (pp) |
+| Métrique | 2026-12-03-agendar | 2026-12-03-agendar-semilla-7 | Différence (pp) |
 |---|---|---|---|
 | perdida | 21,48 % | 21,61 % | 0,13 |
 | solicitudes | 50,46 % | 50,33 % | −0,14 |
 | whatsapp | 12,82 % | 12,88 % | 0,06 |
 
-JSD de los desenlaces: 0,0000 · de los perfiles: 0,0000 (umbral 0,05)
-Tres fricciones principales: R4, R3, R1 → R4, R3, R1
+JSD des dénouements : 0,0000 · des profils : 0,0000 (seuil 0,05)
+Trois frictions principales : R4, R3, R1 → R4, R3, R1
 ```
 
-Las columnas llevan el nombre de cada carpeta. En este ejemplo el modelo es el mismo y solo cambia la semilla: las diferencias son ruido del sorteo. Un cambio real las supera con claridad, o mueve el orden de las fricciones.
+Les colonnes portent le nom de chaque dossier. Dans cet exemple, le modèle est le même et seule la graine change : les différences sont du bruit de tirage. Un vrai changement les dépasse nettement, ou modifie l’ordre des frictions.
 
-## Cambiar la semilla
+## Changer la graine
 
 ```bash
 statfish correr statfish/2026-12-03-agendar --semilla 7
 ```
 
-Sobrescribe las salidas de esa corrida. Para conservar las dos, copia antes la carpeta.
+Écrase les sorties de cette exécution. Pour garder les deux, copiez d’abord le dossier.

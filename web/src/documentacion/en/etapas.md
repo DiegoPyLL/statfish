@@ -1,67 +1,67 @@
-# Etapas y carpeta de la corrida
+# Stages and run folder
 
-## Las etapas
+## The stages
 
-Cada etapa deja archivos en la corrida y se cierra con una orden del motor. Una interrupción no pierde lo que ya quedó escrito.
+Each stage leaves files in the run and closes with an engine command. An interruption does not lose what was already written.
 
-| Etapa | Quién | Qué pasa | Qué deja |
+| Stage | Who | What happens | What it leaves |
 |---|---|---|---|
-| 0. Contexto e inventario | Motor | Detecta las tecnologías, mide cada archivo y reparte la lectura. Confirma que se puede guardar y busca los candidatos a fricción | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` |
-| 1. Exploración | Un explorador por lote | Busca objetivos, pantallas, reglas, entorno y público, y responde cada candidato | `descubrimientos/lotes/` |
-| 2. Descubrimientos | Motor y Claude Code | Une los lotes, verifica cada cita y revisa el catálogo de patrones | `descubrimientos/*.toml`, `recorrido.toml` |
-| 3. Personas y modelo | Claude Code y cinco elicitadores | Declara las personas y sus probabilidades, con fuentes públicas o rangos | `modelo/`, `anclas/`, `elicitacion/` |
-| 3b. Coherencia | Tres revisores | Marcan combinaciones sin sentido, y cada marca se vuelve una regla | `descubrimientos/revision/` |
-| 4. Render, opcional | Playwright | Mide dónde queda cada botón en cada tamaño de pantalla | `render/`, `salida/visual/` |
-| 5. Cadena y objetivos | Claude Code | Describe el camino de cada objetivo, paso a paso | `modelo/` |
-| 5b. Comprobación, opcional | Playwright | Corre cada fricción en un navegador y dice si ocurre | `comprobacion/` |
-| 5c. Contagio, opcional | Claude Code | Describe cuánto cuenta cada persona su experiencia y qué cambia en quien la escucha | `modelo/` |
-| 6. Resultados | Motor | Sortea la población, calcula y escribe el informe | `informe.html`, `informe.md`, `salida/` |
-| 7. Calibración, opcional | Tú y el motor | Corrige los supuestos con conteos reales | `calibracion.toml` |
+| 0. Context and inventory | Engine | Detects the technologies, measures each file and splits the reading. Confirms that it can save and looks for friction candidates | `contexto.toml`, `descubrimientos/inventario.json`, `descubrimientos/candidatos.json` |
+| 1. Exploration | One explorer per batch | Looks for goals, screens, rules, environment and audience, and answers each candidate | `descubrimientos/lotes/` |
+| 2. Discoveries | Engine and Claude Code | Merges the batches, verifies each citation and goes through the pattern catalog | `descubrimientos/*.toml`, `recorrido.toml` |
+| 3. People and model | Claude Code and five elicitors | Declares the people and their probabilities, with public sources or ranges | `modelo/`, `anclas/`, `elicitacion/` |
+| 3b. Coherence | Three reviewers | Flag combinations that make no sense, and each flag becomes a rule | `descubrimientos/revision/` |
+| 4. Rendering, optional | Playwright | Measures where each button sits at each screen size | `render/`, `salida/visual/` |
+| 5. Chain and goals | Claude Code | Describes the path to each goal, step by step | `modelo/` |
+| 5b. Check, optional | Playwright | Runs each friction in a browser and says whether it happens | `comprobacion/` |
+| 5c. Contagion, optional | Claude Code | Describes how much each person tells about their experience and what changes in whoever hears it | `modelo/` |
+| 6. Results | Engine | Draws the population, computes and writes the report | `informe.html`, `informe.md`, `salida/` |
+| 7. Calibration, optional | You and the engine | Corrects the assumptions with real counts | `calibracion.toml` |
 
-## Cómo se reparte la lectura
+## How the reading is split
 
-El inventario estima los tokens de cada archivo y clasifica el repositorio. De eso depende cuántos exploradores trabajan.
+The inventory estimates the tokens of each file and classifies the repository. That decides how many explorers work.
 
-| Clase | Tokens estimados | Cómo se lee |
+| Class | Estimated tokens | How it is read |
 |---|---|---|
-| Chico | Menos de 60.000 | Claude Code lo lee entero, sin exploradores |
-| Mediano | De 60.000 a 600.000 | Un explorador por lote, en paralelo. Hasta ocho lotes, y lo que no cabe queda en el índice |
-| Grande | 600.000 o más | Solo los lotes prioritarios: rutas, formularios, estilos y esquema. Del resto queda el índice |
+| Small | Under 60,000 | Claude Code reads it whole, without explorers |
+| Medium | From 60,000 to 600,000 | One explorer per batch, in parallel. Up to eight batches, and what does not fit stays in the index |
+| Large | 600,000 or more | Only the priority batches: routes, forms, styles and schema. The index covers the rest |
 
-Para ver la clase de tu repositorio sin empezar una corrida:
+To see the class of your repository without starting a run:
 
 ```bash
 statfish inventario .
 ```
 
 ```text
-archivos: 6 (6 legibles) · líneas: 229 · bytes: 9.948 · tokens estimados: 2.846
-clase: chico · modo: directo
-por tipo (tokens): plantilla 1.628; estilo 615; codigo 481; contenido 122
+files: 6 (6 readable) · lines: 229 · bytes: 9,948 · estimated tokens: 2,846
+class: small · mode: direct
+by type (tokens): template 1,628; style 615; code 481; content 122
 ```
 
-## La carpeta de la corrida
+## The run folder
 
-Todo queda en `statfish/<fecha>-<nombre>/`, dentro de tu repositorio:
+Everything goes in `statfish/<fecha>-<nombre>/`, inside your repository:
 
 ```text
 statfish/2026-12-03-agendar/
-├── contexto.toml         la pregunta, el commit y las tecnologías
-├── descubrimientos/      lo que se leyó del código, con citas
-├── recorrido.toml        la bitácora y los patrones revisados
-├── modelo/               personas, reglas, cadena e hipótesis, por partes
-├── anclas/               copia de las cifras públicas que se usan
-├── elicitacion/          los rangos que propuso cada elicitador
-├── render/               capturas y medidas, si hubo render
-├── comprobacion/         qué fricciones ocurren en un navegador, si se comprobó
-├── lectura.md            el texto del informe, con marcadores
-├── hallazgos.toml        cada hallazgo, con su estado
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/               resultados, planillas, imágenes y borradores
-└── manifiesto.json       la huella de cada entrada y cada salida
+├── contexto.toml         the question, the commit and the technologies
+├── descubrimientos/      what was read from the code, with citations
+├── recorrido.toml        the log and the reviewed patterns
+├── modelo/               people, rules, chain and hypotheses, in parts
+├── anclas/               a copy of the public figures in use
+├── elicitacion/          the ranges each elicitor proposed
+├── render/               screenshots and measurements, if there was rendering
+├── comprobacion/         which frictions happen in a browser, if checked
+├── lectura.md            the text of the report, with markers
+├── hallazgos.toml        each finding, with its status
+├── informe.html          the report, to read
+├── informe.md            the same, in Markdown
+├── salida/               results, spreadsheets, images and drafts
+└── manifiesto.json       the fingerprint of each input and each output
 ```
 
-`informe.*`, `salida/` y `manifiesto.json` los escribe el motor: no los edites. Para cambiar un resultado, cambia el modelo o `lectura.md` y vuelve a correr. Un modelo chico puede ir en un solo archivo, `modelo.toml`.
+`informe.*`, `salida/` and `manifiesto.json` are written by the engine: do not edit them. To change a result, change the model or `lectura.md` and run again. A small model can go in a single file, `modelo.toml`.
 
-Puedes versionar la carpeta o ignorarla. Si la versionas, otra persona puede reproducir la corrida y comparar la siguiente. Antes, revisa que las capturas no muestren nada que no quieras publicar.
+You can put the folder under version control or ignore it. If you version it, someone else can reproduce the run and compare the next one. Before that, check that the screenshots show nothing you do not want to publish.

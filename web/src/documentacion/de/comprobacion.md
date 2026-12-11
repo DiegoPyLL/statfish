@@ -1,26 +1,24 @@
-# Comprobar que la fricción ocurre
+# Prüfen, ob der Reibungspunkt auftritt
 
-`statfish evidencia` confirma que el código citado está en el archivo. `statfish-comprobar` va un paso más allá: abre el
-producto en un navegador, hace lo que haría un usuario y mira si la fricción ocurre. No usa un LLM: sigue un guion fijo.
+`statfish evidencia` bestätigt, dass der zitierte Code in der Datei steht. `statfish-comprobar` geht einen Schritt weiter: Es öffnet das Produkt in einem Browser, tut, was ein Nutzer tun würde, und sieht nach, ob der Reibungspunkt auftritt. Es nutzt kein LLM: Es folgt einem festen Skript.
 
-Por cada regla corre dos flujos, tres veces cada uno, siempre en una sesión nueva:
+Für jede Regel spielt es zwei Abläufe durch, je dreimal, immer in einer neuen Sitzung:
 
-- **el flujo normal**, que debería llegar;
-- **el mismo flujo con la condición** que lo rompería: un nombre con apóstrofo, un script bloqueado, un error 500.
+- **den normalen Ablauf**, der ankommen sollte;
+- **denselben Ablauf mit der Bedingung**, die ihn brechen würde: ein Name mit Apostroph, ein blockiertes Skript, ein Fehler 500.
 
-| Flujo normal | Con la condición | Resultado | Qué se puede decir |
+| Normaler Ablauf | Mit der Bedingung | Ergebnis | Was sich sagen lässt |
 |---|---|---|---|
-| Llega siempre | No llega nunca | `comprobada` | La fricción ocurre |
-| Llega siempre | Llega siempre | `no_ocurre` | La hipótesis era falsa |
-| No llega nunca | — | `no_comprobable` | Nada: el guion no sirve o falta simular algo |
-| Cualquier mezcla | Cualquier mezcla | `inestable` | A veces pasa. No es un hecho |
+| Kommt immer an | Kommt nie an | `comprobada` | Der Reibungspunkt tritt auf |
+| Kommt immer an | Kommt immer an | `no_ocurre` | Die Hypothese war falsch |
+| Kommt nie an | — | `no_comprobable` | Nichts: Das Skript taugt nicht oder es fehlt eine Simulation |
+| Beliebige Mischung | Beliebige Mischung | `inestable` | Manchmal passiert es. Es ist keine Tatsache |
 
-Confirma que el mecanismo existe, **no con qué frecuencia**. La probabilidad de cada regla sigue saliendo de un ancla o
-de un prior.
+Es bestätigt, dass der Mechanismus existiert, **nicht wie oft**. Die Wahrscheinlichkeit jeder Regel kommt weiterhin aus einem Anker oder einem Prior.
 
-## El guion
+## Das Skript
 
-`comprobacion/guion.json` lleva una entrada por regla:
+`comprobacion/guion.json` enthält einen Eintrag pro Regel:
 
 ```json
 {
@@ -36,69 +34,61 @@ de un prior.
    "exito": { "ver": "#recibida" },
    "condicion": { "tipo": "entrada", "valores": { "#nombre": "Ana O'Ryan" } }
   },
-  "R10": { "no_comprobable": "es el contraste de un botón: lo mide el render" }
+  "R10": { "no_comprobable": "es ist der Kontrast eines Buttons: Das misst das Rendering" }
  }
 }
 ```
 
-| Clave | Qué es |
+| Schlüssel | Was es ist |
 |---|---|
-| `ruta` | Dónde empieza el flujo, desde la raíz del producto |
-| `pasos` | Lo que hace el usuario: `click`, `llenar`, `elegir` (en una lista), `tecla` y `esperar`. Si el elemento no se ve o está apagado, el paso falla, como le pasaría a una persona |
-| `exito` | Qué ve el usuario si llegó (ver abajo) |
-| `condicion` | Lo que cambia en el segundo flujo |
-| `simular` | Las respuestas de los envíos y de los servicios ajenos: `url`, `metodo`, `estado`, `cuerpo` y `tipo_contenido` |
-| `ventana`, `tactil` | El tamaño, `"1366x768"` si no se indica, y si es táctil |
-| `plazo_ms`, `plazo_paso_ms` | Cuánto espera el resultado (4000) y cada paso (3000) |
-| `no_comprobable` | El motivo, si la regla no se puede comprobar con un flujo. Reemplaza a todo lo demás |
+| `ruta` | Wo der Ablauf beginnt, von der Wurzel des Produkts aus |
+| `pasos` | Was der Nutzer tut: `click`, `llenar`, `elegir` (in einer Liste), `tecla` und `esperar`. Ist das Element nicht sichtbar oder deaktiviert, scheitert der Schritt, wie es einer Person passieren würde |
+| `exito` | Was der Nutzer sieht, wenn er angekommen ist (siehe unten) |
+| `condicion` | Was sich im zweiten Ablauf ändert |
+| `simular` | Die Antworten der Sendungen und fremder Dienste: `url`, `metodo`, `estado`, `cuerpo` und `tipo_contenido` |
+| `ventana`, `tactil` | Die Größe, `"1366x768"`, wenn nichts angegeben ist, und ob es Touch ist |
+| `plazo_ms`, `plazo_paso_ms` | Wie lange es auf das Ergebnis (4000) und auf jeden Schritt (3000) wartet |
+| `no_comprobable` | Der Grund, wenn sich die Regel nicht mit einem Ablauf prüfen lässt. Ersetzt alles andere |
 
-`exito` y `salida` se escriben igual: `ver` (un selector visible), `texto` (solo, o dentro de `ver`), `ruta` (la página en
-que terminó) y `abre` (una dirección que se intentó abrir, como `https://wa.me/*`). Si van varias, se exigen todas.
+`exito` und `salida` schreibt man gleich: `ver` (ein sichtbarer Selektor), `texto` (allein oder innerhalb von `ver`), `ruta` (die Seite, auf der es endete) und `abre` (eine Adresse, deren Öffnen versucht wurde, etwa `https://wa.me/*`). Stehen mehrere da, werden alle verlangt.
 
-En una `url`, `/api/*` es una ruta del producto y `https://otro.example/*` es una dirección completa.
+In einer `url` ist `/api/*` eine Route des Produkts und `https://otro.example/*` eine vollständige Adresse.
 
-## Las condiciones
+## Die Bedingungen
 
-| `tipo` | Qué hace | Claves |
+| `tipo` | Was sie macht | Schlüssel |
 |---|---|---|
-| `entrada` | Cambia lo que el usuario escribe | `valores`: `{ selector: texto }` |
-| `sin_js` | Apaga el JavaScript | — |
-| `bloqueado` | Corta la carga de un recurso, como un bloqueador | `url` |
-| `respuesta` | Cambia la respuesta de un pedido | `url`, `estado`, `cuerpo` |
-| `lenta` | Demora la respuesta de un pedido | `url`, `ms` |
-| `api_ausente` | Quita una API del navegador | `api`, como `localStorage` o `navigator.clipboard` |
-| `ventana` | Usa otro tamaño de pantalla | `ventana`, `tactil` |
-| `camino` | Llega a lo mismo por otro lado | `ruta`, `pasos` |
+| `entrada` | Ändert, was der Nutzer eingibt | `valores`: `{ selector: texto }` |
+| `sin_js` | Schaltet JavaScript ab | — |
+| `bloqueado` | Unterbricht das Laden einer Ressource, wie ein Blocker | `url` |
+| `respuesta` | Ändert die Antwort einer Anfrage | `url`, `estado`, `cuerpo` |
+| `lenta` | Verzögert die Antwort einer Anfrage | `url`, `ms` |
+| `api_ausente` | Entfernt eine API des Browsers | `api`, etwa `localStorage` oder `navigator.clipboard` |
+| `ventana` | Nutzt eine andere Bildschirmgröße | `ventana`, `tactil` |
+| `camino` | Kommt auf anderem Weg zum selben Ziel | `ruta`, `pasos` |
 
-**`salida`.** Con un error 500 el envío no puede terminar bien, esté bien o mal resuelto. Lo que distingue a un producto
-que lo maneja es lo que muestra. Por eso la condición puede llevar `salida`: el aviso o la otra vía que debería ver el
-usuario. Si aparece, ese flujo cuenta como que llegó.
+**`salida`.** Bei einem Fehler 500 kann das Absenden nicht gut enden, ob es gut oder schlecht gelöst ist. Was ein Produkt auszeichnet, das damit umgeht, ist das, was es zeigt. Deshalb kann die Bedingung `salida` tragen: den Hinweis oder den anderen Weg, den der Nutzer sehen sollte. Erscheint er, zählt dieser Ablauf als angekommen.
 
 ```json
 "condicion": { "tipo": "respuesta", "url": "/api/solicitud", "estado": 500,
                "salida": { "ver": "#aviso", "texto": "WhatsApp" } }
 ```
 
-Con un `estado` de error, `salida` es obligatoria. Y tiene que ser algo que solo aparezca con la condición: si ya se ve en
-el flujo normal, la regla queda `no_comprobable`.
+Bei einem Fehler-`estado` ist `salida` Pflicht. Und es muss etwas sein, das nur mit der Bedingung erscheint: Ist es schon im normalen Ablauf sichtbar, bleibt die Regel `no_comprobable`.
 
-## Nada sale de la máquina
+## Nichts verlässt den Rechner
 
-- Solo acepta `localhost`, `file://` o una carpeta que él mismo sirve en `127.0.0.1` (`--sitio`). Cualquier otra dirección
-  se rechaza antes de abrir el navegador.
-- Bloquea **todo envío** (`POST`, `PUT`, …) que el guion no simule, también a `localhost`: un servidor local puede mandar
-  correos o escribir en una base real. La regla queda `no_comprobable` y el motivo dice qué falta simular.
-- Bloquea los pedidos a otros sitios, y Chromium corre sin resolver otros nombres. Una redirección tampoco sale.
-- Los `GET` a tu servidor local sí pasan. Si alguno tiene efectos, simúlalo.
+- Es nimmt nur `localhost`, `file://` oder einen Ordner an, den es selbst unter `127.0.0.1` bereitstellt (`--sitio`). Jede andere Adresse wird abgelehnt, bevor der Browser startet.
+- Es blockiert **jede Sendung** (`POST`, `PUT`, …), die das Skript nicht simuliert, auch an `localhost`: Ein lokaler Server kann E-Mails verschicken oder in eine echte Datenbank schreiben. Die Regel bleibt `no_comprobable`, und der Grund sagt, was zu simulieren fehlt.
+- Es blockiert Anfragen an andere Websites, und Chromium läuft, ohne andere Namen aufzulösen. Auch eine Weiterleitung kommt nicht hinaus.
+- `GET`-Anfragen an deinen lokalen Server gehen durch. Hat eine davon Wirkungen, simuliere sie.
 
-## Qué hace el motor con esto
+## Was die Engine damit macht
 
-`comprobacion/resultados.json` guarda, por regla, el estado, cuántas veces llegó cada flujo y qué vio el usuario al
-fallar. No lleva horas ni duraciones. Con él:
+`comprobacion/resultados.json` speichert pro Regel den Status, wie oft jeder Ablauf angekommen ist und was der Nutzer beim Scheitern gesehen hat. Es enthält keine Uhrzeiten oder Dauern. Damit:
 
-- **`validar` rechaza** una regla `no_ocurre` que todavía haga perder usuarios. También avisa las fricciones sin
-  comprobar, las inestables y un guion que cambió después de comprobar.
-- **El informe** suma la columna «¿Ocurre?» a la tabla de reglas.
-- **Cada borrador de issue** cierra con «Cómo reproducirlo» y «Listo cuando», escritos desde el guion.
+- **`validar` lehnt** eine Regel `no_ocurre` ab, die noch Nutzer verlieren lässt. Es warnt auch vor ungeprüften und instabilen Reibungspunkten und vor einem Skript, das sich nach der Prüfung geändert hat.
+- **Der Bericht** ergänzt die Tabelle der Regeln um die Spalte „Kommt es vor?“.
+- **Jeder Issue-Entwurf** endet mit „So lässt es sich nachstellen“ und „Fertig, wenn“, geschrieben aus dem Skript.
 
-La carpeta es opcional. Sin ella, el informe y los borradores quedan como siempre.
+Der Ordner ist optional. Ohne ihn bleiben Bericht und Entwürfe wie immer.

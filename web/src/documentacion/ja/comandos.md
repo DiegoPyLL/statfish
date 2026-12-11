@@ -1,45 +1,48 @@
-# Comandos del motor
+# エンジンのコマンド
 
-Claude Code usa estas órdenes durante una corrida. También puedes correrlas tú, dentro de Claude Code o por la ruta del motor, como explica [Usar el motor sin Claude Code](instalar.md#usar-el-motor-sin-claude-code).
+Claude Code は実行中にこれらのコマンドを使います。[Claude Code なしでエンジンを使う](instalar.md#usar-el-motor-sin-claude-code)にあるとおり、Claude Code の中でも、エンジンのパスを指定しても、自分で実行できます。
 
-En todas, `<corrida>` es la carpeta de una corrida, como `statfish/2026-12-03-agendar`. Salen con código 0 si todo está bien y con 1 si hay errores. Cada una muestra su ayuda con `--help`.
+どのコマンドでも、`<corrida>` は `statfish/2026-12-03-agendar` のような実行のフォルダーです。問題がなければコード 0 で、エラーがあればコード 1 で終了します。どれも `--help` でヘルプを表示します。
+
+メッセージは実行の言語で出ます。ヘルプのように実行に属さないものは、システムの言語で出ます。別の言語にするには、`STATFISH_IDIOMA=en` のように `STATFISH_IDIOMA` を設定します。
 
 ## `contexto`
 
-Empieza una corrida: detecta las tecnologías, crea la carpeta con sus plantillas y mide el repositorio.
+実行を始めます。使われている技術を検出し、テンプレート付きのフォルダーを作り、リポジトリを測ります。
 
 ```bash
-statfish contexto . --slug agendar --pregunta "¿Quién no logra agendar?" --pais CL
+statfish contexto . --slug agendar --pregunta "予約できないのは誰か？" --pais CL
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--pregunta` | La pregunta de la corrida. Es obligatoria |
-| `--slug` | El nombre corto de la carpeta: `statfish/<fecha>-<slug>` |
-| `--corrida` | Otra carpeta, en lugar de la que arma `--slug` |
-| `--pais` | El país de las cifras públicas. Por defecto, `CL` |
-| `--publico` | A quién le habla el producto |
-| `--fecha` | La fecha de la corrida, `AAAA-MM-DD`. Por defecto, hoy |
-| `--repo-relacionado` | Otro repositorio que la corrida puede leer y citar, como el del backend. Se repite, una vez por repositorio. Sus citas llevan el nombre de su carpeta adelante, como `backend:migraciones/002.sql:14`, y su commit queda en `contexto.toml` |
+| `--pregunta` | 実行の問い。必須です |
+| `--slug` | フォルダーの短い名前：`statfish/<fecha>-<slug>` |
+| `--corrida` | `--slug` から作られるものの代わりに使う別のフォルダー |
+| `--pais` | 公開データの国。既定は `CL` |
+| `--publico` | プロダクトが語りかける相手 |
+| `--idioma` | レポート、issue の下書き、メッセージの言語：`es`、`en`、`pt`、`fr`、`de`、`zh`、`ja`。既定は `es` |
+| `--fecha` | 実行の日付、`AAAA-MM-DD`。既定は今日 |
+| `--repo-relacionado` | 実行が読んで引用できる別のリポジトリ（バックエンドのものなど）。リポジトリごとに 1 回ずつ繰り返して指定します。その引用には `backend:migraciones/002.sql:14` のように先頭にフォルダー名が付き、コミットは `contexto.toml` に記録されます |
 
 ## `inventario`
 
-Mide el repositorio y reparte la lectura en lotes, sin crear una corrida. Las pruebas se leen al final: entran en un lote solo si le sobra espacio, y si no quedan en el índice. El resumen dice cuántos de sus tokens quedaron fuera.
+実行を作らずに、リポジトリを測って読む作業をバッチに分けます。テストは最後に読みます。バッチに余裕があるときだけ入り、なければ索引に残ります。要約には、そのトークンのうちどれだけが外れたかが示されます。
 
 ```bash
 statfish inventario .
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--corrida` | Guarda el inventario en esa corrida |
-| `--presupuesto` | Los tokens que caben en un lote. Por defecto, 50.000 |
-| `--max-lotes` | Cuántos lotes como máximo. Por defecto, 8 |
-| `--json` | Imprime el resumen en JSON, sin la lista de archivos |
+| `--corrida` | 棚卸しをその実行に保存する |
+| `--presupuesto` | 1 バッチに入るトークン数。既定は 50,000 |
+| `--max-lotes` | バッチの最大数。既定は 8 |
+| `--json` | ファイル一覧なしで、要約を JSON で出力する |
 
 ## `escritura`
 
-Confirma que Claude Code y el motor pueden guardar en la corrida, antes de gastar tokens. Claude Code deja antes un archivo de prueba, `prueba-escritura.txt`, y esta orden lo revisa y lo borra. La corrida la repite antes de escribir el modelo.
+トークンを使う前に、Claude Code とエンジンが実行に保存できることを確認します。Claude Code が先にテスト用のファイル `prueba-escritura.txt` を置き、このコマンドがそれを確認して削除します。実行はモデルを書く前にもう一度これを行います。
 
 ```bash
 statfish escritura <corrida>
@@ -47,21 +50,21 @@ statfish escritura <corrida>
 
 ## `candidatos`
 
-Busca con reglas fijas los lugares donde un flujo puede fallar: errores capturados, respuestas 4xx y 5xx, validaciones, esperas y scripts ajenos. Cada explorador tiene que responder los suyos.
+フローが失敗しうる場所を固定ルールで探します。捕捉されたエラー、4xx と 5xx の応答、入力検証、待機、外部のスクリプトです。各エクスプローラーは自分の候補に答えなければなりません。
 
 ```bash
 statfish candidatos <corrida> --flujo src/pages/Contacto.jsx
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--flujo` | Los archivos o carpetas donde empieza el flujo. El motor sigue sus imports y deja fuera lo demás. En Swift, Kotlin, Java, C# y Go, donde un import nombra un módulo y no un archivo, sigue los tipos y funciones que nombra cada archivo, hasta 3 pasos. También suma lo que envuelve a la entrada, como la app y el router, hasta 3 imports hacia arriba. El resumen dice qué lenguajes siguió y cómo |
-| `--tope` | Cuántos candidatos por lote, como máximo. Por defecto, 80. Los que no caben se informan |
-| `--repo` | La ruta del repositorio, si se movió |
+| `--flujo` | フローが始まるファイルかフォルダー。エンジンはその import をたどり、それ以外は外します。import がファイルではなくモジュールを指す Swift、Kotlin、Java、C#、Go では、各ファイルが名前を出す型と関数を最大 3 段階たどります。アプリやルーターのように入口を包むものも、上方向に最大 3 段階の import まで加えます。どの言語をどうたどったかは要約に示されます |
+| `--tope` | バッチあたりの候補の最大数。既定は 80。入りきらないものは報告されます |
+| `--repo` | リポジトリが移動した場合のパス |
 
 ## `descubrimientos`
 
-Une lo que encontró cada explorador en `descubrimientos/*.toml`. Lo que no trae evidencia queda fuera. También lista los lotes que faltan y los candidatos sin respuesta.
+各エクスプローラーが見つけたものを `descubrimientos/*.toml` にまとめます。根拠のないものは外れます。足りないバッチと、答えのない候補も一覧にします。
 
 ```bash
 statfish descubrimientos <corrida>
@@ -69,143 +72,143 @@ statfish descubrimientos <corrida>
 
 ## `patrones`
 
-Lista los patrones del catálogo que aplican a tus tecnologías, con lo que hay que mirar en cada uno.
+使われている技術に当てはまるカタログのパターンを、それぞれで見るべきことと一緒に一覧にします。
 
 ```bash
 statfish patrones <corrida> --buscar
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--buscar` | Busca las pistas de cada patrón en el código |
-| `--repo` | La ruta del repositorio, si se movió |
-| `--json` | Imprime la lista en JSON |
+| `--buscar` | 各パターンの手がかりをコードの中で探す |
+| `--repo` | リポジトリが移動した場合のパス |
+| `--json` | 一覧を JSON で出力する |
 
 ## `anclas`
 
-Muestra las cifras públicas del registro y cuáles vencieron.
+登録された公開データと、期限切れのものを示します。
 
 ```bash
 statfish anclas --pais CL --corrida <corrida> --copiar
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--pais` | Solo las de ese país |
-| `--corrida` | Muestra cuáles usa esa corrida |
-| `--copiar` | Copia a la corrida las que usa y le faltan |
-| `--hoy` | Revisa el vencimiento a otra fecha, `AAAA-MM-DD` |
-| `--estricto` | Sale con código 1 si hay alguna vencida |
+| `--pais` | その国のものだけ |
+| `--corrida` | その実行が使っているものを示す |
+| `--copiar` | 実行が使っていて足りないものを、実行にコピーする |
+| `--hoy` | 別の日付 `AAAA-MM-DD` で期限を確認する |
+| `--estricto` | 期限切れが一つでもあればコード 1 で終了する |
 
 ## `evidencia`
 
-Busca cada cita en el código y dice si sigue vigente, si se movió o si venció. Las de un repositorio relacionado las busca en ese repositorio. También marca las citas que son solo un comentario: un comentario dice lo que alguien creyó, no lo que hace el código, y `validar` avisa la fricción que no tiene otra evidencia.
+コードの中で各引用を探し、まだ有効か、移動したか、失効したかを示します。関連リポジトリの引用は、そのリポジトリで探します。コメントだけの引用にも印を付けます。コメントが言うのは誰かが信じたことで、コードが実際にすることではありません。ほかに根拠のないフリクションについては、`validar` が警告します。
 
 ```bash
 statfish evidencia <corrida>
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--repo` | La ruta del repositorio, si se movió |
+| `--repo` | リポジトリが移動した場合のパス |
 
 ## `validar`
 
-Revisa el modelo, en `modelo.toml` o por partes en `modelo/`: el formato, que las probabilidades sumen 1, las restricciones, la coherencia y las fuentes.
+`modelo.toml`、または `modelo/` に分割されたモデルを確認します。書式、確率の合計が 1 になること、制約、整合性、情報源です。
 
 ```bash
 statfish validar <corrida>
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--parcial` | Acepta un modelo a medias: revisa lo escrito y lista lo que falta |
+| `--parcial` | 書きかけのモデルを受け付ける。書かれた部分を確認し、足りないものを一覧にする |
 
-Un `✗` es un error y hay que corregirlo. Un `⚠` es un aviso. Cada candidato que un explorador respondió como regla tiene que estar citado por una regla del modelo o descartado en `recorrido.toml` con su motivo. Si hay [comprobación](../../../plugins/statfish/referencias/comprobacion.md), una fricción que no ocurrió no puede restar usuarios.
+`✗` はエラーで、直す必要があります。`⚠` は警告です。エクスプローラーがルールとして答えた候補は、どれもモデルのルールに引用されるか、理由を添えて `recorrido.toml` で却下されていなければなりません。[検証](../../../plugins/statfish/referencias/comprobacion.md)がある場合、起きなかったフリクションがユーザーを減らすことはできません。
 
 ## `elicitar`
 
-Junta las respuestas independientes de los elicitadores en un solo rango por supuesto, y avisa cuando no coinciden.
+エリシターたちの独立した答えを、仮定ごとに一つの範囲にまとめ、食い違うときは警告します。
 
 ```bash
 statfish elicitar combinar <corrida> --toml
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--toml` | Imprime los bloques listos para pegar en `modelo.toml` |
+| `--toml` | `modelo.toml` にそのまま貼れるブロックを出力する |
 
 ## `revision`
 
-Prepara la muestra de personas para los revisores y después reúne sus marcas.
+レビュアー向けの人のサンプルを準備し、そのあと彼らの印を集めます。
 
 ```bash
 statfish revision <corrida> muestra
 statfish revision <corrida> consenso
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--raros` | Cuántas personas poco comunes entran a la muestra. Por defecto, 10 |
-| `--minimo` | Cuántos revisores deben coincidir. Por defecto, la mayoría |
+| `--raros` | サンプルに入れる珍しい人の数。既定は 10 |
+| `--minimo` | 一致が必要なレビュアーの数。既定は過半数 |
 
 ## `pantallas`
 
-Elige los tamaños de pantalla que cubren a la población y prepara el guion del render.
+母集団をカバーする画面サイズを選び、レンダリングのスクリプトを準備します。
 
 ```bash
 statfish pantallas <corrida>
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--cobertura` | La parte de la población que deben cubrir. Por defecto, 0.9 |
-| `--n` | Cuántas personas se sortean para medir la cobertura. Por defecto, 4.000 |
-| `--breakpoints` | Los anchos de corte, como `576,768,992`. Por defecto, los que encontró en el código |
-| `--tactil` | Los dispositivos que se abren como táctiles, como `movil,tablet` |
+| `--cobertura` | カバーすべき母集団の割合。既定は 0.9 |
+| `--n` | カバー率を測るためにサンプリングする人数。既定は 4,000 |
+| `--breakpoints` | `576,768,992` のようなブレークポイントの幅。既定はコードで見つかったもの |
+| `--tactil` | `movil,tablet` のように、タッチデバイスとして開くデバイス |
 
 ## `statfish-render`
 
-Abre cada pantalla del guion con Playwright, la captura y la mide. Es un programa aparte, en Node.
+スクリプトの各画面を Playwright で開き、キャプチャして測ります。Node で書かれた別のプログラムです。
 
 ```bash
 node plugins/statfish/bin/statfish-render <corrida> --url http://127.0.0.1:8000/
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--url` | La raíz de tu producto: un servidor o una carpeta `file://`. Es obligatoria |
-| `--repo` | El repositorio donde buscar Playwright primero |
-| `--navegador` | La ruta de un Chromium ya instalado |
-| `--pantalla` | Solo esa pantalla del guion |
-| `--ventana` | Solo ese tamaño, como `360x800` |
+| `--url` | プロダクトのルート。サーバーか `file://` のフォルダー。必須です |
+| `--repo` | 最初に Playwright を探すリポジトリ |
+| `--navegador` | インストール済みの Chromium のパス |
+| `--pantalla` | スクリプトのその画面だけ |
+| `--ventana` | `360x800` のように、そのサイズだけ |
 
-Sale con código 2 si no encuentra Playwright.
+Playwright が見つからなければコード 2 で終了します。
 
 ## `statfish-comprobar`
 
-Corre cada fricción en un navegador, con el flujo normal y con la condición que lo rompería, y dice si ocurre. Es un programa aparte, en Node. El guion está en [Comprobar fricciones](../../../plugins/statfish/referencias/comprobacion.md).
+各フリクションを、通常のフローと、フローを壊すはずの条件の両方でブラウザーで実行し、起きるかどうかを示します。Node で書かれた別のプログラムです。スクリプトは[フリクションの検証](../../../plugins/statfish/referencias/comprobacion.md)にあります。
 
 ```bash
 node plugins/statfish/bin/statfish-comprobar <corrida> --url http://127.0.0.1:8000/
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--sitio` | Sirve una carpeta estática, solo en tu máquina |
-| `--url` | Un servidor local que ya tienes corriendo. Va una de las dos |
-| `--regla` | Solo esa regla. Se puede repetir |
-| `--veces` | Cuántas veces corre cada flujo. Por defecto, 3 |
-| `--guion` | Otro guion, en lugar de `comprobacion/guion.json` |
-| `--salida` | Otro archivo, en lugar de `comprobacion/resultados.json` |
-| `--repo` | El repositorio donde buscar Playwright primero |
-| `--navegador` | La ruta de un Chromium ya instalado |
+| `--sitio` | 静的なフォルダーを、手元のマシンだけで配信する |
+| `--url` | すでに動いているローカルサーバー。二つのうちどちらかを指定します |
+| `--regla` | そのルールだけ。繰り返し指定できます |
+| `--veces` | 各フローを何回実行するか。既定は 3 |
+| `--guion` | `comprobacion/guion.json` の代わりに使う別のスクリプト |
+| `--salida` | `comprobacion/resultados.json` の代わりに使う別のファイル |
+| `--repo` | 最初に Playwright を探すリポジトリ |
+| `--navegador` | インストール済みの Chromium のパス |
 
-Solo acepta direcciones locales y bloquea los envíos que el guion no simula. Sale con código 2 si no encuentra Playwright.
+ローカルのアドレスだけを受け付け、スクリプトがシミュレーションしていない送信はブロックします。Playwright が見つからなければコード 2 で終了します。
 
 ## `visual`
 
-Resume la probabilidad de encontrar cada elemento y escribe las imágenes en `salida/visual/`.
+各要素を見つける確率をまとめ、画像を `salida/visual/` に書き出します。
 
 ```bash
 statfish visual <corrida>
@@ -213,50 +216,50 @@ statfish visual <corrida>
 
 ## `correr`
 
-Sortea la población, calcula los resultados y escribe el informe, las planillas y el manifiesto.
+母集団をサンプリングし、結果を計算して、レポート、表、manifest を書きます。
 
 ```bash
 statfish correr <corrida>
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--rapido` | Usa poblaciones más chicas, para iterar. El manifiesto lo deja anotado |
-| `--semilla` | Usa otra semilla, sin cambiar el modelo |
-| `--repo` | La ruta del repositorio, si se movió |
+| `--rapido` | 試行錯誤のために小さな母集団を使う。manifest にそのことが記録されます |
+| `--semilla` | モデルを変えずに、別のシードを使う |
+| `--repo` | リポジトリが移動した場合のパス |
 
 ## `reproducir`
 
-Recalcula una corrida y la compara byte a byte con la guardada. Ver [Reproducir y comparar](reproducir.md).
+実行を再計算し、保存済みのものとバイト単位で比べます。[再現と比較](reproducir.md)を参照してください。
 
 ```bash
 statfish reproducir <corrida>
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--repo` | La ruta del repositorio, si se movió |
+| `--repo` | リポジトリが移動した場合のパス |
 
 ## `comparar`
 
-Muestra las diferencias entre dos corridas: métricas, perfiles, reglas y hallazgos.
+二つの実行の違いを示します。指標、プロファイル、ルール、発見事項です。
 
 ```bash
 statfish comparar <corrida-a> <corrida-b>
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--json` | Imprime la comparación en JSON |
+| `--json` | 比較を JSON で出力する |
 
 ## `calibrar`
 
-Corrige los supuestos con conteos reales. Ver [Calibrar con datos reales](calibrar.md).
+実際の件数で仮定を補正します。[実データで補正する](calibrar.md)を参照してください。
 
 ```bash
 statfish calibrar <corrida> --conteos conteos.toml
 ```
 
-| Opción | Qué hace |
+| オプション | すること |
 |---|---|
-| `--conteos` | El archivo con los conteos. Es obligatoria |
+| `--conteos` | 件数を書いたファイル。必須です |

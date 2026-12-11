@@ -1,17 +1,12 @@
-# Formato de `modelo.toml`
+# `modelo.toml` 的格式
 
-Un archivo por corrida. Lo lee `statfish validar` y lo calcula `statfish correr`. Las expresiones y
-plantillas siguen [expresiones.md](expresiones.md). `statfish contexto` deja en la corrida una plantilla que ya
-valida, para partir de ahí.
+每次运行一个文件。`statfish validar` 读取它，`statfish correr` 根据它进行计算。表达式和模板遵循 [expresiones.md](expresiones.md)。`statfish contexto` 会在运行中留下一个已能通过校验的模板，可以从它开始写。
 
-**El orden importa.** El orden de los parámetros y de las distribuciones fija el orden de los sorteos de la
-incertidumbre. El de las variables es el orden de evaluación de la red: cada variable solo puede usar las
-anteriores. El de los casos y las ramas fija qué se aplica y en qué orden se suman las probabilidades. Con el
-mismo orden y la misma semilla salen los mismos bytes.
+**顺序很重要**。参数和分布的顺序决定不确定性抽样的顺序。变量的顺序就是网络的求值顺序：每个变量只能使用排在它之前的变量。情形和分支的顺序决定适用哪一个，以及概率按什么顺序相加。顺序相同、种子相同，得到的字节就相同。
 
-## Un archivo o varias partes
+## 一个文件还是多个部分
 
-El modelo puede ir entero en `modelo.toml` o repartido en `modelo/*.toml`:
+模型可以整体放在 `modelo.toml` 中，也可以分散在 `modelo/*.toml` 中：
 
 ```text
 modelo/
@@ -19,32 +14,30 @@ modelo/
 ├── 2-red.toml          [[parametros]], [[distribuciones]], [[variables]], [personas]
 ├── 3-reglas.toml       [[reglas]], [[restricciones]], [[coherencia]]
 ├── 4-cadena.toml       [cadena], [[estados]]
-└── 5-analisis.toml     [[metricas]], [[perfiles]], [[hipotesis]] y lo demás
+└── 5-analisis.toml     [[metricas]], [[perfiles]], [[hipotesis]] 及其余部分
 ```
 
-- Las partes se unen por orden de nombre, con los números como números: `2-…` va antes que `10-…`.
-- Las listas (`[[reglas]]`, `[[estados]]`) se juntan en ese orden. Las tablas se completan entre sí, y una misma clave en
-  dos partes es un error.
-- Si `modelo/` tiene alguna parte, `modelo.toml` no se usa. `validar` lo avisa, salvo que sea la plantilla sin cambios.
+- 各部分按名称顺序合并，其中的数字按数值比较：`2-…` 排在 `10-…` 之前。
+- 列表（`[[reglas]]`、`[[estados]]`）按该顺序拼接。表格相互补全，同一个键出现在两个部分中是错误。
+- 只要 `modelo/` 中有任何部分，就不使用 `modelo.toml`。`validar` 会给出提醒，除非它是未改动的模板。
 
-Escribir por partes evita perder el modelo entero si algo se corta. `statfish validar <corrida> --parcial` revisa lo que
-ya está: lo que falta queda como **pendiente** y lo mal escrito sigue siendo un error. Sin pendientes, valida completo.
+分部分编写可以避免在中途中断时丢失整个模型。`statfish validar <corrida> --parcial` 检查已经写好的内容：缺少的部分记为**待补**，写错的部分仍然是错误。没有待补项时，就进行完整校验。
 
-## Cabecera y tamaños
+## 头部与规模
 
 ```toml
 [modelo]
-nombre = "Volutus, landing: quién no logra cotizar ni contactar"
+nombre = "Volutus 着陆页：谁没能获取报价，也没能联系上"
 descripcion = "…"
-nota = "…"                     # aparece en el informe, debajo de la cabecera
+nota = "…"                     # 显示在报告中，标题区下方
 
 [corrida]
 semilla = 20261120
-uniformes = 26                 # opcional: uniformes por usuario (por defecto, los que usa la red)
-poblacion = 120000             # usuarios con desenlace exacto, parámetros en p50
-representativos = 12           # usuarios sorteados tal cual
-sorteos_parametros = 200       # sorteos de la incertidumbre (F9, F11)
-usuarios_incertidumbre = 3000  # misma población en cada sorteo
+uniformes = 26                 # 可选：每个用户的均匀随机数个数（默认为网络所用的个数）
+poblacion = 120000             # 有精确结局的用户，参数取 p50
+representativos = 12           # 原样抽取的用户
+sorteos_parametros = 200       # 不确定性的抽样次数（F9、F11）
+usuarios_incertidumbre = 3000  # 每次抽样使用同一人群
 usuarios_hipotesis = 20000
 
 [informe]
@@ -52,121 +45,113 @@ titulo = "…"
 metricas_principales = ["contacto_total", "perdida_por_codigo", "con_friccion"]
 ```
 
-`statfish correr --rapido` divide los tamaños para iterar. El manifiesto deja constancia de que la corrida
-fue rápida.
+`statfish correr --rapido` 会缩小各项规模，便于迭代。manifest 会记录这是一次快速运行。
 
-## Parámetros
+## 参数
 
 ```toml
 [[parametros]]
 id = "movil_si_redes"
-texto = "Celular, si llega por redes"
+texto = "如果从社交媒体来，使用手机的概率"
 p50 = 0.80
 p10 = 0.65
 p90 = 0.90
 fuente = "prior:elicitacion"          # ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
-anclas = ["statcounter-CL-plataforma-2026-10"]   # opcional: anclas que informan el prior
+anclas = ["statcounter-CL-plataforma-2026-10"]   # 可选：为先验提供信息的锚点
 nota = "…"
 
 [[parametros]]
-id = "arreglo_r1"                     # interruptor de una hipótesis: vale false, no se sortea
-texto = "Arreglo de R1"
+id = "arreglo_r1"                     # 假说的开关：值为 false，不参与抽样
+texto = "R1 的修复"
 interruptor = true
 ```
 
-- Se exige 0 ≤ p10 ≤ p50 ≤ p90 ≤ 1.
-- En la incertidumbre cada parámetro se sortea con una Beta ajustada a sus cuantiles (F1).
-- Si p10 = p90, el parámetro queda fijo.
+- 要求 0 ≤ p10 ≤ p50 ≤ p90 ≤ 1。
+- 在不确定性分析中，每个参数用按其分位数拟合的 Beta 进行抽样（F1）。
+- 如果 p10 = p90，参数保持固定。
 
-## Distribuciones categóricas
+## 分类分布
 
 ```toml
 [[distribuciones]]
 id = "disp_base"
 valores = { escritorio = 0.5005, movil = 0.4912, tablet = 0.0083 }
-kappa = 200                                     # opcional: por defecto según la fuente (F2)
+kappa = 200                                     # 可选：默认值取决于来源（F2）
 fuente = "ancla:statcounter-CL-plataforma-2026-10"
-nota = "Tablet ajustada a 0,83 % para que la suma dé 1."
+nota = "平板调整为 0.83%，使总和为 1。"
 ```
 
-- Las probabilidades suman 1, con una tolerancia de 10⁻⁹.
-- En la incertidumbre cada distribución se sortea como Dirichlet(κ·p).
-- Con `fuente = "ancla:<id>"`, `validar` compara cada valor con el ancla copiada en `anclas/` y avisa si se
-  aparta más de 1 punto.
+- 各概率之和为 1，容差为 10⁻⁹。
+- 在不确定性分析中，每个分布按 Dirichlet(κ·p) 抽样。
+- 使用 `fuente = "ancla:<id>"` 时，`validar` 会把每个值与复制在 `anclas/` 中的锚点比较，偏差超过 1 个百分点时给出提醒。
 
-## Variables (la red)
+## 变量（网络）
 
 ```toml
 [[variables]]
 id = "dispositivo"
-valores = ["escritorio", "movil", "tablet"]     # el soporte, que sale del código
-uniforme = 2                                    # opcional: índice de su uniforme (F4)
+valores = ["escritorio", "movil", "tablet"]     # 支撑集，来自代码
+uniforme = 2                                    # 可选：所用均匀随机数的索引（F4）
 soporte = [{ cita = "CLAUDE.md:102-119", extracto = "## 5. Responsive Design" }]
-relato = false                                  # true: solo relato, no puede tocar el flujo
+relato = false                                  # true：只用于叙述，不能影响流程
 
-  [[variables.casos]]                           # se aplica el primero que calza
+  [[variables.casos]]                           # 采用第一个匹配的情形
   si = "relacion == 'cliente_brief'"
-  dist = "disp_cliente"                         # una distribución declarada
+  dist = "disp_cliente"                         # 一个已声明的分布
 
   [[variables.casos]]
   si = "canal == 'redes'"
   dist = { movil = "p.movil_si_redes", tablet = "0.01", escritorio = "1 - p.movil_si_redes - 0.01" }
 
   [[variables.casos]]
-  dist = "disp_base"                            # sin si: siempre calza
+  dist = "disp_base"                            # 没有 si：总是匹配
 ```
 
-Cada caso lleva exactamente uno de estos:
+每个情形恰好带有以下之一：
 
-| Clave | Qué hace | Consume su uniforme |
+| 键 | 作用 | 是否消耗其均匀随机数 |
 |---|---|---|
-| `valor = "<expresión>"` | Valor determinista | No |
-| `prob = "<expresión>"` | Booleana: `true` si u < p (la variable lleva `valores = [true, false]`) | Sí |
-| `dist = "<id>"` | Sortea de una distribución declarada | Sí |
-| `dist = { v = "<expr>", … }` | Sortea de una distribución en línea, con probabilidades como expresiones | Sí |
+| `valor = "<expresión>"` | 确定性的值 | 否 |
+| `prob = "<expresión>"` | 布尔值：u < p 时为 `true`（变量带有 `valores = [true, false]`） | 是 |
+| `dist = "<id>"` | 从已声明的分布中抽样 | 是 |
+| `dist = { v = "<expr>", … }` | 从行内分布中抽样，概率写成表达式 | 是 |
 
-Con `dist` pueden ir dos modificadores:
+`dist` 可以带两个修饰项：
 
-- **`inclinacion = { v = factor, … }`** multiplica cada probabilidad por su factor, que vale 1 si falta, y
-  normaliza. Una tabla vacía igual normaliza.
-- **`transformar = "<expresión con x>"`** cambia el valor sorteado `x` por otro. La probabilidad del valor
-  final suma la de los valores crudos que llevan a él.
+- **`inclinacion = { v = factor, … }`** 把每个概率乘以对应的因子（缺省为 1），然后归一化。空表同样会归一化。
+- **`transformar = "<含 x 的表达式>"`** 把抽到的值 `x` 换成另一个值。最终值的概率是所有通向它的原始值的概率之和。
 
-Cada variable aleatoria tiene su propio uniforme. Por eso cambiar un peso no reordena a las demás (números
-aleatorios comunes, F4). Los índices explícitos se respetan; los demás toman el siguiente libre en orden de
-declaración.
+每个随机变量都有自己的均匀随机数。因此改动一个权重不会打乱其他变量的抽样（公共随机数，F4）。显式指定的索引会被保留，其余的按声明顺序取下一个空闲索引。
 
-## Restricciones
+## 约束
 
 ```toml
 [[restricciones]]
-texto = "iOS y iPadOS usan WebKit, sea cual sea el navegador"
+texto = "无论使用什么浏览器，iOS 和 iPadOS 都使用 WebKit"
 expr = "sistema not in ('ios', 'ipados') or motor == 'webkit'"
 evidencia = [{ cita = "CLAUDE.md:124", extracto = "…" }]
 ```
 
-`validar` las revisa sobre usuarios sorteados con p50, con la red aplanada y con parámetros sorteados.
-`correr` las revisa sobre todos los usuarios con traza.
+`validar` 在以 p50 抽取的用户、扁平化网络的用户以及参数抽样后的用户上检查约束。`correr` 在所有有轨迹的用户上检查约束。
 
-## Personas
+## 人物
 
-`[personas]` dice qué variable de la red cumple cada dimensión base. Las nueve son obligatorias; `extras` suma
-otras variables a la ficha y a los CSV.
+`[personas]` 说明网络中哪个变量承担每个基础维度。九个维度都是必需的；`extras` 把其他变量加入画像卡片和 CSV。
 
 ```toml
 [personas]
 genero = "genero"
 edad = "edad"
-nivel_socioeconomico = "nse"         # los grupos del país: en Chile, los GSE de AIM o los quintiles de CASEN
+nivel_socioeconomico = "nse"         # 该国的分组：在智利是 AIM 的 GSE 或 CASEN 的五分位
 nivel_tecnologico = "nivel_tec"
 ubicacion = "zona"
-objetivo = "objetivo"                # lo que viene a lograr: sus valores son los de [cadena.cumple]
+objetivo = "objetivo"                # 来这里想完成的事：取值即 [cadena.cumple] 中的目标
 necesidad = "necesidad"
 dispositivo = "dispositivo"
-pantalla = "pantalla"                # valores «ANCHOxALTO» en px CSS
+pantalla = "pantalla"                # 取值为“宽x高”，单位为 CSS px
 extras = ["cliente"]
 
-[personas.depende]                   # de qué depende cada dimensión (o variable)
+[personas.depende]                   # 每个维度（或变量）依赖什么
 objetivo = ["nivel_socioeconomico", "cliente"]
 necesidad = ["objetivo"]
 nivel_tecnologico = ["edad", "nivel_socioeconomico"]
@@ -175,128 +160,107 @@ pantalla = ["dispositivo", "nivel_socioeconomico"]
 ubicacion = ["nivel_socioeconomico"]
 ```
 
-- **Sin `[personas]`** el modelo corre igual que antes, pero sin ficha, sin planillas (`perfiles.csv` y
-  `usuarios.csv`) y sin coherencia. `validar` lo avisa.
-- **Dependencias.** `validar` revisa que los casos de cada dimensión lean, directa o indirectamente, cada
-  dependencia declarada. Si `objetivo` no lee `nse`, es un error: sin eso, una persona de NSE bajo puede salir con
-  el objetivo de una de NSE alto, con la frecuencia del producto de las marginales. Cada distribución condicional
-  («objetivo dado NSE D o E») se ancla o se elicita por separado.
-- **`pantalla`.** Sus valores son «ANCHOxALTO», por ejemplo `"360x800"`. El motor deriva `ancho` y `alto` como
-  variables numéricas, así que las expresiones pueden usar `ancho < 768`. No las declares.
-- **`genero`** debería ser de relato (`relato = true`). Si toca el flujo, `validar` avisa: solo lo hace con un
-  efecto declarado con fuente.
-- **Perfiles.** Con `[personas]`, cada perfil lleva `texto` (ver [Perfiles](#perfiles)).
+- **没有 `[personas]`** 时，模型照常运行，但没有画像卡片、没有表格（`perfiles.csv` 和 `usuarios.csv`），也没有一致性检查。`validar` 会给出提醒。
+- **依赖关系**。`validar` 检查每个维度的各个情形是否直接或间接读取了每个已声明的依赖。如果 `objetivo` 不读取 `nse`，就是错误：否则社会经济水平低的人可能会带着社会经济水平高的人的目标出现，频率等于边缘分布的乘积。每个条件分布（“给定社会经济水平为 D 或 E 时的目标”）都要单独锚定或引出。
+- **`pantalla`**。其取值为“宽x高”，例如 `"360x800"`。引擎会推导出数值变量 `ancho` 和 `alto`，因此表达式可以使用 `ancho < 768`。不要声明它们。
+- **`genero`** 应当只用于叙述（`relato = true`）。如果它影响了流程，`validar` 会提醒：只有在声明了带来源的效应时才可以这样做。
+- **画像**。使用 `[personas]` 时，每个画像都要带 `texto`（见[画像](#perfiles)）。
 
-**El nivel tecnológico** es una convención, no una clave. Un nivel bajo baja las probabilidades de encontrar y de
-resolver con un multiplicador, que es un `[[parametros]]` con p10 y p90, así que entra en la incertidumbre y en
-Morris:
+**技术水平**是一种约定，而不是一个键。较低的技术水平通过乘数降低找到和解决问题的概率，乘数是一个带 p10 和 p90 的 `[[parametros]]`，因此会进入不确定性和 Morris 分析：
 
 ```toml
 [estados.locales]
 tec = "p.mult_tec_bajo if nivel_tec == 'bajo' else (p.mult_tec_medio if nivel_tec == 'medio' else 1)"
-q = "min(1, p.encuentra_cta * tec)"  # la rama complementaria es 1 - q
+q = "min(1, p.encuentra_cta * tec)"  # 互补分支为 1 - q
 ```
 
-**La ficha** de un perfil es la moda secuencial: en el orden de la red, el valor más común de cada dimensión entre
-quienes ya tienen los valores elegidos antes. Siempre es una persona que existe en la población. La moda de cada
-dimensión por separado no sirve, porque puede juntar pedazos de subgrupos distintos y describir a alguien que nadie
-es. Las cinco combinaciones completas más comunes y las marginales van aparte, como apoyo.
+画像的**卡片**是序贯众数：按网络的顺序，在已经具有之前所选值的人中，取每个维度最常见的值。它始终是人群中真实存在的一个人。分别取每个维度的众数是不行的，因为那可能把不同子群的片段拼在一起，描述出一个根本不存在的人。最常见的五个完整组合和各边缘分布另外列出，作为补充。
 
-### Coherencia: lo improbable
+### 一致性：不太可能的情况
 
-Lo imposible va en `[[restricciones]]`, que lo dejan en P = 0. Lo improbable va en `[[coherencia]]`, una cota
-sobre P(expr | dado):
+不可能的情况放在 `[[restricciones]]` 中，使其概率为 P = 0。不太可能的情况放在 `[[coherencia]]` 中，即对 P(expr | dado) 的界限：
 
 ```toml
 [[coherencia]]
 id = "C1"
-texto = "Con NSE D o E, casi nadie busca el plan premium de $189.000"
+texto = "社会经济水平为 D 或 E 时，几乎没有人会找 $189.000 的高级方案"
 expr = "objetivo == 'plan_premium'"
-dado = "nse in ('D', 'E')"           # opcional
-maximo = 0.06                        # maximo, minimo o los dos
-fuente = "prior:elicitacion"         # opcional: ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
+dado = "nse in ('D', 'E')"           # 可选
+maximo = 0.06                        # maximo、minimo，或两者都有
+fuente = "prior:elicitacion"         # 可选：ancla:<id> | prior:elicitacion | codigo:<regla> | definicion
 evidencia = [{ cita = "index.html:37", extracto = "<p class=\"precio\">$189.000 al año</p>" }]
 nota = "…"
 ```
 
-- `expr` y `dado` solo usan variables del usuario, sin `p.` ni `d.`.
-- Se viola si la muestra se pasa de la cota en más de 3 desviaciones estándar de la cota (F18), así que una muestra
-  chica no da falsas alarmas.
-- `validar` la revisa con 1.500 usuarios en p50 y falla si se viola. `correr` la revisa sobre la población grande y
-  la deja en `resultados.json` (`coherencia`) y en el informe.
-- En `usuarios.csv`, la columna `coherencia` vale `ok` o los ids de las cotas en cuyo conjunto improbable cae el
-  usuario: rozarla no es un error, pero conviene mirarlo.
-- Las marcas de los revisores y lo que se hizo con cada una quedan en `descubrimientos/coherencia.toml`. `validar`
-  avisa las marcas sin decisión.
+- `expr` 和 `dado` 只使用用户的变量，不能使用 `p.` 或 `d.`。
+- 如果样本值超出界限的程度大于界限的 3 个标准差（F18），即视为违反，因此小样本不会引起误报。
+- `validar` 用 p50 下的 1,500 个用户检查它，违反时失败。`correr` 在大人群上检查它，并把结果写入 `resultados.json`（`coherencia`）和报告。
+- 在 `usuarios.csv` 中，`coherencia` 列的值为 `ok`，或用户落入其不太可能集合的那些界限的 id：擦边并不是错误，但值得看一看。
+- 审阅代理的标记以及对每个标记的处理记录在 `descubrimientos/coherencia.toml` 中。对于尚未作出决定的标记，`validar` 会给出提醒。
 
-## Reglas
+## 规则
 
 ```toml
 [[reglas]]
 id = "R1"
-texto = "El nombre solo admite letras, marcas, espacio y apóstrofo recto"
-friccion = true                       # puede hacer perder o demorar el objetivo
-patron = "P-NOMBRE-SOLO-LETRAS"       # opcional: patrón del catálogo
-cw = ["sí", "sí", "sí", "en parte"]   # recorrido cognitivo: intenta, nota, asocia, ve el progreso
-nota_cw = "El aviso dice qué hacer, pero le pide escribir su nombre de otra forma."
+texto = "姓名只接受字母、变音符号、空格和直撇号"
+friccion = true                       # 可能导致失去或延误目标
+patron = "P-NOMBRE-SOLO-LETRAS"       # 可选：目录中的模式
+cw = ["sí", "sí", "sí", "en parte"]   # 认知走查：尝试、注意到、建立联系、看到进展
+nota_cw = "提示说明了该怎么做，但要求用户换一种方式写自己的名字。"
 evidencia = [{ cita = "src/lib/contacto.js:89-91", extracto = "export const NOMBRE_VALIDO = …" }]
 ```
 
-La evidencia es obligatoria: sin cita no entra al modelo. Cada `cw` vale «sí», «no» o «en parte».
+证据是必需的：没有引用就不能进入模型。每个 `cw` 的取值为“sí”“no”或“en parte”。
 
-Una cita a un repo relacionado (`statfish contexto --repo-relacionado <ruta>`) lleva el nombre de su carpeta
-adelante: `{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`. `statfish
-evidencia` la verifica contra ese repo y su commit. Un extracto que está entero dentro de un comentario sale marcado:
-`validar` avisa la regla de fricción que solo cita comentarios.
+对相关仓库的引用（`statfish contexto --repo-relacionado <ruta>`）在前面带上该仓库文件夹的名称：`{ cita = "backend:supabase/migrations/002.sql:14", extracto = "invitacion text not null" }`。`statfish
+evidencia` 会对照那个仓库及其 commit 进行核对。完全位于注释中的摘录会被标出：对于只引用注释的摩擦规则，`validar` 会给出提醒。
 
-## La cadena de uso
+## 使用链
 
 ```toml
 [cadena]
 inicio = "inicio"
-profundidad_maxima = 30            # suma por caminos; si se pasa, se resuelve (I − Q)⁻¹R (F7)
+profundidad_maxima = 30            # 按路径求和；超出时求解 (I − Q)⁻¹R（F7）
 atribuibles = ["abandono_por_friccion", "perdida_silenciosa", "correo_directo", "contacto_con_friccion"]
-perdida = ["abandono_por_friccion", "perdida_silenciosa"]   # cuentan como «se pierden»
-con_friccion = { contacto = "contacto_con_friccion" }       # el desenlace cambia si hubo fricción
+perdida = ["abandono_por_friccion", "perdida_silenciosa"]   # 计为“流失”
+con_friccion = { contacto = "contacto_con_friccion" }       # 出现过摩擦时结局会改变
 
-[cadena.desenlaces]                # id = texto; el orden es el de las tablas
-contacto = "Contacto sin fricción"
-contacto_con_friccion = "Contacto después de una fricción"
-abandono_por_friccion = "Se va por una fricción del código"
+[cadena.desenlaces]                # id = 文本；顺序即表格中的顺序
+contacto = "没有摩擦的联系"
+contacto_con_friccion = "经历摩擦后的联系"
+abandono_por_friccion = "因代码中的摩擦点而离开"
 ```
 
-Con `[personas]`, `[cadena.cumple]` dice qué objetivo cumple cada desenlace y por qué ruta:
+使用 `[personas]` 时，`[cadena.cumple]` 说明每个结局完成了哪个目标，以及经由哪条路径：
 
 ```toml
-[cadena.cumple]                    # desenlace = { objetivo, ruta }
+[cadena.cumple]                    # 结局 = { 目标, 路径 }
 solicitud_basica = { objetivo = "agendar_basica", ruta = "prevista" }
 whatsapp_basica = { objetivo = "agendar_basica", ruta = "otra" }
 solicitud_premium = { objetivo = "plan_premium", ruta = "prevista" }
 ```
 
-Cada usuario se clasifica según su propio `objetivo`:
+每个用户按其自身的 `objetivo` 分类：
 
-| Categoría | Cuándo |
+| 类别 | 何时 |
 |---|---|
-| `logra` | El desenlace cumple su objetivo por la ruta prevista |
-| `otra_ruta` | Cumple su objetivo por otra ruta (`ruta = "otra"`) |
-| `otro_objetivo` | Cumple un objetivo que no es el suyo |
-| `omite` | El desenlace no está en `[cadena.cumple]`: no logra nada |
+| `logra` | 结局经由预期路径完成了其目标 |
+| `otra_ruta` | 经由其他路径完成了其目标（`ruta = "otra"`） |
+| `otro_objetivo` | 完成了一个不属于他的目标 |
+| `omite` | 结局不在 `[cadena.cumple]` 中：一无所获 |
 
-`validar` revisa que cada desenlace exista y que cada objetivo sea un valor de la variable `objetivo`. Las cuatro
-categorías se calculan en total, por perfil, por objetivo y en cada sorteo de la incertidumbre.
+`validar` 检查每个结局是否存在，以及每个目标是否是变量 `objetivo` 的一个取值。四个类别会按总体、按画像、按目标以及在每次不确定性抽样中分别计算。
 
-Un estado puede tener argumentos (`args`), con `por_defecto` opcional, y locales (`locales`), que se evalúan
-en orden. Sus ramas van directas (`[[estados.ramas]]`) o por casos (`[[estados.casos]]`): se aplica el
-primer caso que calza, con sus propios `locales` y `ramas`.
+一个状态可以有参数（`args`），`por_defecto` 可选，还可以有局部变量（`locales`），按顺序求值。它的分支可以直接给出（`[[estados.ramas]]`），也可以按情形给出（`[[estados.casos]]`）：采用第一个匹配的情形，并使用该情形自己的 `locales` 和 `ramas`。
 
 ```toml
 [[estados]]
 id = "envio_correo"
 args = ["intento"]
 por_defecto = { intento = 1 }
-nombre = "Envío por correo{' (2.º intento)' if intento == 2 else ''}"   # plantilla: el estado en la traza
-superficies = ["POST /api/contacto"]                                     # se tocan al pasar por el estado
+nombre = "通过电子邮件发送{'（第 2 次尝试）' if intento == 2 else ''}"   # 模板：状态在轨迹中的名称
+superficies = ["POST /api/contacto"]                                     # 经过该状态时触及
 
 [estados.locales]
 tn = "p.token_no_listo_normal if intento == 1 else 0.002"
@@ -304,107 +268,95 @@ tf = "p.turnstile_falla_normal"
 
   [[estados.ramas]]
   prob = "(1 - tn) * (1 - tf)"
-  va = "FIN:contacto"                 # FIN:<desenlace>, <estado> o $<argumento>
-  accion = "envía: «¡Gracias por escribirnos!»"
+  va = "FIN:contacto"                 # FIN:<desenlace>、<estado> 或 $<argumento>
+  accion = "提交：«¡Gracias por escribirnos!»"
 
   [[estados.ramas]]
-  si = "agente"                       # opcional: la rama existe solo si calza
+  si = "agente"                       # 可选：只有匹配时该分支才存在
   prob = "tn"
   va = "tras_error"
-  con = { intento = "intento", causa = "'R4'" }   # argumentos del destino (expresiones)
-  accion = "envía antes de que llegue el token: 403"
-  arco = "403 sin token"              # opcional: identidad del arco en la cobertura (por defecto, accion)
-  regla = "R4"                        # plantilla: puede ser "{causa}"
-  superficies = ["aviso de error"]    # opcional: se tocan al tomar la rama
+  con = { intento = "intento", causa = "'R4'" }   # 目标状态的参数（表达式）
+  accion = "在令牌到达之前提交：403"
+  arco = "403 无令牌"                 # 可选：弧在覆盖统计中的标识（默认为 accion）
+  regla = "R4"                        # 模板：可以写成 "{causa}"
+  superficies = ["错误提示"]          # 可选：走这条分支时触及
 ```
 
-Las reglas de cada estado:
+每个状态的规则：
 
-- Las ramas de un estado suman 1 para cada usuario. `validar` lo revisa.
-- Las ramas con probabilidad 0 no existen: no se sortean, no se recorren y no cuentan como arcos.
-- El desenlace de un camino se atribuye a la **última regla de fricción** del camino (F8). Si el desenlace
-  está en `con_friccion` y hubo fricción, cambia.
-- Un arco es el par (estado, `arco` o `accion`), sin los argumentos. Las rutas concretas se modelan como
-  superficies.
-- Un destino `$siguiente` toma el estado de un argumento. Los argumentos que el destino no recibe salen de
-  su `por_defecto`.
+- 对每个用户，一个状态的各分支之和为 1。`validar` 会检查这一点。
+- 概率为 0 的分支不存在：不会被抽到，不会被经过，也不计为弧。
+- 一条路径的结局归于该路径上的**最后一条摩擦规则**（F8）。如果结局在 `con_friccion` 中且出现过摩擦，结局会改变。
+- 弧是（状态，`arco` 或 `accion`）这一对，不含参数。具体的路由作为界面建模。
+- 目标 `$siguiente` 从一个参数中取得状态。目标没有收到的参数取自它的 `por_defecto`。
 
-### Evidencia visual: `v.<pantalla>.<elemento>`
+### 视觉证据：`v.<pantalla>.<elemento>`
 
-Si la corrida tiene render (`render/<pantalla>/<ancho>x<alto>.json`), las expresiones de la cadena pueden usar
-`v.<pantalla>.<elemento>`: la probabilidad de que el usuario encuentre ese elemento en su ventana (F16).
+如果运行有渲染结果（`render/<pantalla>/<ancho>x<alto>.json`），链条中的表达式就可以使用 `v.<pantalla>.<elemento>`：用户在自己的窗口中找到该元素的概率（F16）。
 
 ```toml
 [estados.locales]
 q = "min(1, v.inicio.cta_portada * tec)"
 ```
 
-- **La ventana** de cada usuario es el tamaño renderizado de su mismo dispositivo y su misma clase de breakpoint
-  más cercano a su `pantalla`. Queda en la columna `ventana` de `usuarios.csv`.
-- **Dónde se usa.** Solo en la cadena: estados, casos y ramas, con sus locales y plantillas. En la red, las
-  métricas o los perfiles es un error.
-- **Qué revisa `validar`.** Que la pantalla y el elemento estén en el guion. Un elemento que el selector no
-  encuentra en algún tamaño da P = 0 ahí, con un aviso.
-- **Los cuatro parámetros de F16** son obligatorios con render. Son `[[parametros]]` comunes, con p10 a p90, así
-  que la incertidumbre y Morris los incluyen. No pueden ser interruptores.
-- **Un arreglo visual se mide, no se supone.** En `render/guion.json`, una variante es la misma `ruta` con otro `id` y
-  un `estilo`: el CSS del arreglo, que el render agrega antes de medir. La cadena la lee con el interruptor del
-  arreglo:
+- 每个用户的**窗口**是同一设备、同一断点类别中，与其 `pantalla` 最接近的已渲染尺寸。它记录在 `usuarios.csv` 的 `ventana` 列中。
+- **在哪里使用**。只能在链条中使用：状态、情形和分支，以及它们的局部变量和模板。在网络、指标或画像中使用都是错误。
+- **`validar` 检查什么**。屏幕和元素是否在脚本中。如果选择器在某个尺寸下找不到某个元素，该处的 P 为 0，并给出提醒。
+- **F16 的四个参数**在有渲染时是必需的。它们是普通的 `[[parametros]]`，带 p10 到 p90，因此会纳入不确定性和 Morris 分析。它们不能是开关。
+- **视觉修复要测量，而不是假设**。在 `render/guion.json` 中，变体是同一个 `ruta`，换一个 `id` 并加上 `estilo`：即修复所用的 CSS，渲染会在测量之前加入它。链条通过修复的开关读取它：
 
   ```toml
   locales = { q = "min(1, (v.inicio_r4.cta_premium if p.arreglo_r4 else v.inicio.cta_premium) * tec)" }
   ```
 
-  Si con el arreglo el usuario igual no encuentra el elemento, esa rama ya no es una fricción del código: va a
-  `FIN:abandono` y sin regla.
+  如果修复之后用户仍然找不到该元素，这个分支就不再是代码的摩擦点：它走向 `FIN:abandono`，且没有规则。
 
-| Parámetro | Qué es | Símbolo |
+| 参数 | 含义 | 符号 |
 |---|---|---|
-| `visual_retencion` | La atención que queda después de cada pantalla de scroll | r |
-| `visual_izquierda` | El sesgo de la mirada hacia la izquierda | β |
-| `visual_area` | Cuánto pesa el área del elemento | γ |
-| `visual_persistencia` | La probabilidad de seguir buscando después de mirar otra cosa | ρ |
+| `visual_retencion` | 每滚动一屏后剩余的注意力 | r |
+| `visual_izquierda` | 视线偏向左侧的程度 | β |
+| `visual_area` | 元素面积的权重 | γ |
+| `visual_persistencia` | 看了别的东西之后继续寻找的概率 | ρ |
 
-## Métricas
+## 指标
 
 ```toml
 [[metricas]]
 id = "perdida_por_codigo"
-texto = "Pérdida atribuible al código"
-expr = "abandono_por_friccion + perdida_silenciosa"   # suma de desenlaces, en este orden
+texto = "可归因于代码的流失"
+expr = "abandono_por_friccion + perdida_silenciosa"   # 各结局之和，按此顺序
 ```
 
-## Perfiles
+## 画像
 
 ```toml
-[[perfiles]]          # se aplica el primero que calza; el último debería ser si = "True"
+[[perfiles]]          # 采用第一个匹配的；最后一个应为 si = "True"
 id = "S6"
-nombre = "Cliente con el link del brief"
+nombre = "带着需求简报链接的客户"
 si = "relacion == 'cliente_brief'"
-texto = "Recibió el link del brief y viene a completarlo."   # obligatorio con [personas]
+texto = "收到了需求简报的链接，来填写它。"   # 使用 [personas] 时必填
 ```
 
-El informe los lista por id, en orden natural: S1, S2, …, S10. Con `[personas]`, `texto` dice en una frase quién es
-y a qué viene; va en la ficha, en el HTML y en `perfiles.csv`.
+报告按 id 的自然顺序列出它们：S1, S2, …, S10。使用 `[personas]` 时，`texto` 用一句话说明这是谁、来做什么；它会出现在画像卡片、HTML 和 `perfiles.csv` 中。
 
-## Cobertura
+## 覆盖
 
 ```toml
-[[factores]]          # todos los pares de valores de estos factores deben aparecer (F6)
+[[factores]]          # 这些因子的所有取值对都必须出现（F6）
 id = "plataforma"
 expr = "'android' if sistema == 'android' else 'otra'"
 
-[[superficies]]       # además de estas, cada regla cuenta como superficie
+[[superficies]]       # 除此之外，每条规则也计为一个界面
 id = "/servicios/tiendas-online"
-clase = "página de servicio (src/paginas/Servicio.jsx)"   # clase de equivalencia
-usuario = "agente"    # opcional: se toca por el usuario, sin una rama propia
+clase = "服务页面（src/paginas/Servicio.jsx）"   # 等价类
+usuario = "agente"    # 可选：由用户触及，没有自己的分支
 
 [cobertura]
-candidatos_universo = 60000      # usuarios de q para estimar el universo de pares
-candidatos_por_vuelta = 3000     # candidatos por vuelta del AETG
-universo_arcos = 20000           # de esos, cuántos se usan para el universo de arcos
+candidatos_universo = 60000      # 用于估计成对组合全集的 q 中的用户数
+candidatos_por_vuelta = 3000     # AETG 每一轮的候选数
+universo_arcos = 20000           # 其中用于估计弧全集的用户数
 
-[cobertura.aplanada.parametros]  # q: la misma red con lo raro inflado
+[cobertura.aplanada.parametros]  # q：同一网络，但把少见情况放大
 js_off = 0.15
 
 [cobertura.aplanada.distribuciones]
@@ -412,57 +364,52 @@ canal = { google = 0.2, redes = 0.8 }
 servicio_base = "uniforme"
 ```
 
-## Sensibilidad
+## 敏感性
 
 ```toml
-[sensibilidad]        # Morris (F10); el orden de los parámetros fija los sorteos
+[sensibilidad]        # Morris（F10）；参数的顺序决定抽样
 parametros = ["resuelve_nombre_claro", "pega_rapido_comparando"]
 metricas = ["contacto_total", "perdida_por_codigo"]
 ordenar_por = "perdida_por_codigo"
 trayectorias = 10
 niveles = 4
-usuarios = 2000       # los primeros de la población de incertidumbre
+usuarios = 2000       # 不确定性人群中的前若干个用户
 ```
 
-## Hipótesis
+## 假说
 
 ```toml
-[[hipotesis]]         # solo cambios de parámetros; un arreglo es un interruptor
+[[hipotesis]]         # 只能改变参数；修复用开关表示
 id = "r9"
-texto = "R9: «Cuéntanos tu proyecto» de la cabecera al formulario"
+texto = "R9：把标题区的«Cuéntanos tu proyecto»指向表单"
 cambios = { usa_cta_brief_web = 0.0 }
 ```
 
-## Opinión y contagio
+## 看法与传染
 
-Opcional. Sin `[contagio]` cada usuario recorre el producto solo y el resultado no cambia en nada. Con la sección, cada
-uno sale con una opinión según cómo le fue y puede contarla a quienes llegan después:
+可选。没有 `[contagio]` 时，每个用户独自使用产品，结果没有任何变化。有这一节时，每个人会根据自己的经历带着一种看法离开，并可以讲给之后到来的人：
 
 ```toml
 [contagio]
-texto = "El boca a boca entre clientes"
-comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"   # P(cuenta su experiencia)
-alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"             # a cuántas personas llega, en promedio
-convence = "p.convence"                     # P(quien escucha le cree)
-susceptible = "1"                           # opcional: cuánto le cree quien escucha, de 0 a 1
-homofilia = "p.homofilia"                   # opcional: la parte de quienes escuchan que es de su mismo grupo
-grupo = "cliente"                           # opcional: qué es «su grupo»; por defecto, su perfil
-rondas = 4                                  # opcional (5): cuántas cohortes nuevas llegan
-agentes = 1500                              # opcional (2.000): personas de la simulación que comprueba F20
-repeticiones = 30                           # opcional (40): repeticiones de esa simulación
+texto = "客户之间的口碑"
+comparte = "p.cuenta_mala if opinion == 'adversa' else p.cuenta_buena"   # P(讲述自己的经历)
+alcance = "(20 if cliente == 'empresa' else 10) * p.alcance"             # 平均能传到多少人
+convence = "p.convence"                     # P(听的人相信)
+susceptible = "1"                           # 可选：听的人相信的程度，从 0 到 1
+homofilia = "p.homofilia"                   # 可选：听众中与讲述者同组的比例
+grupo = "cliente"                           # 可选：什么算“他的群体”；默认为其画像
+rondas = 4                                  # 可选（5）：会有多少批新的到访者
+agentes = 1500                              # 可选（2,000）：验证 F20 的模拟中的人数
+repeticiones = 30                           # 可选（40）：该模拟的重复次数
 
-[contagio.opinion]                          # con qué opinión deja cada desenlace; los que no están, no opinan
+[contagio.opinion]                          # 每个结局留下什么看法；不在此列的结局不产生看法
 solicitud_basica = "favorable"
 abandono_por_friccion = "adversa"
 ```
 
-- **Quién cuenta y quién escucha.** `comparte`, `alcance` y `convence` describen a quien cuenta y `susceptible`, a quien
-  escucha. Las cuatro pueden leer `opinion`, la opinión que se cuenta (`favorable` o `adversa`), y las variables del
-  usuario. `homofilia` y `grupo` solo leen variables. Todo lo que es probabilidad va entre 0 y 1; `alcance`, desde 0.
-- **Lo bueno y lo malo, con su propio prior.** El motor no supone que una mala experiencia se cuente más. Si el modelo
-  lo dice, que sea con un prior con rango para cada una.
-- **`opinion_previa`.** Con la sección, el motor agrega esta variable: lo que trae quien llega, `ninguna`, `favorable`
-  o `adversa`. Solo la cadena la puede leer, porque cambia de una ronda a otra:
+- **谁来讲、谁来听**。`comparte`、`alcance` 和 `convence` 描述讲述者，`susceptible` 描述听者。四者都可以读取 `opinion`，即所讲述的看法（`favorable` 或 `adversa`），以及用户的变量。`homofilia` 和 `grupo` 只能读取变量。凡是概率都在 0 到 1 之间；`alcance` 从 0 起。
+- **好的和坏的，各有自己的先验**。引擎不假定坏的经历会被讲得更多。如果模型要这样设定，就要为两者各给一个带范围的先验。
+- **`opinion_previa`**。有这一节时，引擎会加入这个变量：到访者带来的看法，取值为 `ninguna`、`favorable` 或 `adversa`。只有链条能读取它，因为它每一轮都会变化：
 
   ```toml
   [[estados]]
@@ -470,26 +417,23 @@ abandono_por_friccion = "adversa"
   locales = { desiste = "p.desiste_si_adversa if opinion_previa == 'adversa' else 0.0" }
   ```
 
-  `validar` revisa la cadena con cada opinión previa y avisa si nadie la lee: entonces las opiniones se cuentan, pero no
-  cambian lo que hace nadie.
-- **Las fórmulas.** F19 es la probabilidad de que cada usuario convenza a alguien. F20 lleva las opiniones de una
-  cohorte a la siguiente (ver [formulas.md](formulas.md)). La ronda 0 es el modelo sin contagio.
-- **Sensibilidad.** `sensibilidad = ["…"]` dice qué supuestos entran en su Morris. Por defecto, los que usan las
-  expresiones de la sección y tienen rango.
+  `validar` 会用每种先前看法检查链条，并在没有任何地方读取它时给出提醒：那样的话，看法虽然被讲述，却不会改变任何人的行为。
+- **公式**。F19 是每个用户说服某人的概率。F20 把看法从一批到访者带到下一批（见 [formulas.md](formulas.md)）。第 0 轮是没有传染的模型。
+- **敏感性**。`sensibilidad = ["…"]` 指定哪些假设进入它的 Morris 分析。默认是本节表达式中用到且带范围的那些假设。
 
-## Fidelidad del generador
+## 生成器的保真度
 
-Además de la revisión automática de cada caso de la red (F12), se pueden declarar marginales:
+除了对网络中每个情形的自动检查（F12），还可以声明边缘分布：
 
 ```toml
 [[fidelidad]]
-texto = "iOS, dado celular (ancla)"
+texto = "给定手机时的 iOS（锚点）"
 expr = "sistema == 'ios'"
 dado = "dispositivo == 'movil'"
 declarada = "d.sistema_movil.ios"
 ```
 
-## Nombres sintéticos
+## 合成姓名
 
 ```toml
 [nombres.listas]
@@ -499,7 +443,7 @@ otro = ["Alex", "Ariel"]
 apellido = ["González", "Muñoz"]
 empresa = ["Reparto Rápido SpA"]
 
-[[nombres.casos]]     # se aplica el primero que calza; sorteos en orden, el último gana
+[[nombres.casos]]     # 采用第一个匹配的；按顺序抽取，最后一个为准
 si = "cliente == 'empresa'"
 sorteos = ["e:empresa"]
 plantilla = "{e}"
@@ -514,39 +458,36 @@ sorteos = ["n:otro", "a:apellido"]
 plantilla = "{n} {a}"
 ```
 
-Los nombres no son de personas reales. Si uno se repite, se sortea de nuevo. Con `[personas]`, el nombre tiene que
-calzar con el género: separa las listas por género y elige la lista con el `si` de cada caso. Si ningún caso lee
-la variable de `genero`, `validar` avisa.
+这些姓名不属于真实的人。如果出现重复，就重新抽取。使用 `[personas]` 时，姓名必须与性别相符：按性别分开名单，并用每个情形的 `si` 选择名单。如果没有任何情形读取 `genero` 变量，`validar` 会给出提醒。
 
-## Los otros archivos de la corrida
+## 运行中的其他文件
 
-| Archivo | Quién lo escribe | Qué guarda |
+| 文件 | 由谁写 | 保存什么 |
 |---|---|---|
-| `contexto.toml` | `statfish contexto` | Pregunta, país, público, fecha, repo y su ruta relativa, commit, stack |
-| `descubrimientos/inventario.json` | `statfish contexto` o `statfish inventario` | Archivos con líneas, bytes, tokens (F17) y tipo; la clase del repo y los lotes de lectura |
-| `descubrimientos/candidatos.json` | `statfish candidatos` | Los lugares donde puede fallar un flujo, por lote, y cuántos quedaron fuera del tope o del flujo |
-| `descubrimientos/lotes/<lote>.json` | Los agentes `explorador` | Lo que encontró cada lote, con evidencia, y su respuesta a cada candidato |
-| `descubrimientos/candidatos.toml` | `statfish descubrimientos` | Qué se respondió por cada candidato y por qué |
-| `descubrimientos/*.toml` | `statfish descubrimientos` y el agente | `producto`, `marca`, `objetivos`, `pantallas`, `reglas`, `entorno`, `audiencia` y `datos`, unidos y con cita; `lotes.toml` es la bitácora de lo leído |
-| `descubrimientos/revision/` | `statfish revision` y los agentes `revisor` | `muestra.json`, las marcas `k*.json` y `consenso.json` |
-| `descubrimientos/coherencia.toml` | El agente | Qué se hizo con cada marca: restricción, cota, dependencia o descartada |
-| `recorrido.toml` | El agente | Bitácora, mapa del código, checklist de patrones, hipótesis descartadas |
-| `anclas/` | `statfish anclas --copiar` o el agente | Copias de las anclas que usa la corrida |
-| `elicitacion/k*.json` | El agente `elicitador` | Las K respuestas, tal cual |
-| `elicitacion/combinada.json` | `statfish elicitar combinar` | La mezcla (F3) y la divergencia (F13) |
-| `relatos.toml` | El agente | Una línea por usuario, con su `huella` |
-| `hallazgos.toml`, `lectura.md` | El agente | Con marcadores (ver [informe.md](informe.md)) |
-| `conteos.toml`, `calibracion.toml` | El agente y `statfish calibrar` | Conteos reales y parámetros posteriores |
-| `render/pantallas.json` | `statfish pantallas` | Los tamaños que se renderizan, por qué se eligió cada uno, su masa y qué parte de cada perfil queda cubierta |
-| `render/guion.json` | `statfish pantallas` (desde `pantallas.toml`) y el agente | Por pantalla: ruta, pasos (`click`, `llenar`, `elegir`, `esperar`, `tecla`), elementos `{id: selector}` y, en una variante, `estilo`: el CSS de un arreglo |
-| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render` (Playwright) | La captura de la página completa y la medida de cada elemento: caja, si se ve, si algo lo tapa y su contraste. Un enlace partido en dos líneas trae `fragmentos`, una caja por línea |
-| `comprobacion/guion.json` | El agente | Cómo comprobar cada fricción en un navegador (ver [comprobacion.md](comprobacion.md)) |
-| `comprobacion/resultados.json` | `statfish-comprobar` (Playwright) | Si cada fricción ocurre, y qué vio el usuario |
-| `salida/`, `informe.md`, `informe.html`, `manifiesto.json` | `statfish correr` | Lo calculado; no se edita a mano |
+| `contexto.toml` | `statfish contexto` | 问题、国家、受众、日期、报告语言、仓库及其相对路径、commit、技术栈 |
+| `descubrimientos/inventario.json` | `statfish contexto` 或 `statfish inventario` | 带行数、字节数、token 数（F17）和类型的文件列表；仓库类别和阅读批次 |
+| `descubrimientos/candidatos.json` | `statfish candidatos` | 按批次列出流程可能出错的地方，以及因上限或流程范围而排除了多少 |
+| `descubrimientos/lotes/<lote>.json` | `explorador` 智能体 | 每个批次的发现（附证据），以及对每个候选的回答 |
+| `descubrimientos/candidatos.toml` | `statfish descubrimientos` | 每个候选得到了什么回答以及原因 |
+| `descubrimientos/*.toml` | `statfish descubrimientos` 和智能体 | `producto`、`marca`、`objetivos`、`pantallas`、`reglas`、`entorno`、`audiencia` 和 `datos`，已合并并附引用；`lotes.toml` 是阅读日志 |
+| `descubrimientos/revision/` | `statfish revision` 和 `revisor` 智能体 | `muestra.json`、标记 `k*.json` 和 `consenso.json` |
+| `descubrimientos/coherencia.toml` | 智能体 | 对每个标记的处理：约束、界限、依赖或舍弃 |
+| `recorrido.toml` | 智能体 | 工作日志、代码地图、模式检查清单、被否定的假说 |
+| `anclas/` | `statfish anclas --copiar` 或智能体 | 运行所用锚点的副本 |
+| `elicitacion/k*.json` | `elicitador` 智能体 | K 份回答，原样保存 |
+| `elicitacion/combinada.json` | `statfish elicitar combinar` | 混合分布（F3）和散度（F13） |
+| `relatos.toml` | 智能体 | 每个用户一行，附其 `huella` |
+| `hallazgos.toml`、`lectura.md` | 智能体 | 带标记（见 [informe.md](informe.md)） |
+| `conteos.toml`、`calibracion.toml` | 智能体和 `statfish calibrar` | 真实计数和后验参数 |
+| `render/pantallas.json` | `statfish pantallas` | 要渲染的尺寸、选择每个尺寸的原因、其质量，以及每个画像被覆盖的比例 |
+| `render/guion.json` | `statfish pantallas`（根据 `pantallas.toml`）和智能体 | 每个屏幕的路由、步骤（`click`、`llenar`、`elegir`、`esperar`、`tecla`）、元素 `{id: selector}`，变体中还有 `estilo`：某个修复的 CSS |
+| `render/<pantalla>/<ancho>x<alto>.{png,json}` | `statfish-render`（Playwright） | 整页截图和每个元素的测量结果：方框、是否可见、是否被遮挡及其对比度。折成两行的链接带有 `fragmentos`，每行一个方框 |
+| `comprobacion/guion.json` | 智能体 | 如何在浏览器中验证每个摩擦点（见 [comprobacion.md](comprobacion.md)） |
+| `comprobacion/resultados.json` | `statfish-comprobar`（Playwright） | 每个摩擦点是否发生，以及用户看到了什么 |
+| `salida/`、`informe.md`、`informe.html`、`manifiesto.json` | `statfish correr` | 计算结果；不要手动编辑 |
 
-Lo nuevo en `salida/`, junto a `resultados.json` y los demás:
+`salida/` 中新增的内容，与 `resultados.json` 等文件放在一起：
 
-- `perfiles.csv` y `usuarios.csv`: UTF-8, coma como separador y punto decimal (ver [informe.md](informe.md)).
-- `visual/<pantalla>/<ancho>x<alto>.json`: el campo de atención en p50 y el mapa de calor de cada render.
-- `visual/<pantalla>/<ancho>x<alto>.png`: el mismo campo como imagen, para mirarlo (ver [informe.md](informe.md)).
-  También lo escribe `statfish visual`.
+- `perfiles.csv` 和 `usuarios.csv`：UTF-8，以逗号为分隔符，以点为小数点（见 [informe.md](informe.md)）。
+- `visual/<pantalla>/<ancho>x<alto>.json`：p50 下的注意力场，以及每次渲染的热力图。
+- `visual/<pantalla>/<ancho>x<alto>.png`：以图片形式呈现的同一注意力场，便于查看（见 [informe.md](informe.md)）。`statfish visual` 也会写出它。

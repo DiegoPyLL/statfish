@@ -1,29 +1,29 @@
-# Glosario
+# Glossaire
 
-| Término | Qué significa |
+| Terme | Ce qu’il signifie |
 |---|---|
-| Ancla | Una cifra pública con fuente, período y vencimiento, como el reparto entre celular y escritorio |
-| Arco | Una transición entre dos pasos de la cadena de uso |
-| Cadena de uso | El mapa de pasos que recorre una persona, con la probabilidad de cada salida. Es una cadena de Markov |
-| Candidato | Un lugar del código donde un flujo puede fallar. Lo marca el motor y el explorador dice si es una fricción |
-| Cita | La prueba de una afirmación: `archivo:línea` y el texto exacto de esas líneas |
-| Comprobación | Correr una fricción en un navegador, con y sin la condición que la provoca, para ver si ocurre |
-| Contagio | El boca a boca entre quienes llegan: cada persona puede contar su experiencia y convencer a otras |
-| Corrida | Una pregunta respondida, con todos sus archivos, en una carpeta |
-| Cota | Un tope para una combinación improbable, como un plan caro en un hogar de bajos ingresos |
-| Desenlace | Cómo termina el recorrido de una persona |
-| Elicitación | Pedirle a un modelo que describa el rango de una probabilidad, varias veces y por separado |
-| Fricción | Una regla del código que puede hacer que alguien se vaya o se demore |
-| Hipótesis | Un arreglo posible, que se prueba en el modelo con la misma población |
-| Manifiesto | La lista de entradas y salidas de una corrida, con la huella de cada una |
-| Masa | La parte de la población que representa un perfil |
-| p10, p50 y p90 | Los percentiles de un supuesto. El p50 es el valor central, y entre p10 y p90 cae 8 de cada 10 veces |
-| P(encuentra) | La probabilidad de que una persona dé con un elemento en su pantalla |
-| Opinión previa | Lo que trae una persona por lo que le contaron: ninguna, favorable o adversa |
-| Perfil | Un grupo de personas que viven el producto de manera parecida |
-| Posterior | Un supuesto ya corregido con conteos reales |
-| Prior | Un supuesto con rango, antes de tener datos |
-| Red de personas | Las variables que describen a cada persona y cómo dependen unas de otras. Es una red bayesiana |
-| Semilla | El número que fija el sorteo. La misma semilla repite el mismo resultado |
-| Traza | El recorrido de una persona, paso a paso |
-| Ventana | El tamaño de pantalla con que se mide lo que ve una persona |
+| A posteriori | Une supposition déjà corrigée avec des comptages réels |
+| A priori | Une supposition avec une plage, avant d’avoir des données |
+| Ancre | Un chiffre public avec une source, une période et une date d’expiration, comme la répartition entre mobile et ordinateur |
+| Arc | Une transition entre deux étapes de la chaîne d’usage |
+| Borne | Un plafond pour une combinaison improbable, comme une offre chère dans un foyer à faibles revenus |
+| Candidat | Un endroit du code où un parcours peut échouer. Le moteur le signale et l’explorateur dit si c’est une friction |
+| Chaîne d’usage | La carte des étapes que parcourt une personne, avec la probabilité de chaque sortie. C’est une chaîne de Markov |
+| Citation | La preuve d’une affirmation : `archivo:línea` et le texte exact de ces lignes |
+| Contagion | Le bouche-à-oreille entre ceux qui arrivent : chaque personne peut raconter son expérience et en convaincre d’autres |
+| Dénouement | La façon dont se termine le parcours d’une personne |
+| Élicitation | Demander à un modèle de décrire la plage d’une probabilité, plusieurs fois et séparément |
+| Exécution | Une question résolue, avec tous ses fichiers, dans un dossier |
+| Fenêtre | La taille d’écran avec laquelle on mesure ce que voit une personne |
+| Friction | Une règle du code qui peut faire partir quelqu’un ou le retarder |
+| Graine | Le nombre qui fixe le tirage. La même graine répète le même résultat |
+| Hypothèse | Un correctif possible, testé dans le modèle sur la même population |
+| Manifeste | La liste des entrées et des sorties d’une exécution, avec l’empreinte de chacune |
+| Masse | La part de la population que représente un profil |
+| Opinion préalable | Ce qu’une personne apporte d’après ce qu’on lui a raconté : aucune, favorable ou défavorable |
+| P(trouve) | La probabilité qu’une personne tombe sur un élément de son écran |
+| p10, p50 et p90 | Les centiles d’une supposition. Le p50 est la valeur centrale, et entre p10 et p90 elle tombe 8 fois sur 10 |
+| Profil | Un groupe de personnes qui vivent le produit de manière semblable |
+| Réseau de personnes | Les variables qui décrivent chaque personne et la façon dont elles dépendent les unes des autres. C’est un réseau bayésien |
+| Trace | Le parcours d’une personne, étape par étape |
+| Vérification | Exécuter une friction dans un navigateur, avec et sans la condition qui la provoque, pour voir si elle se produit |

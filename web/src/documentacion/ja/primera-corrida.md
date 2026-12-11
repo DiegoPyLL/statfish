@@ -1,48 +1,50 @@
-# Tu primera corrida
+# 最初の実行
 
-## Antes de empezar
+## 始める前に
 
-- Abre Claude Code en la raíz del repositorio de tu producto.
-- **Deja tus cambios en un commit.** La evidencia queda atada a un commit, y con cambios sueltos las citas pueden dejar de calzar.
-- Piensa en un solo flujo. Una pregunta acotada da un modelo más chico y un informe más claro.
+- プロダクトのリポジトリのルートで Claude Code を開きます。
+- **変更はコミットしておきます**。根拠はコミットに結びつくので、コミットしていない変更があると引用が合わなくなることがあります。
+- 一つのフローに絞って考えます。範囲を絞った問いほど、モデルは小さく、レポートはわかりやすくなります。
 
-## Haz la pregunta
+## 問いを投げる
 
 ```claude
-/statfish:simular "¿Quién no logra contactar, en qué paso y por qué?"
+/statfish:simular "問い合わせができないのは誰で、どのステップで、なぜか？"
 ```
 
-Una buena pregunta nombra lo que la persona intenta lograr. Otras que funcionan:
+よい問いは、その人が何をしようとしているかを名指しします。ほかにも次のような問いが使えます。
 
-- «¿Quién no termina el registro y en qué campo se va?»
-- «¿Quién abandona el pago desde el celular?»
-- «¿Quién busca el plan anual y termina en el mensual?»
+- 「登録を終えられないのは誰で、どの項目で離脱するか？」
+- 「スマートフォンで支払いを途中でやめるのは誰か？」
+- 「年額プランを探して、月額プランに行き着くのは誰か？」
 
-También puedes pedirlo con tus palabras. Claude Code usa el skill cuando le pides simular usuarios o buscar las fricciones de un flujo.
+自分の言葉で頼むこともできます。ユーザーのシミュレーションや、フローのフリクション探しを頼むと、Claude Code はこの skill を使います。
 
-## Lo que te va a preguntar
+レポートは問いの言語で書かれます。スペイン語、英語、ポルトガル語、フランス語、ドイツ語、中国語、日本語に対応し、それ以外の言語なら英語になります。
 
-- **El país y el público,** si el código no los deja claros. De ahí salen las cifras públicas que se usan, como el reparto entre celular y escritorio.
-- **Permiso para escribir** en la carpeta `statfish/` de tu repositorio. Es el único lugar donde escribe, y sin ese permiso la corrida no puede avanzar. Si lo das con `--allowedTools`, usa la ruta absoluta, como explica [La corrida no puede escribir sus archivos](problemas.md#la-corrida-no-puede-escribir-sus-archivos).
-- **Si quieres el render,** la dirección donde corre tu producto y tu autorización para instalar Playwright si falta. Puedes decir que no: la corrida sigue, con supuestos en lugar de medidas.
+## 聞かれること
 
-## Cuánto tarda y cuánto cuesta
+- **国と対象者**：コードから明らかでない場合に聞かれます。使う公開データ、たとえばスマートフォンとデスクトップの比率はここから決まります。
+- **書き込みの許可**：リポジトリの `statfish/` フォルダーへの書き込みです。書き込むのはここだけで、この許可がないと実行は進みません。`--allowedTools` で許可する場合は、[実行がファイルを書き込めない](problemas.md#la-corrida-no-puede-escribir-sus-archivos)にあるとおり絶対パスを使います。
+- **レンダリングを使うなら**：プロダクトが動いているアドレスと、Playwright がなければインストールしてよいかの確認です。断ってもかまいません。実行は測定の代わりに仮定を使って続きます。
 
-El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 40.000 personas, tarda unos segundos.
+## かかる時間と費用
 
-El análisis de viabilidad del proyecto estima unos US$ 2,8 con Claude Sonnet 5.5 para un repositorio mediano, y unos US$ 5,6 con Claude Opus 5.5. Son estimaciones, no mediciones, y un repositorio más grande cuesta más.
+費用がかかるのはコードを読む部分で、人数ではありません。エンジンはトークンを使わずに手元のマシンで母集団を計算します。40,000 人のサンプル実行でも数秒で終わります。
 
-## Lo que recibes
+プロジェクトの実現可能性分析では、中規模のリポジトリで Claude Sonnet 5.5 なら約 2.8 米ドル、Claude Opus 5.5 なら約 5.6 米ドルと見積もっています。測定ではなく見積もりで、リポジトリが大きいほど費用は増えます。
 
-Al terminar, Claude Code resume la respuesta y te deja las rutas de los archivos. Empieza por `informe.html`, que se abre en cualquier navegador:
+## 受け取るもの
+
+終わると Claude Code が答えを要約し、ファイルのパスを示します。まずはどのブラウザーでも開ける `informe.html` から読みます。
 
 ```text
 statfish/2026-12-03-agendar/
-├── informe.html          el informe, para leer
-├── informe.md            el mismo, en Markdown
-├── salida/perfiles.csv   un perfil por fila
-├── salida/usuarios.csv   una persona por fila
-└── manifiesto.json       la huella de cada archivo
+├── informe.html          読むためのレポート
+├── informe.md            同じ内容の Markdown 版
+├── salida/perfiles.csv   1 行に 1 プロファイル
+├── salida/usuarios.csv   1 行に 1 人
+└── manifiesto.json       各ファイルのフィンガープリント
 ```
 
-Sigue con [Leer el informe](leer-informe.md).
+続きは[レポートを読む](leer-informe.md)へ。
