@@ -2,13 +2,14 @@ import { readFileSync, statSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
+import { IDIOMAS } from '../../src/lib/idiomas.js'
 import { SITIO } from '../../src/lib/meta.js'
 
 const publico = (archivo) => new URL(`../../public/${archivo}`, import.meta.url)
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
-describe('imagen para compartir', () => {
-  const archivo = publico(SITIO.imagen.ruta.slice(1))
+describe.each(Object.keys(IDIOMAS))('imagen para compartir en %s', (codigo) => {
+  const archivo = publico(SITIO.imagen.ruta(codigo).slice(1))
   const bytes = readFileSync(archivo)
 
   it('existe en public/', () => {

@@ -6,8 +6,8 @@
 // Vite. Hace cuatro cosas, y las cuatro existen para que el navegador reciba una
 // sola respuesta con todo dentro:
 //
-//   1. Inyecta el <head> a partir de PAGINAS, la única fuente de títulos y
-//      descripciones.
+//   1. Dice en qué idioma está e inyecta el <head> a partir de PAGINAS, que trae
+//      cada página en cada idioma.
 //   2. Mete el HTML de React dentro de #root.
 //   3. Incrusta el CSS, porque un <link rel="stylesheet"> bloquea el primer
 //      pintado con una petición extra.
@@ -17,9 +17,11 @@ import { dirname, join } from 'node:path'
 
 import { cabecerasHttp, robots, sitemap } from '../src/lib/archivos.js'
 import { cabecera } from '../src/lib/cabecera.js'
+import { IDIOMAS, ORIGINAL } from '../src/lib/idiomas.js'
 import { PAGINAS } from '../src/lib/meta.js'
 
-const MARCADORES = ['<!--meta-->', '<div id="root"></div>']
+const htmlEn = (codigo) => `<html lang="${IDIOMAS[codigo].lang}">`
+const MARCADORES = [htmlEn(ORIGINAL), '<!--meta-->', '<div id="root"></div>']
 const ENLACE_CSS = /<link rel="stylesheet"[^>]*href="\/(assets\/[^"]+\.css)"[^>]*>/
 
 /**
@@ -52,6 +54,7 @@ export function generarSitio({ raiz, render, paginas = PAGINAS }) {
     escribir(
       pagina.archivo,
       plantilla
+        .replace(htmlEn(ORIGINAL), htmlEn(pagina.codigo))
         .replace('<!--meta-->', () => cabecera(ruta, pagina))
         .replace('<div id="root"></div>', () => `<div id="root">${render(ruta)}</div>`)
         .replace(enlace[0], () => `<style>${css}</style>`),

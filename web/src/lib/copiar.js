@@ -2,13 +2,12 @@
  * Los botones `[data-copiar]` copian su comando al portapapeles y lo confirman
  * en el mismo botón, sin mover nada alrededor: el botón tiene un ancho fijo. Con
  * `data-copiar` vacío copian el `<code>` de su ficha, para no repetir en el HTML
- * los bloques largos de la documentación.
+ * los bloques largos de la documentación. Lo que dicen al terminar viene en el
+ * idioma de la página, en los `data-` de su <main> (components/Pagina.jsx).
  * Si el portapapeles no está (http sin TLS, permisos), seleccionan el código
  * para copiarlo a mano. El HTML ya viene prerenderizado; esto solo añade el
  * comportamiento.
  */
-export const TEXTOS = { listo: 'Copiar', hecho: 'Copiado', fallo: 'Selecciónalo' }
-export const AVISOS = { hecho: 'Copiado al portapapeles.', fallo: 'No se pudo copiar. El código quedó seleccionado.' }
 export const DURACION = 2000
 
 const temporizadores = new WeakMap()
@@ -36,7 +35,7 @@ function seleccionar(codigo) {
   seleccion.addRange(rango)
 }
 
-async function copiar(boton, portapapeles) {
+async function copiar(boton, listo, portapapeles) {
   // El código va junto al botón, en el mismo renglón, o es el único de la ficha.
   const ficha = boton.closest('.ficha')
   const codigo = boton.parentElement.querySelector('code') ?? ficha.querySelector('code')
@@ -48,18 +47,19 @@ async function copiar(boton, portapapeles) {
     seleccionar(codigo)
   }
 
+  const textos = boton.closest('main').dataset
   const texto = boton.querySelector('.copiar-texto')
   const aviso = ficha.querySelector('[role="status"]')
   boton.dataset.estado = estado
-  rotular(texto, TEXTOS[estado])
-  aviso.textContent = AVISOS[estado]
+  rotular(texto, textos[estado])
+  aviso.textContent = textos[`${estado}Aviso`]
 
   clearTimeout(temporizadores.get(boton))
   temporizadores.set(
     boton,
     setTimeout(() => {
       delete boton.dataset.estado
-      rotular(texto, TEXTOS.listo)
+      rotular(texto, listo)
       aviso.textContent = ''
     }, DURACION),
   )
@@ -68,6 +68,9 @@ async function copiar(boton, portapapeles) {
 /** Activa los botones de copiar dentro de `raiz` y devuelve cuántos activó. */
 export function activarCopiado(raiz = document, portapapeles = globalThis.navigator?.clipboard) {
   const botones = raiz.querySelectorAll('[data-copiar]')
-  for (const boton of botones) boton.addEventListener('click', () => copiar(boton, portapapeles))
+  for (const boton of botones) {
+    const listo = boton.querySelector('.copiar-texto').textContent
+    boton.addEventListener('click', () => copiar(boton, listo, portapapeles))
+  }
   return botones.length
 }

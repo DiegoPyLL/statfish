@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import EnlaceExterno, { AVISO } from '../../src/components/EnlaceExterno.jsx'
+import EnlaceExterno from '../../src/components/EnlaceExterno.jsx'
+import { Idioma } from '../../src/components/Idioma.jsx'
+
+const AVISO = ' (se abre en otra pestaña)'
 
 const enlace = (props, hijos = 'GitHub') => renderToStaticMarkup(<EnlaceExterno {...props}>{hijos}</EnlaceExterno>)
 
@@ -17,8 +20,16 @@ describe('EnlaceExterno', () => {
   })
 
   it('avisa en texto, solo para lectores de pantalla, que se abre en otra pestaña', () => {
-    expect(AVISO).toBe(' (se abre en otra pestaña)')
     expect(enlace({ href: 'https://example.org/' })).toMatch(/GitHub<span class="oculto"> \(se abre en otra pestaña\)<\/span><\/a>$/)
+  })
+
+  it('lo avisa en el idioma de la página', () => {
+    const html = renderToStaticMarkup(
+      <Idioma value={{ codigo: 'en', base: '/' }}>
+        <EnlaceExterno href="https://example.org/">GitHub</EnlaceExterno>
+      </Idioma>,
+    )
+    expect(html).toContain('GitHub<span class="oculto"> (opens in a new tab)</span>')
   })
 
   it('pasa la clase y el contenido, también elementos', () => {

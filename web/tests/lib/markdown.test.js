@@ -45,13 +45,32 @@ describe('leerDocumento', () => {
 
   it('omite un apartado entero, con sus títulos de adentro, hasta el siguiente de su nivel', () => {
     const markdown = '# T\n\n## A\n\na\n\n## B\n\nb\n\n### B1\n\nb1\n\n## C\n\nc\n'
-    expect(tipos(leerDocumento(markdown, ['B']).cuerpo)).toEqual(['A', 'paragraph', 'C', 'paragraph'])
+    expect(tipos(leerDocumento(markdown, { omitir: ['b'] }).cuerpo)).toEqual(['A', 'paragraph', 'C', 'paragraph'])
   })
 
   it('omite también el último apartado, y un apartado interior no arrastra a los que siguen', () => {
     const markdown = '# T\n\n## A\n\n### A1\n\na1\n\n### A2\n\na2\n\n## B\n\nb\n'
-    expect(tipos(leerDocumento(markdown, ['B']).cuerpo)).toEqual(['A', 'A1', 'paragraph', 'A2', 'paragraph'])
-    expect(tipos(leerDocumento(markdown, ['A1']).cuerpo)).toEqual(['A', 'A2', 'paragraph', 'B', 'paragraph'])
+    expect(tipos(leerDocumento(markdown, { omitir: ['b'] }).cuerpo)).toEqual(['A', 'A1', 'paragraph', 'A2', 'paragraph'])
+    expect(tipos(leerDocumento(markdown, { omitir: ['a1'] }).cuerpo)).toEqual(['A', 'A2', 'paragraph', 'B', 'paragraph'])
+  })
+
+  it('cada título lleva el ancla de su texto', () => {
+    expect(leerDocumento('# T\n\n## Qué es\n\n### `a.b`\n').cuerpo.map(({ ancla }) => ancla)).toEqual(['que-es', 'a-b'])
+  })
+
+  it('una traducción toma las anclas del original, título por título, y omite los mismos apartados', () => {
+    const original = '# T\n\n## Instalar\n\na\n\n## Interno\n\nb\n\n### Más\n\n## Usar\n'
+    const traduccion = '# T\n\n## 安装\n\na\n\n## 内部\n\nb\n\n### 更多\n\n## 使用\n'
+    const { cuerpo } = leerDocumento(traduccion, { omitir: ['interno'], original })
+    expect(cuerpo.map(({ text, ancla }) => [text, ancla])).toEqual([
+      ['安装', 'instalar'],
+      ['a', undefined],
+      ['使用', 'usar'],
+    ])
+  })
+
+  it('falla si la traducción no tiene los mismos títulos que el original', () => {
+    expect(() => leerDocumento('# T\n\n## A\n', { original: '# T\n' })).toThrow('la traducción tiene 2 títulos y el original, 1')
   })
 
   it.each([

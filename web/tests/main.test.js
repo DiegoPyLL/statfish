@@ -39,7 +39,7 @@ describe('main', () => {
     const writeText = vi.fn().mockResolvedValue()
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     document.body.innerHTML =
-      '<div class="ficha"><ol><li><code>x</code><button data-copiar="x"><span class="copiar-texto">Copiar</span></button></li></ol><p role="status"></p></div>'
+      '<main><div class="ficha"><ol><li><code>x</code><button data-copiar="x"><span class="copiar-texto">Copiar</span></button></li></ol><p role="status"></p></div></main>'
     await import('../src/main.js')
     document.querySelector('button').click()
     expect(writeText).toHaveBeenCalledWith('x')
@@ -62,6 +62,16 @@ describe('main', () => {
     expect(grafico.dataset.escena).toBe('espera')
     expect(observar).toHaveBeenCalledWith(grafico)
     for (const tramo of document.querySelectorAll('[data-guia]')) expect(observar).toHaveBeenCalledWith(tramo)
+  })
+
+  it('en producción, cambiar de idioma conserva la sección', async () => {
+    vi.stubEnv('DEV', false)
+    location.hash = '#informe'
+    document.body.innerHTML = '<a hreflang="en" href="/en">English</a>'
+    document.body.addEventListener('click', (evento) => evento.preventDefault())
+    await import('../src/main.js')
+    document.querySelector('a').click()
+    expect(document.querySelector('a').hash).toBe('#informe')
   })
 
   it('en producción sigue las secciones del índice de la documentación', async () => {

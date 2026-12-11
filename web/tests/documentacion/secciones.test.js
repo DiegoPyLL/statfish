@@ -26,7 +26,7 @@ const apartados = (id) =>
 
 describe('GRUPOS', () => {
   it('no repite ids ni archivos, y cada id sirve de ancla', () => {
-    for (const campo of ['id', 'archivo', 'nombre']) {
+    for (const campo of ['id', 'archivo']) {
       const valores = secciones.map((s) => s[campo])
       expect(new Set(valores).size, campo).toBe(valores.length)
     }
@@ -35,7 +35,8 @@ describe('GRUPOS', () => {
 
   it.each(secciones.map((s) => [s.archivo, s]))('%s es un documento con título, y lo que omite existe', (_archivo, { markdown, omitir = [] }) => {
     expect(leerDocumento(markdown).cuerpo.length).toBeGreaterThan(0)
-    for (const apartado of omitir) expect(markdown).toContain(`\n## ${apartado}\n`)
+    const anclas = leerDocumento(markdown).cuerpo.map(({ ancla }) => ancla)
+    for (const apartado of omitir) expect(anclas).toContain(apartado)
   })
 
   it('publica todas las guías de la carpeta y todas las referencias del plugin', () => {
@@ -123,7 +124,7 @@ describe('las guías', () => {
 
   it('«Leer el informe» da los desenlaces con las mismas cifras que la portada', () => {
     const cifras = [...seccion('leer-informe').markdown.matchAll(/\| ([\d,]+ \(de [\d,]+ a [\d,]+\)) \|$/gm)].map(([, c]) => c)
-    expect(cifras).toEqual(DESENLACES.map(({ p50, p5, p95 }) => `${decimal(p50)} (de ${decimal(p5)} a ${decimal(p95)})`))
+    expect(cifras).toEqual(DESENLACES.map(({ p50, p5, p95 }) => `${decimal(p50, 'es-CL')} (de ${decimal(p5, 'es-CL')} a ${decimal(p95, 'es-CL')})`))
   })
 
   it('son las que se escriben en esta carpeta', () => {

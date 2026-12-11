@@ -1,9 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import Ficha, { COMANDOS, USO } from '../../src/components/Ficha.jsx'
+import Ficha, { COMANDOS, simular } from '../../src/components/Ficha.jsx'
+import { Idioma } from '../../src/components/Idioma.jsx'
+import es from '../../src/idiomas/es.js'
 import { SITIO } from '../../src/lib/meta.js'
 
+const USO = simular(es.ficha.uso)
 const html = renderToStaticMarkup(<Ficha id="ficha-prueba" />)
 const comoAtributo = (texto) => texto.replaceAll('"', '&quot;')
 
@@ -52,6 +55,17 @@ describe('Ficha', () => {
 
   it('lleva a la documentación, en la misma pestaña', () => {
     expect(html).toContain('<a href="/documentacion">Lee la documentación</a>')
+  })
+
+  it('en otro idioma, los comandos son los mismos, y la pregunta y los enlaces, los de ese idioma', () => {
+    const ingles = renderToStaticMarkup(
+      <Idioma value={{ codigo: 'en', base: '/' }}>
+        <Ficha id="ficha-prueba" />
+      </Idioma>,
+    )
+    for (const comando of COMANDOS) expect(ingles).toContain(`data-copiar="${comando}"`)
+    expect(ingles).toContain('/statfish:simular &quot;Who fails to get in touch, at which step and why?&quot;')
+    expect(ingles).toContain('<a href="/en/documentacion">Read the documentation</a>')
   })
 
   it('trae una región de estado vacía para anunciar la copia', () => {

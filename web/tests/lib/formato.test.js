@@ -9,8 +9,19 @@ describe('decimal', () => {
     [0, '0,0'],
     [3.25, '3,3'],
     [1234.5, '1.234,5'],
-  ])('escribe %s como %s, con coma y un decimal', (numero, texto) => {
-    expect(decimal(numero)).toBe(texto)
+  ])('en español escribe %s como %s, con coma y un decimal', (numero, texto) => {
+    expect(decimal(numero, 'es-CL')).toBe(texto)
+  })
+
+  it.each([
+    ['en', '1,234.5'],
+    ['pt-BR', '1.234,5'],
+    ['fr', '1 234,5'],
+    ['de', '1.234,5'],
+    ['zh-Hans', '1,234.5'],
+    ['ja', '1,234.5'],
+  ])('en %s, con las reglas de ese idioma: %s', (lang, texto) => {
+    expect(decimal(1234.5, lang)).toBe(texto)
   })
 })
 

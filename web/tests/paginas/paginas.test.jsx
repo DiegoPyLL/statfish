@@ -3,29 +3,32 @@ import { readFileSync, statSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { COMANDOS, USO } from '../../src/components/Ficha.jsx'
+import { COMANDOS, simular } from '../../src/components/Ficha.jsx'
+import { Idioma } from '../../src/components/Idioma.jsx'
 import { ANCLAS } from '../../src/components/Pagina.jsx'
+import es from '../../src/idiomas/es.js'
+import { TEXTOS } from '../../src/idiomas/textos.js'
+import { IDIOMAS } from '../../src/lib/idiomas.js'
 import Documentacion from '../../src/paginas/Documentacion.jsx'
 import Inicio, {
-  CIFRAS,
-  COHERENCIA,
-  COMPARACION,
+  CITAS_PERFIL,
   CORRIDA,
-  DESCUBRIMIENTOS,
   DESENLACES,
   FOTO_OSCAR,
   FRICCIONES,
   LOTES,
-  PASOS,
   PERDIDA,
-  PERFIL,
   POBLACION,
-  PREGUNTAS,
   RENDER,
   TAMANOS_OSCAR,
 } from '../../src/paginas/Inicio.jsx'
 import NoEncontrada from '../../src/paginas/NoEncontrada.jsx'
 import { leerPublico, medidas, tieneAlfa } from '../imagenes.js'
+
+const { cifras: CIFRAS, comparacion: COMPARACION, metodo, preguntas, vinetas } = es
+const PASOS = metodo.pasos
+const USO = simular(es.ficha.uso)
+const PREGUNTA = simular(vinetas.pregunta.texto)
 
 // La documentación no está: sus referencias y su código usan punto y coma. Sus
 // guías tienen la misma regla en tests/documentacion/secciones.test.js.
@@ -59,7 +62,7 @@ describe.each([
 
   it('va dentro del marco de la página: salto, main y pie', () => {
     expect(html).toContain('href="#contenido"')
-    expect(html).toContain('<main id="contenido">')
+    expect(html).toContain('<main id="contenido"')
     expect(html).toContain('<footer class="pie">')
   })
 
@@ -144,7 +147,7 @@ describe('Inicio', () => {
 
   it('no cierra con un panel: el llamado a instalar vive en el pie', () => {
     expect(html).not.toContain('class="cierre"')
-    expect(html.indexOf('<footer')).toBeLessThan(html.indexOf('Pon a Óscar a investigar tu repo'))
+    expect(html.indexOf('<footer')).toBeLessThan(html.indexOf('Pon a Óscar\na investigar\ntu repo'))
   })
 
   it('ordena las secciones para quien llega: cómo empezar, cómo funciona, el informe, la comparación y preguntas', () => {
@@ -157,9 +160,9 @@ describe('Inicio', () => {
 
   it('muestra a Óscar en AVIF y, si no, en WebP, con medidas, descripción y prioridad: es lo primero que se ve', () => {
     expect(portada).toContain(
-      `<figure class="lamina"><picture class="lamina-foto"><source type="image/avif" srcSet="${variantes('avif')}" sizes="${TAMANOS_OSCAR}"/><img src="/oscar-960.webp" srcSet="${variantes('webp')}" sizes="${TAMANOS_OSCAR}" width="${FOTO_OSCAR.ancho}" height="${FOTO_OSCAR.alto}" alt="${FOTO_OSCAR.alt}" fetchPriority="high"/></picture>`,
+      `<figure class="lamina"><picture class="lamina-foto"><source type="image/avif" srcSet="${variantes('avif')}" sizes="${TAMANOS_OSCAR}"/><img src="/oscar-960.webp" srcSet="${variantes('webp')}" sizes="${TAMANOS_OSCAR}" width="${FOTO_OSCAR.ancho}" height="${FOTO_OSCAR.alto}" alt="${es.portada.alt}" fetchPriority="high"/></picture>`,
     )
-    expect(FOTO_OSCAR.alt).toMatch(/^Óscar, un pez óscar/)
+    expect(es.portada.alt).toMatch(/^Óscar, un pez óscar/)
     expect(TAMANOS_OSCAR).toBe('(min-width: 64rem) 42vw, calc(100vw - 2.5rem)')
   })
 
@@ -191,9 +194,9 @@ describe('Inicio', () => {
   })
 
   it('compara con un enjambre fila por fila, con encabezados de fila y de columna', () => {
-    expect(html.match(/<th scope="row">/g)).toHaveLength(COMPARACION.length)
+    expect(html.match(/<th scope="row">/g)).toHaveLength(COMPARACION.filas.length)
     expect(html.match(/<th scope="col">/g)).toHaveLength(3)
-    for (const [aspecto, enjambre, statfish] of COMPARACION) {
+    for (const [aspecto, enjambre, statfish] of COMPARACION.filas) {
       expect(html).toContain(
         `<th scope="row">${aspecto}</th><td data-l="Enjambre de agentes">${enjambre}</td><td data-l="Statfish">${statfish}</td>`,
       )
@@ -255,7 +258,7 @@ describe('Inicio', () => {
     const perfiles = PASOS.find(({ titulo }) => titulo === 'Arma los perfiles desde tu código')
     expect(perfiles.texto).toMatch(/^Cada perfil parte de una base de nueve rasgos/)
     expect(perfiles.texto).toContain('La búsqueda en tu código le suma los que tu producto distingue.')
-    expect(PERFIL.base.map(([rasgo]) => rasgo)).toEqual([
+    expect(vinetas.perfil.rasgos.map(([rasgo]) => rasgo)).toEqual([
       'Género',
       'Edad',
       'Nivel socioeconómico',
@@ -270,8 +273,9 @@ describe('Inicio', () => {
   })
 
   it('cada rasgo que sumó la búsqueda cita el archivo:línea del código que lo distingue', () => {
-    expect(PERFIL.sumados.length).toBeGreaterThan(0)
-    for (const [rasgo, valor, cita] of PERFIL.sumados) {
+    expect(CITAS_PERFIL).toHaveLength(vinetas.perfil.rasgosSumados.length)
+    for (const [i, [rasgo, valor]] of vinetas.perfil.rasgosSumados.entries()) {
+      const cita = CITAS_PERFIL[i]
       expect(cita).toMatch(/^src\/[\w./-]+:\d+$/)
       expect(html).toContain(`<dt>${rasgo}</dt><dd>${valor} <code>${cita}</code></dd>`)
     }
@@ -282,14 +286,14 @@ describe('Inicio', () => {
   })
 
   it('las viñetas nuevas no traen cifras: muestran reglas, rasgos y botones, nunca porcentajes', () => {
-    const textos = [DESCUBRIMIENTOS, COHERENCIA, RENDER].flatMap(({ filas, pie }) => [...filas.flat(), pie])
-    textos.push(...PERFIL.base.flat(), ...PERFIL.sumados.flat(), ...LOTES.flatMap(({ hallazgos }) => hallazgos.flat()))
+    const { descubrimientos, coherencia, render, perfil, lotes } = vinetas
+    const textos = [descubrimientos.pie, coherencia.pie, render.pie, perfil.rasgos, perfil.rasgosSumados, coherencia.filas, render.filas, lotes.hallazgos].flat(2)
     for (const texto of textos) expect(texto, texto).not.toMatch(/%|\d+ de cada|de cada \d/)
   })
 
   it('el render mira los botones de las fricciones de la página: el de R3, dentro del menú', () => {
     expect(RENDER.titulo).toBe('render/inicio/360x800')
-    expect(RENDER.filas).toContainEqual(['#cta-agendar-cabecera', 'no se ve: queda dentro del menú'])
+    expect(html).toContain('<dt><code>#cta-agendar-cabecera</code></dt><dd>no se ve: queda dentro del menú</dd>')
     expect(html).toContain(`<code>${RENDER.titulo}</code>`)
   })
 
@@ -309,18 +313,19 @@ describe('Inicio', () => {
   })
 
   it('las viñetas cuentan la corrida de ejemplo, de la pregunta al informe', () => {
-    expect(html).toContain(`<code style="--letras:${CORRIDA.pregunta.length}">${CORRIDA.pregunta.replaceAll('"', '&quot;')}</code>`)
+    expect(html).toContain(`<code style="--letras:${PREGUNTA.length}">${PREGUNTA.replaceAll('"', '&quot;')}</code>`)
     expect(html).toContain('<code>descubrimientos/lotes/</code>')
-    expect(html).toContain(`<code>${DESCUBRIMIENTOS.titulo}</code>`)
-    expect(html).toContain(`<span>${PERFIL.nombre}</span>`)
-    expect(html).toContain(`<code>${COHERENCIA.titulo}</code>`)
+    expect(html).toContain('<code>descubrimientos/</code>')
+    expect(html).toContain(`<span>${vinetas.perfil.nombre}</span>`)
+    expect(html).toContain('<code>modelo.toml</code>')
     expect(html).toContain(`<span>semilla ${CORRIDA.semilla}</span>`)
     expect(html).toContain(`<code>${CORRIDA.carpeta}</code>`)
-    expect(CORRIDA.reproducida.startsWith('statfish reproducir: ')).toBe(true)
+    expect(vinetas.carpeta.pie.startsWith('statfish reproducir: ')).toBe(true)
+    expect(vinetas.carpeta.archivos).toHaveLength(CORRIDA.archivos.length)
   })
 
   it('la pregunta de ejemplo usa el mismo skill que la ficha para instalar y usar', () => {
-    expect(CORRIDA.pregunta).toMatch(/^\/statfish:simular "¿[^"]+\?"$/)
+    expect(PREGUNTA).toMatch(/^\/statfish:simular "¿[^"]+\?"$/)
     expect(CORRIDA.carpeta).toMatch(/^statfish\/\d{4}-\d{2}-\d{2}-[\w-]+\/$/)
   })
 
@@ -328,7 +333,7 @@ describe('Inicio', () => {
     const archivos = LOTES.flatMap(({ archivos }) => archivos)
     expect(new Set(archivos).size).toBe(archivos.length)
     for (const { archivos, hallazgos } of LOTES) {
-      for (const [, , cita] of hallazgos) {
+      for (const [, cita] of hallazgos) {
         expect(cita).toMatch(/^src\/[\w./-]+:\d+$/)
         expect(archivos).toContain(cita.split(':')[0])
       }
@@ -339,20 +344,24 @@ describe('Inicio', () => {
     const categorias = LOTES.flatMap(({ hallazgos }) => hallazgos.map(([categoria]) => categoria))
     expect(new Set(categorias).size).toBe(categorias.length)
     for (const categoria of categorias) expect(['objetivos', 'pantallas', 'reglas', 'entorno', 'audiencia']).toContain(categoria)
-    expect(DESCUBRIMIENTOS.filas).toEqual(LOTES.flatMap(({ hallazgos }) => hallazgos.map(([c, texto]) => [`${c}.toml`, texto])))
-    expect(DESCUBRIMIENTOS.filas).toContainEqual(['reglas.toml', 'el nombre no admite guion ni apóstrofo'])
+    expect(vinetas.lotes.hallazgos).toHaveLength(categorias.length)
+    categorias.forEach((categoria, i) => {
+      const texto = vinetas.lotes.hallazgos[i]
+      expect(html).toContain(`<div><dt>${categoria}</dt><dd>${texto}</dd>`)
+      expect(html).toContain(`<div><dt><code>${categoria}.toml</code></dt><dd>${texto}</dd></div>`)
+    })
+    expect(html).toContain('<code>reglas.toml</code></dt><dd>el nombre no admite guion ni apóstrofo</dd>')
   })
 
   it('la regla del nombre que encontró un lote es la que el perfil suma, con la misma cita', () => {
-    const [, , cita] = LOTES.flatMap(({ hallazgos }) => hallazgos).find(([categoria]) => categoria === 'reglas')
-    expect(PERFIL.sumados).toContainEqual(['Nombre con guion o apóstrofo', 'no', cita])
+    const [, cita] = LOTES.flatMap(({ hallazgos }) => hallazgos).find(([categoria]) => categoria === 'reglas')
+    expect(html).toContain(`<dt>Nombre con guion o apóstrofo</dt><dd>no <code>${cita}</code></dd>`)
   })
 
   it('la población redondea las medianas de los desenlaces a 100 personas, una marca por desenlace', () => {
     expect(POBLACION.map(({ personas }) => personas)).toEqual([47, 13, 3, 37])
     expect(POBLACION.reduce((suma, { personas }) => suma + personas, 0)).toBe(100)
     expect(new Set(POBLACION.map(({ marca }) => marca)).size).toBe(DESENLACES.length)
-    POBLACION.forEach(({ nombre }, i) => expect(nombre).toBe(DESENLACES[i].nombre))
     expect(html.match(/<span class="persona [\w-]+"><\/span>/g)).toHaveLength(100 + POBLACION.length)
   })
 
@@ -378,10 +387,9 @@ describe('Inicio', () => {
   })
 
   it('da cada fricción con la pérdida de la corrida de ejemplo, de p5 a p95', () => {
-    expect(FRICCIONES.map(({ id, cifra }) => [id, cifra])).toEqual([
-      ['R4', '105,6 de cada 1.000 llegadas se van (de 23,9 a 205,9)'],
-      ['R3', '93,5 de cada 1.000 llegadas se van (de 35,2 a 165,2)'],
-    ])
+    expect(FRICCIONES.map(({ id }) => id)).toEqual(['R4', 'R3'])
+    expect(html).toContain('105,6 de cada 1.000 llegadas se van (de 23,9 a 205,9)')
+    expect(html).toContain('93,5 de cada 1.000 llegadas se van (de 35,2 a 165,2)')
   })
 
   it('dibuja cada desenlace con su mediana, su banda y una descripción en texto', () => {
@@ -421,11 +429,11 @@ describe('Inicio', () => {
   it('deja cada respuesta a la vista, junto a su pregunta, sin nada que abrir', () => {
     expect(html).not.toContain('<details')
     expect(html).toContain('<dl class="preguntas">')
-    for (const [pregunta, respuesta] of PREGUNTAS) expect(html).toContain(`<div><dt>${pregunta}</dt><dd>${respuesta}</dd></div>`)
+    for (const [pregunta, respuesta] of preguntas.lista) expect(html).toContain(`<div><dt>${pregunta}</dt><dd>${respuesta}</dd></div>`)
   })
 
   it('enlaza cada sección del menú y la acción de instalar a un id que existe', () => {
-    for (const [id] of ANCLAS) expect(html).toMatch(new RegExp(`<section class="seccion[ \\w]*" id="${id}"`))
+    for (const id of ANCLAS) expect(html).toMatch(new RegExp(`<section class="seccion[ \\w]*" id="${id}"`))
     expect(html).toContain('<section class="instalar pantalla" id="instalar"')
   })
 
@@ -489,6 +497,39 @@ describe('fotos de Óscar', () => {
   it('la más grande es la que declara las medidas de la etiqueta', () => {
     expect(FOTO_OSCAR.anchos.at(-1)).toBe(FOTO_OSCAR.ancho)
     expect(medidas(leerPublico(`/oscar-${FOTO_OSCAR.ancho}.avif`))).toEqual([FOTO_OSCAR.ancho, FOTO_OSCAR.alto])
+  })
+})
+
+describe.each(Object.keys(IDIOMAS))('Inicio en %s', (codigo) => {
+  const html = renderToStaticMarkup(
+    <Idioma value={{ codigo, base: '/' }}>
+      <Inicio />
+    </Idioma>,
+  )
+  const t = TEXTOS[codigo]
+  const escapar = (texto) => texto.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+
+  it('pinta sus textos, y no los de otro idioma', () => {
+    for (const texto of [t.portada.titulo, t.metodo.entrada, t.informe.entrada, t.comparacion.nota]) {
+      expect(html).toContain(escapar(texto))
+    }
+    for (const otro of Object.keys(IDIOMAS).filter((c) => c !== codigo)) expect(html, otro).not.toContain(escapar(TEXTOS[otro].metodo.entrada))
+  })
+
+  it('no deja una llave sin rellenar', () => {
+    expect(html).not.toMatch(/\{\w+\}/)
+  })
+
+  it('tiene las mismas secciones, citas y personas que el español', () => {
+    // Los términos de la coherencia son palabras, no nombres del motor: se traducen.
+    const terminos = Object.values(TEXTOS).flatMap(({ vinetas }) => vinetas.coherencia.filas.map(([termino]) => termino))
+    const estructura = (pagina) => ({
+      ids: [...pagina.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id),
+      codigos: [...pagina.matchAll(/<code[^>]*>([^<]*)<\/code>/g)].map(([, c]) => c).filter((c) => !c.startsWith('/statfish:simular') && !terminos.includes(c)),
+      personas: pagina.match(/class="persona /g).length,
+      posiciones: [...pagina.matchAll(/style="left:[^"]+"/g)].map(String),
+    })
+    expect(estructura(html)).toEqual(estructura(renderToStaticMarkup(<Inicio />)))
   })
 })
 

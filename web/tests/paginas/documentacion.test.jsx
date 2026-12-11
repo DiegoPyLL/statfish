@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { GRUPOS } from '../../src/documentacion/secciones.js'
+import es from '../../src/idiomas/es.js'
 import Documentacion, { APARTADOS_CON_INDICE, SECCIONES } from '../../src/paginas/Documentacion.jsx'
 
 describe('Documentacion', () => {
@@ -23,10 +24,10 @@ describe('Documentacion', () => {
   it('lista en el índice cada sección, por grupo y en el orden en que aparecen', () => {
     const indice = html.match(/<nav class="indice"[^>]*>(.*?)<\/nav>/)[1]
     expect([...indice.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(([, id, nombre]) => [id, nombre])).toEqual(
-      secciones.map(({ id, nombre }) => [id, nombre]),
+      secciones.map(({ id }) => [id, es.documentacion.secciones[id]]),
     )
     expect([...indice.matchAll(/<p id="grupo-[a-z]+">([^<]+)<\/p>/g)].map(([, nombre]) => nombre)).toEqual(
-      GRUPOS.map(({ nombre }) => nombre),
+      GRUPOS.map(({ id }) => es.documentacion.grupos[id]),
     )
     expect([...html.matchAll(/<section class="doc-seccion" id="([^"]+)"/g)].map(([, id]) => id)).toEqual(
       secciones.map(({ id }) => id),
