@@ -16,6 +16,11 @@ describe('SITIO', () => {
     expect(SITIO.origen).toMatch(/^https:\/\/[^/\s]+$/)
   })
 
+  it('el origen es el dominio donde vive el sitio, no uno reservado que nunca resuelve', () => {
+    expect(SITIO.origen).toBe('https://statfish.volutus.cl')
+    expect(new URL(SITIO.origen).hostname).not.toMatch(/\.(?:example|test|invalid|localhost)$/)
+  })
+
   it('tiene un idioma con formato aa-AA', () => {
     expect(SITIO.idioma).toMatch(/^[a-z]{2}-[A-Z]{2}$/)
   })

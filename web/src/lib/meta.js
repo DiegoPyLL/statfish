@@ -12,13 +12,13 @@
  * `SITIO.imagen` es la imagen que se muestra al compartir cualquier página
  * (Open Graph y Twitter). Vive en `public/` y mide lo que declara.
  *
- * `SITIO.origen` es provisorio: `.example` es un dominio reservado que nunca
- * resuelve. Se cambia por el dominio real antes de publicar.
+ * `SITIO.origen` es el dominio donde vive el sitio. De él salen el canonical, la
+ * tarjeta para compartir, el sitemap y robots.txt.
  */
 
 export const SITIO = {
   nombre: 'Statfish',
-  origen: 'https://statfish.example',
+  origen: 'https://statfish.volutus.cl',
   idioma: 'es-CL',
   version: '0.1.2',
   repositorio: 'https://github.com/DiegoPyLL/statfish',

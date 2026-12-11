@@ -2,10 +2,15 @@
   "name": "statfish",
   "compatibility_date": "2026-12-08",
   // Solo se publica el sitio construido, no el árbol fuente con node_modules.
-  "assets": { "directory": "./web/dist" },
-  // Wrangler ejecuta esto antes de cada deploy, también desde Workers Builds.
+  "assets": {
+    "directory": "./web/dist",
+    // Una ruta que no existe recibe dist/404.html con estado 404.
+    "not_found_handling": "404-page"
+  },
+  // Wrangler ejecuta esto antes de cada deploy, también desde Workers Builds: si
+  // el linter o una prueba falla, no publica y sigue en línea la versión anterior.
   "build": {
-    "command": "pnpm install --frozen-lockfile && pnpm build",
+    "command": "pnpm install --frozen-lockfile && pnpm lint && pnpm test && pnpm build",
     "cwd": "web"
   }
 }
