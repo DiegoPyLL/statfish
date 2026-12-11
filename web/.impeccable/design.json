@@ -333,8 +333,8 @@
     ],
     "rules": [
       {
-        "name": "La Regla de la Noche Única",
-        "body": "Hay un solo tema. La página es la noche de la foto en tema claro y en oscuro, y declara `color-scheme: dark`. Es una decisión de marca: un fondo que cambiara con el tema dejaría ver el borde de la foto. Ningún bloque redefine los tokens.",
+        "name": "La Regla de los Dos Temas",
+        "body": "Los dos temas tienen los mismos tokens y ninguna regla de componente sabe en cuál está. Un color nuevo se define en los dos. Sin elección de la persona, manda su sistema.",
         "section": "colors"
       },
       {

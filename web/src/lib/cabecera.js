@@ -1,4 +1,5 @@
 import { SITIO, canonicalDe } from './meta.js'
+import { GUION } from './tema.js'
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
@@ -12,15 +13,15 @@ export function datosEstructurados(grafo) {
 }
 
 /**
- * El <head> de una página: título, descripción, canonical, Open Graph, Twitter y
- * datos estructurados. Las páginas de error (`indexar: false`) no tienen URL
+ * El <head> de una página: el guion del tema, que va antes que todo lo que pinta,
+ * título, descripción, canonical, Open Graph, Twitter y datos estructurados. Las páginas de error (`indexar: false`) no tienen URL
  * propia en buscadores: llevan título, descripción y `noindex`, sin canonical ni
  * tarjeta para compartir.
  */
 export function cabecera(ruta, { titulo, descripcion, indexar = true }) {
   const t = atributo(titulo)
   const d = atributo(descripcion)
-  const basicas = [`<title>${t}</title>`, `<meta name="description" content="${d}" />`]
+  const basicas = [`<script>${GUION}</script>`, `<title>${t}</title>`, `<meta name="description" content="${d}" />`]
 
   if (!indexar) return [...basicas, '<meta name="robots" content="noindex" />'].join('\n    ')
 

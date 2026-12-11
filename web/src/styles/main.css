@@ -1,9 +1,10 @@
 /* Único punto de entrada de estilos, importado desde src/main.js. Se incrusta en
  * cada HTML prerenderizado, así que mantenerlo pequeño es parte del rendimiento.
  *
- * Un solo tema: toda la página es la noche de estudio donde viven las fotos de
- * los óscares, igual en tema claro y oscuro. Los colores salen de las fotos:
- * perla, naranja del jaspeado, gris aleta y rojo del ojo. La tipografía es la de
+ * Dos temas con los mismos tokens. El oscuro es la noche de estudio donde viven
+ * las fotos de los óscares; el claro, la misma pecera de día, con más contraste
+ * para quien le cuesta ver. Los colores salen de las fotos: perla, naranja del
+ * jaspeado, gris aleta y rojo del ojo. La tipografía es la de
  * Claude en versión libre: una serif para la voz y una sans para la interfaz. */
 
 @font-face {
@@ -80,6 +81,24 @@
    * recorrido y no un salto. */
   --nado: cubic-bezier(0.33, 1, 0.68, 1);
   color-scheme: dark;
+}
+
+/* El tema claro (lib/tema.js): la perla pasa al fondo y la tinta, al texto. El
+ * naranja y el rojo se oscurecen para leerse sobre claro, y por eso `tinta`, lo
+ * que va encima de ellos, se aclara. Volutus va en negro, la versión que su
+ * manual pide sobre fondo claro. */
+:root[data-tema='claro'] {
+  --color-fondo: #faf7f0;
+  --color-superficie: #f1ebdd;
+  --color-linea: #bfb59f;
+  --color-aleta: #6a6663;
+  --color-texto: #1b191d;
+  --color-texto-secundario: #4f4a42;
+  --color-acento: #a8440c;
+  --color-perdida: #a81c34;
+  --color-tinta: #fffdf8;
+  --color-volutus: #000000;
+  color-scheme: light;
 }
 
 *,
@@ -182,8 +201,7 @@ pre {
   top: 1rem;
 }
 
-.oculto,
-.externo-texto {
+.oculto {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -199,7 +217,7 @@ pre {
   flex: none;
 }
 
-/* El logotipo de Volutus, en el blanco de su marca. Mide 104 px de ancho (su
+/* El logotipo de Volutus, en el blanco o el negro de su marca. Mide 104 px de ancho (su
  * mínimo es 100) y sus letras, el alto de las mayúsculas de al lado. La ola se
  * asoma por encima de ellas: subirlo un quinto de su alto las deja a la altura
  * del texto. */
@@ -219,7 +237,7 @@ pre {
   stroke-linecap: round;
 }
 
-/* Los tres colores esperan sin verse sobre la ola blanca. */
+/* Los tres colores esperan sin verse sobre la ola. */
 .ola-mar,
 .ola-atardecer,
 .ola-coral {
@@ -357,8 +375,35 @@ pre {
 }
 
 .navegacion .externo:active,
-.navegacion .instalar:active {
+.navegacion .instalar:active,
+.tema:active {
   transform: scale(0.97);
+}
+
+/* El botón del tema claro (lib/tema.js), al final de la cabecera: muestra el sol
+ * de noche y la luna de día. Sin JavaScript no hay `data-tema` y no se ve, porque
+ * no haría nada. */
+.tema {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-linea);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--salida),
+    transform 160ms var(--salida);
+}
+
+html:not([data-tema]) .tema,
+[data-tema='oscuro'] .luna,
+[data-tema='claro'] .sol {
+  display: none;
 }
 
 /* El pie: el llamado a instalar con el óscar recortado por delante del título,
@@ -1689,17 +1734,18 @@ main {
   }
 }
 
-/* La cabecera nunca se parte en dos filas: bajo 64rem las anclas de la portada no
- * caben y quedan Documentación, GitHub e Instalar; en el teléfono, GitHub queda
- * solo con su marca y a la documentación se llega por la ficha y por el pie. */
-@media (max-width: 63.99rem) {
+/* La cabecera nunca se parte en dos filas: bajo 72rem las anclas de la portada no
+ * caben y quedan Documentación, GitHub, Instalar y el tema; en el teléfono quedan
+ * Instalar y el tema, y a la documentación y a GitHub se llega por la ficha y por
+ * el pie. */
+@media (max-width: 71.99rem) {
   .navegacion .ancla:not(.documentos) {
     display: none;
   }
 }
 
-/* Entre 64 y 72rem caben todos los enlaces, pero más juntos. */
-@media (min-width: 64rem) and (max-width: 71.99rem) {
+/* Entre 72 y 80rem caben todos los enlaces, pero más juntos. */
+@media (min-width: 72rem) and (max-width: 79.99rem) {
   .navegacion {
     gap: 0 1.25rem;
   }
@@ -1721,17 +1767,13 @@ main {
     margin-inline: calc(50% - 3.25rem);
   }
 
-  .navegacion .documentos {
+  .navegacion .documentos,
+  .navegacion .externo {
     display: none;
   }
 
   .navegacion {
     gap: 0 0.5rem;
-  }
-
-  .navegacion .externo {
-    width: 44px;
-    padding: 0;
   }
 
   .comparacion thead {
@@ -1766,17 +1808,6 @@ main {
     content: attr(data-l);
     font-size: var(--t-mini);
     font-weight: 400;
-  }
-}
-
-/* Desde 48rem, GitHub vuelve a decir su nombre junto a la marca. */
-@media (min-width: 48rem) {
-  .externo-texto {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
   }
 }
 
@@ -2162,7 +2193,8 @@ html:has(.documentacion) {
     clip-path: inset(0);
   }
 
-  .navegacion .externo:hover {
+  .navegacion .externo:hover,
+  .tema:hover {
     border-color: var(--color-texto);
   }
 
@@ -2276,6 +2308,18 @@ html:has(.documentacion) {
 
   .siguiente:not([hidden]) {
     animation: asomar 400ms var(--salida) backwards;
+  }
+
+  /* El cambio de tema: la página con el tema nuevo se abre en un círculo, como
+   * una gota en el agua, desde el botón (lib/tema.js mide el centro y el radio).
+   * La anterior espera quieta debajo. */
+  ::view-transition-old(root) {
+    animation-name: none;
+  }
+
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: propagar 700ms var(--nado);
   }
 
   /* Atado al scroll, sin JavaScript. Donde no hay líneas de tiempo de scroll
@@ -2544,6 +2588,16 @@ html:has(.documentacion) {
 @keyframes llegar {
   from {
     transform: translate(-2rem, 1.25rem) rotate(-4deg) scale(0.94);
+  }
+}
+
+@keyframes propagar {
+  from {
+    clip-path: circle(0 at var(--onda-x) var(--onda-y));
+  }
+
+  to {
+    clip-path: circle(var(--onda-radio) at var(--onda-x) var(--onda-y));
   }
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { atributo, cabecera, datosEstructurados } from '../../src/lib/cabecera.js'
 import { PAGINAS, SITIO, canonicalDe } from '../../src/lib/meta.js'
+import { GUION } from '../../src/lib/tema.js'
 
 const PAGINA = { titulo: 'Título de prueba', descripcion: 'Descripción de prueba' }
 
@@ -44,6 +45,12 @@ describe('datosEstructurados', () => {
     const html = datosEstructurados([{ name: '</script><script>alert(1)</script>' }])
     expect(html.match(/<\/script>/g)).toHaveLength(1)
     expect(html).not.toContain('<script>alert')
+  })
+})
+
+describe('cabecera de cualquier página', () => {
+  it.each(Object.entries(PAGINAS))('%s empieza con el guion del tema, antes de lo que pinta', (ruta, pagina) => {
+    expect(cabecera(ruta, pagina).startsWith(`<script>${GUION}</script>\n`)).toBe(true)
   })
 })
 

@@ -9,11 +9,19 @@ const css = readFileSync(new URL('../../src/styles/main.css', import.meta.url), 
 const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '')
 
 const RAIZ = /(?:^|\n):root\s*\{([^}]*)\}/
+const CLARO = /\n:root\[data-tema='claro'\]\s*\{([^}]*)\}/
 
-const tokens = Object.fromEntries(
-  [...css.match(RAIZ)[1].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, nombre, valor]) => [nombre, valor.trim()]),
-)
+const leerTokens = (bloque) =>
+  Object.fromEntries([...css.match(bloque)[1].matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, nombre, valor]) => [nombre, valor.trim()]))
+const tokens = leerTokens(RAIZ)
+const tokensClaro = leerTokens(CLARO)
 const color = (nombre) => tokens[`color-${nombre}`]
+const colorClaro = (nombre) => tokensClaro[`color-${nombre}`]
+/** Los dos temas, para comprobar lo mismo en cada uno. */
+const TEMAS = [
+  ['oscuro', color],
+  ['claro', colorClaro],
+]
 
 // Razón de contraste según WCAG 2.2, con la luminancia relativa de cada color.
 const canal = (valor) => {
@@ -37,44 +45,58 @@ describe('contraste', () => {
 })
 
 describe('tokens de color', () => {
-  it('son colores hexadecimales de seis cifras', () => {
-    const colores = Object.keys(tokens).filter((nombre) => nombre.startsWith('color-'))
+  it('son colores hexadecimales de seis cifras, en los dos temas', () => {
+    const colores = Object.entries({ ...tokens }).filter(([nombre]) => nombre.startsWith('color-'))
     expect(colores.length).toBeGreaterThan(0)
-    for (const nombre of colores) expect(tokens[nombre], nombre).toMatch(/^#[0-9a-f]{6}$/)
+    for (const [nombre, valor] of [...colores, ...Object.entries(tokensClaro)]) expect(valor, nombre).toMatch(/^#[0-9a-f]{6}$/)
   })
 
   it('el fondo es el negro exacto del fondo de la foto, para que no se note su borde', () => {
     expect(color('fondo')).toBe('#000000')
   })
 
-  it.each([
-    ['texto', 'fondo'],
-    ['texto-secundario', 'fondo'],
-    ['acento', 'fondo'],
-    ['perdida', 'fondo'],
-    ['texto', 'superficie'],
-    ['texto-secundario', 'superficie'],
-    ['acento', 'superficie'],
-    ['perdida', 'superficie'],
-    ['aleta', 'fondo'],
-    ['tinta', 'acento'],
-    ['tinta', 'texto'],
-  ])('el texto %s sobre %s supera 4,5:1 (AA)', (texto, fondo) => {
-    expect(contraste(color(texto), color(fondo))).toBeGreaterThanOrEqual(4.5)
+  describe.each(TEMAS)('en el tema %s', (_tema, color) => {
+    it.each([
+      ['texto', 'fondo'],
+      ['texto-secundario', 'fondo'],
+      ['acento', 'fondo'],
+      ['perdida', 'fondo'],
+      ['texto', 'superficie'],
+      ['texto-secundario', 'superficie'],
+      ['acento', 'superficie'],
+      ['perdida', 'superficie'],
+      ['aleta', 'fondo'],
+      ['tinta', 'acento'],
+      ['tinta', 'texto'],
+      ['volutus', 'fondo'],
+    ])('el texto %s sobre %s supera 4,5:1 (AA)', (texto, fondo) => {
+      expect(contraste(color(texto), color(fondo))).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it.each([
+      ['acento', 'fondo'],
+      ['acento', 'superficie'],
+      ['tinta', 'texto'],
+    ])('el foco %s sobre %s supera 3:1', (foco, fondo) => {
+      expect(contraste(color(foco), color(fondo))).toBeGreaterThanOrEqual(3)
+    })
+
+    it('lo que es dato (la banda, las personas) se distingue de su tarjeta (3:1, WCAG 1.4.11)', () => {
+      for (const dato of ['aleta', 'acento', 'perdida']) expect(contraste(color(dato), color('superficie')), dato).toBeGreaterThanOrEqual(3)
+    })
   })
 
-  it.each([
-    ['acento', 'fondo'],
-    ['acento', 'superficie'],
-    ['tinta', 'texto'],
-  ])('el foco %s sobre %s supera 3:1', (foco, fondo) => {
-    expect(contraste(color(foco), color(fondo))).toBeGreaterThanOrEqual(3)
+  it('en el tema claro, para quien le cuesta ver, todo texto corrido llega a 7:1 (AAA)', () => {
+    for (const texto of ['texto', 'texto-secundario']) {
+      for (const fondo of ['fondo', 'superficie']) {
+        expect(contraste(colorClaro(texto), colorClaro(fondo)), `${texto} sobre ${fondo}`).toBeGreaterThanOrEqual(7)
+      }
+    }
   })
 
   it('la banda del intervalo se distingue de la tarjeta del gráfico (3:1, WCAG 1.4.11)', () => {
     expect(css).toMatch(/\.grafico\s*\{[^}]*background:\s*var\(--color-superficie\)/)
     expect(css).toMatch(/\.banda\s*\{[^}]*background:\s*var\(--color-aleta\)/)
-    expect(contraste(color('aleta'), color('superficie'))).toBeGreaterThanOrEqual(3)
   })
 
   it('en las tarjetas del mazo, el texto va en perla y lo técnico en perla apagada: el gris aleta no llega a 4,5:1 sobre la superficie', () => {
@@ -105,7 +127,6 @@ describe('tokens de color', () => {
     expect(css).toMatch(/\.ficha\s*\{[^}]*background:\s*var\(--color-superficie\)/)
     expect(css).toMatch(/\.persona\s*\{[^}]*border:\s*2px solid var\(--color-acento\)[^}]*forced-color-adjust:\s*none/)
     expect(css).toMatch(/\.persona\.otro-objetivo,\s*\.persona\.sin-nada\s*\{\s*border-color:\s*var\(--color-aleta\)/)
-    for (const marca of ['acento', 'aleta']) expect(contraste(color(marca), color('superficie'))).toBeGreaterThanOrEqual(3)
   })
 
   it('cada lote lleva su barra en naranja a continuación de sus archivos, y sus hallazgos nunca usan el rojo de lo que se pierde', () => {
@@ -169,9 +190,10 @@ describe('tokens de color', () => {
   })
 })
 
-describe('un solo tema', () => {
-  it('el logotipo de Volutus va en el blanco de su marca y, con contraste alto, en el color del enlace', () => {
+describe('los dos temas', () => {
+  it('el logotipo de Volutus va en el blanco de su marca, en negro sobre claro y, con contraste alto, en el color del enlace', () => {
     expect(color('volutus')).toBe('#ffffff')
+    expect(colorClaro('volutus')).toBe('#000000')
     expect(css).toMatch(/\.logo-volutus\s*\{[^}]*color:\s*var\(--color-volutus\);\s*fill:\s*currentColor/)
     expect(css).toMatch(/@media \(forced-colors: active\)\s*\{\s*\.logo-volutus\s*\{\s*color:\s*inherit;/)
   })
@@ -198,19 +220,32 @@ describe('un solo tema', () => {
     expect(Number(rem) * 16).toBeGreaterThanOrEqual(100)
   })
 
-  it('declara color-scheme oscuro para controles y barras de desplazamiento', () => {
+  it('cada tema declara su color-scheme, para controles y barras de desplazamiento', () => {
     expect(css.match(RAIZ)[1]).toContain('color-scheme: dark')
+    expect(css.match(CLARO)[1]).toContain('color-scheme: light')
   })
 
-  it('es el mismo con el tema claro o el oscuro: ningún bloque lo redefine', () => {
+  it('el claro redefine los mismos colores del oscuro, salvo los de la ola de Volutus, y nada más', () => {
+    const colores = Object.keys(tokens).filter((nombre) => nombre.startsWith('color-'))
+    const deVolutus = ['color-mar', 'color-atardecer', 'color-coral']
+    expect(Object.keys(tokensClaro)).toEqual(colores.filter((nombre) => !deVolutus.includes(nombre)))
+  })
+
+  it('el tema sale solo de data-tema, que pone lib/tema.js: lo elija el sistema o la persona, es idéntico', () => {
     expect(css).not.toContain('prefers-color-scheme')
-    expect(css).not.toContain('data-theme')
-    expect(css.match(/(?:^|\n):root[\s{:[]/g)).toHaveLength(1)
+    expect(css.match(/(?:^|\n):root[\s{:[]/g)).toHaveLength(2)
+  })
+
+  it('el botón del tema mide 44 px, muestra el sol de noche y la luna de día, y sin JavaScript no se ve', () => {
+    expect(css).toMatch(/\n\.tema\s*\{[^}]*width:\s*44px;\s*height:\s*44px;/)
+    expect(css).toMatch(
+      /html:not\(\[data-tema\]\) \.tema,\s*\[data-tema='oscuro'\] \.luna,\s*\[data-tema='claro'\] \.sol\s*\{\s*display:\s*none;\s*\}/,
+    )
   })
 })
 
 describe('uso de los tokens', () => {
-  const reglas = css.replace(RAIZ, '')
+  const reglas = css.replace(RAIZ, '').replace(CLARO, '')
 
   it('ninguna regla escribe un color a mano: todo sale de un token', () => {
     expect(reglas).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/)
@@ -219,8 +254,9 @@ describe('uso de los tokens', () => {
   // Las fija cada elemento en su style: la mediana de cada banda, el lugar de
   // cada tarjeta del mazo, cuántas tarjetas tiene y el largo de la pregunta
   // que se teclea. La escena de los lotes fija el ritmo de cada carril. El mazo
-  // fija en su lista la pausa del final y el tramo entre una tarjeta y otra.
-  const PROPIAS = ['mediana', 'i', 'letras', 'pasos', 'lectura', 'pausa', 'tramo']
+  // fija en su lista la pausa del final y el tramo entre una tarjeta y otra. La
+  // onda del tema, su centro y su radio (lib/tema.js).
+  const PROPIAS = ['mediana', 'i', 'letras', 'pasos', 'lectura', 'pausa', 'tramo', 'onda-x', 'onda-y', 'onda-radio']
 
   it('toda variable que se usa está definida', () => {
     const usadas = [...reglas.matchAll(/var\(--([\w-]+)\)/g)].map(([, nombre]) => nombre)
@@ -495,6 +531,15 @@ describe('movimiento', () => {
     expect(css.replace(HOVER, '')).not.toMatch(/:hover/)
   })
 
+  it('el tema nuevo se abre en un círculo desde el botón, sobre el anterior, que no se mueve ni se funde', () => {
+    const movimiento = css.match(MOVIMIENTO)[0]
+    expect(movimiento).toMatch(/::view-transition-old\(root\)\s*\{\s*animation-name:\s*none;\s*\}/)
+    expect(movimiento).toMatch(/::view-transition-new\(root\)\s*\{\s*mix-blend-mode:\s*normal;\s*animation:\s*propagar 700ms var\(--nado\);\s*\}/)
+    expect(cuadros('propagar')).toMatch(
+      /^\s*from\s*\{\s*clip-path:\s*circle\(0 at var\(--onda-x\) var\(--onda-y\)\);\s*\}\s*to\s*\{\s*clip-path:\s*circle\(var\(--onda-radio\) at var\(--onda-x\) var\(--onda-y\)\);\s*\}\s*$/,
+    )
+  })
+
   it('el botón de copiar responde al presionarlo encogiéndose, sin moverse de su lugar', () => {
     expect(css).toMatch(/\.copiar:active\s*\{[^}]*transform:\s*scale\(0\.97\)/)
     expect(css).toMatch(/\.copiar\s*\{[^}]*transition:[^}]*transform 160ms/)
@@ -531,28 +576,22 @@ describe('accesibilidad y adaptación', () => {
     expect(css).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*var\(--cabecera\)/)
   })
 
-  it('la cabecera suelta las anclas de la portada bajo 64rem y la documentación bajo 48rem, pero nunca GitHub ni la acción de instalar', () => {
+  it('la cabecera suelta las anclas bajo 72rem y, en el teléfono, la documentación y GitHub, pero nunca la acción de instalar ni el tema', () => {
     expect(css).toMatch(
-      /@media \(max-width: 63\.99rem\)\s*\{\s*\.navegacion \.ancla:not\(\.documentos\)\s*\{\s*display:\s*none;/,
+      /@media \(max-width: 71\.99rem\)\s*\{\s*\.navegacion \.ancla:not\(\.documentos\)\s*\{\s*display:\s*none;/,
     )
     const telefono = css.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)[1]
-    expect(telefono).toMatch(/\.navegacion \.documentos\s*\{\s*display:\s*none;/)
-    expect(css).not.toMatch(/\.(instalar|externo)[^{]*\{[^}]*display:\s*none/)
+    expect(telefono).toMatch(/\.navegacion \.documentos,\s*\.navegacion \.externo\s*\{\s*display:\s*none;/)
+    expect(css).not.toMatch(/\.instalar[^{]*\{[^}]*display:\s*none/)
   })
 
-  it('los enlaces de la cabecera nunca se parten en dos renglones, y entre 64 y 72rem van más juntos', () => {
+  it('los enlaces de la cabecera nunca se parten en dos renglones, y entre 72 y 80rem van más juntos', () => {
     expect(css).toMatch(/\.navegacion a\s*\{[^}]*white-space:\s*nowrap/)
-    expect(css).toMatch(/@media \(min-width: 64rem\) and \(max-width: 71\.99rem\)\s*\{\s*\.navegacion\s*\{\s*gap:\s*0 1\.25rem;/)
+    expect(css).toMatch(/@media \(min-width: 72rem\) and \(max-width: 79\.99rem\)\s*\{\s*\.navegacion\s*\{\s*gap:\s*0 1\.25rem;/)
   })
 
   it('el nombre de la cabecera es grande, pero se achica en los teléfonos angostos y no estira la cabecera', () => {
     expect(css).toMatch(/\n\.marca\s*\{[^}]*font-size:\s*clamp\(1\.375rem, 7vw, 1\.75rem\);\s*line-height:\s*1;/)
-  })
-
-  it('en el teléfono GitHub queda con su marca en un botón de 44 px; desde 48rem vuelve a decir su nombre', () => {
-    expect(css).toMatch(/\.oculto,\s*\.externo-texto\s*\{\s*position:\s*absolute;/)
-    expect(css).toMatch(/@media \(max-width: 47\.99rem\)\s*\{[\s\S]*?\.navegacion \.externo\s*\{\s*width:\s*44px;\s*padding:\s*0;/)
-    expect(css).toMatch(/@media \(min-width: 48rem\)\s*\{\s*\.externo-texto\s*\{\s*position:\s*static;[^}]*clip-path:\s*none;/)
   })
 
   it('la portada encaja cerca del comienzo de cada pantalla, sin atrapar lo que no cabe en una, y solo donde hay pantallas', () => {

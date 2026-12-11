@@ -15,6 +15,16 @@ colors:
   color-mar: "#00b2f0"
   color-atardecer: "#ff7a1a"
   color-coral: "#ff4d40"
+  claro-fondo: "#faf7f0"
+  claro-superficie: "#f1ebdd"
+  claro-linea: "#bfb59f"
+  claro-aleta: "#6a6663"
+  claro-texto: "#1b191d"
+  claro-texto-secundario: "#4f4a42"
+  claro-acento: "#a8440c"
+  claro-perdida: "#a81c34"
+  claro-tinta: "#fffdf8"
+  claro-volutus: "#000000"
 typography:
   portada:
     fontFamily: "Newsreader, ui-serif, Georgia, 'Times New Roman', serif"
@@ -142,6 +152,10 @@ components:
   boton-instalar-hover:
     backgroundColor: "{colors.color-texto}"
     textColor: "{colors.color-tinta}"
+  boton-tema:
+    textColor: "{colors.color-texto}"
+    rounded: "{rounded.circulo}"
+    size: "44px"
   boton-siguiente:
     backgroundColor: "{colors.color-fondo}"
     textColor: "{colors.color-texto}"
@@ -228,7 +242,7 @@ components:
 
 # Design System: Statfish
 
-Fuente única de los tokens: `src/styles/main.css`. Los nombres del frontmatter son los de las propiedades CSS sin el `--`. Hay un solo tema: los tokens se definen una vez en `:root`. La decisión sobre el recorrido, el mazo y el movimiento está en el [ADR 0001](docs/architecture/decisions/0001-portada-guiada-mazo-y-movimiento.md).
+Fuente única de los tokens: `src/styles/main.css`. Los nombres del frontmatter son los de las propiedades CSS sin el `--`. Hay dos temas con los mismos tokens: `:root` define el oscuro y `:root[data-tema='claro']` redefine sus colores, que aquí llevan el prefijo `claro-` (ADR [0003](docs/architecture/decisions/0003-tema-claro-por-atributo-y-onda.md)). La decisión sobre el recorrido, el mazo y el movimiento está en el [ADR 0001](docs/architecture/decisions/0001-portada-guiada-mazo-y-movimiento.md).
 
 ## Overview
 
@@ -243,7 +257,7 @@ Las referencias son los sitios oscuros y editoriales: Inkfish (solo negro y clar
 El color sale de la foto: el negro del fondo, la perla del cuerpo para el texto, el naranja del jaspeado para la acción y los datos, el gris de la aleta para la banda del gráfico y el rojo del ojo solo para lo que se pierde.
 
 **Key Characteristics:**
-- Un solo tema oscuro, igual en tema claro y oscuro: la noche de la foto es la página.
+- Dos temas: la noche de la foto y, para quien le cuesta ver, la misma pecera de día. Manda el sistema hasta que la persona elige.
 - Una idea por pantalla: cada tramo mide el alto de la ventana bajo la cabecera y centra lo que lleva.
 - La serif para la voz (titulares, bajada, entradas, texto de lectura) y la sans para la interfaz.
 - Secciones numeradas 01–04 con un contador CSS, el título grande a la izquierda y la entrada a la derecha.
@@ -252,7 +266,7 @@ El color sale de la foto: el negro del fondo, la perla del cuerpo para el texto,
 
 ## Colors
 
-Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1.
+Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1, en los dos temas. Esta sección describe el oscuro; lo que cambia en el claro está en «El tema claro».
 
 ### Primary
 - **Naranja del jaspeado** (`color-acento`, #d86925): la acción y el dato. Relleno de los botones Copiar e Instalar con texto tinta (5,26:1), el prompt `>` de Claude Code, las personas que logran su objetivo en la viñeta de la población, enlaces, números de sección y de paso, la flecha del botón «siguiente», la línea de progreso de lectura, el id y la barra de cada lote en la viñeta de la exploración, la mediana del gráfico, la selección de texto y el foco. Se lee como texto sobre la noche (5,97:1) y sobre la superficie (5,51:1).
@@ -272,10 +286,28 @@ Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1.
 ### De Volutus
 Son de su marca, no de esta paleta: van solo en su logotipo, en el pie.
 - **Blanco** (`color-volutus`, #ffffff): el logotipo quieto.
+- **Negro** (`claro-volutus`, #000000): el logotipo quieto en el tema claro, la versión que su manual pide sobre fondo claro.
 - **Mar, atardecer y coral** (`color-mar`, #00b2f0; `color-atardecer`, #ff7a1a; `color-coral`, #ff4d40): las tres líneas de la ola, de afuera hacia adentro, solo mientras pasan con el cursor encima.
 
+### El tema claro
+La perla pasa al fondo y la tinta, al texto. Es el tema para quien le cuesta ver: todo el texto corrido supera 7:1 (AAA), sobre el fondo y sobre la superficie.
+
+| Token | Claro | Sobre el fondo | Sobre la superficie |
+| --- | --- | --- | --- |
+| `fondo` | #faf7f0 | — | — |
+| `superficie` | #f1ebdd | — | — |
+| `texto` | #1b191d | 16,31:1 | 14,68:1 |
+| `texto-secundario` | #4f4a42 | 8,21:1 | 7,39:1 |
+| `acento` | #a8440c | 5,61:1 | 5,05:1 |
+| `perdida` | #a81c34 | 6,81:1 | 6,13:1 |
+| `aleta` | #6a6663 | 5,31:1 | 4,78:1 |
+| `linea` | #bfb59f | regla de 1px | regla de 1px |
+| `tinta` | #fffdf8 | 5,91:1 sobre el acento | 17,17:1 sobre el texto |
+
+El naranja del jaspeado no se lee sobre claro (3,3:1): se oscurece, y por eso la tinta, que va encima, se aclara.
+
 ### Named Rules
-**La Regla de la Noche Única.** Hay un solo tema. La página es la noche de la foto en tema claro y en oscuro, y declara `color-scheme: dark`. Ningún bloque redefine los tokens.
+**La Regla de los Dos Temas.** Los dos temas tienen los mismos tokens y ninguna regla de componente sabe en cuál está. Un color nuevo se define en los dos. Sin elección de la persona, manda su sistema.
 
 **La Regla del Jaspeado.** El naranja es acción y dato. Es fondo una sola vez, en el panel de la comparación (03), y nunca es decoración.
 
@@ -283,7 +315,7 @@ Son de su marca, no de esta paleta: van solo en su logotipo, en el pie.
 
 **La Regla del Ojo Rojo.** `color-perdida` marca solo lo que se pierde. Nunca decora ni señala una acción.
 
-**La Regla de Todo a la Vista.** Quien llega no tiene que abrir ni adivinar para entender: el primer pantallazo dice qué es Statfish y muestra a Óscar, la siguiente pantalla dice cómo empezar, las respuestas están abiertas y «Instalar» nunca sale de la cabecera.
+**La Regla de Todo a la Vista.** Quien llega no tiene que abrir ni adivinar para entender: el primer pantallazo dice qué es Statfish y muestra a Óscar, la siguiente pantalla dice cómo empezar, las respuestas están abiertas y ni «Instalar» ni el tema claro salen de la cabecera.
 
 **La Regla del Foco Naranja.** El anillo de foco (3px, separado 3px) es naranja.
 
@@ -355,7 +387,7 @@ Ningún enlace queda bajo el pez. El pie recorta lo que asoma por el borde mient
 ### Otros
 - **Encabezado de sección:** el número en `indice` naranja sobre una regla `linea`, con 2rem debajo.
 - **Secciones desde 64rem:** 7fr y 5fr con 3rem entre columnas. El informe: el h2 y el gráfico a la izquierda; la entrada y las fricciones a la derecha.
-- **Cabecera:** entre 64 y 72rem, los enlaces van más juntos (1.25rem). Bajo 64rem se ocultan las anclas de la portada y queda Documentación; bajo 48rem, también se oculta y GitHub queda solo con su marca, en un botón de 44 × 44. Nunca se parte en dos filas.
+- **Cabecera:** entre 72 y 80rem, los enlaces van más juntos (1.25rem). Bajo 72rem se ocultan las anclas de la portada y queda Documentación; bajo 48rem, también se ocultan Documentación y GitHub, a los que se llega por la ficha y por el pie. Nunca se parte en dos filas.
 - **Objetivos táctiles:** 44px de alto mínimo en enlaces de navegación, botones y el botón «siguiente».
 
 ## Elevation & Depth
@@ -373,13 +405,15 @@ Radios suaves: 0.75rem (`radio`) en la ficha, las viñetas y el gráfico; 0.5rem
 
 **Instalar** y **GitHub** (en la cabecera): píldoras de 44px. Instalar va en naranja; GitHub, contorneada y con su marca. Las dos se encogen a `scale(0.97)` al presionarlas.
 
+**Tema claro** (`lib/tema.js`): un círculo de 44px con borde `linea`, a la derecha de Instalar, siempre a la vista. Muestra el sol de noche y la luna de día (Primer Octicons). Es un botón de dos estados: su nombre, «Tema claro», no cambia, y `aria-pressed` dice si está puesto. Sin JavaScript no se ve.
+
 **Siguiente** (`lib/guia.js`): píldora fija abajo al centro, de 18rem y 44px, sobre la noche, con borde `linea`, texto perla en `t-nota` y una flecha naranja. Viene oculta en el HTML. El script la muestra desde 48rem, la lleva al tramo que sigue al que cruza la mitad de la ventana y la oculta en el último y en el pie. Al pasar el cursor se rellena de perla.
 
 ### Marca de GitHub
 El ícono `mark-github` de Primer Octicons (MIT), en SVG en línea y en el color del texto, junto a cada enlace al repositorio: el de la cabecera, el de la ficha y el del pie. Es decorativo; el nombre del enlace lo dice su texto.
 
 ### Logotipo de Volutus
-El logotipo completo, la palabra y la ola, tal como lo dibuja su kit de marca, en SVG en línea. Enlaza a volutus.cl y cierra la franja del pie en la esquina derecha, lejos del copyright. Bajo 48rem la franja va al centro y el logotipo queda en su propio renglón, debajo de los enlaces. Mide 6.5rem de ancho (su mínimo es 100 px): así sus letras quedan del alto de las mayúsculas de la fila y en su misma línea, y la ola se asoma por encima. Va en blanco, la versión que su manual pide sobre fondo oscuro, y no se recolorea. Con el cursor encima, sus tres colores pasan por la ola, como en su sitio.
+El logotipo completo, la palabra y la ola, tal como lo dibuja su kit de marca, en SVG en línea. Enlaza a volutus.cl y cierra la franja del pie en la esquina derecha, lejos del copyright. Bajo 48rem la franja va al centro y el logotipo queda en su propio renglón, debajo de los enlaces. Mide 6.5rem de ancho (su mínimo es 100 px): así sus letras quedan del alto de las mayúsculas de la fila y en su misma línea, y la ola se asoma por encima. Va en blanco sobre el oscuro y en negro sobre el claro, las versiones que pide su manual, y no se recolorea. Con el cursor encima, sus tres colores pasan por la ola, como en su sitio.
 
 ### Cards / Containers
 - **Ficha «Instalar y usar»:** una terminal con los dos comandos de instalación y el primer uso, cada uno con su botón Copiar. Hay una sola, en la pantalla de instalar.
@@ -456,6 +490,8 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 | Las listas | las filas se escriben una tras otra (0, 70, 130, 180 y 220 ms) y después aparece el pie: los descubrimientos, la coherencia, el render y el informe |
 | El gráfico | cada banda nace en su mediana y se abre hasta p5 y p95 en 800 ms, fila por fila |
 
+**Al cambiar de tema** (`lib/tema.js`): la página con el tema nuevo se abre en un círculo, como una gota en el agua, desde el centro del botón hasta la esquina más lejana, en 700 ms con la curva `--nado` (`propagar`). Es una transición de vista: la página anterior espera quieta debajo. Donde no existe, el cambio es inmediato.
+
 **Con el cursor encima** (`lib/ola.js`): los tres colores de Volutus pasan una vez por la ola de su logotipo, de la cola a la punta, en 1200 ms cada uno y con 120 ms entre uno y otro, la línea de arriba primero. Es el mismo gesto de su sitio. La pasada termina aunque el cursor se vaya.
 
 ## Imágenes
@@ -467,10 +503,10 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 ## Do's and Don'ts
 
 ### Do:
-- **Muestra** a Óscar recortado sobre la noche (#000000), sin nada encima.
+- **Muestra** a Óscar recortado sobre el fondo del tema, sin nada encima.
 - **Usa** a Óscar entero como logo junto al nombre.
 - **Acredita** las fotos: la de Pexels en el epígrafe y la de Commons en el pie, con autor, fuente, licencia y cambios.
-- **Toma** cada color de `src/styles/main.css`; una prueba impide escribir colores a mano.
+- **Toma** cada color de `src/styles/main.css`, definido en los dos temas; una prueba impide escribir colores a mano.
 - **Escribe** la voz en la serif y la interfaz en la sans.
 - **Centra** cada idea en su pantalla y deja libre lo que no cabe.
 - **Cuenta** cada paso con su viñeta, con datos de la página, nunca con cifras nuevas.

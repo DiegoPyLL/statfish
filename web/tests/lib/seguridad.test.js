@@ -1,6 +1,9 @@
+import { createHash } from 'node:crypto'
+
 import { describe, expect, it } from 'vitest'
 
 import { CABECERAS } from '../../src/lib/seguridad.js'
+import { GUION } from '../../src/lib/tema.js'
 
 const politica = Object.fromEntries(
   CABECERAS['Content-Security-Policy'].split('; ').map((directiva) => {
@@ -48,8 +51,9 @@ describe('Content-Security-Policy', () => {
     expect(politica['default-src']).toEqual(["'self'"])
   })
 
-  it('no permite scripts en línea ni eval', () => {
-    expect(politica['script-src']).toEqual(["'self'"])
+  it('no permite eval ni más scripts en línea que el del tema, por su huella', () => {
+    const huella = createHash('sha256').update(GUION).digest('base64')
+    expect(politica['script-src']).toEqual(["'self'", `'sha256-${huella}'`])
   })
 
   it('no permite plugins, base ajena ni que otros la incrusten', () => {

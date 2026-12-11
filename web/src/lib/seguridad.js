@@ -1,18 +1,25 @@
+import { createHash } from 'node:crypto'
+
+import { GUION } from './tema.js'
+
+const HUELLA = createHash('sha256').update(GUION).digest('base64')
+
 /**
  * Las cabeceras de seguridad del sitio, en un solo sitio. El prerender las escribe
  * en `dist/_headers`, que Cloudflare aplica a todo lo que sirve.
  *
- * La política es estricta porque la página no tiene scripts en línea ni dominios
- * ajenos. Si una página añade un recurso externo, la política se amplía aquí y
- * no en la página.
+ * La política es estricta porque la página no tiene dominios ajenos ni más
+ * scripts en línea que el del tema. Si una página añade un recurso externo, la
+ * política se amplía aquí y no en la página.
  *
+ * - `script-src 'sha256-…'`: solo el guion del tema (lib/tema.js), por su huella.
  * - `style-src 'unsafe-inline'`: el CSS va incrustado en el HTML para no bloquear
  *   el primer pintado.
  * - `img-src data:`: los SVG pequeños pueden ir en línea.
  */
 const POLITICA = [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src 'self' 'sha256-${HUELLA}'`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",

@@ -50,10 +50,10 @@ describe('Pagina', () => {
     expect(html).toMatch(/<div class="pie-fila">.*<a href="\/documentacion">Documentación<\/a><a class="con-marca"/)
   })
 
-  it('cierra la navegación con GitHub, con su marca y su nombre, y la acción de instalar, siempre a la vista', () => {
+  it('cierra la navegación con GitHub, con su marca y su nombre, la acción de instalar y, a su derecha, el tema claro', () => {
     expect(html).toMatch(
       new RegExp(
-        `<a class="externo" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg><span class="externo-texto">GitHub</span><span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="instalar" href="/#instalar">Instalar</a></nav>`,
+        `<a class="externo" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="instalar" href="/#instalar">Instalar</a><button type="button" class="tema" aria-pressed="false"><svg class="sol".*?</svg><svg class="luna".*?</svg><span class="oculto">Tema claro</span></button></nav>`,
       ),
     )
   })

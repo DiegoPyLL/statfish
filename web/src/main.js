@@ -5,6 +5,7 @@ import { activarGuia } from './lib/guia.js'
 import { activarIndice } from './lib/indice.js'
 import { activarOla } from './lib/ola.js'
 import { revelarEscenas } from './lib/revelar.js'
+import { activarTema } from './lib/tema.js'
 
 if (import.meta.env.DEV) {
   // En dev el root llega vacío: React pinta la página en el navegador. En
@@ -13,6 +14,7 @@ if (import.meta.env.DEV) {
   renderApp()
 }
 
+activarTema()
 activarCopiado()
 revelarEscenas()
 activarGuia()

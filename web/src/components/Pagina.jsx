@@ -1,5 +1,6 @@
 import { SITIO } from '../lib/meta.js'
 import EnlaceExterno from './EnlaceExterno.jsx'
+import Icono, { LUNA, SOL } from './Icono.jsx'
 import LogoVolutus from './LogoVolutus.jsx'
 import MarcaGithub from './MarcaGithub.jsx'
 
@@ -43,8 +44,8 @@ const variantesPie = (formato) =>
 
 /**
  * El marco de todas las páginas: el salto al contenido, la cabecera fija con el
- * logo, la navegación, la documentación y la acción de instalar, el `main` y el
- * pie: el llamado a instalar, con el óscar recortado por delante del título, y
+ * logo, la navegación, la documentación, la acción de instalar y el tema claro
+ * (lib/tema.js), el `main` y el pie: el llamado a instalar, con el óscar recortado por delante del título, y
  * su crédito, con el logotipo de Volutus en la esquina derecha. Las anclas
  * apuntan a la portada para que funcionen también desde la 404; «Instalar»
  * lleva a la pantalla de instalar. Cada enlace al repositorio lleva la marca de GitHub, y
@@ -72,11 +73,16 @@ export default function Pagina({ children }) {
           </a>
           <EnlaceExterno className="externo" href={SITIO.repositorio}>
             <MarcaGithub />
-            <span className="externo-texto">GitHub</span>
+            GitHub
           </EnlaceExterno>
           <a className="instalar" href="/#instalar">
             Instalar
           </a>
+          <button type="button" className="tema" aria-pressed="false">
+            <Icono trazo={SOL} className="sol" />
+            <Icono trazo={LUNA} className="luna" />
+            <span className="oculto">Tema claro</span>
+          </button>
         </nav>
       </header>
       <main id="contenido">{children}</main>

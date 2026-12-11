@@ -6,6 +6,7 @@ describe('main', () => {
     vi.resetModules()
     document.body.innerHTML = '<div id="root"></div>'
     window.history.pushState({}, '', '/')
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
   })
 
   afterEach(() => {
@@ -22,6 +23,15 @@ describe('main', () => {
     vi.stubEnv('DEV', false)
     await import('../src/main.js')
     expect(document.getElementById('root').innerHTML).toBe('')
+  })
+
+  it('en producción pone el tema del sistema y activa su botón', async () => {
+    vi.stubEnv('DEV', false)
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
+    document.body.innerHTML = '<button class="tema" aria-pressed="false"></button>'
+    await import('../src/main.js')
+    expect(document.documentElement.dataset.tema).toBe('claro')
+    expect(document.querySelector('.tema').getAttribute('aria-pressed')).toBe('true')
   })
 
   it('en producción activa los botones de copiar del HTML prerenderizado', async () => {
