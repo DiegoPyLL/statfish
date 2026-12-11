@@ -1,4 +1,6 @@
-<h1><img src="web/public/og.png" alt="Statfish"></h1>
+<h1><img src="web/public/og-es.png" alt="Statfish"></h1>
+
+**Español** · [English](README.en.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
 
 La alternativa de un solo agente a MiroFish. Un agente recorre el código de un producto con evidencia
 `archivo:línea`, y un motor determinista arma con eso dos piezas: P(perfil), una red bayesiana, y P(flujo |
@@ -9,7 +11,7 @@ reproducibles, presentadas como prior con intervalo y nunca como pronóstico.
 
 ## Instalación
 
-Se hace una vez por persona, cuando el repo esté en GitHub:
+Se hace una vez por persona:
 
 ```bash
 claude plugin marketplace add DiegoPyLL/statfish
@@ -31,6 +33,8 @@ Para recalcular una corrida sin Claude Code ni ningún LLM:
 ```bash
 plugins/statfish/bin/statfish reproducir <repo>/statfish/<corrida>
 ```
+
+El informe sale en el idioma de la pregunta: español, inglés, portugués, francés, alemán, chino o japonés. El sitio y su documentación están en esos mismos siete idiomas.
 
 El plugin, sus skills y sus comandos se describen en [plugins/statfish/README.md](plugins/statfish/README.md).
 
@@ -86,5 +90,5 @@ El código y la documentación van con licencia [MIT](LICENSE). No cubre lo que 
 
 | Qué | Licencia |
 |---|---|
-| Fotos de Óscar (`web/public/oscar-*`, `favicon.svg`, `og.png`, `docs/marca/oscar-pexels-15431850.jpg`) | [Licencia de Pexels](https://www.pexels.com/license/), foto de Daniel Franco |
+| Fotos de Óscar (`web/public/oscar-*`, `favicon.svg`, `og-*.png`, `docs/marca/oscar-pexels-15431850.jpg`) | [Licencia de Pexels](https://www.pexels.com/license/), foto de Daniel Franco |
 | Foto del óscar del pie (`web/public/astronotus-pie-*`) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es), de Jón Helgi Jónsson en Wikimedia Commons |

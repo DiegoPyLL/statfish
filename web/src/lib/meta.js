@@ -15,7 +15,7 @@ import { IDIOMAS, rutaEn } from './idiomas.js'
 export const SITIO = {
   nombre: 'Statfish',
   origen: 'https://statfish.volutus.cl',
-  version: '0.1.2',
+  version: '0.2.0',
   repositorio: 'https://github.com/DiegoPyLL/statfish',
   imagen: {
     ruta: (codigo) => `/og-${codigo}.png`,

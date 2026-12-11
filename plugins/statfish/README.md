@@ -1,5 +1,7 @@
 # Statfish (plugin de Claude Code)
 
+**Español** · [English](README.en.md) · [Português](README.pt.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
+
 Statfish simula usuarios de un producto **a partir de su código**. Responde quién no logra qué, en qué paso y
 por qué, y qué cambia si se arregla.
 
@@ -35,6 +37,10 @@ El skill recorre las etapas 0 a 7 (inventario, exploración, descubrimientos, pe
 objetivos, resultados y calibración) y deja todo en `<repo>/statfish/<fecha>-<slug>/`: descubrimientos, modelo,
 render, evidencia, usuarios, trazas, `informe.md`, `informe.html`, `salida/perfiles.csv`, `salida/usuarios.csv` y
 `manifiesto.json`.
+
+El informe, los borradores de issue y los mensajes salen en el idioma de la pregunta: español, inglés, portugués,
+francés, alemán, chino o japonés. Las instrucciones de los skills y los agentes, los comandos y las claves de los
+TOML siguen en español, porque son el contrato.
 
 | Skill | Para qué |
 |---|---|
@@ -102,6 +108,7 @@ sin Node. Después, `statfish visual` y `statfish correr` dejan cada campo como 
 | `referencias/` | Método, fórmulas F1 a F20, formato del modelo, expresiones, comprobación, fuentes e informe |
 | `datos/anclas/` | Registro de anclas |
 | `datos/patrones/` | Catálogo de descubrimientos que crece con cada proyecto |
+| `datos/idiomas/` | Las traducciones de lo que el motor le escribe a la gente, una por idioma |
 | `plantillas/` | Lo que copia `statfish contexto` |
 | `evals/` | Casos de `claude plugin eval` |
 

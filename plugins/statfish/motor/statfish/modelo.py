@@ -16,7 +16,7 @@ from . import personas as P
 from . import visual as VIS
 from .idiomas import T
 
-VERSION_MOTOR = '0.1.1'
+VERSION_MOTOR = '0.2.0'
 
 FUENTES = ('ancla', 'prior', 'codigo', 'definicion')
 KAPPA_POR_FUENTE = {'ancla': 200.0, 'prior': 12.0, 'definicion': 1000.0, 'codigo': 1000.0}
