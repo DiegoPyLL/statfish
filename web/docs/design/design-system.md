@@ -233,7 +233,7 @@ Las animaciones deben comunicar información, no decorar. El detalle de cada una
 
 ## 15. Imágenes e ilustraciones
 
-Fotografía de óscares (*Astronotus ocellatus*) sobre negro de estudio, recortados del fondo para que naden por la página sin un borde: Óscar, el investigador de Statfish, en la portada y como marca; otro óscar en el pie. Sin ilustraciones ni íconos propios: la única marca de terceros es la de GitHub, junto a cada enlace al repositorio. La procedencia y la licencia de cada archivo viven en su `.json` de `public/`.
+Fotografía de óscares (*Astronotus ocellatus*) sobre negro de estudio, recortados del fondo para que naden por la página sin un borde: Óscar, el investigador de Statfish, en la portada y como marca; otro óscar en el pie. Sin ilustraciones ni íconos propios: las únicas marcas ajenas son la de GitHub, junto a cada enlace al repositorio, y el logotipo de Volutus, en el pie. La procedencia y la licencia de cada archivo viven en su `.json` de `public/`.
 
 Evitar fotografía corporativa genérica de banco de imágenes. Las ilustraciones son minimalistas y coherentes con la paleta.
 

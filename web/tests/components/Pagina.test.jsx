@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import Pagina, { ANCLAS, FOTO_PIE, LOGO, TAMANOS_PIE } from '../../src/components/Pagina.jsx'
+import Pagina, { ANCLAS, FOTO_PIE, LOGO, TAMANOS_PIE, VOLUTUS } from '../../src/components/Pagina.jsx'
 import { SITIO } from '../../src/lib/meta.js'
 import { leerPublico, medidas, tieneAlfa } from '../imagenes.js'
 
@@ -58,10 +58,19 @@ describe('Pagina', () => {
     )
   })
 
-  it('termina con el pie: el título, la foto y, al final, el crédito, el año actual y el repositorio', () => {
+  it('termina con el pie: el título, la foto y, al final, el crédito, el año actual, el repositorio y Volutus', () => {
     expect(renderToStaticMarkup(<Pagina />)).toMatch(
       new RegExp(
-        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a href="/documentacion">Documentación</a><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div></footer>$`,
+        `<footer class="pie"><h2>[^<]+</h2><picture class="pie-foto">.+</picture><div class="pie-texto"><p class="pie-credito">.+</p><div class="pie-fila"><span>© 2031 ${SITIO.nombre}</span><a href="/documentacion">Documentación</a><a class="con-marca" href="${SITIO.repositorio}" target="_blank" rel="noopener"><svg class="marca-github"[^>]*>.*?</svg>Código en GitHub<span class="oculto"> \\(se abre en otra pestaña\\)</span></a><a class="pie-volutus".+</a></div></div></footer>$`,
+      ),
+    )
+  })
+
+  it('cierra el pie con el logotipo de Volutus, lo último de la fila', () => {
+    expect(VOLUTUS).toBe('https://volutus.cl')
+    expect(html).toMatch(
+      new RegExp(
+        `</a><a class="pie-volutus" href="${VOLUTUS}" target="_blank" rel="noopener"><svg class="logo-volutus"[^>]*>.*?</svg><span class="oculto"> \\(se abre en otra pestaña\\)</span></a></div></div></footer>$`,
       ),
     )
   })

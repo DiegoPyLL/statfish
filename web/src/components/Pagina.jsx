@@ -1,5 +1,6 @@
 import { SITIO } from '../lib/meta.js'
 import EnlaceExterno from './EnlaceExterno.jsx'
+import LogoVolutus from './LogoVolutus.jsx'
 import MarcaGithub from './MarcaGithub.jsx'
 
 /** Las secciones de la portada, en el orden en que aparecen. */
@@ -32,6 +33,8 @@ export const FOTO_PIE = {
   cambios: 'Se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo',
 }
 
+export const VOLUTUS = 'https://volutus.cl'
+
 /** Lo que ocupa la foto del pie: hasta 64rem desde 64rem de ancho, y todo el ancho debajo. */
 export const TAMANOS_PIE = '(min-width: 64rem) 64rem, 100vw'
 
@@ -42,10 +45,10 @@ const variantesPie = (formato) =>
  * El marco de todas las páginas: el salto al contenido, la cabecera fija con el
  * logo, la navegación, la documentación y la acción de instalar, el `main` y el
  * pie: el llamado a instalar, con el óscar recortado por delante del título, y
- * su crédito. Las anclas apuntan a la portada para que funcionen también desde
- * la 404; «Instalar» lleva a la pantalla de instalar. Cada
- * enlace al repositorio lleva la marca de GitHub, y todo enlace que sale del
- * sitio se abre en otra pestaña (EnlaceExterno).
+ * su crédito, con el logotipo de Volutus en la esquina derecha. Las anclas
+ * apuntan a la portada para que funcionen también desde la 404; «Instalar»
+ * lleva a la pantalla de instalar. Cada enlace al repositorio lleva la marca de GitHub, y
+ * todo enlace que sale del sitio se abre en otra pestaña (EnlaceExterno).
  */
 export default function Pagina({ children }) {
   return (
@@ -106,6 +109,9 @@ export default function Pagina({ children }) {
             <EnlaceExterno className="con-marca" href={SITIO.repositorio}>
               <MarcaGithub />
               Código en GitHub
+            </EnlaceExterno>
+            <EnlaceExterno className="pie-volutus" href={VOLUTUS}>
+              <LogoVolutus />
             </EnlaceExterno>
           </div>
         </div>

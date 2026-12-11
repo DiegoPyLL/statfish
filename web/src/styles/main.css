@@ -50,6 +50,10 @@
   --color-acento: #d86925;
   --color-perdida: #ec6a52;
   --color-tinta: #141316;
+  --color-volutus: #ffffff;
+  --color-mar: #00b2f0;
+  --color-atardecer: #ff7a1a;
+  --color-coral: #ff4d40;
   --fuente-serif: 'Newsreader', ui-serif, Georgia, 'Times New Roman', serif;
   --fuente-texto: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fuente-codigo: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -193,6 +197,45 @@ pre {
   width: 1.125em;
   height: 1.125em;
   flex: none;
+}
+
+/* El logotipo de Volutus, en el blanco de su marca. Mide 104 px de ancho (su
+ * mínimo es 100) y sus letras, el alto de las mayúsculas de al lado. La ola se
+ * asoma por encima de ellas: subirlo un quinto de su alto las deja a la altura
+ * del texto. */
+.logo-volutus {
+  width: 6.5rem;
+  height: auto;
+  flex: none;
+  color: var(--color-volutus);
+  fill: currentColor;
+  transform: translateY(-19.4%);
+}
+
+.ola {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 11.25;
+  stroke-linecap: round;
+}
+
+/* Los tres colores esperan sin verse sobre la ola blanca. */
+.ola-mar,
+.ola-atardecer,
+.ola-coral {
+  opacity: 0;
+}
+
+.ola-mar {
+  stroke: var(--color-mar);
+}
+
+.ola-atardecer {
+  stroke: var(--color-atardecer);
+}
+
+.ola-coral {
+  stroke: var(--color-coral);
 }
 
 /* Pegada al fondo del renglón: sin eso, su línea base es la del ícono y queda
@@ -1667,6 +1710,17 @@ main {
     gap: 0.75rem;
   }
 
+  /* La franja del pie, al centro, con Volutus en su propio renglón: sus márgenes
+   * completan el ancho, así se toca el logotipo y no el renglón entero. */
+  .pie-fila {
+    justify-content: center;
+    column-gap: 1rem;
+  }
+
+  .pie-volutus {
+    margin-inline: calc(50% - 3.25rem);
+  }
+
   .navegacion .documentos {
     display: none;
   }
@@ -2126,6 +2180,14 @@ html:has(.documentacion) {
   }
 }
 
+/* Con contraste alto el fondo puede ser claro: el logotipo de Volutus toma el
+ * color del enlace. */
+@media (forced-colors: active) {
+  .logo-volutus {
+    color: inherit;
+  }
+}
+
 /* Todas las animaciones viven aquí, con dos relojes, como en PonleNota. Al
  * cargar, Óscar entra nadando mientras se encienden las luces, la bajada se
  * asienta y el Óscar del logo se acomoda junto al nombre; el titular no se
@@ -2462,6 +2524,20 @@ html:has(.documentacion) {
   .desenlaces li:nth-child(5) .banda {
     transition-delay: 220ms;
   }
+
+  /* Los colores de Volutus pasan por su ola con el cursor encima (lib/ola.js),
+   * en cascada: la línea de arriba primero. */
+  .pasando .ola-coral {
+    animation: pasar 1200ms linear;
+  }
+
+  .pasando .ola-atardecer {
+    animation: pasar 1200ms linear 120ms;
+  }
+
+  .pasando .ola-mar {
+    animation: pasar 1200ms linear 240ms;
+  }
 }
 
 /* Sale de abajo a la izquierda, con la nariz arriba, y se endereza al llegar. */
@@ -2591,5 +2667,93 @@ html:has(.documentacion) {
 
   to {
     transform: scaleX(1);
+  }
+}
+
+/* El chicle de la ola, muestreado de la curva de su sitio: la punta acelera y
+ * frena, la cola la sigue 170 ms después, y el color se destiñe al recogerse. */
+@keyframes pasar {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 0 200;
+    stroke-dashoffset: 0;
+  }
+
+  5% {
+    opacity: 0.06;
+    stroke-dasharray: 2 200;
+    stroke-dashoffset: 0;
+  }
+
+  10% {
+    opacity: 0.26;
+    stroke-dasharray: 8 200;
+    stroke-dashoffset: 0;
+  }
+
+  15% {
+    opacity: 0.58;
+    stroke-dasharray: 17.9 200;
+    stroke-dashoffset: -0.1;
+  }
+
+  20% {
+    opacity: 0.94;
+    stroke-dasharray: 29.3 200;
+    stroke-dashoffset: -2.7;
+  }
+
+  25% {
+    opacity: 1;
+    stroke-dasharray: 40.6 200;
+    stroke-dashoffset: -9.4;
+  }
+
+  30% {
+    opacity: 1;
+    stroke-dasharray: 46.9 200;
+    stroke-dashoffset: -20.1;
+  }
+
+  35% {
+    opacity: 1;
+    stroke-dasharray: 44.1 200;
+    stroke-dashoffset: -34.7;
+  }
+
+  40% {
+    opacity: 1;
+    stroke-dasharray: 33.7 200;
+    stroke-dashoffset: -53.2;
+  }
+
+  45% {
+    opacity: 0.74;
+    stroke-dasharray: 23 200;
+    stroke-dashoffset: -69.2;
+  }
+
+  50% {
+    opacity: 0.49;
+    stroke-dasharray: 15.2 200;
+    stroke-dashoffset: -80.4;
+  }
+
+  60% {
+    opacity: 0.19;
+    stroke-dasharray: 5.9 200;
+    stroke-dashoffset: -92.9;
+  }
+
+  70% {
+    opacity: 0.06;
+    stroke-dasharray: 1.9 200;
+    stroke-dashoffset: -97.9;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dasharray: 0 200;
+    stroke-dashoffset: -100;
   }
 }

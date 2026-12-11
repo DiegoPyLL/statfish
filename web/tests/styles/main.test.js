@@ -170,6 +170,34 @@ describe('tokens de color', () => {
 })
 
 describe('un solo tema', () => {
+  it('el logotipo de Volutus va en el blanco de su marca y, con contraste alto, en el color del enlace', () => {
+    expect(color('volutus')).toBe('#ffffff')
+    expect(css).toMatch(/\.logo-volutus\s*\{[^}]*color:\s*var\(--color-volutus\);\s*fill:\s*currentColor/)
+    expect(css).toMatch(/@media \(forced-colors: active\)\s*\{\s*\.logo-volutus\s*\{\s*color:\s*inherit;/)
+  })
+
+  it('la ola de Volutus lleva los tres colores de su marca, sin verse en reposo', () => {
+    expect([color('mar'), color('atardecer'), color('coral')]).toEqual(['#00b2f0', '#ff7a1a', '#ff4d40'])
+    for (const linea of ['mar', 'atardecer', 'coral']) expect(css).toContain(`.ola-${linea} {\n  stroke: var(--color-${linea});\n}`)
+    expect(css).toMatch(/\.ola-mar,\s*\.ola-atardecer,\s*\.ola-coral\s*\{\s*opacity:\s*0;\s*\}/)
+  })
+
+  it('el logotipo de Volutus cierra la fila del pie en la esquina derecha', () => {
+    expect(css).toMatch(/\n\.pie-fila\s*\{[^}]*justify-content:\s*space-between;/)
+  })
+
+  it('bajo 48rem la fila del pie va al centro, con el logotipo de Volutus en su propio renglón', () => {
+    const telefono = css.match(/@media \(max-width: 47\.99rem\)\s*\{([\s\S]*?)\n\}/)[1]
+    const [, ancho] = css.match(/\.logo-volutus\s*\{\s*width:\s*([\d.]+)rem/)
+    expect(telefono).toMatch(/\.pie-fila\s*\{\s*justify-content:\s*center;/)
+    expect(telefono).toContain(`.pie-volutus {\n    margin-inline: calc(50% - ${ancho / 2}rem);\n  }`)
+  })
+
+  it('el logotipo de Volutus no baja del ancho mínimo de su marca, 100 px', () => {
+    const [, rem] = css.match(/\.logo-volutus\s*\{\s*width:\s*([\d.]+)rem/)
+    expect(Number(rem) * 16).toBeGreaterThanOrEqual(100)
+  })
+
   it('declara color-scheme oscuro para controles y barras de desplazamiento', () => {
     expect(css.match(RAIZ)[1]).toContain('color-scheme: dark')
   })
@@ -451,6 +479,15 @@ describe('movimiento', () => {
     const movimiento = css.match(MOVIMIENTO)[0]
     expect(movimiento).toMatch(/\.portada\.pantalla \.bajada\s*\{\s*animation:\s*asomar 700ms var\(--salida\) 120ms backwards;/)
     expect(movimiento).toMatch(/\.portada\.pantalla figcaption\s*\{\s*animation:\s*fundir 400ms var\(--salida\) 600ms backwards;/)
+  })
+
+  it('los colores de Volutus pasan por su ola en cascada, la línea de arriba primero, y terminan sin dejar rastro', () => {
+    const movimiento = css.match(MOVIMIENTO)[0]
+    expect(movimiento).toMatch(/\.pasando \.ola-coral\s*\{\s*animation:\s*pasar 1200ms linear;/)
+    expect(movimiento).toMatch(/\.pasando \.ola-atardecer\s*\{\s*animation:\s*pasar 1200ms linear 120ms;/)
+    expect(movimiento).toMatch(/\.pasando \.ola-mar\s*\{\s*animation:\s*pasar 1200ms linear 240ms;/)
+    expect(propiedades(cuadros('pasar'))).toEqual(new Set(['opacity', 'stroke-dasharray', 'stroke-dashoffset']))
+    expect(cuadros('pasar')).toMatch(/^\s*0% \{\s*opacity: 0;[\s\S]*100% \{\s*opacity: 0;\s*stroke-dasharray: 0 200;\s*stroke-dashoffset: -100;\s*\}\s*$/)
   })
 
   it('el hover solo se aplica con un puntero que puede pasar por encima', () => {

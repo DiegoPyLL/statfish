@@ -11,6 +11,10 @@ colors:
   color-acento: "#d86925"
   color-perdida: "#ec6a52"
   color-tinta: "#141316"
+  color-volutus: "#ffffff"
+  color-mar: "#00b2f0"
+  color-atardecer: "#ff7a1a"
+  color-coral: "#ff4d40"
 typography:
   portada:
     fontFamily: "Newsreader, ui-serif, Georgia, 'Times New Roman', serif"
@@ -265,6 +269,11 @@ Una paleta medida en las fotos. Todos los pares de texto y fondo superan 4,5:1.
 - **Perla apagada** (`color-texto-secundario`, #a9a395): bajada, entradas, notas, quién hace cada paso, su detalle técnico, respuestas, ejes y pie (8,36:1 sobre la noche).
 - **Tinta** (`color-tinta`, #141316): el texto sobre el naranja y sobre la perla (14,21:1).
 
+### De Volutus
+Son de su marca, no de esta paleta: van solo en su logotipo, en el pie.
+- **Blanco** (`color-volutus`, #ffffff): el logotipo quieto.
+- **Mar, atardecer y coral** (`color-mar`, #00b2f0; `color-atardecer`, #ff7a1a; `color-coral`, #ff4d40): las tres líneas de la ola, de afuera hacia adentro, solo mientras pasan con el cursor encima.
+
 ### Named Rules
 **La Regla de la Noche Única.** Hay un solo tema. La página es la noche de la foto en tema claro y en oscuro, y declara `color-scheme: dark`. Ningún bloque redefine los tokens.
 
@@ -337,9 +346,9 @@ Las ocho etapas de «Cómo funciona» son tarjetas (superficie, borde `linea`, `
 Solo se apila donde una tarjeta cabe en la ventana: una tarjeta fija más alta que la ventana escondería su final. Eso pasa desde 48rem de ancho con 60rem de alto, y desde 64rem de ancho con 40rem. En el teléfono las tarjetas miden entre 40 y 80rem y nunca caben, así que van una tras otra. Medido con Playwright de 320 a 1920 px, la más alta es la de los lotes: 47,7rem a 768 px, 32,6rem a 1024 px y 33,8rem desde 1280 px. Con su lugar en el mazo (`--i` 1), queda a 5,6rem del borde de arriba y cabe en 60rem y en 40rem de alto. Desde 64rem, cada tarjeta va en dos columnas: el número, el texto (5fr) y la viñeta (6fr).
 
 ### Pie
-El título, en `t-pie`, y debajo de todo una franja con el crédito, el año y el repositorio, bajo una línea `linea`. El óscar recortado va pegado al borde derecho y a esa línea, donde la foto lo corta, y pasa por delante del final del título. Tapa parte de la última letra, nunca una entera: entre un tercio y dos tercios de ella, medido de 320 a 860 px y de 1024 a 1920 px.
+El título, en `t-pie`, y debajo de todo una franja con el crédito, el año, la documentación, el repositorio y Volutus, bajo una línea `linea`. El óscar recortado va pegado al borde derecho y a esa línea, donde la foto lo corta, y pasa por delante del final del título. Tapa parte de la última letra, nunca una entera: entre un tercio y dos tercios de ella, medido de 320 a 860 px y de 1024 a 1920 px.
 - **Bajo 64rem**, van uno tras otro: el título, el óscar y la franja. La foto ocupa el ancho y sube `25vw` menos `2rem` sobre la última línea del título. El descuento es porque bajo 377 px el título no se achica más y llega más lejos.
-- **Desde 64rem**, el título y el óscar van lado a lado y la franja ocupa todo el ancho: el crédito a la izquierda, el año y el repositorio a la derecha. La columna del título mide 5 veces su letra y el pez se corre 0.6 letras hacia él, así el cruce es el mismo a cualquier ancho. Mide hasta 64rem.
+- **Desde 64rem**, el título y el óscar van lado a lado y la franja ocupa todo el ancho: el crédito a la izquierda; el año, los enlaces y Volutus a la derecha. La columna del título mide 5 veces su letra y el pez se corre 0.6 letras hacia él, así el cruce es el mismo a cualquier ancho. Mide hasta 64rem.
 
 Ningún enlace queda bajo el pez. El pie recorta lo que asoma por el borde mientras el pez entra nadando, para que la página nunca se desplace de lado.
 
@@ -368,6 +377,9 @@ Radios suaves: 0.75rem (`radio`) en la ficha, las viñetas y el gráfico; 0.5rem
 
 ### Marca de GitHub
 El ícono `mark-github` de Primer Octicons (MIT), en SVG en línea y en el color del texto, junto a cada enlace al repositorio: el de la cabecera, el de la ficha y el del pie. Es decorativo; el nombre del enlace lo dice su texto.
+
+### Logotipo de Volutus
+El logotipo completo, la palabra y la ola, tal como lo dibuja su kit de marca, en SVG en línea. Enlaza a volutus.cl y cierra la franja del pie en la esquina derecha, lejos del copyright. Bajo 48rem la franja va al centro y el logotipo queda en su propio renglón, debajo de los enlaces. Mide 6.5rem de ancho (su mínimo es 100 px): así sus letras quedan del alto de las mayúsculas de la fila y en su misma línea, y la ola se asoma por encima. Va en blanco, la versión que su manual pide sobre fondo oscuro, y no se recolorea. Con el cursor encima, sus tres colores pasan por la ola, como en su sitio.
 
 ### Cards / Containers
 - **Ficha «Instalar y usar»:** una terminal con los dos comandos de instalación y el primer uso, cada uno con su botón Copiar. Hay una sola, en la pantalla de instalar.
@@ -443,6 +455,8 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 | La población | el motor sortea fila por fila (`steps(10)`, 800 ms); después, la leyenda |
 | Las listas | las filas se escriben una tras otra (0, 70, 130, 180 y 220 ms) y después aparece el pie: los descubrimientos, la coherencia, el render y el informe |
 | El gráfico | cada banda nace en su mediana y se abre hasta p5 y p95 en 800 ms, fila por fila |
+
+**Con el cursor encima** (`lib/ola.js`): los tres colores de Volutus pasan una vez por la ola de su logotipo, de la cola a la punta, en 1200 ms cada uno y con 120 ms entre uno y otro, la línea de arriba primero. Es el mismo gesto de su sitio. La pasada termina aunque el cursor se vaya.
 
 ## Imágenes
 
