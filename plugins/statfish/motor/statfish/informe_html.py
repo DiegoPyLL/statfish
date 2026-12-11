@@ -151,14 +151,16 @@ def _tabla(cabecera, filas, numericas=(), md=False, clases_fila=None, crudo=Fals
             return str(x)
         return en_linea(str(x)) if md else _e(x)
 
+    def clase_de(nombre):
+        return f' class="{nombre}"' if nombre else ''
+
+    n = [clase_de('n' if j in numericas else None) for j in range(len(cabecera))]
     out = ['<div class="tabla"><table>', '<thead><tr>']
-    out += [f'<th{" class=\"n\"" if j in numericas else ""} scope="col">{celda(c)}</th>' for j, c in enumerate(cabecera)]
+    out += [f'<th{n[j]} scope="col">{celda(c)}</th>' for j, c in enumerate(cabecera)]
     out.append('</tr></thead><tbody>')
     for i, f in enumerate(filas):
-        clase = (clases_fila or {}).get(i)
-        out.append(f'<tr{f" class=\"{clase}\"" if clase else ""}>' +
-                   ''.join(f'<td{" class=\"n\"" if j in numericas else ""}>{celda(x)}</td>' for j, x in enumerate(f)) +
-                   '</tr>')
+        out.append(f'<tr{clase_de((clases_fila or {}).get(i))}>' +
+                   ''.join(f'<td{n[j]}>{celda(x)}</td>' for j, x in enumerate(f)) + '</tr>')
     out.append('</tbody></table></div>')
     return ''.join(out)
 
