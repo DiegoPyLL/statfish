@@ -1,6 +1,7 @@
 """statfish: el motor determinista de Statfish (sin LLM y sin red).
 
-    statfish contexto <repo> --slug <slug> --pregunta "…" [--pais CL] [--publico "…"] [--repo-relacionado <ruta> …]
+    statfish contexto <repo> --slug <slug> --pregunta "…" [--pais CL] [--publico "…"] [--idioma es]
+                      [--repo-relacionado <ruta> …]
     statfish inventario <repo> [--corrida <corrida>] [--presupuesto N] [--max-lotes N] [--json]
     statfish escritura <corrida>
     statfish candidatos <corrida> [--flujo <archivo> …] [--tope N]
@@ -36,6 +37,7 @@ from . import contexto as CTX
 from . import corrida as CR
 from . import descubrimientos as DES
 from . import evidencia as EV
+from . import idiomas as IDI
 from . import incertidumbre as I
 from . import informe as INF
 from . import informe_html as HTML
@@ -48,6 +50,7 @@ from . import revision as REV
 from . import tablas as TAB
 from . import util
 from . import visual as VIS
+from .idiomas import T
 
 PLANTILLAS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'plantillas')
 
@@ -60,7 +63,7 @@ def _cargar(corrida, parcial=False):
     try:
         return corrida.modelo(parcial=parcial)
     except M.ErrorModelo as e:
-        _err('el modelo tiene errores:')
+        _err(T('el modelo tiene errores:'))
         for x in e.errores:
             print(f'  ✗ {x}', file=sys.stderr)
         sys.exit(1)
@@ -76,14 +79,14 @@ def _hoy(texto):
 def cmd_contexto(a):
     repo = os.path.abspath(a.repo)
     if not os.path.isdir(repo):
-        _err(f'no existe el repo {repo}')
+        _err(T('no existe el repo {0}', repo))
         return 1
     fecha = _hoy(a.fecha)
     if a.corrida:
         destino = os.path.abspath(a.corrida)
     else:
         if not a.slug:
-            _err('indica --slug (la carpeta será statfish/<fecha>-<slug> dentro del repo) o --corrida')
+            _err(T('indica --slug (la carpeta será statfish/<fecha>-<slug> dentro del repo) o --corrida'))
             return 1
         destino = os.path.join(repo, 'statfish', f'{fecha.isoformat()}-{a.slug}')
     relacionados = []
@@ -91,20 +94,20 @@ def cmd_contexto(a):
         ruta = os.path.abspath(r)
         nombre = os.path.basename(ruta)
         if not os.path.isdir(ruta):
-            _err(f'no existe el repo relacionado {ruta}')
+            _err(T('no existe el repo relacionado {0}', ruta))
             return 1
         if ruta == repo:
-            _err(f'--repo-relacionado: {ruta} es el mismo repo que se analiza')
+            _err(T('--repo-relacionado: {0} es el mismo repo que se analiza', ruta))
             return 1
         if not re.fullmatch(r'[\w.-]+', nombre) or nombre in {n for n, _ in relacionados}:
-            _err(f'--repo-relacionado: el nombre de la carpeta, «{nombre}», es el prefijo de sus citas y debe ser '
-                 'único y sin «:» ni espacios')
+            _err(T('--repo-relacionado: el nombre de la carpeta, «{0}», es el prefijo de sus citas y debe ser único y '
+                   'sin «:» ni espacios', nombre))
             return 1
         relacionados.append((nombre, ruta))
     os.makedirs(destino, exist_ok=True)
-    ctx = CTX.armar_contexto(repo, destino, a.pregunta, a.pais, a.publico or '', fecha, relacionados)
+    ctx = CTX.armar_contexto(repo, destino, a.pregunta, a.pais, a.publico or '', fecha, relacionados, a.idioma)
     CR.escribir(os.path.join(destino, 'contexto.toml'),
-                util.a_toml(ctx, 'Contexto de la corrida: lo escribe `statfish contexto` (determinista).'))
+                util.a_toml(ctx, T('Contexto de la corrida: lo escribe `statfish contexto` (determinista).')))
     copiadas = []
     for nombre in ('modelo.toml', 'hallazgos.toml', 'lectura.md', 'recorrido.toml'):
         origen = os.path.join(PLANTILLAS, nombre)
@@ -113,19 +116,19 @@ def cmd_contexto(a):
             copiadas.append(nombre)
     inv = INV.inventario(repo)
     CR.escribir(os.path.join(destino, 'descubrimientos', 'inventario.json'), M.json_estable(inv))
-    print(f'corrida: {destino}')
-    print(f'repo: {ctx["repo"]["nombre"]} @ {ctx["repo"]["commit_corto"]}'
-          + (' (con cambios locales)' if ctx['repo']['cambios_locales'] else ''))
+    print(T('corrida: {0}', destino))
+    print(T('repo: {0} @ {1}', ctx["repo"]["nombre"], ctx["repo"]["commit_corto"])
+          + (T(' (con cambios locales)') if ctx['repo']['cambios_locales'] else ''))
     st = ctx['stack']
-    print(f'stack: {", ".join(st["rasgos"]) or "—"}')
-    print(f'formularios: {st["formularios"]} · páginas: {st["paginas"]} · archivos: {st["archivos"]}')
+    print(T('stack: {0}', ", ".join(st["rasgos"]) or "—"))
+    print(T('formularios: {0} · páginas: {1} · archivos: {2}', st["formularios"], st["paginas"], st["archivos"]))
     for r in ctx.get('relacionados', []):
-        print(f'relacionado: {r["nombre"]} @ {r["commit_corto"] or "—"}'
-              + (' (con cambios locales)' if r['cambios_locales'] else '')
-              + f' · sus citas van como {r["nombre"]}:archivo:línea')
+        print(T('relacionado: {0} @ {1}', r["nombre"], r["commit_corto"] or "—")
+              + (T(' (con cambios locales)') if r['cambios_locales'] else '')
+              + T(' · sus citas van como {0}:archivo:línea', r["nombre"]))
     if copiadas:
-        print(f'plantillas copiadas: {", ".join(copiadas)}')
-    print('inventario (descubrimientos/inventario.json):')
+        print(T('plantillas copiadas: {0}', ", ".join(copiadas)))
+    print(T('inventario (descubrimientos/inventario.json):'))
     print(INV.resumen_texto(inv))
     return 0
 
@@ -136,7 +139,7 @@ def cmd_contexto(a):
 def cmd_inventario(a):
     repo = os.path.abspath(a.repo)
     if not os.path.isdir(repo):
-        _err(f'no existe el repo {repo}')
+        _err(T('no existe el repo {0}', repo))
         return 1
     inv = INV.inventario(repo, presupuesto=a.presupuesto, max_lotes=a.max_lotes)
     if a.corrida:
@@ -146,7 +149,7 @@ def cmd_inventario(a):
     else:
         print(INV.resumen_texto(inv))
         if a.corrida:
-            print('escrito: descubrimientos/inventario.json')
+            print(T('escrito: descubrimientos/inventario.json'))
     return 0
 
 
@@ -165,21 +168,21 @@ def cmd_escritura(a):
     corrida = M.Corrida(a.corrida)
     ruta = corrida.ruta(PRUEBA_ESCRITURA)
     if not os.path.isdir(corrida.raiz):
-        _err(f'no existe la corrida {corrida.raiz}')
+        _err(T('no existe la corrida {0}', corrida.raiz))
         return 1
     if not os.path.exists(ruta) or not M.leer_texto(ruta).strip():
-        _err(f'el agente no pudo escribir {ruta}. Detente aquí: sin permiso de escritura se pierde el trabajo. '
-             f'Pide al usuario que permita escribir en {corrida.raiz}')
+        _err(T('el agente no pudo escribir {0}. Detente aquí: sin permiso de escritura se pierde el trabajo. Pide al '
+               'usuario que permita escribir en {1}', ruta, corrida.raiz))
         return 1
     try:
         carpeta = corrida.ruta('.statfish-prueba')
         CR.escribir(os.path.join(carpeta, 'ok.txt'), 'ok\n')
         shutil.rmtree(carpeta)
     except OSError as e:
-        _err(f'el motor no puede escribir en la corrida: {e}')
+        _err(T('el motor no puede escribir en la corrida: {0}', e))
         return 1
     os.remove(ruta)
-    print(f'escritura: el agente y el motor pueden guardar en {corrida.raiz}')
+    print(T('escritura: el agente y el motor pueden guardar en {0}', corrida.raiz))
     return 0
 
 
@@ -195,7 +198,7 @@ def cmd_candidatos(a):
     corrida = M.Corrida(a.corrida)
     repo = _repo_de(corrida, a.repo)
     if not repo or not os.path.isdir(repo):
-        _err('no encuentro el repo: corre antes `statfish contexto` o indica --repo')
+        _err(T('no encuentro el repo: corre antes `statfish contexto` o indica --repo'))
         return 1
     ruta_inv = corrida.ruta('descubrimientos', 'inventario.json')
     inv = M.leer_json(ruta_inv) if os.path.exists(ruta_inv) else INV.inventario(repo)
@@ -206,7 +209,7 @@ def cmd_candidatos(a):
         return 1
     CR.escribir(corrida.ruta(*CAN.ARCHIVO.split('/')), M.json_estable(datos))
     print(CAN.resumen_texto(datos))
-    print(f'escrito: {CAN.ARCHIVO} · cada explorador responde los suyos: {", ".join(CAN.RESPUESTAS)}')
+    print(T('escrito: {0} · cada explorador responde los suyos: {1}', CAN.ARCHIVO, ", ".join(CAN.RESPUESTAS)))
     return 0
 
 
@@ -218,21 +221,21 @@ def cmd_revision(a):
     base = corrida.ruta('descubrimientos', 'revision')
     if a.paso == 'muestra':
         if not corrida.existe(os.path.join('salida', 'resultados.json')):
-            _err('falta salida/resultados.json: corre antes `statfish correr <corrida> --rapido`')
+            _err(T('falta salida/resultados.json: corre antes `statfish correr <corrida> --rapido`'))
             return 1
         res = M.leer_json(corrida.ruta('salida', 'resultados.json'))
         if 'personas' not in res:
-            _err('el modelo no declara [personas]: no hay nada que revisar')
+            _err(T('el modelo no declara [personas]: no hay nada que revisar'))
             return 1
         us = M.leer_json(corrida.ruta('salida', 'usuarios.json'))
         mu = REV.muestra(res, us, res['personas'], DES.leer(corrida), raros=a.raros)
         CR.escribir(os.path.join(base, 'muestra.json'), M.json_estable(mu))
-        print(f'muestra: {len(mu["items"])} personas para revisar · escrito: descubrimientos/revision/muestra.json')
-        print('lanza 3 agentes statfish:revisor con ese archivo; cada uno deja revision/k<n>.json')
+        print(T('muestra: {0} personas para revisar · escrito: descubrimientos/revision/muestra.json', len(mu["items"])))
+        print(T('lanza 3 agentes statfish:revisor con ese archivo; cada uno deja revision/k<n>.json'))
         return 0
     # consenso
     if not os.path.exists(os.path.join(base, 'muestra.json')):
-        _err('falta descubrimientos/revision/muestra.json: corre antes `statfish revision <corrida> muestra`')
+        _err(T('falta descubrimientos/revision/muestra.json: corre antes `statfish revision <corrida> muestra`'))
         return 1
     mu = M.leer_json(os.path.join(base, 'muestra.json'))
     try:
@@ -241,22 +244,22 @@ def cmd_revision(a):
         _err(str(e))
         return 1
     if not revs:
-        _err('no hay revisiones: cada revisor deja descubrimientos/revision/k<n>.json')
+        _err(T('no hay revisiones: cada revisor deja descubrimientos/revision/k<n>.json'))
         return 1
     con, avisos = REV.consenso(revs, {x['id'] for x in mu['items']}, minimo=a.minimo)
     CR.escribir(os.path.join(base, 'consenso.json'), M.json_estable(con))
     items = {x['id']: x for x in mu['items']}
-    print(f'{con["jueces"]} jueces · consenso con al menos {con["minimo"]}: {len(con["marcas"])} marcas')
+    print(T('{0} jueces · consenso con al menos {1}: {2} marcas', con["jueces"], con["minimo"], len(con["marcas"])))
     for m in con['marcas']:
-        print(f'  {m["id"]} [{m["tipo"]}] {items[m["id"]]["origen"]} · {", ".join(m["dimensiones"]) or "—"}')
+        print(f'  {m["id"]} [{T(m["tipo"])}] {items[m["id"]]["origen"]} · {", ".join(m["dimensiones"]) or "—"}')
         for r in m['razones'][:3]:
             print(f'      {r}')
     for x in avisos:
         print(f'  ⚠ {x}')
     falta = REV.sin_decision(con, corrida.toml(os.path.join('descubrimientos', 'coherencia.toml')))
     if falta:
-        print(f'sin decisión en descubrimientos/coherencia.toml: {", ".join(falta)}')
-    print('escrito: descubrimientos/revision/consenso.json')
+        print(T('sin decisión en descubrimientos/coherencia.toml: {0}', ", ".join(falta)))
+    print(T('escrito: descubrimientos/revision/consenso.json'))
     return 0
 
 
@@ -271,7 +274,7 @@ def cmd_descubrimientos(a):
         _err(str(e))
         return 1
     if not lotes:
-        _err('no hay lotes: cada explorador deja descubrimientos/lotes/<lote>.json')
+        _err(T('no hay lotes: cada explorador deja descubrimientos/lotes/<lote>.json'))
         return 1
     cats, bitacora, descartados, avisos = DES.unir(lotes)
     inv = M.leer_json(corrida.ruta('descubrimientos', 'inventario.json')) \
@@ -281,23 +284,24 @@ def cmd_descubrimientos(a):
     print(DES.resumen_texto(cats, bitacora, descartados, avisos, cob))
     faltan = DES.lotes_sin_entregar(inv, lotes)
     if faltan:
-        print(f'  ⚠ lotes sin entregar: {", ".join(faltan)}. Vuelve a lanzar esos exploradores')
+        print(T('  ⚠ lotes sin entregar: {0}. Vuelve a lanzar esos exploradores', ", ".join(faltan)))
     lista = CAN.leer(corrida)
     if lista is not None:
         filas, sin, avisos_c = CAN.revisar_respuestas(lista, lotes, cats['reglas'])
         ruta = 'descubrimientos/candidatos.toml'
         CR.escribir(corrida.ruta(*ruta.split('/')), util.a_toml(
             {'candidatos': filas} if filas else {},
-            'Qué respondió cada explorador por cada candidato.\nLo escribe `statfish descubrimientos`; no se edita a mano.'))
+            T('Qué respondió cada explorador por cada candidato.\nLo escribe `statfish descubrimientos`; no se edita '
+              'a mano.')))
         escritas.append(ruta)
         cuenta = {r: sum(1 for f in filas if f['respuesta'] == r) for r in CAN.RESPUESTAS}
-        print(f'candidatos: {len(filas)} de {len(lista["candidatos"])} respondidos ('
+        print(T('candidatos: {0} de {1} respondidos (', len(filas), len(lista["candidatos"]))
               + ', '.join(f'{k} {v}' for k, v in cuenta.items()) + ')')
         for c in sin:
-            print(f'  ✗ sin respuesta: {c["id"]} [{c["lote"]}] {c["cita"]} ({", ".join(c["tipos"])})')
+            print(T('  ✗ sin respuesta: {0} [{1}] {2} ({3})', c["id"], c["lote"], c["cita"], ", ".join(c["tipos"])))
         for x in avisos_c:
             print(f'  ⚠ {x}')
-    print(f'escrito: {", ".join(escritas)}')
+    print(T('escrito: {0}', ", ".join(escritas)))
     return 0
 
 
@@ -309,20 +313,20 @@ def cmd_pantallas(a):
     corrida = M.Corrida(a.corrida)
     m = _cargar(corrida, parcial=True)      # solo hace falta la red: la cadena se escribe después del render
     if not m.personas or 'dispositivo' not in m.personas['dims'] or 'ancho' not in m.var:
-        _err('statfish pantallas necesita dispositivo y pantalla en [personas]')
+        _err(T('statfish pantallas necesita dispositivo y pantalla en [personas]'))
         return 1
     try:
         cortes = sorted({int(x) for x in a.breakpoints.split(',')}) if a.breakpoints \
             else VIS.breakpoints(corrida.raiz)
     except ValueError:
-        _err('--breakpoints es una lista de anchos en px, por ejemplo 576,768,992')
+        _err(T('--breakpoints es una lista de anchos en px, por ejemplo 576,768,992'))
         return 1
     tactiles = {x.strip() for x in a.tactil.split(',') if x.strip()} if a.tactil else None
     rng = random.Random(m.corrida['semilla'] + CR.SEMILLA_PANTALLAS)
     try:
         datos, avisos = VIS.elegir_tamanos(m, R.Red(m), M.theta_p50(m), rng, a.n, a.cobertura, cortes, tactiles)
     except KeyError as e:
-        _err(f'a la red le falta {e}: revisa `statfish validar <corrida> --parcial`')
+        _err(T('a la red le falta {0}: revisa `statfish validar <corrida> --parcial`', e))
         return 1
     CR.escribir(corrida.ruta('render', 'pantallas.json'), M.json_estable(datos))
     escritos = ['render/pantallas.json']
@@ -332,25 +336,25 @@ def cmd_pantallas(a):
         if guion is not None:
             CR.escribir(ruta_guion, M.json_estable(guion))
             escritos.append('render/guion.json')
-    print(f'{len(datos["tamanos"])} tamaños cubren {util.pct(datos["cobertura"])} de la población '
-          f'(pedido: {util.pct(a.cobertura)}; breakpoints: {", ".join(map(str, cortes)) or "ninguno"})')
+    print(T('{0} tamaños cubren {1} de la población (pedido: {2}; breakpoints: {3})', len(datos["tamanos"]),
+            util.pct(datos["cobertura"]), util.pct(a.cobertura), ", ".join(map(str, cortes)) or "ninguno"))
     for t in datos['tamanos']:
-        print(f'  {t["ventana"]:>10}  {t["dispositivo"]}{" (táctil)" if t["tactil"] else ""}, clase {t["clase"]}: '
-              f'{util.pct(t["masa"])} de los usuarios ({", ".join(t["motivos"])})')
+        print(T('  {0}  {1}{2}, clase {3}: {4} de los usuarios ({5})', format(t["ventana"], '>10'), t["dispositivo"],
+                T(' (táctil)') if t["tactil"] else "", T(t["clase"]), util.pct(t["masa"]), ", ".join(t["motivos"])))
     for g in datos['sin_cubrir']:
-        print(f'  sin render: {g["dispositivo"]}, clase {g["clase"]} ({util.pct(g["masa"])})')
+        print(T('  sin render: {0}, clase {1} ({2})', g["dispositivo"], T(g["clase"]), util.pct(g["masa"])))
     bajos = [f'{s} ({util.pct(p["cubierta"])})' for s, p in datos['perfiles'].items() if p['cubierta'] < a.cobertura]
     if bajos:
-        print(f'  ⚠ perfiles bajo la cobertura pedida: {", ".join(bajos)}')
+        print(T('  ⚠ perfiles bajo la cobertura pedida: {0}', ", ".join(bajos)))
     for x in avisos:
         print(f'  ⚠ {x}')
     if os.path.exists(ruta_guion):
         for x in VIS.revisar_guion(M.leer_json(ruta_guion)):
             print(f'  ✗ {x}')
     else:
-        print('  ✗ falta render/guion.json: escríbelo desde descubrimientos/pantallas.toml')
-    print(f'escrito: {", ".join(escritos)}')
-    print('siguiente: bin/statfish-render <corrida> --url <servidor del producto>, y luego statfish visual <corrida>')
+        print(T('  ✗ falta render/guion.json: escríbelo desde descubrimientos/pantallas.toml'))
+    print(T('escrito: {0}', ", ".join(escritos)))
+    print(T('siguiente: bin/statfish-render <corrida> --url <servidor del producto>, y luego statfish visual <corrida>'))
     return 0
 
 
@@ -359,13 +363,13 @@ def cmd_visual(a):
     corrida = M.Corrida(a.corrida)
     m = _cargar(corrida)
     if m.visual is None:
-        _err('la corrida no tiene render: corre statfish pantallas y bin/statfish-render')
+        _err(T('la corrida no tiene render: corre statfish pantallas y bin/statfish-render'))
         return 1
     ruta_guion = corrida.ruta('render', 'guion.json')
     errores = VIS.revisar_guion(M.leer_json(ruta_guion)) if os.path.exists(ruta_guion) \
-        else ['falta render/guion.json']
+        else [T('falta render/guion.json')]
     vals = VIS.valores(M.theta_p50(m).P)
-    print('F16 en p50: r = {:.2f}, β = {:.2f}, γ = {:.2f}, ρ = {:.2f}'.format(*vals))
+    print(T('F16 en p50: r = {:.2f}, β = {:.2f}, γ = {:.2f}, ρ = {:.2f}').format(*vals))
     for p in sorted(m.visual.render):
         print(p)
         for vid in sorted(m.visual.render[p], key=VIS.ancho_alto):
@@ -373,20 +377,20 @@ def cmd_visual(a):
             at = VIS.atenciones(render, *vals[:3])
             total = sum(at)
             med = VIS.medir(render, vals)
-            print(f'  {vid} ({render["ventana"].get("dispositivo")}): {sum(1 for x in at if x > 0)} elementos '
-                  f'interactivos a la vista; la página mide {render["pagina"]["alto"]} px de alto')
+            print(T('  {0} ({1}): {2} elementos interactivos a la vista; la página mide {3} px de alto', vid,
+                    render["ventana"].get("dispositivo"), sum(1 for x in at if x > 0), render["pagina"]["alto"]))
             for e in render['elementos']:
                 if not e.get('id'):
                     continue
                 x = med[e['id']]
-                estado = ('el selector no encuentra nada' if e.get('encontrado') is False else
-                          'no se ve' if not e.get('visible') else 'algo lo tapa' if e.get('tapado') else '')
-                print(f'    {e["id"]:<24} encuentra {util.pct(x["encuentra"]):>7}  (primera mirada '
-                      f'{util.pct(x["cuota"])}){"  · " + estado if estado else ""}')
+                estado = (T('el selector no encuentra nada') if e.get('encontrado') is False else
+                          T('no se ve') if not e.get('visible') else T('algo lo tapa') if e.get('tapado') else '')
+                print(T('    {0} encuentra {1}  (primera mirada {2}){3}', format(e["id"], '<24'),
+                        format(util.pct(x["encuentra"]), '>7'), util.pct(x["cuota"]), "  · " + estado if estado else ""))
             otros = sorted(((ai / total, i) for i, (ai, e) in enumerate(zip(at, render['elementos']))
                             if ai > 0 and not e.get('id')), key=lambda t: (-t[0], t[1]))[:3]
             if otros:
-                print('    compiten: ' + '; '.join(
+                print(T('    compiten: ') + '; '.join(
                     f'«{render["elementos"][i].get("texto") or render["elementos"][i].get("selector")}» '
                     f'{util.pct(s)}' for s, i in otros))
     # Los campos en JSON y en imagen, los mismos que deja `statfish correr`, para mirarlos antes de correr todo.
@@ -400,7 +404,7 @@ def cmd_visual(a):
     imagenes = VIS.imagenes(m, campos, corrida.raiz)
     for r, datos in sorted(imagenes.items()):
         CR.escribir_bytes(corrida.ruta(*r.split('/')), datos)
-    print(f'imágenes: {", ".join(sorted(imagenes))}')
+    print(T('imágenes: {0}', ", ".join(sorted(imagenes))))
     for x in errores:
         print(f'  ✗ {x}')
     for x in m.avisos:
@@ -416,7 +420,7 @@ def cmd_patrones(a):
     corrida = M.Corrida(a.corrida)
     ctx = corrida.contexto()
     if not ctx:
-        _err('la corrida no tiene contexto.toml: corre primero `statfish contexto`')
+        _err(T('la corrida no tiene contexto.toml: corre primero `statfish contexto`'))
         return 1
     catalogo = CTX.leer_patrones(a.catalogo)
     aplican, _ = CTX.patrones_aplicables(ctx, catalogo)
@@ -440,15 +444,15 @@ def cmd_patrones(a):
         return 0
     pat = [x for x in salida if x['tipo'] != 'descartada']
     des = [x for x in salida if x['tipo'] == 'descartada']
-    print(f'{len(pat)} patrones aplican a este contexto (revisa cada uno: presente, ausente o no verificable):')
+    print(T('{0} patrones aplican a este contexto (revisa cada uno: presente, ausente o no verificable):', len(pat)))
     for x in pat:
-        print(f'\n  [{x["estado"]}] {x["id"]}: {x["titulo"]}')
+        print(f'\n  [{T(x["estado"])}] {x["id"]}: {x["titulo"]}')
         for pista in x['pistas']:
             print(f'      · {pista}')
         for l in x.get('lugares', []):
             print(f'      → {l["cita"]}: {l["texto"]}')
     if des:
-        print(f'\n{len(des)} hipótesis ya descartadas en otros casos (no las propongas sin evidencia nueva):')
+        print(T('\n{0} hipótesis ya descartadas en otros casos (no las propongas sin evidencia nueva):', len(des)))
         for x in des:
             print(f'  - {x["id"]}: {x["titulo"]}')
     return 0
@@ -466,35 +470,35 @@ def cmd_anclas(a):
             continue
         estado, vence = CTX.estado_ancla(an, hoy)
         filas.append((aid, an, archivo, estado, vence))
-    print(f'Registro de anclas ({len(filas)}), al {hoy.isoformat()}:')
+    print(T('Registro de anclas ({0}), al {1}:', len(filas), hoy.isoformat()))
     for aid, an, archivo, estado, vence in filas:
-        marca = '⚠ vencida' if estado == 'vencida' else estado
-        print(f'  {aid}  [{marca}, vence {vence}]  {an.get("titulo", "")}  ({archivo})')
+        marca = T('⚠ vencida') if estado == 'vencida' else T(estado)
+        print(T('  {0}  [{1}, vence {2}]  {3}  ({4})', aid, marca, vence, an.get("titulo", ""), archivo))
     vencidas = [f for f in filas if f[3] == 'vencida']
     if vencidas:
-        print(f'\n{len(vencidas)} anclas vencidas: consúltalas de nuevo con su plantilla de URL antes de usarlas.')
+        print(T('\n{0} anclas vencidas: consúltalas de nuevo con su plantilla de URL antes de usarlas.', len(vencidas)))
     if a.corrida:
         corrida = M.Corrida(a.corrida)
         m = _cargar(corrida, parcial=True)
         usadas = m.anclas_usadas()
         propias = corrida.anclas()
-        print(f'\nLa corrida usa {len(usadas)} anclas:')
+        print(T('\nLa corrida usa {0} anclas:', len(usadas)))
         faltan = []
         for aid, ids in sorted(usadas.items()):
             if aid in propias:
-                print(f'  ✓ {aid} (copiada) ← {", ".join(sorted(ids))}')
+                print(T('  ✓ {0} (copiada) ← {1}', aid, ", ".join(sorted(ids))))
             elif aid in registro:
                 faltan.append(aid)
-                print(f'  · {aid} (en el registro, sin copiar) ← {", ".join(sorted(ids))}')
+                print(T('  · {0} (en el registro, sin copiar) ← {1}', aid, ", ".join(sorted(ids))))
             else:
-                print(f'  ✗ {aid}: no está en el registro ni en la corrida ← {", ".join(sorted(ids))}')
+                print(T('  ✗ {0}: no está en el registro ni en la corrida ← {1}', aid, ", ".join(sorted(ids))))
         if a.copiar:
             for archivo in sorted({registro[aid][1] for aid in faltan}):
                 origen = os.path.join(a.registro or os.path.join(CTX.DATOS, 'anclas'), archivo)
                 destino = corrida.ruta('anclas', archivo)
                 os.makedirs(os.path.dirname(destino), exist_ok=True)
                 shutil.copy(origen, destino)
-                print(f'  copiada: anclas/{archivo}')
+                print(T('  copiada: anclas/{0}', archivo))
     return 1 if vencidas and a.estricto else 0
 
 
@@ -506,31 +510,32 @@ def cmd_evidencia(a):
     ev = EV.verificar(corrida, a.repo)
     CR.escribir(corrida.ruta('salida', 'evidencia.json'), M.json_estable(ev))
     r = ev['resumen']
-    print(f'{r["citas"]} citas ({r["unicas"]} distintas) contra {(ev.get("commit_actual") or "—")[:7]} '
-          f'(corrida: {ev["commit_corrida"][:7] or "—"}):')
+    print(T('{0} citas ({1} distintas) contra {2} (corrida: {3}):', r["citas"], r["unicas"],
+            (ev.get("commit_actual") or "—")[:7], ev["commit_corrida"][:7] or "—"))
     for k in ('vigente', 'desplazada', 'vencida', 'sin_extracto', 'no_verificable'):
         if r.get(k):
-            print(f'  {k}: {r[k]}')
+            print(f'  {T(k)}: {r[k]}')
     for x in ev.get('relacionados', []):
-        print(f'  relacionado {x["nombre"]}: {(x["commit_actual"] or "—")[:7]} (corrida: {x["commit_corrida"][:7] or "—"})')
+        print(T('  relacionado {0}: {1} (corrida: {2})', x["nombre"], (x["commit_actual"] or "—")[:7],
+                x["commit_corrida"][:7] or "—"))
     vistos = set()
     for c in ev['citas']:
         if c['estado'] == 'vigente' or (c['cita'], c['estado']) in vistos:
             continue
         vistos.add((c['cita'], c['estado']))
         extra = f' → {c["nueva_cita"]}' if c.get('nueva_cita') else ''
-        sug = f' (sugerido: «{c["sugerido"]}»)' if c.get('sugerido') else ''
-        print(f'  ✗ {c["cita"]} [{c["estado"]}{extra}] {c.get("motivo", "")}{sug} — {c["origen"]}')
+        sug = T(' (sugerido: «{0}»)', c["sugerido"]) if c.get('sugerido') else ''
+        print(f'  ✗ {c["cita"]} [{T(c["estado"])}{extra}] {c.get("motivo", "")}{sug} — {c["origen"]}')
     if ev['solo_comentario']:
-        print(f'solo comentario: {ev["solo_comentario"]} citas. Un comentario dice lo que alguien creyó, no lo que '
-              'hace el código: cita la línea que aplica la regla')
+        print(T('solo comentario: {0} citas. Un comentario dice lo que alguien creyó, no lo que hace el código: cita '
+                'la línea que aplica la regla', ev["solo_comentario"]))
         vistos = set()
         for c in ev['citas']:
             if c.get('comentario') and c['cita'] not in vistos:
                 vistos.add(c['cita'])
                 print(f'  ⚠ {c["cita"]} — {c["origen"]}')
     if ev.get('precision') is not None:
-        print(f'precisión automática: {util.pct(ev["precision"])}')
+        print(T('precisión automática: {0}', util.pct(ev["precision"])))
     return 0 if not any(r.get(k) for k in ('vencida', 'sin_extracto')) else 1
 
 
@@ -570,20 +575,20 @@ def validar(corrida, m, n=4000, sorteos=8):
             try:
                 u, _ = red.muestrear(red.uno(rng), th)
             except R.SinCaso as e:
-                anotar(errores, f'red ({nombre}): ningún caso de la variable {e} calzó con un usuario')
+                anotar(errores, T('red ({0}): ningún caso de la variable {1} calzó con un usuario', nombre, e))
                 continue
             except Exception as e:
                 anotar(errores, f'red ({nombre}): {type(e).__name__}: {e}')
                 continue
             for var, val in u.items():
                 if _clave(val) not in valores[var]:
-                    anotar(errores, f'variable {var}: el valor «{val}» no está en valores')
+                    anotar(errores, T('variable {0}: el valor «{1}» no está en valores', var, val))
             for i in red.restricciones(u):
-                anotar(errores, f'restricción violada ({nombre}): {m.restricciones[i]["texto"]}')
+                anotar(errores, T('restricción violada ({0}): {1}', nombre, m.restricciones[i]["texto"]))
             if coherencia is not None and nombre == 'p50':
                 coherencia.anotar(u)
             if red.perfil(u) is None:
-                anotar(errores, 'un usuario no calzó con ningún perfil: el último debería ser si = "True"')
+                anotar(errores, T('un usuario no calzó con ningún perfil: el último debería ser si = "True"'))
             try:
                 red.factores(u)
             except Exception as e:
@@ -600,13 +605,14 @@ def validar(corrida, m, n=4000, sorteos=8):
                         if malo and nombre.startswith('sorteo'):
                             negativos += 1
                         elif malo:
-                            anotar(errores, f'[contagio] {k} ({nombre}, opinión {o}): {x!r}, fuera de '
+                            anotar(errores, T('[contagio] {0} ({1}, opinión {2}): {3}, fuera de ', k, nombre, o,
+                                              repr(x))
                                             + ('[0, 1]' if k in CT.EN_0_1 else '[0, ∞)'))
                 if not 0 <= h <= 1:
-                    anotar(errores, f'[contagio] homofilia ({nombre}): {h!r}, fuera de [0, 1]')
+                    anotar(errores, T('[contagio] homofilia ({0}): {1}, fuera de [0, 1]', nombre, repr(h)))
             for previa in previas:
                 uu = u if previa is None else {**u, CT.VARIABLE: previa}
-                con = '' if previa in (None, 'ninguna') else f', opinión previa {previa}'
+                con = '' if previa in (None, 'ninguna') else T(', opinión previa {0}', previa)
                 # Ramas de cada estado alcanzable.
                 try:
                     pila, visto = [cad.inicio], set()
@@ -619,80 +625,82 @@ def validar(corrida, m, n=4000, sorteos=8):
                         rs = cad.ramas(uu, th, s, cache)
                         total = sum(r[0] for r in rs)
                         if abs(total - 1) > 1e-9:
-                            anotar(errores, f'estado {s[0]} ({nombre}{con}): las ramas suman {total!r}, no 1')
+                            anotar(errores, T('estado {0} ({1}{2}): las ramas suman {3}, no 1', s[0], nombre, con,
+                                              repr(total)))
                         for r in rs:
                             if r[0] < -1e-12 or r[0] > 1 + 1e-12:
                                 if nombre.startswith('sorteo'):
                                     negativos += 1
                                 else:
-                                    anotar(errores, f'estado {s[0]} ({nombre}{con}): probabilidad fuera de [0, 1]: '
-                                                    f'{r[0]!r}')
+                                    anotar(errores, T('estado {0} ({1}{2}): probabilidad fuera de [0, 1]: {3}', s[0],
+                                                      nombre, con, repr(r[0])))
                             if r[3] and r[3] not in m.reglas:
-                                anotar(errores, f'estado {s[0]}: la regla «{r[3]}» no está en [[reglas]]')
+                                anotar(errores, T('estado {0}: la regla «{1}» no está en [[reglas]]', s[0], r[3]))
                             if r[1][0] != C.FIN and r[0] > 0:
                                 pila.append(r[1])
                     acum, por_regla = cad.evaluar(uu, th)
                     if no_ocurren:
                         for r, _ in COM.restan(comp, m, por_regla):
-                            anotar(errores, f'regla {r}: la comprobación dice que no ocurre, pero resta usuarios. '
-                                            'Quita la fricción del modelo o corrige el guion y vuelve a comprobar')
+                            anotar(errores, T('regla {0}: la comprobación dice que no ocurre, pero resta usuarios. '
+                                              'Quita la fricción del modelo o corrige el guion y vuelve a comprobar', r))
                     if abs(sum(acum.values()) - 1) > 1e-9:
-                        anotar(errores, f'cadena ({nombre}{con}): los desenlaces de un usuario suman '
-                                        f'{sum(acum.values())!r}')
+                        anotar(errores, T('cadena ({0}{1}): los desenlaces de un usuario suman {2}', nombre, con,
+                                          repr(sum(acum.values()))))
                 except (C.SinCaso, C.ErrorCadena) as e:
                     anotar(errores, f'cadena ({nombre}{con}): {e}')
                 except Exception as e:
                     anotar(errores, f'cadena ({nombre}{con}): {type(e).__name__}: {e}')
     if negativos:
-        avisos.append(f'con parámetros sorteados aparecen {negativos} probabilidades fuera de [0, 1]: '
-                      'revisa las expresiones del tipo 1 − a − b')
+        avisos.append(T('con parámetros sorteados aparecen {0} probabilidades fuera de [0, 1]: revisa las expresiones '
+                        'del tipo 1 − a − b', negativos))
     # Coherencia de las personas (F18), con los usuarios en p50.
     if coherencia is not None:
         for c in coherencia.resultado():
-            cota = ' y '.join(x for x in (f'≤ {util.pct(c["maximo"], 1)}' if c['maximo'] is not None else '',
+            cota = T(' y ').join(x for x in (f'≤ {util.pct(c["maximo"], 1)}' if c['maximo'] is not None else '',
                                           f'≥ {util.pct(c["minimo"], 1)}' if c['minimo'] is not None else '') if x)
             if c['dentro'] is None:
-                avisos.append(f'coherencia {c["id"]}: ningún usuario en p50 cumple «dado», no se puede revisar')
+                avisos.append(T('coherencia {0}: ningún usuario en p50 cumple «dado», no se puede revisar', c["id"]))
             elif not c['dentro']:
-                errores.append(f'coherencia {c["id"]}: {c["texto"]}: la red da {util.pct(c["muestra"], 1)} '
-                               f'(n = {c["n"]}) y la cota es {cota} (F18). Condiciona la variable para respetarla')
+                errores.append(T('coherencia {0}: {1}: la red da {2} (n = {3}) y la cota es {4} (F18). Condiciona la '
+                                 'variable para respetarla', c["id"], c["texto"], util.pct(c["muestra"], 1), c["n"],
+                                 cota))
     # Anclas: copiadas en la corrida y vigentes a la fecha de la corrida.
     propias = corrida.anclas()
     ctx = corrida.contexto()
     fecha = ctx.get('corrida', {}).get('fecha')
     for aid, ids in sorted(m.anclas_usadas().items()):
         if aid not in propias:
-            errores.append(f'ancla {aid}: no está copiada en anclas/ (statfish anclas --corrida … --copiar)')
+            errores.append(T('ancla {0}: no está copiada en anclas/ (statfish anclas --corrida … --copiar)', aid))
             continue
         an, _ = propias[aid]
         if isinstance(fecha, datetime.date):
             estado, vence = CTX.estado_ancla(an, fecha)
             if estado == 'vencida':
-                avisos.append(f'ancla {aid}: venció el {vence}, antes de la fecha de la corrida')
+                avisos.append(T('ancla {0}: venció el {1}, antes de la fecha de la corrida', aid, vence))
         for did in ids:
             x = m.dist.get(did)
             if x is not None and x.fuente == ('ancla', aid) and isinstance(an.get('valores'), dict):
                 for val, p in x.valores:
                     if val in an['valores'] and abs(p - an['valores'][val] / 100) > 0.01:
-                        avisos.append(f'distribución {did}: «{val}» = {p} se aparta más de 1 pp del ancla '
-                                      f'({an["valores"][val]} %)')
+                        avisos.append(T('distribución {0}: «{1}» = {2} se aparta más de 1 pp del ancla ({3} %)', did,
+                                        val, p, an["valores"][val]))
     # Revisión de coherencia: con [personas] tiene que haberla, y cada marca del consenso necesita una decisión.
     if corrida.existe(REV.CONSENSO):
         decisiones = corrida.toml(REV.COHERENCIA)
         errores += REV.revisar_decisiones(decisiones)
         falta = REV.sin_decision(M.leer_json(corrida.ruta(REV.CONSENSO)), decisiones)
         if falta:
-            avisos.append(f'revisión de coherencia: {len(falta)} marcas sin decisión en '
-                          f'descubrimientos/coherencia.toml ({", ".join(falta)})')
+            avisos.append(T('revisión de coherencia: {0} marcas sin decisión en descubrimientos/coherencia.toml ({1})',
+                            len(falta), ", ".join(falta)))
     elif m.personas:
-        avisos.append(f'{REV.SIN_REVISION}: falta descubrimientos/revision/consenso.json. Corre la etapa 3b '
-                      '(statfish revision <corrida> muestra, tres revisores y statfish revision <corrida> consenso). '
-                      'Si no, el informe dirá que no hubo revisión')
+        avisos.append(T('{0}: falta descubrimientos/revision/consenso.json. Corre la etapa 3b (statfish revision '
+                        '<corrida> muestra, tres revisores y statfish revision <corrida> consenso). Si no, el informe '
+                        'dirá que no hubo revisión', T(REV.SIN_REVISION)))
     # Patrones citados por las reglas.
     ids_patrones = {p['id'] for p in CTX.leer_patrones()}
     for r in m.reglas.values():
         if r.patron and r.patron not in ids_patrones:
-            avisos.append(f'regla {r.id}: el patrón {r.patron} no está en el catálogo')
+            avisos.append(T('regla {0}: el patrón {1} no está en el catálogo', r.id, r.patron))
     # Cada candidato que un explorador respondió «regla» entra al modelo o se descarta con su motivo.
     respuestas = (corrida.toml(os.path.join('descubrimientos', 'candidatos.toml')) or {}).get('candidatos', [])
     if respuestas:
@@ -700,18 +708,19 @@ def validar(corrida, m, n=4000, sorteos=8):
         citas += [e.get('cita', '') for d in (corrida.toml('recorrido.toml') or {}).get('descartadas', [])
                   for e in d.get('evidencia', []) if isinstance(e, dict)]
         for x in CAN.sin_modelo(respuestas, citas):
-            errores.append(f'candidato {x["id"]} ({x["lugar"]}): el explorador lo respondió «regla» y nada del modelo '
-                           'cita ese lugar. Agrega la cita a la regla que lo cubre, escribe la regla, o descártalo en '
-                           '[[descartadas]] de recorrido.toml con su por_que')
+            errores.append(T('candidato {0} ({1}): el explorador lo respondió «regla» y nada del modelo cita ese '
+                             'lugar. Agrega la cita a la regla que lo cubre, escribe la regla, o descártalo en '
+                             '[[descartadas]] de recorrido.toml con su por_que', x["id"], x["lugar"]))
     # Fricciones que solo citan comentarios (contra el repo, si está a mano).
     for rid in EV.fricciones_en_comentarios(corrida, m):
-        avisos.append(f'regla {rid}: es fricción y toda su evidencia es un comentario. Cita el código que la aplica, '
-                      'en este repo o en uno relacionado (statfish contexto --repo-relacionado), o déjala como prior '
-                      'y di por qué en «Lo que el código no ve»')
+        avisos.append(T('regla {0}: es fricción y toda su evidencia es un comentario. Cita el código que la aplica, '
+                        'en este repo o en uno relacionado (statfish contexto --repo-relacionado), o déjala como '
+                        'prior y di por qué en «Lo que el código no ve»', rid))
     # Hallazgos: la clase, si la traen.
     for h in (corrida.toml('hallazgos.toml') or {}).get('hallazgos', []):
         if 'clase' in h and h['clase'] not in COM.CLASES:
-            errores.append(f'hallazgo {h.get("id")}: clase «{h["clase"]}» no válida ({", ".join(COM.CLASES)})')
+            errores.append(T('hallazgo {0}: clase «{1}» no válida ({2})', h.get("id"), h["clase"],
+                             ", ".join(COM.CLASES)))
     # Lectura: cifras a mano.
     if corrida.existe('lectura.md'):
         avisos += INF.cifras_a_mano(M.leer_texto(corrida.ruta('lectura.md')))
@@ -725,7 +734,7 @@ def _clave(v):
 def cmd_validar(a):
     corrida = M.Corrida(a.corrida)
     if a.parcial and not corrida.por_partes() and not corrida.existe('modelo.toml'):
-        _err('todavía no hay modelo: escribe modelo/<parte>.toml o modelo.toml')
+        _err(T('todavía no hay modelo: escribe modelo/<parte>.toml o modelo.toml'))
         return 1
     try:
         m = corrida.modelo(parcial=a.parcial)
@@ -734,25 +743,25 @@ def cmd_validar(a):
             print(f'  ✗ {x}')
         for x in e.avisos:
             print(f'  ⚠ {x}')
-        print(f'{len(e.errores)} errores')
+        print(T('{0} errores', len(e.errores)))
         return 1
     if m.pendientes:
         # Con referencias sin resolver no se puede sortear a nadie: se revisa lo escrito y se lista lo que falta.
         for x in m.pendientes:
-            print(f'  · pendiente: {x}')
+            print(T('  · pendiente: {0}', x))
         for x in m.avisos:
             print(f'  ⚠ {x}')
-        print(f'lo escrito está bien · {len(m.pendientes)} pendientes · {len(m.avisos)} avisos')
+        print(T('lo escrito está bien · {0} pendientes · {1} avisos', len(m.pendientes), len(m.avisos)))
         return 0
     errores, avisos = validar(corrida, m)
     for x in errores:
         print(f'  ✗ {x}')
     for x in avisos:
         print(f'  ⚠ {x}')
-    print(f'{len(m.variables)} variables, {len(m.parametros)} parámetros, {len(m.distribuciones)} distribuciones, '
-          f'{len(m.reglas)} reglas ({len(m.fricciones)} de fricción), {len(m.estados)} estados, '
-          f'{len(m.perfiles)} perfiles, {len(m.factores)} factores, {len(m.hipotesis)} hipótesis')
-    print('válido' if not errores else f'{len(errores)} errores', f'· {len(avisos)} avisos')
+    print(T('{0} variables, {1} parámetros, {2} distribuciones, {3} reglas ({4} de fricción), {5} estados, {6} '
+            'perfiles, {7} factores, {8} hipótesis', len(m.variables), len(m.parametros), len(m.distribuciones),
+            len(m.reglas), len(m.fricciones), len(m.estados), len(m.perfiles), len(m.factores), len(m.hipotesis)))
+    print(T('válido') if not errores else T('{0} errores', len(errores)), T('· {0} avisos', len(avisos)))
     return 1 if errores else 0
 
 
@@ -764,7 +773,7 @@ def cmd_elicitar(a):
     base = corrida.ruta('elicitacion')
     archivos = sorted(f for f in os.listdir(base) if f.startswith('k') and f.endswith('.json')) if os.path.isdir(base) else []
     if not archivos:
-        _err('no hay elicitacion/k*.json: lanza antes el agente statfish:elicitador K veces')
+        _err(T('no hay elicitacion/k*.json: lanza antes el agente statfish:elicitador K veces'))
         return 1
     ks = [M.leer_json(os.path.join(base, f)) for f in archivos]
     params = {}
@@ -783,7 +792,7 @@ def cmd_elicitar(a):
         if r['jsd'] is not None:
             jsds.append((r['jsd'], pid))
         if len(lista) != len(ks):
-            r['aviso'] = f'solo {len(lista)} de {len(ks)} elicitaciones lo responden'
+            r['aviso'] = T('solo {0} de {1} elicitaciones lo responden', len(lista), len(ks))
     for did, lista in dists.items():
         r = I.combinar_categoricas(lista)
         salida['distribuciones'][did] = r
@@ -792,11 +801,12 @@ def cmd_elicitar(a):
     salida['jsd_max'] = max(jsds)[0] if jsds else None
     salida['inestables'] = [x for j, x in sorted(jsds, reverse=True) if j > I.UMBRAL_JSD]
     CR.escribir(os.path.join(base, 'combinada.json'), M.json_estable(salida))
-    print(f'K = {len(ks)} elicitaciones: {len(params)} parámetros y {len(dists)} distribuciones → elicitacion/combinada.json')
+    print(T('K = {0} elicitaciones: {1} parámetros y {2} distribuciones → elicitacion/combinada.json', len(ks),
+            len(params), len(dists)))
     if salida['jsd_max'] is not None:
-        print(f'JSD máxima: {util.dec(salida["jsd_max"], 3)} (umbral {util.dec(I.UMBRAL_JSD, 2)})')
+        print(T('JSD máxima: {0} (umbral {1})', util.dec(salida["jsd_max"], 3), util.dec(I.UMBRAL_JSD, 2)))
     for x in salida['inestables']:
-        print(f'  ⚠ {x}: las elicitaciones no coinciden (JSD > 0,05); revisa la definición o busca un ancla')
+        print(T('  ⚠ {0}: las elicitaciones no coinciden (JSD > 0,05); revisa la definición o busca un ancla', x))
     if a.toml:
         print()
         for pid, r in salida['parametros'].items():
@@ -820,7 +830,7 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
     m = _cargar(corrida)
     errores, avisos = validar(corrida, m, n=1500, sorteos=4)
     if errores:
-        _err('el modelo no pasa validar:')
+        _err(T('el modelo no pasa validar:'))
         for x in errores:
             print(f'  ✗ {x}', file=sys.stderr)
         return 1
@@ -847,7 +857,7 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
         if isinstance(fecha, datetime.date):
             estado, vence = CTX.estado_ancla(an, fecha)
         else:
-            estado, vence = 'sin fecha de corrida', None
+            estado, vence = T('sin fecha de corrida'), None
         anclas[aid] = (an, estado, vence)
     elic = None
     if corrida.existe('elicitacion/combinada.json'):
@@ -866,7 +876,7 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
                                     capturas=capturas, comprobacion=comp, revision=revision)
     err = list(dict.fromkeys(err + err2 + err3))
     if err:
-        _err('hay marcadores que no se resuelven:')
+        _err(T('hay marcadores que no se resuelven:'))
         for x in err:
             print(f'  ✗ {x}', file=sys.stderr)
         return 1
@@ -906,14 +916,15 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
         for x in avisos:
             print(f'  ⚠ {x}', file=sys.stderr)
         met = res['metricas']
-        print('métricas (p50): ' + ', '.join(f'{k} = {util.pct(v, 2)}' for k, v in met.items()))
+        print(T('métricas (p50): ') + ', '.join(f'{k} = {util.pct(v, 2)}' for k, v in met.items()))
         cp, ca = res['cobertura']['pares'], res['cobertura']['arcos']
-        print(f'cobertura: {cp["cubiertos"]}/{cp["universo"]} pares, {ca["cubiertos_total"]}/{ca["universo"]} arcos')
-        print(f'evidencia: {ev["resumen"].get("vigente", 0)} vigentes de {ev["resumen"]["citas"]} citas')
+        print(T('cobertura: {0}/{1} pares, {2}/{3} arcos', cp["cubiertos"], cp["universo"], ca["cubiertos_total"],
+                ca["universo"]))
+        print(T('evidencia: {0} vigentes de {1} citas', ev["resumen"].get("vigente", 0), ev["resumen"]["citas"]))
         visuales = [s for s in salidas if s.startswith('salida/visual/')]
         otras = [s for s in salidas if s.startswith('salida/') and s not in visuales]
-        print('escrito: informe.md, informe.html, manifiesto.json, ' + ', '.join(otras)
-              + (f'; salida/visual/: {len(visuales) // 2} campos, en JSON y en PNG' if visuales else ''))
+        print(T('escrito: informe.md, informe.html, manifiesto.json, ') + ', '.join(otras)
+              + (T('; salida/visual/: {0} campos, en JSON y en PNG', len(visuales) // 2) if visuales else ''))
     return 0
 
 
@@ -927,18 +938,18 @@ def cmd_correr(a):
 def cmd_reproducir(a):
     corrida = M.Corrida(a.corrida)
     if not corrida.existe('manifiesto.json'):
-        _err('la corrida no tiene manifiesto.json: córrela primero con `statfish correr`')
+        _err(T('la corrida no tiene manifiesto.json: córrela primero con `statfish correr`'))
         return 1
     man = M.leer_json(corrida.ruta('manifiesto.json'))
     informe = {'motor_guardado': man['motor'], 'motor_actual': M.VERSION_MOTOR, 'entradas_cambiadas': [],
                'salidas': {}, 'evidencia': {}, 'hallazgos': []}
     for r, h in man['entradas'].items():
         if not corrida.existe(r):
-            informe['entradas_cambiadas'].append(f'{r} (ya no está)')
+            informe['entradas_cambiadas'].append(T('{0} (ya no está)', r))
         elif CR.sha256(corrida.ruta(r)) != h:
             informe['entradas_cambiadas'].append(r)
     nuevas = [r for r in corrida.archivos_entrada() if r not in man['entradas'] and r != 'manifiesto.json']
-    informe['entradas_cambiadas'] += [f'{r} (nueva)' for r in nuevas]
+    informe['entradas_cambiadas'] += [T('{0} (nueva)', r) for r in nuevas]
     with tempfile.TemporaryDirectory(prefix='statfish-') as tmp:
         copia = os.path.join(tmp, 'corrida')
         shutil.copytree(corrida.raiz, copia, ignore=shutil.ignore_patterns('informe.md', 'informe.html',
@@ -949,7 +960,7 @@ def cmd_reproducir(a):
                 shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
         codigo = correr(M.Corrida(copia), man['semilla'], man['rapido'], reusar_evidencia=True, silencioso=True)
         if codigo:
-            _err('no se pudo recalcular la corrida')
+            _err(T('no se pudo recalcular la corrida'))
             return 1
         iguales = True
         for r in man['salidas']:
@@ -974,20 +985,20 @@ def cmd_reproducir(a):
                             'resumen': ev['resumen'], 'cambios': list({x['cita']: x for x in cambios}.values())}
     informe['hallazgos'] = EV.hallazgos_afectados(corrida, ev)
     CR.escribir(corrida.ruta('salida', 'reproduccion.json'), M.json_estable(informe))
-    print(f'motor: guardado {man["motor"]}, actual {M.VERSION_MOTOR}')
+    print(T('motor: guardado {0}, actual {1}', man["motor"], M.VERSION_MOTOR))
     if informe['entradas_cambiadas']:
-        print('entradas que cambiaron desde la corrida: ' + ', '.join(informe['entradas_cambiadas']))
+        print(T('entradas que cambiaron desde la corrida: ') + ', '.join(informe['entradas_cambiadas']))
     for r, e in informe['salidas'].items():
-        print(f'  {"✓" if e == "idéntico" else "✗"} {r}: {e}')
-    print(f'evidencia contra {(ev.get("commit_actual") or "—")[:7]} (corrida: {man.get("commit", "")[:7]}): '
-          + ', '.join(f'{v} {k}' for k, v in ev['resumen'].items() if k not in ('citas', 'unicas', 'vigentes_unicas')))
+        print(f'  {"✓" if e == "idéntico" else "✗"} {r}: {T(e)}')
+    print(T('evidencia contra {0} (corrida: {1}): ', (ev.get("commit_actual") or "—")[:7], man.get("commit", "")[:7])
+          + ', '.join(f'{v} {T(k)}' for k, v in ev['resumen'].items() if k not in ('citas', 'unicas', 'vigentes_unicas')))
     for c in informe['evidencia']['cambios']:
-        print(f'  · {c["cita"]}: {c["antes"]} → {c["ahora"]}' + (f' ({c["nueva_cita"]})' if c.get('nueva_cita') else ''))
+        print(f'  · {c["cita"]}: {T(c["antes"])} → {T(c["ahora"])}' + (f' ({c["nueva_cita"]})' if c.get('nueva_cita') else ''))
     for h in informe['hallazgos']:
-        print(f'  ⚠ hallazgo {h["id"]}: {h["aviso"]} ({", ".join(h["citas_vencidas"])})')
+        print(T('  ⚠ hallazgo {0}: {1} ({2})', h["id"], T(h["aviso"]), ", ".join(h["citas_vencidas"])))
     imagenes = any(r.endswith('.png') for r in man['salidas'])
-    print(('reproducible: los mismos bytes' + (' (en las imágenes, los mismos píxeles)' if imagenes else ''))
-          if iguales else 'NO reproducible: hay salidas distintas')
+    print((T('reproducible: los mismos bytes') + (T(' (en las imágenes, los mismos píxeles)') if imagenes else ''))
+          if iguales else T('NO reproducible: hay salidas distintas'))
     return 0 if iguales else 1
 
 
@@ -1018,22 +1029,23 @@ def cmd_comparar(a):
     if a.json:
         print(json.dumps(salida, ensure_ascii=False, indent=1))
         return 0
-    print(f'| Métrica | {os.path.basename(os.path.normpath(a.a))} | {os.path.basename(os.path.normpath(a.b))} | Diferencia (pp) |')
+    print(T('| Métrica | {0} | {1} | Diferencia (pp) |', os.path.basename(os.path.normpath(a.a)),
+            os.path.basename(os.path.normpath(a.b))))
     print('|---|---|---|---|')
     for k, v in salida['metricas'].items():
         f = lambda x: '—' if x is None else util.pct(x, 2)
         print(f'| {k} | {f(v["a"])} | {f(v["b"])} | {"—" if v["diferencia"] is None else util.pp(v["diferencia"])} |')
-    print(f'\nJSD de los desenlaces: {util.dec(salida["desenlaces_jsd"], 4)} · de los perfiles: '
-          f'{util.dec(salida["perfiles_jsd"], 4)} (umbral 0,05)')
-    print(f'Tres fricciones principales: {", ".join(salida["top3"]["a"])} → {", ".join(salida["top3"]["b"])}')
+    print(T('\nJSD de los desenlaces: {0} · de los perfiles: {1} (umbral 0,05)', util.dec(salida["desenlaces_jsd"], 4),
+            util.dec(salida["perfiles_jsd"], 4)))
+    print(T('Tres fricciones principales: {0} → {1}', ", ".join(salida["top3"]["a"]), ", ".join(salida["top3"]["b"])))
     for r, v in salida['reglas'].items():
         if v['estado'] != 'en las dos':
-            print(f'  regla {r}: {v["estado"]}')
+            print(T('  regla {0}: {1}', r, T(v["estado"])))
     ha, hb = set(salida['hallazgos']['a']), set(salida['hallazgos']['b'])
     for x in sorted(hb - ha):
-        print(f'  hallazgo nuevo: {x}')
+        print(T('  hallazgo nuevo: {0}', x))
     for x in sorted(ha - hb):
-        print(f'  hallazgo que desaparece: {x}')
+        print(T('  hallazgo que desaparece: {0}', x))
     return 0
 
 
@@ -1059,8 +1071,8 @@ def cmd_calibrar(a):
         print(f'  ⚠ {x}')
     datos = CAL.a_calibracion_toml(cal)
     CR.escribir(corrida.ruta('calibracion.toml'), util.a_toml(
-        datos, 'Parámetros posteriores: los escribe `statfish calibrar` desde conteos.toml.\n'
-               'statfish correr los aplica sobre los priors de modelo.toml.'))
+        datos, T('Parámetros posteriores: los escribe `statfish calibrar` desde conteos.toml.\nstatfish correr los '
+                 'aplica sobre los priors de modelo.toml.')))
     # Efecto en las métricas: p50 del prior contra p50 de la posterior, con la misma población.
     red, cad = R.Red(m), C.Cadena(m)
     fs = MU.compilar_metricas(m)
@@ -1076,7 +1088,7 @@ def cmd_calibrar(a):
                'metricas': {k: {'prior': antes[k], 'posterior': despues[k], 'diferencia': despues[k] - antes[k]}
                             for k in antes}}
     CR.escribir(corrida.ruta('salida', 'calibracion.json'), M.json_estable(informe))
-    print('| Parámetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |')
+    print(T('| Parámetro | Prior p50 [p10–p90] | n | Posterior p50 [p10–p90] |'))
     print('|---|---|---|---|')
     for pid, r in cal['parametros'].items():
         p, q = r['prior'], r['posterior']
@@ -1086,10 +1098,10 @@ def cmd_calibrar(a):
         print(f'| {did} (κ {util.dec(r["prior"]["kappa"], 0)} → {util.dec(r["posterior"]["kappa"], 0)}) | '
               + ', '.join(f'{v} {util.pct(p, 1)}' for v, p in r['prior']['valores'].items()) + f' | {r["n"]} | '
               + ', '.join(f'{v} {util.pct(p, 1)}' for v, p in r['posterior']['valores'].items()) + ' |')
-    print('\nEfecto en las métricas (p50, misma población):')
+    print(T('\nEfecto en las métricas (p50, misma población):'))
     for k, v in informe['metricas'].items():
         print(f'  {k}: {util.pct(v["prior"], 2)} → {util.pct(v["posterior"], 2)} ({util.pp(v["diferencia"])} pp)')
-    print('escrito: calibracion.toml, salida/calibracion.json · corre `statfish correr` para el informe calibrado')
+    print(T('escrito: calibracion.toml, salida/calibracion.json · corre `statfish correr` para el informe calibrado'))
     return 0
 
 
@@ -1104,132 +1116,152 @@ def _salida_utf8():
                 pass
 
 
+def _idioma(a):
+    """El de la corrida que se lee, el que se pide para una nueva o, sin corrida, el del sistema."""
+    if 'idioma' in a:
+        return a.idioma
+    corrida = getattr(a, 'corrida', None) or (a.a if a.comando == 'comparar' else None)
+    if not corrida:
+        return IDI.del_sistema()
+    try:
+        return IDI.de_corrida(M.Corrida(corrida).contexto())
+    except M.ErrorModelo:       # un contexto.toml mal escrito: lo dice la orden misma
+        return IDI.ORIGINAL
+
+
 def main(argv=None):
     _salida_utf8()
-    p = argparse.ArgumentParser(prog='statfish', description='Motor determinista de Statfish (sin LLM, sin red).')
+    with IDI.usar(IDI.del_sistema()):
+        a = _argumentos(argv)
+    with IDI.usar(_idioma(a)):
+        try:
+            return a.f(a) or 0
+        except M.ErrorModelo as e:
+            for x in e.errores:
+                print(f'  ✗ {x}', file=sys.stderr)
+            return 1
+        except FileNotFoundError as e:
+            _err(T('no existe {0}', e.filename))
+            return 1
+
+
+def _argumentos(argv):
+    p = argparse.ArgumentParser(prog='statfish', description=T('Motor determinista de Statfish (sin LLM, sin red).'))
     sub = p.add_subparsers(dest='comando', required=True)
 
-    s = sub.add_parser('contexto', help='detecta el stack y escribe contexto.toml')
+    s = sub.add_parser('contexto', help=T('detecta el stack y escribe contexto.toml'))
     s.add_argument('repo')
-    s.add_argument('--corrida', help='carpeta de la corrida (por defecto <repo>/statfish/<fecha>-<slug>)')
+    s.add_argument('--corrida', help=T('carpeta de la corrida (por defecto <repo>/statfish/<fecha>-<slug>)'))
     s.add_argument('--slug')
     s.add_argument('--pregunta', required=True)
     s.add_argument('--pais', default='CL')
     s.add_argument('--publico', default='')
-    s.add_argument('--fecha', help='AAAA-MM-DD (por defecto hoy)')
+    s.add_argument('--idioma', choices=IDI.IDIOMAS, default=IDI.ORIGINAL, help=T('idioma del informe y de los mensajes'))
+    s.add_argument('--fecha', help=T('AAAA-MM-DD (por defecto hoy)'))
     s.add_argument('--repo-relacionado', action='append', metavar='RUTA',
-                   help='otro repo que la corrida puede leer y citar como <carpeta>:archivo:línea (se repite)')
+                   help=T('otro repo que la corrida puede leer y citar como <carpeta>:archivo:línea (se repite)'))
     s.set_defaults(f=cmd_contexto)
 
-    s = sub.add_parser('inventario', help='mide el repo (líneas, bytes, tokens) y reparte la lectura en lotes')
+    s = sub.add_parser('inventario', help=T('mide el repo (líneas, bytes, tokens) y reparte la lectura en lotes'))
     s.add_argument('repo')
-    s.add_argument('--corrida', help='escribe descubrimientos/inventario.json en esa corrida')
-    s.add_argument('--presupuesto', type=int, default=INV.PRESUPUESTO_LOTE, help='tokens por lote (explorador)')
+    s.add_argument('--corrida', help=T('escribe descubrimientos/inventario.json en esa corrida'))
+    s.add_argument('--presupuesto', type=int, default=INV.PRESUPUESTO_LOTE, help=T('tokens por lote (explorador)'))
     s.add_argument('--max-lotes', type=int, default=INV.MAX_LOTES)
-    s.add_argument('--json', action='store_true', help='imprime el inventario sin la lista de archivos')
+    s.add_argument('--json', action='store_true', help=T('imprime el inventario sin la lista de archivos'))
     s.set_defaults(f=cmd_inventario)
 
-    s = sub.add_parser('escritura', help='confirma que se puede guardar en la corrida, antes de gastar tokens')
+    s = sub.add_parser('escritura', help=T('confirma que se puede guardar en la corrida, antes de gastar tokens'))
     s.add_argument('corrida')
     s.set_defaults(f=cmd_escritura)
 
-    s = sub.add_parser('candidatos', help='busca con reglas fijas dónde puede fallar un flujo')
+    s = sub.add_parser('candidatos', help=T('busca con reglas fijas dónde puede fallar un flujo'))
     s.add_argument('corrida')
-    s.add_argument('--flujo', nargs='+', help='archivos o carpetas donde empieza el flujo de la pregunta')
-    s.add_argument('--tope', type=int, default=CAN.TOPE_LOTE, help='candidatos por lote')
+    s.add_argument('--flujo', nargs='+', help=T('archivos o carpetas donde empieza el flujo de la pregunta'))
+    s.add_argument('--tope', type=int, default=CAN.TOPE_LOTE, help=T('candidatos por lote'))
     s.add_argument('--repo')
     s.set_defaults(f=cmd_candidatos)
 
-    s = sub.add_parser('descubrimientos', help='une los lotes de los exploradores en descubrimientos/*.toml')
+    s = sub.add_parser('descubrimientos', help=T('une los lotes de los exploradores en descubrimientos/*.toml'))
     s.add_argument('corrida')
     s.set_defaults(f=cmd_descubrimientos)
 
-    s = sub.add_parser('revision', help='coherencia por jueces: la muestra para los revisores y su consenso')
+    s = sub.add_parser('revision', help=T('coherencia por jueces: la muestra para los revisores y su consenso'))
     s.add_argument('corrida')
     s.add_argument('paso', choices=['muestra', 'consenso'])
-    s.add_argument('--raros', type=int, default=10, help='usuarios de cobertura más raros que entran a la muestra')
-    s.add_argument('--minimo', type=int, help='jueces que deben coincidir (por defecto, la mayoría)')
+    s.add_argument('--raros', type=int, default=10, help=T('usuarios de cobertura más raros que entran a la muestra'))
+    s.add_argument('--minimo', type=int, help=T('jueces que deben coincidir (por defecto, la mayoría)'))
     s.set_defaults(f=cmd_revision)
 
-    s = sub.add_parser('pantallas', help='elige los tamaños de pantalla a renderizar (render/pantallas.json)')
+    s = sub.add_parser('pantallas', help=T('elige los tamaños de pantalla a renderizar (render/pantallas.json)'))
     s.add_argument('corrida')
-    s.add_argument('--cobertura', type=float, default=0.9, help='parte de la población que deben cubrir')
-    s.add_argument('--n', type=int, default=4000, help='usuarios sorteados en p50 para medir la cobertura')
-    s.add_argument('--breakpoints', help='anchos de corte, por ejemplo 576,768,992 (por omisión, de entorno.toml)')
-    s.add_argument('--tactil', help='dispositivos que se emulan táctiles, por ejemplo movil,tablet')
+    s.add_argument('--cobertura', type=float, default=0.9, help=T('parte de la población que deben cubrir'))
+    s.add_argument('--n', type=int, default=4000, help=T('usuarios sorteados en p50 para medir la cobertura'))
+    s.add_argument('--breakpoints', help=T('anchos de corte, por ejemplo 576,768,992 (por omisión, de entorno.toml)'))
+    s.add_argument('--tactil', help=T('dispositivos que se emulan táctiles, por ejemplo movil,tablet'))
     s.set_defaults(f=cmd_pantallas)
 
-    s = sub.add_parser('visual', help='revisa el render y resume F16: P(encuentra) de cada elemento')
+    s = sub.add_parser('visual', help=T('revisa el render y resume F16: P(encuentra) de cada elemento'))
     s.add_argument('corrida')
     s.set_defaults(f=cmd_visual)
 
-    s = sub.add_parser('patrones', help='patrones del catálogo que aplican al contexto')
+    s = sub.add_parser('patrones', help=T('patrones del catálogo que aplican al contexto'))
     s.add_argument('corrida')
-    s.add_argument('--buscar', action='store_true', help='busca las pistas de cada patrón en el repo')
+    s.add_argument('--buscar', action='store_true', help=T('busca las pistas de cada patrón en el repo'))
     s.add_argument('--repo')
     s.add_argument('--catalogo', help=argparse.SUPPRESS)
     s.add_argument('--json', action='store_true')
     s.set_defaults(f=cmd_patrones)
 
-    s = sub.add_parser('anclas', help='lista el registro de anclas y avisa las vencidas')
+    s = sub.add_parser('anclas', help=T('lista el registro de anclas y avisa las vencidas'))
     s.add_argument('--pais')
     s.add_argument('--corrida')
-    s.add_argument('--copiar', action='store_true', help='copia a la corrida las anclas que usa y le faltan')
-    s.add_argument('--hoy', help='AAAA-MM-DD (por defecto hoy)')
-    s.add_argument('--estricto', action='store_true', help='sale con 1 si hay anclas vencidas')
+    s.add_argument('--copiar', action='store_true', help=T('copia a la corrida las anclas que usa y le faltan'))
+    s.add_argument('--hoy', help=T('AAAA-MM-DD (por defecto hoy)'))
+    s.add_argument('--estricto', action='store_true', help=T('sale con 1 si hay anclas vencidas'))
     s.add_argument('--registro', help=argparse.SUPPRESS)
     s.set_defaults(f=cmd_anclas)
 
-    s = sub.add_parser('evidencia', help='verifica cada cita contra el commit actual')
+    s = sub.add_parser('evidencia', help=T('verifica cada cita contra el commit actual'))
     s.add_argument('corrida')
     s.add_argument('--repo')
     s.set_defaults(f=cmd_evidencia)
 
-    s = sub.add_parser('validar', help='revisa el modelo: esquema, sumas, restricciones y ramas')
+    s = sub.add_parser('validar', help=T('revisa el modelo: esquema, sumas, restricciones y ramas'))
     s.add_argument('corrida')
-    s.add_argument('--parcial', action='store_true', help='acepta un modelo a medias y lista lo que falta')
+    s.add_argument('--parcial', action='store_true', help=T('acepta un modelo a medias y lista lo que falta'))
     s.set_defaults(f=cmd_validar)
 
-    s = sub.add_parser('elicitar', help='junta las K elicitaciones independientes')
+    s = sub.add_parser('elicitar', help=T('junta las K elicitaciones independientes'))
     ss = s.add_subparsers(dest='sub', required=True)
     s2 = ss.add_parser('combinar')
     s2.add_argument('corrida')
-    s2.add_argument('--toml', action='store_true', help='imprime los bloques para modelo.toml')
+    s2.add_argument('--toml', action='store_true', help=T('imprime los bloques para modelo.toml'))
     s2.set_defaults(f=cmd_elicitar)
 
-    s = sub.add_parser('correr', help='calcula usuarios, trazas, resultados, informe y manifiesto')
+    s = sub.add_parser('correr', help=T('calcula usuarios, trazas, resultados, informe y manifiesto'))
     s.add_argument('corrida')
     s.add_argument('--semilla', type=int)
-    s.add_argument('--rapido', action='store_true', help='poblaciones más chicas, para iterar')
+    s.add_argument('--rapido', action='store_true', help=T('poblaciones más chicas, para iterar'))
     s.add_argument('--repo')
     s.set_defaults(f=cmd_correr)
 
-    s = sub.add_parser('reproducir', help='recalcula y compara byte a byte; verifica la evidencia')
+    s = sub.add_parser('reproducir', help=T('recalcula y compara byte a byte; verifica la evidencia'))
     s.add_argument('corrida')
     s.add_argument('--repo')
     s.set_defaults(f=cmd_reproducir)
 
-    s = sub.add_parser('comparar', help='diferencias entre dos corridas')
+    s = sub.add_parser('comparar', help=T('diferencias entre dos corridas'))
     s.add_argument('a')
     s.add_argument('b')
     s.add_argument('--json', action='store_true')
     s.set_defaults(f=cmd_comparar)
 
-    s = sub.add_parser('calibrar', help='actualiza los parámetros con conteos reales (conjugada)')
+    s = sub.add_parser('calibrar', help=T('actualiza los parámetros con conteos reales (conjugada)'))
     s.add_argument('corrida')
     s.add_argument('--conteos', required=True)
     s.set_defaults(f=cmd_calibrar)
 
-    a = p.parse_args(argv)
-    try:
-        return a.f(a) or 0
-    except M.ErrorModelo as e:
-        for x in e.errores:
-            print(f'  ✗ {x}', file=sys.stderr)
-        return 1
-    except FileNotFoundError as e:
-        _err(f'no existe {e.filename}')
-        return 1
+    return p.parse_args(argv)
 
 
 if __name__ == '__main__':

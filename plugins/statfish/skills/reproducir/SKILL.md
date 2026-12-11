@@ -29,3 +29,4 @@ El motor es `statfish`, que está en el PATH con el plugin activo. Si no respond
      si la fricción sigue, cambió o se resolvió. Si se resolvió, propón cambiar su `estado` a `resuelto` en
      `hallazgos.toml` y volver a correr. No cambies el estado sin confirmación.
 4. No edites código del repo ni cierres issues.
+5. Responde en el idioma de la corrida (`idioma` en su `contexto.toml`).

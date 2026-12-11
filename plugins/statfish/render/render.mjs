@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { ENTORNO, SIN_MOVIMIENTO, abrirChromium, aquietar, cargarPlaywright, contarPedidos, enlace, leerJSON, paso,
-  sinPlaywright } from './comun.mjs';
+  sinPlaywright, usarIdioma } from './comun.mjs';
+import { T } from './idiomas.mjs';
 
 const FORMATO = 1;
 
@@ -28,7 +29,7 @@ function opciones(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const sig = () => {
-      if (i + 1 >= argv.length) throw new Error(`falta el valor de ${a}`);
+      if (i + 1 >= argv.length) throw new Error(T('falta el valor de {0}', a));
       return argv[++i];
     };
     if (a === '--url') o.url = sig();
@@ -37,19 +38,19 @@ function opciones(argv) {
     else if (a === '--pantalla') o.pantalla = sig();
     else if (a === '--ventana') o.ventana = sig();
     else if (a === '-h' || a === '--help') o.ayuda = true;
-    else if (a.startsWith('--')) throw new Error(`opción desconocida ${a}`);
+    else if (a.startsWith('--')) throw new Error(T('opción desconocida {0}', a));
     else if (!o.corrida) o.corrida = a;
-    else throw new Error(`argumento de más: ${a}`);
+    else throw new Error(T('argumento de más: {0}', a));
   }
   return o;
 }
 
-const AYUDA = `uso: statfish-render <corrida> --url <servidor> [--repo <repo>] [--navegador <ruta>]
+const ayuda = () => T(`uso: statfish-render <corrida> --url <servidor> [--repo <repo>] [--navegador <ruta>]
                       [--pantalla <id>] [--ventana <ancho>x<alto>]
 
 Lee <corrida>/render/guion.json y <corrida>/render/pantallas.json (statfish pantallas) y escribe
 <corrida>/render/<pantalla>/<ancho>x<alto>.png y .json. --url es la raíz del producto ya levantado (http://…)
-o, para un sitio estático, su carpeta (file:///…/sitio/): las rutas del guion se resuelven desde ahí.`;
+o, para un sitio estático, su carpeta (file:///…/sitio/): las rutas del guion se resuelven desde ahí.`);
 
 // Corre dentro de la página: mide cada elemento interactivo y los del guion. Devuelve datos planos.
 function medir(nombres) {
@@ -217,35 +218,37 @@ async function renderizar(contexto, base, dir, t, p) {
     fs.writeFileSync(path.join(dir, `${t.ventana}.json`), JSON.stringify(datos, null, 1) + '\n');
     const guionados = m.elementos.filter((e) => e.id);
     const faltan = guionados.filter((e) => e.encontrado === false).length;
-    return `render/${p.id}/${t.ventana}.json: ${m.elementos.length} elementos, ${guionados.length} del ` +
-      `guion${faltan ? ` (${faltan} sin encontrar)` : ''}` +
-      `${quieta ? '' : ' · la página no dejó de cambiar en 10 s: revisa la captura'}`;
+    return T('render/{0}/{1}.json: {2} elementos, {3} del guion', p.id, t.ventana, m.elementos.length, guionados.length) +
+      `${faltan ? T(' ({0} sin encontrar)', faltan) : ''}` +
+      `${quieta ? '' : T(' · la página no dejó de cambiar en 10 s: revisa la captura')}`;
   } finally {
     await page.close();
   }
 }
 
 export async function main(argv) {
+  usarIdioma();
   let o;
   try {
     o = opciones(argv);
   } catch (e) {
-    console.error(`statfish-render: ${e.message}\n${AYUDA}`);
+    console.error(`statfish-render: ${e.message}\n${ayuda()}`);
     return 1;
   }
   if (o.ayuda || !o.corrida) {
-    console.log(AYUDA);
+    console.log(ayuda());
     return o.ayuda ? 0 : 1;
   }
   if (!o.url) {
-    console.error('statfish-render: falta --url (la raíz del producto levantado, por ejemplo http://127.0.0.1:8000/)');
+    console.error(T('statfish-render: falta --url (la raíz del producto levantado, por ejemplo http://127.0.0.1:8000/)'));
     return 1;
   }
   const corrida = path.resolve(o.corrida);
-  const guion = leerJSON(path.join(corrida, 'render', 'guion.json'), 'el guion (lo escribe statfish pantallas)');
-  const tamanos = leerJSON(path.join(corrida, 'render', 'pantallas.json'), 'los tamaños (statfish pantallas)');
+  usarIdioma(corrida);
+  const guion = leerJSON(path.join(corrida, 'render', 'guion.json'), T('el guion (lo escribe statfish pantallas)'));
+  const tamanos = leerJSON(path.join(corrida, 'render', 'pantallas.json'), T('los tamaños (statfish pantallas)'));
   if (guion.formato !== FORMATO || tamanos.formato !== FORMATO) {
-    console.error(`statfish-render: guion.json y pantallas.json deben tener formato ${FORMATO}`);
+    console.error(T('statfish-render: guion.json y pantallas.json deben tener formato {0}', FORMATO));
     return 1;
   }
   const cargado = await cargarPlaywright(o.repo);
@@ -275,8 +278,8 @@ export async function main(argv) {
           // Una pantalla que falla no detiene a las demás. Su medida anterior se borra: sería de otro código.
           for (const ext of ['png', 'json']) fs.rmSync(path.join(dir, `${t.ventana}.${ext}`), { force: true });
           const motivo = String(e.message || e).split('\n')[0];
-          fallas.push(`${p.id} a ${t.ventana}: ${motivo}`);
-          console.error(`  ✗ ${p.id} a ${t.ventana}: ${motivo}`);
+          fallas.push(`${p.id}${T(' a ')}${t.ventana}: ${motivo}`);
+          console.error(`  ✗ ${p.id}${T(' a ')}${t.ventana}: ${motivo}`);
         }
       }
       await contexto.close();
@@ -285,10 +288,10 @@ export async function main(argv) {
     await navegador.close();
   }
   if (fallas.length) {
-    console.error(`statfish-render: ${fallas.length} de ${escritos + fallas.length} renders fallaron. Corrige el guion ` +
-      'y repite con --pantalla y --ventana.');
+    console.error(T('statfish-render: {0} de {1} renders fallaron. Corrige el guion y repite con --pantalla y --ventana.',
+      fallas.length, escritos + fallas.length));
     return 1;
   }
-  console.log(`listo: ${escritos} renders con ${nombre}. Siguiente: statfish visual ${o.corrida}`);
+  console.log(T('listo: {0} renders con {1}. Siguiente: statfish visual {2}', escritos, nombre, o.corrida));
   return 0;
 }

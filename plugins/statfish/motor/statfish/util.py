@@ -1,7 +1,9 @@
-"""Utilidades sin dependencias: escritura de TOML simple y formato de números en español."""
+"""Utilidades sin dependencias: escritura de TOML simple y formato de números en el idioma activo."""
 import datetime
 import math
 import re
+
+from .idiomas import T, numeros
 
 _CLAVE_DESNUDA = re.compile(r'^[A-Za-z0-9_-]+$')
 
@@ -22,7 +24,7 @@ def _valor(v):
         return str(v)
     if isinstance(v, float):
         if not math.isfinite(v):
-            raise ValueError('TOML no admite NaN ni infinito aquí')
+            raise ValueError(T('TOML no admite NaN ni infinito aquí'))
         return repr(v)
     if isinstance(v, str):
         return _texto(v)
@@ -32,7 +34,7 @@ def _valor(v):
         return '[' + ', '.join(_valor(x) for x in v) + ']'
     if isinstance(v, dict):
         return '{ ' + ', '.join(f'{_clave(k)} = {_valor(x)}' for k, x in v.items()) + ' }' if v else '{}'
-    raise TypeError(f'tipo no admitido en TOML: {type(v).__name__}')
+    raise TypeError(T('tipo no admitido en TOML: {0}', type(v).__name__))
 
 
 def a_toml(datos, comentario=None):
@@ -79,11 +81,17 @@ def _es_arreglo_tablas(v):
 
 
 # --------------------------------------------------------------------------------------------
-# Números en español: coma decimal y punto de miles.
+# Números como se escriben en el idioma activo: en español, coma decimal y punto de miles.
 # --------------------------------------------------------------------------------------------
 def coma(texto):
     """1,234.5 → 1.234,5 y el signo menos tipográfico (−)."""
-    return texto.replace(',', '§').replace('.', ',').replace('§', '.').replace('-', '−')
+    miles, decimal, _ = numeros()
+    return texto.replace(',', '§').replace('.', decimal).replace('§', miles).replace('-', '−')
+
+
+def con_pct(texto):
+    """Un número ya escrito, con su signo: «47,2 %» en español y «47.2%» en inglés."""
+    return f'{texto}{numeros()[2]}%'
 
 
 def pct_corto(x):
@@ -95,7 +103,7 @@ def pct_corto(x):
 
 
 def pct(x, d=1):
-    return coma(f'{x * 100:,.{d}f}') + ' %'
+    return con_pct(pp(x, d))
 
 
 def pp(x, d=2):
@@ -121,4 +129,4 @@ def entero(x):
 
 
 def cientifica(x, d=1):
-    return f'{x:.{d}e}'.replace('.', ',').replace('e-', 'e−')
+    return f'{x:.{d}e}'.replace('.', numeros()[1]).replace('e-', 'e−')

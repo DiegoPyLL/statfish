@@ -1,5 +1,6 @@
 """Calibración conjugada (F14): Beta(α + s, β + f) y Dirichlet(κ·p + n) con conteos reales."""
 from . import incertidumbre as I
+from .idiomas import T
 
 
 def calibrar_binario(p50, p10, p90, exitos, fracasos):
@@ -34,7 +35,7 @@ def calibrar(modelo, conteos):
             pid = c['parametro']
             x = modelo.param.get(pid)
             if x is None or x.interruptor:
-                salida['avisos'].append(f'«{pid}» no es un parámetro con rango')
+                salida['avisos'].append(T('«{0}» no es un parámetro con rango', pid))
                 continue
             s, f = int(c.get('exitos', 0)), int(c.get('fracasos', 0))
             previo = salida['parametros'].get(pid)
@@ -47,12 +48,12 @@ def calibrar(modelo, conteos):
             did = c['distribucion']
             x = modelo.dist.get(did)
             if x is None:
-                salida['avisos'].append(f'«{did}» no es una distribución')
+                salida['avisos'].append(T('«{0}» no es una distribución', did))
                 continue
             n = {k: int(v) for k, v in c.get('n', {}).items()}
             for k in n:
                 if k not in dict(x.valores):
-                    salida['avisos'].append(f'{did}: «{k}» no es un valor de la distribución')
+                    salida['avisos'].append(T('{0}: «{1}» no es un valor de la distribución', did, k))
             previo = salida['distribuciones'].get(did)
             if previo:
                 for k, v in previo['conteos'].items():
@@ -60,7 +61,7 @@ def calibrar(modelo, conteos):
             r = calibrar_categorica(x.valores, x.kappa, n)
             salida['distribuciones'][did] = {'conteos': n, 'fuente': c.get('fuente', ''), **r}
         else:
-            salida['avisos'].append('cada conteo lleva parametro (exitos, fracasos) o distribucion (n)')
+            salida['avisos'].append(T('cada conteo lleva parametro (exitos, fracasos) o distribucion (n)'))
     return salida
 
 

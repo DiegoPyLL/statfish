@@ -40,7 +40,7 @@ copies los registros a la corrida.
    posteriores, y `salida/calibracion.json`, con el prior y el posterior de cada parámetro y el efecto en las
    métricas.
 4. Corre `statfish correr <corrida>`. El informe queda calibrado y el manifiesto registra `calibracion.toml`.
-5. Informa:
+5. Informa, en el idioma de la corrida (`idioma` en su `contexto.toml`):
    - qué parámetros se movieron y cuánto;
    - qué métricas cambiaron;
    - qué tan dependiente de los supuestos era el informe anterior, que se mide por la diferencia entre prior

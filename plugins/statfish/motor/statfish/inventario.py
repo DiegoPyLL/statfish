@@ -9,6 +9,7 @@ import re
 
 from . import contexto as CTX
 from . import util
+from .idiomas import N, T
 
 # F17: tokens estimados = ⌈bytes / 3,5⌉. Es una cota gruesa para código y texto en UTF-8.
 BYTES_POR_TOKEN = 3.5
@@ -51,8 +52,8 @@ PRUEBA = re.compile(
     r'|(?i:\.(test|spec|stories)\.\w+$|(^|/)test_\w+\.py$|_test\.(py|go|dart|exs?)$|_spec\.rb$)'
     r'|\w(Tests?|Spec)\.(swift|kt|java|cs|scala)$')
 # Prioridad de lectura: lo que define el flujo primero (0), el contenido después y las pruebas al final.
-PRIORIDADES = {0: 'páginas y rutas', 1: 'formularios', 2: 'servidor y datos', 3: 'estilos y configuración',
-               4: 'componentes y código', 5: 'contenido', 6: 'pruebas'}
+PRIORIDADES = {0: N('páginas y rutas'), 1: N('formularios'), 2: N('servidor y datos'), 3: N('estilos y configuración'),
+               4: N('componentes y código'), 5: N('contenido'), 6: N('pruebas')}
 PRIORIDAD_PRUEBAS = 6
 
 
@@ -251,7 +252,7 @@ def inventario(repo, presupuesto=PRESUPUESTO_LOTE, max_lotes=MAX_LOTES, umbral_c
                         'tokens_en_lotes': sum(x['tokens'] for x in pruebas if x['ruta'] in en_lote),
                         'tokens_solo_indice': sum(x['tokens'] for x in pruebas if x['ruta'] in set(solo_indice))},
         },
-        'prioridades': {str(k): v for k, v in PRIORIDADES.items()},
+        'prioridades': {str(k): T(v) for k, v in PRIORIDADES.items()},
         'por_tipo': sumar(lambda x: x['tipo']),
         'por_carpeta': sumar(lambda x: x['ruta'].split('/')[0] if '/' in x['ruta'] else '.'),
         'mayores': [{'ruta': x['ruta'], 'tokens': x['tokens'], 'lineas': x['lineas']}
@@ -269,26 +270,26 @@ def resumen_texto(inv):
     r = inv['resumen']
     e = util.entero
     lineas = [
-        f'archivos: {r["archivos"]} ({r["legibles"]} legibles) · líneas: {e(r["lineas"])} · bytes: {e(r["bytes"])} · '
-        f'tokens estimados: {e(r["tokens"])}',
-        f'clase: {r["clase"]} · modo: {r["modo"]}'
-        + (f' · {r["lotes"]} lotes, {e(r["tokens_en_lotes"])} tokens' if r['lotes'] else ''),
+        T('archivos: {0} ({1} legibles) · líneas: {2} · bytes: {3} · tokens estimados: {4}', r["archivos"],
+          r["legibles"], e(r["lineas"]), e(r["bytes"]), e(r["tokens"])),
+        T('clase: {0} · modo: {1}', T(r["clase"]), T(r["modo"]))
+        + (T(' · {0} lotes, {1} tokens', r["lotes"], e(r["tokens_en_lotes"])) if r['lotes'] else ''),
     ]
-    tipos = '; '.join(f'{k} {e(v["tokens"])}' for k, v in inv['por_tipo'].items() if v['tokens'])
+    tipos = '; '.join(f'{T(k)} {e(v["tokens"])}' for k, v in inv['por_tipo'].items() if v['tokens'])
     if tipos:
-        lineas.append(f'por tipo (tokens): {tipos}')
+        lineas.append(T('por tipo (tokens): {0}', tipos))
     for l in inv['lotes']:
         carpetas = ', '.join(l['carpetas'][:4]) + (' …' if len(l['carpetas']) > 4 else '')
-        lineas.append(f'  {l["id"]}: {len(l["archivos"])} archivos, {e(l["tokens"])} tokens · '
-                      f'{PRIORIDADES[l["prioridad"]]} · {carpetas}')
+        lineas.append(T('  {0}: {1} archivos, {2} tokens · {3} · {4}', l["id"], len(l["archivos"]), e(l["tokens"]),
+                        T(PRIORIDADES[l["prioridad"]]), carpetas))
     if inv['solo_indice']:
-        lineas.append(f'solo índice: {len(inv["solo_indice"])} archivos, {e(r["tokens_solo_indice"])} tokens')
+        lineas.append(T('solo índice: {0} archivos, {1} tokens', len(inv["solo_indice"]), e(r["tokens_solo_indice"])))
     pr = r.get('pruebas') or {}
     if pr.get('archivos'):
-        lineas.append(f'pruebas: {pr["archivos"]} archivos, {e(pr["tokens"])} tokens'
-                      + (f' · {e(pr["tokens_en_lotes"])} en lotes, solo en el espacio que sobra · '
-                         f'{e(pr["tokens_solo_indice"])} solo en el índice' if r['modo'] == 'lotes'
-                         else ', al final de la lectura directa'))
+        lineas.append(T('pruebas: {0} archivos, {1} tokens', pr["archivos"], e(pr["tokens"]))
+                      + (T(' · {0} en lotes, solo en el espacio que sobra · {1} solo en el índice',
+                           e(pr["tokens_en_lotes"]), e(pr["tokens_solo_indice"])) if r['modo'] == 'lotes'
+                         else T(', al final de la lectura directa')))
     if inv['excluidos']:
-        lineas.append('excluidos: ' + ', '.join(f'{k} {len(v)}' for k, v in inv['excluidos'].items()))
+        lineas.append(T('excluidos: ') + ', '.join(f'{k} {len(v)}' for k, v in inv['excluidos'].items()))
     return '\n'.join(lineas)

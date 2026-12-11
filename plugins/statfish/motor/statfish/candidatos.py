@@ -13,6 +13,7 @@ import re
 
 from . import fuente
 from . import inventario as INV
+from .idiomas import N, T
 from .modelo import parsear_cita
 
 ARCHIVO = 'descubrimientos/candidatos.json'
@@ -27,40 +28,40 @@ _JS = r'\.(jsx?|tsx?|mjs|cjs|vue|svelte|astro|html?)$'
 _ESTILO = r'\.(css|scss|sass|less|pcss)$'
 # tipo → (peso, archivos donde se busca, qué es, regex)
 TIPOS = {
-    'error_http': (4, None, 'una respuesta 4xx o 5xx, o el código que la revisa',
+    'error_http': (4, None, N('una respuesta 4xx o 5xx, o el código que la revisa'),
                    r'\bstatus\b\W{0,6}[45]\d\d\b|\b[45]\d\d\b\W{0,3}\bstatus\b|[!(]\s*\w+\.ok\b|'
                    r'\b(status|abort|json|send|HttpResponse\w*|HTTPException|Response)\([^)\n]*\b[45]\d\d\b|'
                    r'^\s*\}?,?\s*[45]\d\d\s*[,)]?;?\s*$'),
-    'captura': (4, None, 'un error capturado: puede perderse en silencio',
+    'captura': (4, None, N('un error capturado: puede perderse en silencio'),
                 r'\bcatch\b\s*[({]|\.catch\(|^\s*except\b|\brescue\b'),
-    'aviso': (3, None, 'un aviso de error que ve el usuario',
-              r'role=["\'{]+\s*["\']?alert|aria-live=|\b(no pud(imos|o|e)|int[eé]nta(lo)?|vuelve a intentar|algo sali[oó] mal|'
-              r'try again|something went wrong)\b|\b(toast|notify|snackbar)\.?(error|warn)?\('),
-    'espera': (3, None, 'una espera, un tope de tiempo o una cuenta regresiva',
+    'aviso': (3, None, N('un aviso de error que ve el usuario'),
+              r'role=["\'{]+\s*["\']?alert|aria-live=|\b(no pud(imos|o|e)|int[eé]nta(lo)?|vuelve a intentar|'
+              r'algo sali[oó] mal|try again|something went wrong)\b|\b(toast|notify|snackbar)\.?(error|warn)?\('),
+    'espera': (3, None, N('una espera, un tope de tiempo o una cuenta regresiva'),
                r'\bset(Timeout|Interval)\(|AbortController|AbortSignal|\btimeout\b\s*[:=]|\b(cooldown|countdown|debounce)|'
                r'\b[A-Z_]*(SEGUNDOS|_MS|TIMEOUT|ESPERA|SECONDS)[A-Z_]*\s*='),
-    'validacion': (3, None, 'una validación que puede rechazar lo que escribe el usuario',
+    'validacion': (3, None, N('una validación que puede rechazar lo que escribe el usuario'),
                    r'\.test\(|\bpattern=|\b(min|max)[Ll]ength=|setCustomValidity|checkValidity|\bsafeParse\(|'
                    r'=\s*/(\^|\\A)[^/\n]+/[a-z]*|\bz\.\w+\([^)]*\)\.(min|max|regex|email)\('),
-    'limite': (3, None, 'un límite de uso o un estado que impide seguir',
+    'limite': (3, None, N('un límite de uso o un estado que impide seguir'),
                r'\b(ya|already)\s+(te|la|lo|le)?\s*(dejaste|enviamos|enviaste|recibimos|usaste|existe|exists|sent|used)\b|'
                r'\b(l[ií]mite|rate.?limit|too many|bloquead[oa]|expirad[oa]|vencid[oa]|expired)\b'),
-    'si_falta': (2, None, 'si falta un dato, no muestra o no hace nada, y no avisa',
+    'si_falta': (2, None, N('si falta un dato, no muestra o no hace nada, y no avisa'),
                  r'\bif\s*\(.*\)\s*(\{\s*)?return\s*(null|undefined|false|\'\'|""|;|\}|$)'),
-    'salida': (2, None, 'una salida del sitio: otra pestaña, otra app u otro dominio',
+    'salida': (2, None, N('una salida del sitio: otra pestaña, otra app u otro dominio'),
                r'target=["\']_blank|window\.open\(|location\.(href\s*=|assign\(|replace\()|wa\.me/|api\.whatsapp\.com|'
                r'\b(mailto|tel):'),
-    'dependencia': (2, None, 'algo que puede faltar: un script ajeno, un permiso o una API del navegador',
+    'dependencia': (2, None, N('algo que puede faltar: un script ajeno, un permiso o una API del navegador'),
                     r'<script[^>]+src=["\']https?:|\b(turnstile|captcha|recaptcha|hcaptcha)\b|\bwindow\.[a-z]\w+\??\.\w|'
                     r'\bnavigator\.(clipboard|geolocation|share|serviceWorker|mediaDevices|credentials)|'
                     r'\b(local|session)Storage\.|\bcrypto\.(randomUUID|subtle)|import\.meta\.env\.|process\.env\.'),
-    'estado_url': (2, None, 'un estado que viaja entre páginas y se puede perder',
+    'estado_url': (2, None, N('un estado que viaja entre páginas y se puede perder'),
                    r'URLSearchParams|searchParams|useSearchParams|\bhistory\.(push|replace)State|location\.(search|state)'),
-    'sin_js': (2, _JS, 'algo que no existe, o no responde, hasta que corre el JavaScript',
+    'sin_js': (2, _JS, N('algo que no existe, o no responde, hasta que corre el JavaScript'),
                r'<noscript|<form\b[^>]*\bhidden\b|<(form|main|section)\b[^>]*display:\s*none|\bhydrate(Root)?\('),
-    'bloqueo': (2, _JS, 'un control que se apaga o un paso que no avanza', r'\bdisabled(=\{|\s*=\s*)(?!["\']?false)'),
-    'oculto': (1, _ESTILO, 'algo que se esconde en algún tamaño de pantalla', r'display:\s*none|visibility:\s*hidden'),
-    'enlace_roto': (4, r'\.html?$', 'un enlace interno a una página que no está en el repo', None),
+    'bloqueo': (2, _JS, N('un control que se apaga o un paso que no avanza'), r'\bdisabled(=\{|\s*=\s*)(?!["\']?false)'),
+    'oculto': (1, _ESTILO, N('algo que se esconde en algún tamaño de pantalla'), r'display:\s*none|visibility:\s*hidden'),
+    'enlace_roto': (4, r'\.html?$', N('un enlace interno a una página que no está en el repo'), None),
 }
 _REGEX = {t: (re.compile(donde, re.I) if donde else None, re.compile(rx, re.I if t in ('aviso', 'limite', 'dependencia')
                                                                      else 0) if rx else None)
@@ -242,7 +243,7 @@ def del_flujo(textos, entradas, importa=None, usa=None):
         limpia = os.path.normpath(e).replace(os.sep, '/')
         propios = [r for r in textos if r == limpia or r.startswith(limpia + '/')]
         if not propios:
-            raise ValueError(f'--flujo: «{e}» no es un archivo ni una carpeta de código del repo')
+            raise ValueError(T('--flujo: «{0}» no es un archivo ni una carpeta de código del repo', e))
         inicio.update(propios)
     visto = set(inicio)
 
@@ -328,7 +329,7 @@ def buscar(repo, inventario, tope=TOPE_LOTE, flujo=()):
         corte = 0 if lote is None else tope       # sin lote no hay quién lo lea: va directo a fuera_del_tope
         elegidos += cs[:corte]
         for c in cs[corte:]:
-            k = (c['lote'] or 'sin lote', c['ruta'])
+            k = (c['lote'] or T('sin lote'), c['ruta'])
             fuera[k] = fuera.get(k, 0) + 1
     elegidos.sort(key=lambda c: (orden_natural(str(c['lote'])), c['ruta'], c['a']))
     salida = [{'id': f'C{i}', 'lote': c['lote'], 'tipos': c['tipos'],
@@ -344,7 +345,7 @@ def buscar(repo, inventario, tope=TOPE_LOTE, flujo=()):
         'resumen': {'encontrados': len(encontrados) + otros, 'fuera_del_flujo': otros, 'candidatos': len(salida),
                     'fuera_del_tope': sum(fuera.values()),
                     'por_tipo': dict(sorted(por_tipo.items(), key=lambda kv: (-kv[1], kv[0])))},
-        'tipos': {t: v[2] for t, v in TIPOS.items()},
+        'tipos': {t: T(v[2]) for t, v in TIPOS.items()},
         'seguimiento': seguimiento(textos),
         'candidatos': salida,
         'fuera_del_tope': [{'lote': l, 'archivo': a, 'candidatos': n} for (l, a), n in sorted(fuera.items())],
@@ -385,13 +386,14 @@ def revisar_respuestas(lista, lotes, reglas):
         for r in lote.get('candidatos') or []:
             cid = r.get('id') if isinstance(r, dict) else None
             if cid not in por_id:
-                avisos.append(f'{lid}: respuesta a un candidato que no existe ({cid})')
+                avisos.append(T('{0}: respuesta a un candidato que no existe ({1})', lid, cid))
                 continue
             if r.get('respuesta') not in RESPUESTAS:
-                avisos.append(f'{lid}, {cid}: respuesta «{r.get("respuesta")}» no válida ({", ".join(RESPUESTAS)})')
+                avisos.append(T('{0}, {1}: respuesta «{2}» no válida ({3})', lid, cid, r.get("respuesta"),
+                                ", ".join(RESPUESTAS)))
                 continue
             if not str(r.get('motivo') or '').strip():
-                avisos.append(f'{lid}, {cid}: falta el motivo')
+                avisos.append(T('{0}, {1}: falta el motivo', lid, cid))
                 continue
             dadas.setdefault(cid, {**r, 'lote': lid})
     citas = [e['cita'] for r in reglas for e in r.get('evidencia', [])]
@@ -402,7 +404,7 @@ def revisar_respuestas(lista, lotes, reglas):
             sin.append(c)
             continue
         if r['respuesta'] == 'regla' and not any(toca(c['cita'], x) for x in citas):
-            avisos.append(f'{cid} ({c["cita"]}): dice «regla», pero ninguna regla cita ese lugar')
+            avisos.append(T('{0} ({1}): dice «regla», pero ninguna regla cita ese lugar', cid, c["cita"]))
         # `lugar` y no `cita`: lo escribió el motor, así que no cuenta en la precisión de la evidencia.
         filas.append({'id': cid, 'lugar': c['cita'], 'tipos': c['tipos'], 'respuesta': r['respuesta'],
                       'motivo': str(r['motivo']).strip(), 'lote': r['lote']})
@@ -420,23 +422,23 @@ def sin_modelo(respuestas, citas):
 
 def resumen_texto(datos):
     r = datos['resumen']
-    lineas = [f'candidatos: {r["candidatos"]} de {r["encontrados"]} lugares encontrados'
-              + (f' · {r["fuera_del_flujo"]} en archivos fuera del flujo' if r['fuera_del_flujo'] else '')
-              + (f' · {r["fuera_del_tope"]} fuera del tope de {datos["tope_por_lote"]} por lote o sin lote'
+    lineas = [T('candidatos: {0} de {1} lugares encontrados', r["candidatos"], r["encontrados"])
+              + (T(' · {0} en archivos fuera del flujo', r["fuera_del_flujo"]) if r['fuera_del_flujo'] else '')
+              + (T(' · {0} fuera del tope de {1} por lote o sin lote', r["fuera_del_tope"], datos["tope_por_lote"])
                  if r['fuera_del_tope'] else '')]
-    lineas.append('por tipo: ' + (', '.join(f'{t} {n}' for t, n in r['por_tipo'].items()) or '—'))
+    lineas.append(T('por tipo: ') + (', '.join(f'{t} {n}' for t, n in r['por_tipo'].items()) or '—'))
     seg = datos.get('seguimiento') or {}
-    partes = [f'{nombre} {", ".join(seg[k])}' for k, nombre in (('imports', 'por imports'), ('tipos', 'por tipos'),
-                                                                  ('sin_seguir', 'sin seguir')) if seg.get(k)]
+    partes = [f'{nombre} {", ".join(seg[k])}' for k, nombre in (('imports', T('por imports')), ('tipos', T('por tipos')),
+                                                                  ('sin_seguir', T('sin seguir'))) if seg.get(k)]
     if partes:
-        lineas.append('lenguajes seguidos: ' + ' · '.join(partes))
+        lineas.append(T('lenguajes seguidos: ') + ' · '.join(partes))
     por_lote = {}
     for c in datos['candidatos']:
         por_lote.setdefault(c['lote'], []).append(c['id'])
     for lote, ids in por_lote.items():
         lineas.append(f'  {lote}: {len(ids)} ({ids[0]} a {ids[-1]})')
     for f in datos['fuera_del_tope'][:10]:
-        lineas.append(f'  fuera: {f["archivo"]} ({f["candidatos"]}, {f["lote"]})')
+        lineas.append(T('  fuera: {0} ({1}, {2})', f["archivo"], f["candidatos"], f["lote"]))
     if len(datos['fuera_del_tope']) > 10:
-        lineas.append(f'  … y {len(datos["fuera_del_tope"]) - 10} archivos más (ver {ARCHIVO})')
+        lineas.append(T('  … y {0} archivos más (ver {1})', len(datos["fuera_del_tope"]) - 10, ARCHIVO))
     return '\n'.join(lineas)

@@ -8,6 +8,7 @@ import io
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -95,6 +96,13 @@ class Corrida(unittest.TestCase):
         self.assertTrue(c['comprobacion']['dentro'], c['comprobacion']['max_z'])
         self.assertEqual(next(iter(c['reglas'])), 'R10')
         self.assertEqual(c['por_ronda'][0]['metricas'], self.res['metricas'])
+
+    def test_el_informe_lleva_el_titulo_del_modelo(self):
+        # Las tablas del contagio tienen su propio título: no pueden quedar en la pestaña ni en la cabecera.
+        titulo = self.modelo.informe['titulo']
+        html = M.leer_texto(self.corrida.ruta('informe.html'))
+        self.assertEqual(re.search(r'<title>(.*?)</title>', html)[1], f'Statfish · {titulo}')
+        self.assertEqual(re.search(r'<h1>(.*?)</h1>', html)[1], titulo)
 
     def test_no_guarda_rutas_de_la_maquina(self):
         for base, _, archivos in os.walk(apoyo.CORRIDA):

@@ -22,8 +22,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 
-import { ENTORNO, abrirChromium, aquietar, cargarPlaywright, contarPedidos, enlace, paso, sinPlaywright }
+import { ENTORNO, abrirChromium, aquietar, cargarPlaywright, contarPedidos, enlace, paso, sinPlaywright, usarIdioma }
   from './comun.mjs';
+import { T } from './idiomas.mjs';
 
 const FORMATO = 1;
 const VECES = 3;
@@ -43,7 +44,7 @@ function opciones(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const sig = () => {
-      if (i + 1 >= argv.length) throw new Error(`falta el valor de ${a}`);
+      if (i + 1 >= argv.length) throw new Error(T('falta el valor de {0}', a));
       return argv[++i];
     };
     if (a === '--sitio') o.sitio = sig();
@@ -55,70 +56,70 @@ function opciones(argv) {
     else if (a === '--repo') o.repo = sig();
     else if (a === '--navegador') o.navegador = sig();
     else if (a === '-h' || a === '--help') o.ayuda = true;
-    else if (a.startsWith('--')) throw new Error(`opción desconocida ${a}`);
+    else if (a.startsWith('--')) throw new Error(T('opción desconocida {0}', a));
     else if (!o.corrida) o.corrida = a;
-    else throw new Error(`argumento de más: ${a}`);
+    else throw new Error(T('argumento de más: {0}', a));
   }
-  if (!Number.isInteger(o.veces) || o.veces < 1) throw new Error('--veces es un entero desde 1');
+  if (!Number.isInteger(o.veces) || o.veces < 1) throw new Error(T('--veces es un entero desde 1'));
   return o;
 }
 
-const AYUDA = `uso: statfish-comprobar <corrida> (--sitio <carpeta> | --url <servidor local>) [--regla <id>] [--veces N]
+const ayuda = () => T(`uso: statfish-comprobar <corrida> (--sitio <carpeta> | --url <servidor local>) [--regla <id>] [--veces N]
                          [--guion <archivo>] [--salida <archivo>] [--repo <repo>] [--navegador <ruta>]
 
 Corre cada regla de <corrida>/comprobacion/guion.json con su flujo normal y con la condición que lo rompería, y escribe
 <corrida>/comprobacion/resultados.json. --sitio sirve una carpeta estática en 127.0.0.1; --url usa un servidor local ya
-levantado. Nunca sale de la máquina: los pedidos externos y los envíos que el guion no simula se bloquean.`;
+levantado. Nunca sale de la máquina: los pedidos externos y los envíos que el guion no simula se bloquean.`);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // El guion
 // ---------------------------------------------------------------------------------------------------------------------
 export function revisarGuion(guion) {
   const errores = [];
-  if (!guion || guion.formato !== FORMATO) return [`se espera formato ${FORMATO}`];
+  if (!guion || guion.formato !== FORMATO) return [T('se espera formato {0}', FORMATO)];
   const revisarPasos = (donde, lista) => (lista || []).forEach((p, i) => {
-    if (!ACCIONES.includes(p.accion)) errores.push(`${donde}, paso ${i + 1}: accion debe ser ${ACCIONES.join(', ')}`);
-    else if (p.accion !== 'tecla' && !p.selector) errores.push(`${donde}, paso ${i + 1}: falta el selector`);
+    if (!ACCIONES.includes(p.accion)) errores.push(T('{0}, paso {1}: accion debe ser {2}', donde, i + 1, ACCIONES.join(', ')));
+    else if (p.accion !== 'tecla' && !p.selector) errores.push(T('{0}, paso {1}: falta el selector', donde, i + 1));
   });
   const revisarMeta = (donde, x) => {
     if (!x || !['ver', 'texto', 'ruta', 'abre'].some((k) => typeof x[k] === 'string' && x[k])) {
-      errores.push(`${donde}: di qué ve el usuario, con ver, texto, ruta o abre`);
+      errores.push(T('{0}: di qué ve el usuario, con ver, texto, ruta o abre', donde));
     }
   };
   for (const [id, r] of Object.entries(guion.reglas || {})) {
     if (r.no_comprobable) continue;
-    if (!r.ruta) errores.push(`${id}: falta la ruta`);
-    if (r.ventana && !/^\d{2,5}x\d{2,5}$/.test(r.ventana)) errores.push(`${id}: ventana es ANCHOxALTO`);
+    if (!r.ruta) errores.push(T('{0}: falta la ruta', id));
+    if (r.ventana && !/^\d{2,5}x\d{2,5}$/.test(r.ventana)) errores.push(T('{0}: ventana es ANCHOxALTO', id));
     revisarPasos(id, r.pasos);
     revisarMeta(`${id}, exito`, r.exito);
-    for (const s of r.simular || []) if (!s.url) errores.push(`${id}, simular: falta la url`);
+    for (const s of r.simular || []) if (!s.url) errores.push(T('{0}, simular: falta la url', id));
     const c = r.condicion || {};
     if (!CONDICIONES.includes(c.tipo)) {
-      errores.push(`${id}: condicion.tipo debe ser ${CONDICIONES.join(', ')}`);
+      errores.push(T('{0}: condicion.tipo debe ser {1}', id, CONDICIONES.join(', ')));
       continue;
     }
     if (c.salida) revisarMeta(`${id}, salida`, c.salida);
-    if (['bloqueado', 'respuesta', 'lenta'].includes(c.tipo) && !c.url) errores.push(`${id}: la condición necesita url`);
-    if (c.tipo === 'lenta' && !(c.ms > 0)) errores.push(`${id}: la condición lenta necesita ms`);
+    if (['bloqueado', 'respuesta', 'lenta'].includes(c.tipo) && !c.url) errores.push(T('{0}: la condición necesita url', id));
+    if (c.tipo === 'lenta' && !(c.ms > 0)) errores.push(T('{0}: la condición lenta necesita ms', id));
     if (c.tipo === 'respuesta') {
-      if (!(c.estado >= 200 && c.estado < 600)) errores.push(`${id}: la condición necesita un estado HTTP`);
+      if (!(c.estado >= 200 && c.estado < 600)) errores.push(T('{0}: la condición necesita un estado HTTP', id));
       // Con un 500 el éxito no llega nunca, esté bien o mal resuelto: sin `salida` la comprobación no diría nada.
       else if (c.estado >= 400 && !c.salida) {
-        errores.push(`${id}: con un ${c.estado} el flujo no puede terminar bien. Agrega salida: lo que debería ver el ` +
-          'usuario si el producto maneja el error (un aviso, otra vía)');
+        errores.push(T('{0}: con un {1} el flujo no puede terminar bien. Agrega salida: lo que debería ver el usuario ' +
+          'si el producto maneja el error (un aviso, otra vía)', id, c.estado));
       }
     }
-    if (c.tipo === 'api_ausente' && !API.test(c.api || '')) errores.push(`${id}: api es un nombre como navigator.clipboard`);
-    if (c.tipo === 'ventana' && !/^\d{2,5}x\d{2,5}$/.test(c.ventana || '')) errores.push(`${id}: ventana es ANCHOxALTO`);
+    if (c.tipo === 'api_ausente' && !API.test(c.api || '')) errores.push(T('{0}: api es un nombre como navigator.clipboard', id));
+    if (c.tipo === 'ventana' && !/^\d{2,5}x\d{2,5}$/.test(c.ventana || '')) errores.push(T('{0}: ventana es ANCHOxALTO', id));
     if (c.tipo === 'camino') {
-      if (!c.ruta && !c.pasos) errores.push(`${id}: el camino necesita ruta, pasos o los dos`);
+      if (!c.ruta && !c.pasos) errores.push(T('{0}: el camino necesita ruta, pasos o los dos', id));
       revisarPasos(`${id}, camino`, c.pasos);
     }
     if (c.tipo === 'entrada') {
       const llenados = new Set((r.pasos || []).filter((p) => p.accion === 'llenar').map((p) => p.selector));
       const claves = Object.keys(c.valores || {});
-      if (!claves.length) errores.push(`${id}: la entrada necesita valores { selector: texto }`);
-      for (const k of claves) if (!llenados.has(k)) errores.push(`${id}: la entrada cambia ${k}, que ningún paso llena`);
+      if (!claves.length) errores.push(T('{0}: la entrada necesita valores { selector: texto }', id));
+      for (const k of claves) if (!llenados.has(k)) errores.push(T('{0}: la entrada cambia {1}, que ningún paso llena', id, k));
     }
   }
   return errores;
@@ -175,15 +176,15 @@ async function cumple(contexto, base, meta, abiertas) {
 }
 
 async function porQueNo(page, p) {
-  const que = { click: 'hacer clic', llenar: 'escribir', elegir: 'elegir', esperar: 'ver' }[p.accion] || p.accion;
+  const que = { click: T('hacer clic'), llenar: T('escribir'), elegir: T('elegir'), esperar: T('ver') }[p.accion] || p.accion;
   const el = page.locator(p.selector).first();
-  let motivo = 'algo lo tapa o no responde';
+  let motivo = T('algo lo tapa o no responde');
   try {
-    if (!(await el.count())) motivo = 'no está en la página';
-    else if (!(await el.isVisible())) motivo = 'está, pero no se ve';
-    else if (!(await el.isEnabled())) motivo = 'está desactivado';
+    if (!(await el.count())) motivo = T('no está en la página');
+    else if (!(await el.isVisible())) motivo = T('está, pero no se ve');
+    else if (!(await el.isEnabled())) motivo = T('está desactivado');
   } catch { /* la página se cerró */ }
-  return `no se puede ${que} en ${p.selector}: ${motivo}`;
+  return T('no se puede {0} en {1}: {2}', que, p.selector, motivo);
 }
 
 async function avisoVisible(page) {
@@ -261,7 +262,7 @@ async function correrBrazo(navegador, base, r, condicion) {
     let rota = '';
     page.on('response', (res) => {
       if (res.status() >= 400 && res.request().isNavigationRequest() && res.frame() === page.mainFrame()) {
-        rota = `llega a ${new URL(res.url()).pathname}, que responde ${res.status()}`;
+        rota = T('llega a {0}, que responde {1}', new URL(res.url()).pathname, res.status());
       }
     });
     const ruta = c.tipo === 'camino' && c.ruta ? c.ruta : r.ruta;
@@ -274,7 +275,7 @@ async function correrBrazo(navegador, base, r, condicion) {
       const res = await page.goto(enlace(base.href, ruta), { waitUntil: 'load', timeout: 15000 });
       if (res && res.status() >= 400) falla = `${ruta} responde ${res.status()}`;
     } catch {
-      falla = `${ruta} no abre`;
+      falla = T('{0} no abre', ruta);
     }
     if (!falla && c.tipo !== 'sin_js') await aquietar(page, enCurso, { quieto: 300, tope: 5000 });
     // El aviso o la otra vía pueden aparecer en cualquier momento, también antes del primer paso.
@@ -303,7 +304,7 @@ async function correrBrazo(navegador, base, r, condicion) {
     let observado = '';
     if (!ok) {
       const aviso = dialogos[0] || (await avisoVisible(page));
-      observado = (falla || rota || 'no llega, aunque hizo todos los pasos') + (aviso ? `. Ve «${aviso}»` : '. No ve ningún aviso');
+      observado = (falla || rota || T('no llega, aunque hizo todos los pasos')) + (aviso ? T('. Ve «{0}»', aviso) : T('. No ve ningún aviso'));
     }
     return { ok, conSalida, observado, externos, envios };
   } finally {
@@ -328,9 +329,9 @@ async function comprobarRegla(navegador, base, r, veces) {
   const propios = [...unir('envios', condicion.filter((x) => !x.ok)), ...unir('externos', condicion.filter((x) => !x.ok))]
     .filter((x) => !normal.some((n) => n.envios.has(x) || n.externos.has(x)));
   const dudas = [];
-  if (propios.length) dudas.push(`con la condición, el flujo pide ${propios.join(', ')}, que quedó bloqueado: simúlalo en el guion`);
+  if (propios.length) dudas.push(T('con la condición, el flujo pide {0}, que quedó bloqueado: simúlalo en el guion', propios.join(', ')));
   // Una salida que se ve siempre no es una respuesta a la condición: daría «no_ocurre» sin que el producto haga nada.
-  if (normal.some((x) => x.ok && x.conSalida)) dudas.push('la salida ya se ve en el flujo normal: indica algo que solo aparezca con la condición');
+  if (normal.some((x) => x.ok && x.conSalida)) dudas.push(T('la salida ya se ve en el flujo normal: indica algo que solo aparezca con la condición'));
   if (estado !== 'no_comprobable' && dudas.length) {
     return { estado: 'no_comprobable', condicion: r.condicion.tipo, normal_llega: normal.filter((x) => x.ok).length,
       condicion_llega: condicion.filter((x) => x.ok).length, motivo: dudas.join('. ') };
@@ -341,8 +342,8 @@ async function comprobarRegla(navegador, base, r, veces) {
     condicion: r.condicion.tipo,
     normal_llega: normal.filter((x) => x.ok).length,
     condicion_llega: condicion.filter((x) => x.ok).length,
-    ...(estado === 'no_comprobable' ? { motivo: `el flujo normal no llega: ${fallo.observado}` +
-      (envios.length ? `. Envía ${envios.join(', ')} y el guion no lo simula` : '') } : {}),
+    ...(estado === 'no_comprobable' ? { motivo: T('el flujo normal no llega: {0}', fallo.observado) +
+      (envios.length ? T('. Envía {0} y el guion no lo simula', envios.join(', ')) : '') } : {}),
     ...(estado !== 'no_comprobable' && fallo ? { observado: fallo.observado } : {}),
     ...(envios.length ? { envios_bloqueados: envios } : {}),
     ...(unir('externos').length ? { externos_bloqueados: unir('externos') } : {}),
@@ -398,31 +399,33 @@ export function baseLocal(texto) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 export async function main(argv) {
+  usarIdioma();
   let o;
   try {
     o = opciones(argv);
   } catch (e) {
-    console.error(`statfish-comprobar: ${e.message}\n${AYUDA}`);
+    console.error(`statfish-comprobar: ${e.message}\n${ayuda()}`);
     return 1;
   }
   if (o.ayuda || !o.corrida) {
-    console.log(AYUDA);
+    console.log(ayuda());
     return o.ayuda ? 0 : 1;
   }
   if (!!o.url === !!o.sitio) {
-    console.error('statfish-comprobar: indica --sitio <carpeta> o --url <servidor local>, uno de los dos');
+    console.error(T('statfish-comprobar: indica --sitio <carpeta> o --url <servidor local>, uno de los dos'));
     return 1;
   }
   if (o.url && !baseLocal(o.url)) {
-    console.error(`statfish-comprobar: ${o.url} no es local. Solo se comprueba contra localhost, file:// o --sitio, ` +
-      'para no mandar formularios a un sitio real.');
+    console.error(T('statfish-comprobar: {0} no es local. Solo se comprueba contra localhost, file:// o --sitio, ' +
+      'para no mandar formularios a un sitio real.', o.url));
     return 1;
   }
   const corrida = path.resolve(o.corrida);
+  usarIdioma(corrida);
   const rutaGuion = o.guion ? path.resolve(o.guion) : path.join(corrida, 'comprobacion', 'guion.json');
   const rutaSalida = o.salida ? path.resolve(o.salida) : path.join(corrida, 'comprobacion', 'resultados.json');
   if (!fs.existsSync(rutaGuion)) {
-    console.error(`statfish-comprobar: falta el guion: ${rutaGuion}`);
+    console.error(T('statfish-comprobar: falta el guion: {0}', rutaGuion));
     return 1;
   }
   const crudo = fs.readFileSync(rutaGuion);
@@ -430,13 +433,13 @@ export async function main(argv) {
   try {
     guion = JSON.parse(crudo.toString('utf8'));
   } catch (e) {
-    console.error(`statfish-comprobar: ${rutaGuion} no es JSON válido: ${e.message}`);
+    console.error(T('statfish-comprobar: {0} no es JSON válido: {1}', rutaGuion, e.message));
     return 1;
   }
   const errores = revisarGuion(guion);
-  for (const r of o.regla) if (!guion.reglas?.[r]) errores.push(`--regla ${r}: no está en el guion`);
+  for (const r of o.regla) if (!guion.reglas?.[r]) errores.push(T('--regla {0}: no está en el guion', r));
   if (errores.length) {
-    console.error(`statfish-comprobar: el guion tiene errores:\n${errores.map((e) => `  ✗ ${e}`).join('\n')}`);
+    console.error(T('statfish-comprobar: el guion tiene errores:\n{0}', errores.map((e) => `  ✗ ${e}`).join('\n')));
     return 1;
   }
   const cargado = await cargarPlaywright(o.repo);
@@ -464,7 +467,7 @@ export async function main(argv) {
       const x = await comprobarRegla(navegador, base, r, o.veces);
       reglas[id] = x;
       const cuenta = x.normal_llega === undefined ? '' :
-        ` (normal ${x.normal_llega}/${o.veces}, con la condición ${x.condicion_llega}/${o.veces})`;
+        T(' (normal {0}/{1}, con la condición {2}/{3})', x.normal_llega, o.veces, x.condicion_llega, o.veces);
       console.log(`${id}: ${x.estado}${cuenta}${x.observado || x.motivo ? ` · ${x.observado || x.motivo}` : ''}`);
     }
   } finally {
@@ -476,6 +479,6 @@ export async function main(argv) {
   fs.writeFileSync(rutaSalida, JSON.stringify({ formato: FORMATO, guion: huella, veces: o.veces, reglas: orden }, null, 1) + '\n');
   const cuenta = {};
   for (const x of Object.values(orden)) cuenta[x.estado] = (cuenta[x.estado] || 0) + 1;
-  console.log(`listo: ${Object.entries(cuenta).map(([k, v]) => `${v} ${k}`).join(', ')}. Siguiente: statfish validar ${o.corrida}`);
+  console.log(T('listo: {0}. Siguiente: statfish validar {1}', Object.entries(cuenta).map(([k, v]) => `${v} ${k}`).join(', '), o.corrida));
   return 0;
 }

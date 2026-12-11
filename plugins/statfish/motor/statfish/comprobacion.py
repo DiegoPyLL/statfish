@@ -18,13 +18,16 @@ import hashlib
 import json
 import os
 
+from .idiomas import N, T
+
 FORMATO = 1
 GUION = 'comprobacion/guion.json'
 RESULTADOS = 'comprobacion/resultados.json'
 ESTADOS = ('comprobada', 'no_ocurre', 'inestable', 'no_comprobable')
-TEXTOS = {'comprobada': 'comprobada', 'no_ocurre': 'no ocurre', 'inestable': 'inestable',
-          'no_comprobable': 'no se puede comprobar', None: 'sin comprobar'}
-CLASES = {'falla': 'Falla', 'confuso': 'Confuso', 'funcion_que_falta': 'Función que falta', 'no_es_falla': 'No es falla'}
+TEXTOS = {'comprobada': N('comprobada'), 'no_ocurre': N('no ocurre'), 'inestable': N('inestable'),
+          'no_comprobable': N('no se puede comprobar'), None: N('sin comprobar')}
+CLASES = {'falla': N('Falla'), 'confuso': N('Confuso'), 'funcion_que_falta': N('Función que falta'),
+          'no_es_falla': N('No es falla')}
 
 
 def _json(corrida, nombre):
@@ -36,7 +39,7 @@ def _json(corrida, nombre):
     try:
         return json.loads(crudo), hashlib.sha256(crudo).hexdigest()
     except ValueError as e:
-        raise ValueError(f'{nombre}: JSON no válido: {e}') from None
+        raise ValueError(T('{0}: JSON no válido: {1}', nombre, e)) from None
 
 
 def leer(corrida):
@@ -60,21 +63,21 @@ def revisar(comp, m):
     if comp is None:
         return errores, avisos
     if comp['formato'] != FORMATO:
-        errores.append(f'comprobacion/: se espera formato {FORMATO}')
+        errores.append(T('comprobacion/: se espera formato {0}', FORMATO))
     for r in sorted(set(comp['guion']) | set(comp['reglas'])):
         if r not in m.reglas:
-            errores.append(f'comprobación: la regla «{r}» no está en [[reglas]]')
+            errores.append(T('comprobación: la regla «{0}» no está en [[reglas]]', r))
     for r, x in sorted(comp['reglas'].items()):
         if x.get('estado') not in ESTADOS:
-            errores.append(f'comprobación {r}: estado «{x.get("estado")}» no válido ({", ".join(ESTADOS)})')
+            errores.append(T('comprobación {0}: estado «{1}» no válido ({2})', r, x.get("estado"), ", ".join(ESTADOS)))
     if comp['corrida'] and not comp['al_dia']:
-        avisos.append('comprobación: el guion cambió después de comprobar; vuelve a correr statfish-comprobar')
+        avisos.append(T('comprobación: el guion cambió después de comprobar; vuelve a correr statfish-comprobar'))
     for r in sorted(m.fricciones):
         e = estado(comp, r)
         if e is None:
-            avisos.append(f'regla {r}: es fricción y no está comprobada (falta en {GUION} o en sus resultados)')
+            avisos.append(T('regla {0}: es fricción y no está comprobada (falta en {1} o en sus resultados)', r, GUION))
         elif e == 'inestable':
-            avisos.append(f'regla {r}: la comprobación es inestable; no la presentes como un hecho')
+            avisos.append(T('regla {0}: la comprobación es inestable; no la presentes como un hecho', r))
     return errores, avisos
 
 
@@ -96,43 +99,43 @@ def restan(comp, m, por_regla):
 # --------------------------------------------------------------------------------------------
 def _paso(p):
     s = f'`{p.get("selector", "")}`'
-    return {'click': f'Haz clic en {s}.', 'llenar': f'Escribe «{p.get("valor", "")}» en {s}.',
-            'elegir': f'Elige «{p.get("valor", "")}» en {s}.', 'tecla': f'Presiona la tecla {p.get("valor", "")}.',
-            'esperar': f'Espera a que aparezca {s}.'}.get(p.get('accion'), '')
+    return {'click': T('Haz clic en {0}.', s), 'llenar': T('Escribe «{0}» en {1}.', p.get("valor", ""), s),
+            'elegir': T('Elige «{0}» en {1}.', p.get("valor", ""), s), 'tecla': T('Presiona la tecla {0}.', p.get("valor", "")),
+            'esperar': T('Espera a que aparezca {0}.', s)}.get(p.get('accion'), '')
 
 
 def _meta(x):
     partes = []
     if x.get('ver'):
-        partes.append(f'se ve `{x["ver"]}`' + (f' con «{x["texto"]}»' if x.get('texto') else ''))
+        partes.append(T('se ve `{0}`', x["ver"]) + (T(' con «{0}»', x["texto"]) if x.get('texto') else ''))
     elif x.get('texto'):
-        partes.append(f'se lee «{x["texto"]}»')
+        partes.append(T('se lee «{0}»', x["texto"]))
     if x.get('ruta'):
-        partes.append(f'la página es `{x["ruta"]}`')
+        partes.append(T('la página es `{0}`', x["ruta"]))
     if x.get('abre'):
-        partes.append(f'se abre `{x["abre"]}`')
-    return ' y '.join(partes) or '—'
+        partes.append(T('se abre `{0}`', x["abre"]))
+    return T(' y ').join(partes) or '—'
 
 
 def condicion_texto(c):
     """La condición en una frase: qué tiene de distinto el flujo que falla."""
     t = c.get('tipo')
     if t == 'entrada':
-        return 'Escribe ' + ' y '.join(f'«{v}» en `{k}`' for k, v in c.get('valores', {}).items()) + '.'
+        return T('Escribe ') + T(' y ').join(T('«{0}» en `{1}`', v, k) for k, v in c.get('valores', {}).items()) + T('.')
     if t == 'sin_js':
-        return 'Desactiva el JavaScript del navegador antes de abrir la página.'
+        return T('Desactiva el JavaScript del navegador antes de abrir la página.')
     if t == 'bloqueado':
-        return f'Bloquea la carga de `{c.get("url")}`, como hace un bloqueador de publicidad.'
+        return T('Bloquea la carga de `{0}`, como hace un bloqueador de publicidad.', c.get("url"))
     if t == 'respuesta':
-        return f'Haz que `{c.get("url")}` responda con un {c.get("estado")}.'
+        return T('Haz que `{0}` responda con un {1}.', c.get("url"), c.get("estado"))
     if t == 'lenta':
-        return f'Haz que `{c.get("url")}` tarde {c.get("ms")} ms en responder.'
+        return T('Haz que `{0}` tarde {1} ms en responder.', c.get("url"), c.get("ms"))
     if t == 'api_ausente':
-        return f'Usa un navegador donde `{c.get("api")}` no esté disponible.'
+        return T('Usa un navegador donde `{0}` no esté disponible.', c.get("api"))
     if t == 'ventana':
-        return f'Usa una ventana de {c.get("ventana")} px.'
+        return T('Usa una ventana de {0} px.', c.get("ventana"))
     if t == 'camino':
-        return 'Llega por el otro camino.'
+        return T('Llega por el otro camino.')
     return '—'
 
 
@@ -140,14 +143,14 @@ def seccion_issue(comp, regla, clase=None):
     """El cierre de un borrador de issue: la clase del hallazgo, cómo reproducirlo y cuándo está listo."""
     L = []
     if clase:
-        L += ['## Clase', '', f'{CLASES.get(clase, clase)}.', '']
+        L += [T('## Clase'), '', T(CLASES.get(clase, clase)) + T('.'), '']
     g = (comp or {}).get('guion', {}).get(regla)
     r = (comp or {}).get('reglas', {}).get(regla)
     if not g or not r or g.get('no_comprobable'):
         motivo = (g or {}).get('no_comprobable')
         if comp is not None:
-            L += ['## Comprobación', '', 'No se puede comprobar con un flujo: ' + motivo if motivo else
-                  'Sin comprobar: la evidencia muestra el código, no que la fricción ocurra.', '']
+            L += [T('## Comprobación'), '', T('No se puede comprobar con un flujo: ') + motivo if motivo else
+                  T('Sin comprobar: la evidencia muestra el código, no que la fricción ocurra.'), '']
         return '\n'.join(L).strip()
     c = g.get('condicion', {})
     pasos, ruta = g.get('pasos', []), g.get('ruta', '/')
@@ -158,16 +161,16 @@ def seccion_issue(comp, regla, clase=None):
                  for p in pasos]
     ventana = c.get('ventana') if c.get('tipo') == 'ventana' else g.get('ventana')
     lineas = ([condicion_texto(c)] if c.get('tipo') not in ('entrada', 'camino') else [])
-    lineas.append(f'Abre `{ruta}`' + (f' en una ventana de {ventana} px.' if ventana else '.'))
+    lineas.append(T('Abre `{0}`', ruta) + (T(' en una ventana de {0} px.', ventana) if ventana else T('.')))
     lineas += [x for x in map(_paso, pasos) if x]
-    L += ['## Cómo reproducirlo', ''] + [f'{i}. {x}' for i, x in enumerate(lineas, 1)] + ['']
+    L += [T('## Cómo reproducirlo'), ''] + [f'{i}. {x}' for i, x in enumerate(lineas, 1)] + ['']
     salida = c.get('salida')
-    L += [f'**Debería:** {_meta(g.get("exito", {}))}' + (f', o {_meta(salida)}' if salida else '') + '.', '']
-    visto = r.get('observado') or 'no llega'
-    L += [f'**Pasa:** {visto}. `statfish-comprobar` lo dio por «{TEXTOS.get(r.get("estado"), "?")}»: el flujo normal '
-          f'llegó {r.get("normal_llega", 0)} de {comp["veces"]} veces y con la condición, '
-          f'{r.get("condicion_llega", 0)} de {comp["veces"]}.', '']
-    L += ['## Listo cuando', '',
-          f'- [ ] `statfish-comprobar` da `no_ocurre` para {regla}, con el mismo guion',
-          '- [ ] El flujo normal sigue llegando']
+    L += [T('**Debería:** {0}', _meta(g.get("exito", {}))) + (T(', o {0}', _meta(salida)) if salida else '') + T('.'), '']
+    visto = r.get('observado') or T('no llega')
+    L += [T('**Pasa:** {0}. `statfish-comprobar` lo dio por «{1}»: el flujo normal llegó {2} de {3} veces y con la '
+            'condición, {4} de {5}.', visto, T(TEXTOS.get(r.get("estado"), "?")), r.get("normal_llega", 0), comp["veces"],
+            r.get("condicion_llega", 0), comp["veces"]), '']
+    L += [T('## Listo cuando'), '',
+          T('- [ ] `statfish-comprobar` da `no_ocurre` para {0}, con el mismo guion', regla),
+          T('- [ ] El flujo normal sigue llegando')]
     return '\n'.join(L).strip()

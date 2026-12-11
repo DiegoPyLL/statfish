@@ -304,7 +304,7 @@ Cada cota acota P(expr | dado) sobre la población grande. F18: se viola si la m
 
 ## Evidencia
 
-73 citas (46 distintas) verificadas contra `e1c83a1`: 73 vigentes. Precisión automática: 100,0 %.
+73 citas (46 distintas) verificadas contra `3ab8d8b`: 73 vigentes. Precisión automática: 100,0 %.
 
 ## Fuentes de los pesos
 

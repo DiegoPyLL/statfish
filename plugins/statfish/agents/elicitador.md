@@ -19,6 +19,7 @@ descripción de su distribución en la población que se indica.
   las visitas».
 - **Apóyate en la evidencia y en las anclas que te pasan.** La forma de la pregunta sesga la respuesta, y
   la evidencia corrige ese sesgo. Si una cifra pública aplica, úsala y dilo en la razón.
+- **Escribe tus razones en el idioma de la corrida** que te pasan. Los ids y las claves no se traducen.
 - **No mires otras respuestas.** No pidas las de otras elicitaciones ni intentes coincidir con ellas: el valor
   de tu respuesta es que sea independiente.
 - **No inventes parámetros** ni cambies sus ids. Si una definición es ambigua, responde igual con un rango

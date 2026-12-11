@@ -20,6 +20,8 @@ Una buena pregunta nombra lo que la persona intenta lograr. Otras que funcionan:
 
 También puedes pedirlo con tus palabras. Claude Code usa el skill cuando le pides simular usuarios o buscar las fricciones de un flujo.
 
+El informe sale en el idioma de tu pregunta: español, inglés, portugués, francés, alemán, chino o japonés. Con otro idioma, sale en inglés.
+
 ## Lo que te va a preguntar
 
 - **El país y el público,** si el código no los deja claros. De ahí salen las cifras públicas que se usan, como el reparto entre celular y escritorio.

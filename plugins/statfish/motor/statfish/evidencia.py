@@ -17,6 +17,7 @@ import re
 import subprocess
 
 from . import fuente
+from .idiomas import T
 from .modelo import leer_crudo, parsear_cita
 
 _ESPACIOS = re.compile(r'\s+')
@@ -99,11 +100,11 @@ def verificar_cita(repo, cita, extracto, cache):
         return {'estado': 'vencida', 'motivo': str(e)}
     archivo = _archivo(repo, ruta, cache)
     if archivo is None:
-        return {'estado': 'vencida', 'motivo': 'el archivo no existe o no se puede leer'}
+        return {'estado': 'vencida', 'motivo': T('el archivo no existe o no se puede leer')}
     lineas = archivo['lineas']
     if not extracto:
         sugerido = next((x.strip() for x in lineas[a - 1:b] if len(x.strip()) > 3), '')
-        return {'estado': 'sin_extracto', 'motivo': 'falta el extracto', 'sugerido': sugerido[:120]}
+        return {'estado': 'sin_extracto', 'motivo': T('falta el extracto'), 'sugerido': sugerido[:120]}
     def marca(desde, hasta):
         return {'comentario': True} if _solo_comentario(archivo, ruta, desde, hasta, extracto) else {}
 
@@ -116,11 +117,11 @@ def verificar_cita(repo, cita, extracto, cache):
         ventana = normalizar('\n'.join(lineas[i:i + alto]))
         if objetivo in ventana:
             nueva = f'{ruta}:{i + 1}' if alto == 1 else f'{ruta}:{i + 1}-{i + alto}'
-            motivo = 'el rango citado pasa el final del archivo' if b > len(lineas) else 'el texto se movió'
+            motivo = T('el rango citado pasa el final del archivo') if b > len(lineas) else T('el texto se movió')
             return {'estado': 'desplazada', 'motivo': motivo, 'nueva_cita': nueva, **marca(i + 1, i + alto)}
     if b > len(lineas):
-        return {'estado': 'vencida', 'motivo': f'el archivo tiene {len(lineas)} líneas y el extracto ya no está'}
-    return {'estado': 'vencida', 'motivo': 'el extracto ya no está en el archivo'}
+        return {'estado': 'vencida', 'motivo': T('el archivo tiene {0} líneas y el extracto ya no está', len(lineas))}
+    return {'estado': 'vencida', 'motivo': T('el extracto ya no está en el archivo')}
 
 
 def repos_de(corrida, repo=None):
@@ -146,8 +147,8 @@ def verificar_en(repos, cita, extracto, cache):
     nombre, local = separar(cita, repos)
     base = repos.get(nombre)
     if not base or not os.path.isdir(base):
-        return {'estado': 'no_verificable', 'motivo': f'no se encontró el repo relacionado «{nombre}»' if nombre
-                else 'no se encontró el repo (usa --repo)'}
+        return {'estado': 'no_verificable', 'motivo': T('no se encontró el repo relacionado «{0}»', nombre) if nombre
+                else T('no se encontró el repo (usa --repo)')}
     r = verificar_cita(base, local, extracto, cache)
     if nombre and r.get('nueva_cita'):
         r['nueva_cita'] = f'{nombre}:{r["nueva_cita"]}'

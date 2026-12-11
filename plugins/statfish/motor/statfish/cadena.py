@@ -5,6 +5,7 @@ Cada estado se compila a una función que, para un usuario y unos parámetros, d
 (id, argumentos) o un desenlace (FIN, id).
 """
 from . import expresiones as ex
+from .idiomas import T
 
 FIN = '§'
 
@@ -26,7 +27,7 @@ def _pl(pl_texto, locales):
 
 
 def _sin_visual(P, u, pantalla, elemento):
-    raise ErrorCadena(f'v.{pantalla}.{elemento}: la corrida no tiene render')
+    raise ErrorCadena(T('v.{0}.{1}: la corrida no tiene render', pantalla, elemento))
 
 
 def generar_cadena(modelo, textos):
@@ -146,11 +147,11 @@ class Cadena:
     def _dest(self, sid, con):
         e = self.modelo.estados.get(sid)
         if e is None:
-            raise ErrorCadena(f'destino «{sid}» no es un estado')
+            raise ErrorCadena(T('destino «{0}» no es un estado', sid))
         try:
             return (sid, tuple(con[a] if a in con else e.por_defecto[a] for a in e.args))
         except KeyError as x:
-            raise ErrorCadena(f'al ir a {sid} falta el argumento {x}') from None
+            raise ErrorCadena(T('al ir a {0} falta el argumento {1}', sid, x)) from None
 
     def ramas(self, u, theta, s, cache=None):
         if cache is not None:
@@ -270,7 +271,7 @@ class Cadena:
         while True:
             opciones = [o for o in self.ramas(u, theta, s, cache) if o[0] > 0]
             if not opciones:
-                raise ErrorCadena(f'estado {s[0]} sin ramas con probabilidad positiva')
+                raise ErrorCadena(T('estado {0} sin ramas con probabilidad positiva', s[0]))
             if forzar is not None:
                 j, x = forzar[i], None
             else:
@@ -307,7 +308,7 @@ class Cadena:
                 return pasos, d, prob
             s = s2
             if i > limite:
-                raise ErrorCadena('la traza pasó el límite de pasos: revisa los ciclos de la cadena')
+                raise ErrorCadena(T('la traza pasó el límite de pasos: revisa los ciclos de la cadena'))
 
     def arcos_alcanzables(self, u, theta):
         """Todos los arcos (estado, arco) con probabilidad positiva para este usuario."""
@@ -357,7 +358,7 @@ def resolver(A, b):
     for c in range(n):
         piv = max(range(c, n), key=lambda r: abs(M[r][c]))
         if abs(M[piv][c]) < 1e-15:
-            raise ErrorCadena('la cadena no es absorbente: hay un ciclo del que no se sale')
+            raise ErrorCadena(T('la cadena no es absorbente: hay un ciclo del que no se sale'))
         M[c], M[piv] = M[piv], M[c]
         pc = M[c][c]
         for r in range(c + 1, n):

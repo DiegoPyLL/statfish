@@ -9,17 +9,19 @@ import os
 import re
 
 from . import util
+from .idiomas import N, T
 
 # categoría → (archivo, cómo se identifica un ítem, texto del encabezado)
 CATEGORIAS = {
-    'producto': ('producto.toml', 'campo_valor', 'Qué es el producto: nombre, propuesta, público declarado, idioma y país.'),
-    'marca': ('marca.toml', 'campo_valor', 'La marca: tono, colores, tipografías y logo.'),
-    'objetivos': ('objetivos.toml', 'id', 'Los flujos objetivo: entrada, éxito, rutas alternativas y requisitos.'),
-    'pantallas': ('pantallas.toml', 'id', 'Las pantallas: ruta, cómo llegar y elementos clave con su selector.'),
-    'reglas': ('reglas.toml', 'cita', 'Las reglas de negocio: validaciones, límites, precios y permisos.'),
-    'entorno': ('entorno.toml', 'id', 'Lo del entorno que el código distingue: breakpoints, @media, preferencias.'),
-    'audiencia': ('audiencia.toml', 'texto', 'Pistas de quién es el usuario: textos, precios, idioma, accesibilidad.'),
-    'datos': ('datos.toml', 'entidad', 'El esquema de datos y sus migraciones.'),
+    'producto': ('producto.toml', 'campo_valor', N('Qué es el producto: nombre, propuesta, público declarado, idioma '
+                                                   'y país.')),
+    'marca': ('marca.toml', 'campo_valor', N('La marca: tono, colores, tipografías y logo.')),
+    'objetivos': ('objetivos.toml', 'id', N('Los flujos objetivo: entrada, éxito, rutas alternativas y requisitos.')),
+    'pantallas': ('pantallas.toml', 'id', N('Las pantallas: ruta, cómo llegar y elementos clave con su selector.')),
+    'reglas': ('reglas.toml', 'cita', N('Las reglas de negocio: validaciones, límites, precios y permisos.')),
+    'entorno': ('entorno.toml', 'id', N('Lo del entorno que el código distingue: breakpoints, @media, preferencias.')),
+    'audiencia': ('audiencia.toml', 'texto', N('Pistas de quién es el usuario: textos, precios, idioma, accesibilidad.')),
+    'datos': ('datos.toml', 'entidad', N('El esquema de datos y sus migraciones.')),
 }
 LISTAS_UNION = {'rutas', 'valores'}                   # listas simples que se unen sin repetir
 LISTAS_POR_ID = {'elementos': 'id', 'requisitos': 'texto', 'como_llegar': None}
@@ -55,7 +57,7 @@ def leer_lotes(dir_lotes):
             try:
                 datos = json.load(f)
             except json.JSONDecodeError as e:
-                raise ValueError(f'lotes/{a}: JSON no válido: {e}') from None
+                raise ValueError(T('lotes/{0}: JSON no válido: {1}', a, e)) from None
         datos.setdefault('lote', os.path.splitext(a)[0])
         salida.append(datos)
     return salida
@@ -132,17 +134,17 @@ def unir(lotes):
                          'pendientes': list(lote.get('pendientes') or [])})
         for k in lote:
             if k not in CATEGORIAS and k not in ('lote', 'leidos', 'pendientes', 'candidatos'):
-                avisos.append(f'{lid}: categoría desconocida «{k}» (se ignora)')
+                avisos.append(T('{0}: categoría desconocida «{1}» (se ignora)', lid, k))
         for cat, (_, modo, _) in CATEGORIAS.items():
             for item in lote.get(cat) or []:
                 if not isinstance(item, dict):
-                    avisos.append(f'{lid}.{cat}: un ítem no es una tabla')
+                    avisos.append(T('{0}.{1}: un ítem no es una tabla', lid, cat))
                     continue
                 if not _evidencias(item):
                     descartados.append(f'{lid}.{cat}: {item.get("id") or item.get("campo") or item.get("texto", "")[:60]}')
                     continue
                 if modo == 'id' and not item.get('id'):
-                    avisos.append(f'{lid}.{cat}: un ítem sin id (se descarta)')
+                    avisos.append(T('{0}.{1}: un ítem sin id (se descarta)', lid, cat))
                     continue
                 clave = _clave(cat, modo, item)
                 if clave in cats[cat]:
@@ -204,12 +206,13 @@ def escribir(corrida, categorias, bitacora, escribir_archivo):
     for cat, (archivo, _, encabezado) in CATEGORIAS.items():
         ruta = corrida.ruta('descubrimientos', archivo)
         texto = util.a_toml({cat: categorias[cat]} if categorias[cat] else {},
-                            f'{encabezado}\nLo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.')
+                            T('{0}\nLo escribe `statfish descubrimientos` uniendo los lotes; no se edita a mano.',
+                              encabezado))
         escribir_archivo(ruta, texto)
         escritas.append(f'descubrimientos/{archivo}')
     ruta = corrida.ruta('descubrimientos', 'lotes.toml')
     escribir_archivo(ruta, util.a_toml({'lotes': bitacora} if bitacora else {},
-                                       'Bitácora de la exploración: qué leyó cada lote y qué dejó pendiente.'))
+                                       T('Bitácora de la exploración: qué leyó cada lote y qué dejó pendiente.')))
     escritas.append('descubrimientos/lotes.toml')
     return escritas
 
@@ -226,12 +229,12 @@ def resumen_texto(categorias, bitacora, descartados, avisos, cobertura):
     sin_leer = sum(len(v['sin_leer']) for v in cobertura.values())
     fuera = sum(len(v['fuera_del_lote']) for v in cobertura.values())
     if cobertura:
-        lineas.append(f'lectura: {sin_leer} archivos de los lotes sin leer, {fuera} leídos fuera de su lote')
+        lineas.append(T('lectura: {0} archivos de los lotes sin leer, {1} leídos fuera de su lote', sin_leer, fuera))
     pendientes = sum(len(b['pendientes']) for b in bitacora)
     if pendientes:
-        lineas.append(f'pendientes: {pendientes} (ver descubrimientos/lotes.toml)')
+        lineas.append(T('pendientes: {0} (ver descubrimientos/lotes.toml)', pendientes))
     if descartados:
-        lineas.append(f'descartados por no traer evidencia: {len(descartados)}')
+        lineas.append(T('descartados por no traer evidencia: {0}', len(descartados)))
         lineas += [f'  - {d}' for d in descartados[:10]]
     for a in avisos:
         lineas.append(f'  ⚠ {a}')

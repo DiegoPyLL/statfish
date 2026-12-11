@@ -21,7 +21,9 @@ from . import muestreo as MU
 from . import personas as P
 from . import red as R
 from . import sensibilidad as S
+from . import util
 from . import visual as VIS
+from .idiomas import T
 
 # Desplazamientos de semilla por etapa (los del caso Volutus; fijos para siempre).
 SEMILLA_REPRESENTATIVOS = 0
@@ -100,7 +102,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     perdida = set(m.cadena['perdida'])
 
     # 1. Población grande con los parámetros en p50: desenlaces exactos, marginales y fidelidad.
-    log(f'población de {tam["poblacion"]:,} usuarios'.replace(',', '.'))
+    log(T('población de {0} usuarios', util.entero(tam["poblacion"])))
     US = red.uniformes(random.Random(semilla + SEMILLA_POBLACION), tam['poblacion'])
     reg = MU.RegistroFidelidad(m)
     pob = MU.poblacion(red, cad, m, t50, US, registro=reg)
@@ -110,12 +112,13 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     clas = P.Clasificador(m)
     ct = CT.Contagio(m, red, cad) if m.contagio else None
     if ct:
-        log(f'contagio: {ct.rondas} rondas sobre la misma población')
+        log(T('contagio: {0} rondas sobre la misma población', ct.rondas))
         datos_c = ct.preparar(US, t50, clas, reglas=True)
         contagio = {'p50': ct.correr(datos_c)[0], 'medias': ct.medias(datos_c)}
         contagio['afecta'], contagio['reglas'] = _afecta(ct, datos_c, contagio['medias'], red, m)
         n_ag = min(tam['agentes_contagio'], len(datos_c))
-        log(f'contagio: comprobación con {n_ag:,} personas × {tam["repeticiones_contagio"]} repeticiones'.replace(',', '.'))
+        log(T('contagio: comprobación con {0} personas × {1} repeticiones', util.entero(n_ag),
+              tam["repeticiones_contagio"]))
         contagio['comprobacion'] = CT.comprobar(ct, datos_c[:n_ag], ct.rondas, tam['repeticiones_contagio'],
                                                 random.Random(semilla + SEMILLA_CONTAGIO))
         del datos_c
@@ -125,7 +128,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     usuarios = MU.representativos(red, t50, random.Random(semilla + SEMILLA_REPRESENTATIVOS), tam['representativos'])
 
     # 3. Cobertura por pares (AETG) con la red aplanada.
-    log('cobertura por pares')
+    log(T('cobertura por pares'))
     rng_c = random.Random(semilla + SEMILLA_COBERTURA)
     universo, cubiertos, candidatos, nuevos = CO.cubrir_pares(
         red, t50, tq, rng_c, usuarios, tam['candidatos_universo'], tam['candidatos_por_vuelta'])
@@ -160,7 +163,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     trazar_usuarios(0)
 
     # 5. Arcos: universo alcanzable y trazas forzadas para los que faltan (F15).
-    log('cobertura de arcos')
+    log(T('cobertura de arcos'))
     arcos, por_candidato = CO.universo_arcos(red, cad, t50, tq, candidatos[:tam['universo_arcos']])
     del candidatos
     faltan_arcos = arcos - arcos_cubiertos
@@ -193,7 +196,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     cobertura_superficies = CO.resumen_superficies(clases, vistas, vistas_total)
 
     # 6. Incertidumbre: S sorteos de los parámetros sobre la misma población (números comunes).
-    log(f'incertidumbre: {tam["sorteos_parametros"]} sorteos × {tam["usuarios_incertidumbre"]:,} usuarios'.replace(',', '.'))
+    log(T('incertidumbre: {0} sorteos × {1} usuarios', tam["sorteos_parametros"], util.entero(tam["usuarios_incertidumbre"])))
     US_i = red.uniformes(random.Random(semilla + SEMILLA_INCERTIDUMBRE_USUARIOS), tam['usuarios_incertidumbre'])
     rng_t = random.Random(semilla + SEMILLA_INCERTIDUMBRE_PARAMETROS)
     corridas, perd_sorteos, fric_sorteos, contagio_sorteos = [], [], [], []
@@ -229,7 +232,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     morris = []
     sens = m.sensibilidad
     if sens.get('parametros'):
-        log(f'Morris: {tam["trayectorias"]} trayectorias × {len(sens["parametros"]) + 1} puntos')
+        log(T('Morris: {0} trayectorias × {1} puntos', tam["trayectorias"], len(sens["parametros"]) + 1))
         US_m = US_i[:tam['usuarios_morris']]
         metricas_m = sens.get('metricas') or ids_metricas
         evaluar = lambda th: MU.metricas(fs, MU.poblacion(red, cad, m, th, US_m)['desenlaces'])
@@ -240,7 +243,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     morris_c = []
     if ct and CT.parametros_sensibilidad(m):
         params_c = CT.parametros_sensibilidad(m)
-        log(f'Morris del contagio: {tam["trayectorias"]} trayectorias × {len(params_c) + 1} puntos')
+        log(T('Morris del contagio: {0} trayectorias × {1} puntos', tam["trayectorias"], len(params_c) + 1))
         US_m = US_i[:tam['usuarios_morris']]
         metricas_m = sens.get('metricas') or ids_metricas
         evaluar_c = lambda th: _final(ct, fs, ct.preparar(US_m, th))['con']
@@ -251,14 +254,14 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
     del US_i
 
     # 8. Hipótesis: qué cambia si se arregla, con la misma población.
-    log(f'hipótesis: {len(m.hipotesis)} sobre {tam["usuarios_hipotesis"]:,} usuarios'.replace(',', '.'))
+    log(T('hipótesis: {0} sobre {1} usuarios', len(m.hipotesis), util.entero(tam["usuarios_hipotesis"])))
     US_h = red.uniformes(random.Random(semilla + SEMILLA_HIPOTESIS), tam['usuarios_hipotesis'])
 
     def con_objetivos(r):
         return {'objetivos': r['objetivos']} if clas else {}
 
     r = MU.poblacion(red, cad, m, t50, US_h)
-    hipotesis = {'base': {'texto': 'Hoy (modelo)', 'cambios': {}, **MU.metricas(fs, r['desenlaces']),
+    hipotesis = {'base': {'texto': T('Hoy (modelo)'), 'cambios': {}, **MU.metricas(fs, r['desenlaces']),
                           **con_objetivos(r)}}
     hipotesis_c = {'base': _final(ct, fs, ct.preparar(US_h, t50, clas))} if ct else {}
     for h in m.hipotesis:
@@ -306,7 +309,7 @@ def calcular(m, semilla=None, rapido=False, bitacora=None, etapas=None):
             p, conv = ct.afecta(ct.usuario(x['u'], t50), medias_c)
             fila['afecta'] = {'p': p, **dict(zip(CT.OPINIONES, conv))}
         salida_usuarios.append(fila)
-    log('listo')
+    log(T('listo'))
     return {'usuarios': salida_usuarios, 'trazas': trazas + forzadas, 'resultados': resultados,
             'visual': VIS.salidas(m, t50)}
 
@@ -444,7 +447,7 @@ def armar_resultados(m, semilla, tam, rapido, fs, pob, fidelidad, intervalos, ro
             'categorias': {k: {'valor': v, 'p5': intervalos.get('objetivo_' + k, {}).get('p5'),
                                'p95': intervalos.get('objetivo_' + k, {}).get('p95')}
                            for k, v in pob['objetivos'].items()},
-            'textos': dict(P.TEXTOS_CATEGORIAS),
+            'textos': {k: T(v) for k, v in P.TEXTOS_CATEGORIAS.items()},
             'por_objetivo': pob['por_objetivo'],
             'cumple': m.cumple,
         }
