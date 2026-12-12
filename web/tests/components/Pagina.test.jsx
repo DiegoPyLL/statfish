@@ -103,7 +103,7 @@ describe('Pagina', () => {
 
   it('acredita la foto del pie como pide su licencia: autor, fuente, licencia y cambios', () => {
     expect(html).toContain(
-      `<p class="pie-credito">Foto: un óscar de color natural, de <a href="${FOTO_PIE.fuente}" target="_blank" rel="noopener">${FOTO_PIE.autor}<span class="oculto"> (se abre en otra pestaña)</span></a> en Wikimedia Commons, con licencia <a href="${FOTO_PIE.licencia[1]}" target="_blank" rel="noopener">CC BY-SA 3.0<span class="oculto"> (se abre en otra pestaña)</span></a>. Se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo.</p>`,
+      `<p class="pie-credito">Foto: un óscar de color natural, de <a href="${FOTO_PIE.fuente}" target="_blank" rel="noopener">${FOTO_PIE.autor}<span class="oculto"> (se abre en otra pestaña)</span></a> en Wikimedia Commons, con licencia <a href="${FOTO_PIE.licencia[1]}" target="_blank" rel="noopener">CC BY-SA 3.0<span class="oculto"> (se abre en otra pestaña)</span></a>. Se rescató la sombra con la versión original de 2006, se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo.</p>`,
     )
     expect(FOTO_PIE.fuente).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[\w.]+$/)
     expect(FOTO_PIE.licencia[1]).toMatch(/^https:\/\/creativecommons\.org\/licenses\/by-sa\/3\.0\//)
@@ -152,7 +152,8 @@ describe('fotos del pie', () => {
     expect(prompt).toContain(FOTO_PIE.autor)
     expect(prompt).toContain(FOTO_PIE.fuente)
     expect(prompt).toContain('CC BY-SA 3.0')
-    expect(prompt).toMatch(/Real-ESRGAN.*BiRefNet/)
+    expect(prompt).toMatch(/2006.*Real-ESRGAN.*BiRefNet/)
+    expect(prompt).toContain('Nada se reconstruyó ni se generó.')
   })
 
   it('la más grande es la que declara las medidas de la etiqueta', () => {

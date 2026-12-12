@@ -44,7 +44,7 @@ export default {
     titulo: 'Hol Óscar\nin dein\nRepo',
     alt: 'Ein Pfauenaugenbuntbarsch in Naturfarbe, grau mit oranger Marmorierung, der aus der Ecke hereinschwimmt und das Ende des Titels verdeckt',
     credito:
-      'Foto: ein Pfauenaugenbuntbarsch in Naturfarbe, von {autor} auf Wikimedia Commons, unter der Lizenz {licencia}. Mit Real-ESRGAN vergrößert, im Detail geschärft und freigestellt.',
+      'Foto: ein Pfauenaugenbuntbarsch in Naturfarbe, von {autor} auf Wikimedia Commons, unter der Lizenz {licencia}. Schatten aus der Originalfassung von 2006 wiederhergestellt, mit Real-ESRGAN vergrößert, im Detail geschärft und freigestellt.',
     codigo: 'Code auf GitHub',
   },
   ficha: {

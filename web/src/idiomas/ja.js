@@ -44,7 +44,7 @@ export default {
     titulo: 'リポジトリを\nÓscar に\n任せよう',
     alt: '自然な色のオスカー。灰色の体にオレンジのまだら模様があり、隅から泳いできてタイトルの末尾を隠している',
     credito:
-      '写真：自然な色のオスカー。撮影 {autor}（Wikimedia Commons）、ライセンス {licencia}。Real-ESRGAN で拡大し、細部を強調して背景を切り抜きました。',
+      '写真：自然な色のオスカー。撮影 {autor}（Wikimedia Commons）、ライセンス {licencia}。2006 年の元の版から影の部分を復元し、Real-ESRGAN で拡大して細部を強調し、背景を切り抜きました。',
     codigo: 'GitHub のコード',
   },
   ficha: {

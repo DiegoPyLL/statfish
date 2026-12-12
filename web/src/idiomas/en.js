@@ -44,7 +44,7 @@ export default {
     titulo: 'Put Óscar\non your\nrepo',
     alt: 'An oscar fish in its natural color, gray with orange marbling, swimming in from the corner and covering the end of the title',
     credito:
-      'Photo: an oscar fish in its natural color, by {autor} on Wikimedia Commons, licensed under {licencia}. Upscaled with Real-ESRGAN, with its detail enhanced and its background removed.',
+      'Photo: an oscar fish in its natural color, by {autor} on Wikimedia Commons, licensed under {licencia}. Its shadows recovered from the original 2006 version, upscaled with Real-ESRGAN, with its detail enhanced and its background removed.',
     codigo: 'Code on GitHub',
   },
   ficha: {

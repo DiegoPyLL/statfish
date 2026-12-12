@@ -44,7 +44,7 @@ export default {
     titulo: '让 Óscar\n调查你的\n仓库',
     alt: '一条天然体色的地图鱼，灰色身体带橙色斑纹，从角落游入，遮住标题的末尾',
     credito:
-      '照片：一条天然体色的地图鱼，{autor} 摄，来自 Wikimedia Commons，许可协议为 {licencia}。已用 Real-ESRGAN 放大、增强细节并去除背景。',
+      '照片：一条天然体色的地图鱼，{autor} 摄，来自 Wikimedia Commons，许可协议为 {licencia}。已用 2006 年的原始版本找回阴影细节，用 Real-ESRGAN 放大、增强细节并去除背景。',
     codigo: 'GitHub 上的代码',
   },
   ficha: {

@@ -501,7 +501,7 @@ Todo vive en `@media screen and (prefers-reduced-motion: no-preference)`. Fuera 
 ## Imágenes
 
 - **Óscar** (portada, logo, favicon y og.png): la foto de Daniel Franco en Pexels, sobre negro puro. En la portada, el logo y el favicon va recortado del fondo con BiRefNet, con el casi negro llevado a #000 en una rampa, y reducido en premultiplicado para que el borde no se ensucie. En los tres va girado 12° a la izquierda, para que nade horizontal (en la foto mira hacia abajo). La portada va a 640, 800, 960, 1200 y 1440 px en AVIF (calidad 50) y WebP (78), con alfa, dentro de un `<picture>` con `fetchPriority="high"`; la de 1440 pesa 58 KB en AVIF. El logo va a 88 y 132 px en WebP con alfa. El favicon y og.png siguen sobre negro, sin alfa, y og.png conserva el ángulo de la foto.
-- **El óscar del pie** (Jón Helgi Jónsson, Wikimedia Commons, CC BY-SA 3.0): reescalado con Real-ESRGAN, mezclado con el original para no perder la textura, recortado del fondo con BiRefNet y exportado con alfa en AVIF y WebP a 800, 1200 y 1600 px. Diferido. El crédito dice cada cambio, como pide su licencia.
+- **El óscar del pie** (Jón Helgi Jónsson, Wikimedia Commons, CC BY-SA 3.0): la versión de 2020 con la sombra rescatada de la de 2006 (la de 2020 aplastó a negro el cuerpo en sombra), sombras levantadas con una curva suave, reescalado con Real-ESRGAN y mezclado con el original para no perder la textura, recortado del fondo con BiRefNet incluido el cuerpo en sombra que llega a los bordes del encuadre, sin reconstruir nada, y exportado con alfa en AVIF y WebP a 800, 1200 y 1600 px. Diferido. El crédito dice cada cambio, como pide su licencia.
 - Cada archivo guarda su procedencia en su `.json`; los originales están en `../docs/marca/`.
 
 ## Do's and Don'ts

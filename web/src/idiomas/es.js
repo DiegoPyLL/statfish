@@ -55,7 +55,7 @@ export default {
     titulo: 'Pon a Óscar\na investigar\ntu repo',
     alt: 'Un pez óscar de color natural, gris con jaspeado naranja, que entra por la esquina y tapa el final del título',
     credito:
-      'Foto: un óscar de color natural, de {autor} en Wikimedia Commons, con licencia {licencia}. Se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo.',
+      'Foto: un óscar de color natural, de {autor} en Wikimedia Commons, con licencia {licencia}. Se rescató la sombra con la versión original de 2006, se reescaló con Real-ESRGAN, se realzó el detalle y se recortó del fondo.',
     codigo: 'Código en GitHub',
   },
   ficha: {

@@ -44,7 +44,7 @@ export default {
     titulo: 'Confiez\nvotre code\nà Óscar',
     alt: 'Un poisson oscar de couleur naturelle, gris marbré d’orange, qui entre par le coin et cache la fin du titre',
     credito:
-      'Photo : un oscar de couleur naturelle, par {autor} sur Wikimedia Commons, sous licence {licencia}. Agrandie avec Real-ESRGAN, détail accentué et fond supprimé.',
+      'Photo : un oscar de couleur naturelle, par {autor} sur Wikimedia Commons, sous licence {licencia}. Ombres récupérées de la version originale de 2006, agrandie avec Real-ESRGAN, détail accentué et fond supprimé.',
     codigo: 'Code sur GitHub',
   },
   ficha: {

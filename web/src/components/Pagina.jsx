@@ -14,12 +14,15 @@ export const ANCLAS = ['metodo', 'informe', 'enjambre', 'preguntas']
 export const LOGO = { src: '/oscar-logo-88.webp', srcSet: '/oscar-logo-88.webp 2x, /oscar-logo-132.webp 3x', ancho: 88, alto: 49 }
 
 /**
- * La foto del pie: otro óscar, de color natural, de Wikimedia Commons,
- * reescalado, con el detalle realzado y recortado del fondo, para que el título
- * del pie pase por detrás. Cada ancho va en AVIF y en WebP, con alfa. Su
+ * La foto del pie: otro óscar, de color natural, de Wikimedia Commons, con la
+ * sombra rescatada de la versión de 2006 del mismo archivo (la de 2020 la aplastó
+ * a negro), reescalado con el detalle realzado y recortado del fondo con todo su
+ * cuerpo, para que el título del pie pase por detrás. Sale del encuadre por la
+ * derecha y por abajo: por eso va pegado al borde de la página y a la línea del
+ * crédito, tras la que se hunde. Cada ancho va en AVIF y en WebP, con alfa. Su
  * licencia, CC BY-SA 3.0, pide nombrar al autor, enlazar la licencia y decir qué
- * se cambió; el crédito lo hace (`t.pie.credito`). La procedencia de cada archivo está en su
- * `.json`.
+ * se cambió; el crédito lo hace (`t.pie.credito`). La procedencia de cada
+ * archivo está en su `.json`.
  */
 export const FOTO_PIE = {
   anchos: [800, 1200, 1600],

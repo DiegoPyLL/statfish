@@ -44,7 +44,7 @@ export default {
     titulo: 'Ponha Óscar\na investigar\no repo',
     alt: 'Um peixe óscar de cor natural, cinza com manchas laranja, que entra pelo canto e cobre o final do título',
     credito:
-      'Foto: um óscar de cor natural, de {autor} no Wikimedia Commons, com licença {licencia}. Foi ampliada com Real-ESRGAN, teve o detalhe realçado e foi recortada do fundo.',
+      'Foto: um óscar de cor natural, de {autor} no Wikimedia Commons, com licença {licencia}. A sombra foi recuperada da versão original de 2006; foi ampliada com Real-ESRGAN, teve o detalhe realçado e foi recortada do fundo.',
     codigo: 'Código no GitHub',
   },
   ficha: {
