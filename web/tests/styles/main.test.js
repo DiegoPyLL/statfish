@@ -111,6 +111,7 @@ describe('tokens de color', () => {
     expect(css).toMatch(/\.pasos h3\s*\{\s*font-size:\s*var\(--t-paso\);/)
     expect(css).toMatch(/\.paso-texto p\s*\{[^}]*font-size:\s*var\(--t-entrada\);/)
     expect(css).toMatch(/\.paso-texto \.paso-quien\s*\{[^}]*font-size:\s*var\(--t-nota\);/)
+    expect(css).toMatch(/\.paso-texto \.paso-quien\s*\{\s*display:\s*block;\s*margin:\s*0 0 0\.5rem;\s*line-height:\s*1\.45;/)
     expect(css).toMatch(/\.paso-texto \.detalle\s*\{[^}]*font-size:\s*var\(--t-cuerpo\);/)
     // El título de una tarjeta queda entre el de un bloque y una cifra.
     const medidas = (nombre) => tokens[nombre].match(/[\d.]+rem/g).map(parseFloat)
@@ -292,7 +293,7 @@ describe('fuentes', () => {
 
   it('la cursiva sale de la serif: es la del nombre en latín', () => {
     expect(caras.filter((cara) => /font-style:\s*italic/.test(cara))).toHaveLength(1)
-    expect(css).toMatch(/\.preguntas dd,\s*i\s*\{\s*font-family:\s*var\(--fuente-serif\)/)
+    expect(css).toMatch(/\.preguntas p,\s*i\s*\{\s*font-family:\s*var\(--fuente-serif\)/)
   })
 
   it('cada fuente web declara font-display y vive en public/fonts', () => {
@@ -617,16 +618,16 @@ describe('accesibilidad y adaptación', () => {
     expect(telefono).toMatch(/\.navegacion\s*\{\s*flex:\s*none;/)
   })
 
-  it('el menú de idiomas cuelga bajo la cabecera, con enlaces de 44 px, y donde no hay popover no se ve: están en el pie', () => {
+  it('el menú de idiomas cuelga bajo la cabecera, con enlaces de 44 px, y donde no hay popover no se ve', () => {
     expect(css).toMatch(/\n\.idioma\s*\{[^}]*min-width:\s*44px;\s*min-height:\s*44px;/)
     expect(css).toMatch(/\n\.idiomas\s*\{\s*position:\s*fixed;\s*inset:\s*calc\(var\(--cabecera\) \+ 0\.5rem\) var\(--margen\) auto auto;/)
     expect(css).toMatch(/\.idiomas a\s*\{[^}]*min-height:\s*44px;/)
-    expect(css).toMatch(/\.pie-idiomas a,\s*\.pie-fila a\s*\{[^}]*min-height:\s*44px;/)
+    expect(css).toMatch(/\n\.pie-fila a\s*\{[^}]*min-height:\s*44px;/)
     expect(css).toMatch(/@supports not selector\(:popover-open\)\s*\{\s*\.idioma,\s*\.idiomas\s*\{\s*display:\s*none;/)
   })
 
   it('el idioma actual no se marca solo con color: también con peso', () => {
-    expect(css).toMatch(/\.idiomas \[aria-current\],\s*\.pie-idiomas \[aria-current\]\s*\{\s*color:\s*var\(--color-acento\);\s*font-weight:\s*600;/)
+    expect(css).toMatch(/\.idiomas \[aria-current\]\s*\{\s*color:\s*var\(--color-acento\);\s*font-weight:\s*600;/)
   })
 
   it('el título del pie se parte donde dice cada idioma, para que el pez no tape una palabra', () => {
@@ -697,9 +698,65 @@ describe('accesibilidad y adaptación', () => {
     expect(Number(maximo)).toBeLessThanOrEqual(6.5)
   })
 
-  it('las respuestas a las preguntas están siempre a la vista', () => {
-    expect(css).not.toMatch(/details|summary/)
-    expect(css).toMatch(/\.preguntas dd\s*\{[^}]*color:\s*var\(--color-texto-secundario\)/)
+  it('las respuestas a las preguntas van en gris, bajo su pregunta', () => {
+    expect(css).toMatch(/\.preguntas p\s*\{[^}]*margin:\s*0\.5rem 0 0;\s*color:\s*var\(--color-texto-secundario\)/)
+    expect(css).toMatch(/\.preguntas details\s*\{\s*padding:\s*1\.5rem 0;\s*border-top:\s*1px solid var\(--color-linea\);/)
+  })
+
+  describe('los desplegables', () => {
+    const telefono = () =>
+      [...css.matchAll(/\n@media ([^{]+?)\s*\{([\s\S]*?)\n\}/g)].find(
+        ([, media, cuerpo]) => media === '(max-width: 47.99rem)' && cuerpo.includes('summary'),
+      )[2]
+
+    it('en una pantalla ancha el título no lleva marcador ni parece un control', () => {
+      expect(css).toMatch(/\nsummary\s*\{\s*display:\s*block;\s*list-style:\s*none;\s*\}/)
+      expect(css).toMatch(/\nsummary::-webkit-details-marker\s*\{\s*display:\s*none;\s*\}/)
+      expect(css).not.toMatch(/\nsummary\s*\{[^}]*cursor/)
+    })
+
+    it('una etapa cerrada esconde también su viñeta', () => {
+      expect(css).toMatch(/\.pasos > li:has\(> details:not\(\[open\]\)\) > \.vineta\s*\{\s*display:\s*none;\s*\}/)
+    })
+
+    it('en el teléfono cada título mide al menos un dedo y se toca', () => {
+      expect(telefono()).toMatch(/\n {2}summary\s*\{[^}]*min-height:\s*44px;\s*cursor:\s*pointer;/)
+    })
+
+    it('en el teléfono un «+» dice que se abre y un «−» que se cierra, sin que lo lean', () => {
+      const cuerpo = telefono()
+      expect(cuerpo).toMatch(/\n {2}summary::after\s*\{\s*content:\s*'\+';\s*content:\s*'\+' \/ '';/)
+      expect(cuerpo).toMatch(/\[open\] > summary::after\s*\{\s*content:\s*'−';\s*content:\s*'−' \/ '';\s*\}/)
+      expect(cuerpo).toMatch(/summary:active::after\s*\{\s*transform:\s*scale\(0\.85\);/)
+      expect(css.match(/@media \(hover: hover\)\s*\{[\s\S]*?\n\}/)[0]).toMatch(/summary:hover::after\s*\{\s*color:\s*var\(--color-texto\);/)
+    })
+
+    it('en el teléfono el signo de una etapa va al medio de sus dos renglones, y el de una pregunta al de su único renglón', () => {
+      const cuerpo = telefono()
+      expect(cuerpo).toMatch(/\n {2}summary::after\s*\{[^}]*grid-area:\s*1 \/ 2;/)
+      expect(cuerpo).toMatch(/\.pasos summary::after\s*\{\s*grid-row:\s*1 \/ span 2;/)
+    })
+
+    it('en el teléfono las etapas van juntas y su número en una columna angosta', () => {
+      const cuerpo = telefono()
+      expect(cuerpo).toMatch(/\.pasos\s*\{\s*gap:\s*0\.5rem;/)
+      expect(cuerpo).toMatch(/\.pasos > li\s*\{\s*grid-template-columns:\s*2rem minmax\(0, 1fr\);/)
+    })
+
+    it('en el teléfono la comparación va en dos columnas, con sus nombres una vez arriba', () => {
+      const cuerpo = telefono()
+      expect(cuerpo).toMatch(/\.comparacion tr\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/)
+      expect(cuerpo).toMatch(/\.comparacion tbody th\s*\{\s*grid-column:\s*1 \/ -1;/)
+      expect(cuerpo).toMatch(/\.comparacion thead th:first-child\s*\{\s*display:\s*none;/)
+      expect(cuerpo).not.toMatch(/\.comparacion thead\s*\{/)
+      expect(css).not.toMatch(/\.comparacion td::before/)
+    })
+
+    it('en el teléfono hay menos aire bajo el número y la entrada de cada sección', () => {
+      const cuerpo = telefono()
+      expect(cuerpo).toMatch(/\.seccion::before\s*\{\s*margin-bottom:\s*1\.25rem;/)
+      expect(cuerpo).toMatch(/\.entrada\s*\{\s*margin-bottom:\s*2rem;/)
+    })
   })
 
   it('los números de sección, de paso, los prompts y los «+» de los rasgos son decorativos: los lectores de pantalla no los leen', () => {

@@ -207,12 +207,14 @@ export default function Inicio() {
         <ol className="pasos" style={{ '--pasos': metodo.pasos.length }}>
           {metodo.pasos.map(({ quien, titulo, texto, detalle }, i) => (
             <li key={titulo} style={{ '--i': i }}>
-              <div className="paso-texto">
-                <p className="paso-quien">{quien}</p>
-                <h3>{titulo}</h3>
+              <details className="paso-texto" data-desplegable="" open>
+                <summary>
+                  <span className="paso-quien">{quien}</span>
+                  <h3>{titulo}</h3>
+                </summary>
                 <p>{texto}</p>
                 <p className="detalle">{detalle}</p>
-              </div>
+              </details>
               {vinetas[i]}
             </li>
           ))}
@@ -284,8 +286,8 @@ export default function Inicio() {
             {comparacion.filas.map(([aspecto, enjambre, statfish]) => (
               <tr key={aspecto}>
                 <th scope="row">{aspecto}</th>
-                <td data-l={comparacion.columnas[1]}>{enjambre}</td>
-                <td data-l={comparacion.columnas[2]}>{statfish}</td>
+                <td>{enjambre}</td>
+                <td>{statfish}</td>
               </tr>
             ))}
           </tbody>
@@ -300,14 +302,16 @@ export default function Inicio() {
         aria-labelledby="preguntas-titulo"
       >
         <h2 id="preguntas-titulo">{preguntas.titulo}</h2>
-        <dl className="preguntas">
+        <div className="preguntas">
           {preguntas.lista.map(([pregunta, respuesta]) => (
-            <div key={pregunta}>
-              <dt>{pregunta}</dt>
-              <dd>{respuesta}</dd>
-            </div>
+            <details key={pregunta} data-desplegable="" open>
+              <summary>
+                <h3>{pregunta}</h3>
+              </summary>
+              <p>{respuesta}</p>
+            </details>
           ))}
-        </dl>
+        </div>
       </section>
 
       <a className="siguiente" href="#instalar" hidden>

@@ -363,10 +363,10 @@ Cada tramo con `data-guia` es una idea. Casi todos son una **pantalla** (`.panta
 | --- | --- | --- |
 | Inicio (`#inicio`) | pantalla | h1, bajada y Óscar. Óscar se mide por el alto que queda para que la portada quepa entera; desde 64rem, el texto a la izquierda (5fr) y Óscar a la derecha (6fr) |
 | Instalar (`#instalar`) | pantalla | la ficha y, debajo, las tres cifras. Es el destino de «Instalar» |
-| 01 Cómo funciona (`#metodo`) | tramo largo que encaja | número, título, entrada, el mazo de ocho etapas y la nota de calibración. Encaja en su comienzo con el aire de arriba de una pantalla (`--pantalla-relleno`), así al llegar entran enteros el título, la entrada y la primera tarjeta |
+| 01 Cómo funciona (`#metodo`) | tramo largo que encaja | número, título, entrada, el mazo de ocho etapas y la nota de calibración. Encaja en su comienzo con el aire de arriba de una pantalla (`--pantalla-relleno`), así al llegar entran enteros el título, la entrada y la primera tarjeta. En el teléfono, un acordeón |
 | 02 Informe (`#informe`) | pantalla | título, entrada, gráfico y fricciones, sin huecos |
-| 03 Comparación (`#enjambre`) | pantalla | el panel naranja ocupa la pantalla, enmarcado 1rem por la noche |
-| 04 Preguntas (`#preguntas`) | pantalla | dos columnas desde 48rem |
+| 03 Comparación (`#enjambre`) | pantalla | el panel naranja ocupa la pantalla, enmarcado 1rem por la noche. En el teléfono, el aspecto a todo el ancho y las dos respuestas lado a lado, con los nombres de las columnas una vez arriba |
+| 04 Preguntas (`#preguntas`) | pantalla | dos columnas desde 48rem. En el teléfono, un acordeón |
 | Pie | encaja al final | el título, el óscar recortado y, debajo, el crédito |
 
 Desde 48rem, cada pantalla deja 4.5rem bajo su contenido para el botón «siguiente». En una laptop baja (desde 64rem de ancho y hasta 56rem de alto), los títulos de todas las secciones bajan a `t-cifra` y las tarjetas del mazo, de 24rem a 21rem de alto mínimo: medido en 1280 × 720, al llegar a «Cómo funciona» la primera tarjeta termina 13 px sobre el botón «siguiente».
@@ -374,10 +374,12 @@ Desde 48rem, cada pantalla deja 4.5rem bajo su contenido para el botón «siguie
 ### Named Rules
 **La Regla de una Idea por Pantalla.** Cada pantalla dice una cosa y la centra en lo que se ve. Lo que no cabe en una (el informe en un teléfono, el mazo) se recorre libre, sin que el encaje lo corte.
 
+**La Regla del Acordeón en el Teléfono.** Bajo 48rem, las etapas y las preguntas muestran solo su título, y cada una se abre al tocarlo: la lista entera se ve de un vistazo (ADR 0005). Son `<details>` que el HTML trae abiertos y que `lib/desplegar.js` cierra en el teléfono. Sin script, o desde 48rem, todo está a la vista y el título no es un control. El título mide al menos 44 px y lleva a la derecha un «+» naranja que pasa a «−» al abrir. Una etapa cerrada esconde también su viñeta. Medido a 390 × 844, la portada baja de 14.519 a 7.861 px.
+
 ### El mazo
 Las ocho etapas de «Cómo funciona» son tarjetas (superficie, borde `linea`, `radio-panel`): la pregunta, la exploración por lotes, los descubrimientos, los perfiles, la coherencia, el render, la simulación y el informe. La calibración, opcional, va en una nota bajo el mazo. Al bajar, cada tarjeta se queda arriba (`position: sticky`) y deja que la siguiente suba por encima. Cada una se detiene 0.5rem más abajo que la anterior (`--i`, de 0 a 7, en línea desde la JSX, igual que `--pasos`, cuántas son), así asoma el borde de las de atrás. La pila es posición y no animación: también sale con movimiento reducido.
 
-Solo se apila donde una tarjeta cabe en la ventana: una tarjeta fija más alta que la ventana escondería su final. Eso pasa desde 48rem de ancho con 60rem de alto, y desde 64rem de ancho con 40rem. En el teléfono las tarjetas miden entre 40 y 80rem y nunca caben, así que van una tras otra. Medido con Playwright de 320 a 1920 px, la más alta es la de los lotes: 47,7rem a 768 px, 32,6rem a 1024 px y 33,8rem desde 1280 px. Con su lugar en el mazo (`--i` 1), queda a 5,6rem del borde de arriba y cabe en 60rem y en 40rem de alto. Desde 64rem, cada tarjeta va en dos columnas: el número, el texto (5fr) y la viñeta (6fr).
+Solo se apila donde una tarjeta cabe en la ventana: una tarjeta fija más alta que la ventana escondería su final. Eso pasa desde 48rem de ancho con 60rem de alto, y desde 64rem de ancho con 40rem. En el teléfono las tarjetas miden entre 40 y 80rem y nunca caben, así que van una tras otra y cerradas: un acordeón con el número en una columna de 2rem y 0.5rem entre tarjetas. Medido con Playwright de 320 a 1920 px, la más alta es la de los lotes: 47,7rem a 768 px, 32,6rem a 1024 px y 33,8rem desde 1280 px. Con su lugar en el mazo (`--i` 1), queda a 5,6rem del borde de arriba y cabe en 60rem y en 40rem de alto. Desde 64rem, cada tarjeta va en dos columnas: el número, el texto (5fr) y la viñeta (6fr).
 
 ### Pie
 El título, en `t-pie`, y debajo de todo una franja con el crédito, el año, la documentación, el repositorio y Volutus, bajo una línea `linea`. El óscar recortado va pegado al borde derecho y a esa línea, donde la foto lo corta, y pasa por delante del final del título. Tapa parte de la última letra, nunca una entera: entre un tercio y dos tercios de ella, medido de 320 a 860 px y de 1024 a 1920 px.
@@ -429,7 +431,7 @@ El logotipo completo, la palabra y la ola, tal como lo dibuja su kit de marca, e
 - **Anclas:** Cómo funciona, Informe, Comparación y Preguntas. Al pasar el cursor se barre una línea perla debajo. Documentación va a continuación, con el mismo estilo. En el teléfono se llega a ella por la ficha de instalar y por el pie.
 - **Enlaces que salen del sitio** (GitHub, Pexels, Wikimedia y la licencia): se abren en otra pestaña con `EnlaceExterno` (`target="_blank"`, `rel="noopener"`), que lo avisa en texto oculto, «(se abre en otra pestaña)», para los lectores de pantalla. Las anclas y los enlaces internos se quedan en la misma pestaña, para no partir el recorrido.
 
-- **Idioma:** el último de la cabecera, un botón de 44px con el globo de Octicons y el código del idioma actual («ES»). Abre una lista con `popover` nativo, sin JavaScript, que cuelga bajo la esquina de la cabecera. El idioma actual se marca en naranja, con peso 600 y un punto, no solo con color. Al elegir otro se conserva la sección que se lee. Donde no hay `popover` el botón no se ve, y la misma lista está siempre en el pie, bajo una regla `linea`.
+- **Idioma:** el último de la cabecera, un botón de 44px con el globo de Octicons y el código del idioma actual («ES»). Abre una lista con `popover` nativo, sin JavaScript, que cuelga bajo la esquina de la cabecera. El idioma actual se marca en naranja, con peso 600 y un punto, no solo con color. Al elegir otro se conserva la sección que se lee. Donde no hay `popover` el botón no se ve. El pie no repite la lista.
 
 ### Fila de desenlace
 El gráfico de intervalos: la mediana en `dato` y una regla con la banda p5–p95 en aleta y el punto de la mediana en naranja. La fila de pérdida pasa a `color-perdida`.

@@ -1,6 +1,7 @@
 import './styles/main.css'
 
 import { activarCopiado } from './lib/copiar.js'
+import { desplegarSegunAncho } from './lib/desplegar.js'
 import { activarGuia } from './lib/guia.js'
 import { activarIndice } from './lib/indice.js'
 import { activarOla } from './lib/ola.js'
@@ -17,6 +18,7 @@ if (import.meta.env.DEV) {
 
 activarTema()
 activarCopiado()
+desplegarSegunAncho()
 revelarEscenas()
 activarGuia()
 activarIndice()

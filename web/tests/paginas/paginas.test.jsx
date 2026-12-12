@@ -197,10 +197,13 @@ describe('Inicio', () => {
     expect(html.match(/<th scope="row">/g)).toHaveLength(COMPARACION.filas.length)
     expect(html.match(/<th scope="col">/g)).toHaveLength(3)
     for (const [aspecto, enjambre, statfish] of COMPARACION.filas) {
-      expect(html).toContain(
-        `<th scope="row">${aspecto}</th><td data-l="Enjambre de agentes">${enjambre}</td><td data-l="Statfish">${statfish}</td>`,
-      )
+      expect(html).toContain(`<th scope="row">${aspecto}</th><td>${enjambre}</td><td>${statfish}</td>`)
     }
+  })
+
+  it('los nombres de las columnas van una sola vez, en el encabezado, no repetidos en cada celda', () => {
+    expect(html).not.toContain('data-l=')
+    for (const columna of COMPARACION.columnas) expect(html).toContain(`<th scope="col">${columna}</th>`)
   })
 
   it('rotula las cifras de costo como estimaciones', () => {
@@ -251,7 +254,9 @@ describe('Inicio', () => {
       'El motor sortea, sin LLM',
       'El motor escribe, sin red',
     ])
-    for (const { quien, titulo } of PASOS) expect(html).toContain(`<p class="paso-quien">${quien}</p><h3>${titulo}</h3>`)
+    for (const { quien, titulo } of PASOS) {
+      expect(html).toContain(`<summary><span class="paso-quien">${quien}</span><h3>${titulo}</h3></summary>`)
+    }
   })
 
   it('explica que los perfiles parten de una base y que la búsqueda en el código les suma rasgos', () => {
@@ -299,8 +304,15 @@ describe('Inicio', () => {
 
   it('acompaña cada paso con su viñeta, después de su texto', () => {
     const metodo = html.slice(html.indexOf('id="metodo"'), html.indexOf('id="informe"'))
-    expect(metodo.match(/<li style="--i:\d"><div class="paso-texto">/g)).toHaveLength(PASOS.length)
-    expect(metodo.match(/<\/div><figure class="ficha vineta" data-escena="">/g)).toHaveLength(PASOS.length)
+    expect(metodo.match(/<\/details><figure class="ficha vineta" data-escena="">/g)).toHaveLength(PASOS.length)
+  })
+
+  it('cada etapa es un desplegable que llega abierto: sin script se lee entera', () => {
+    const metodo = html.slice(html.indexOf('id="metodo"'), html.indexOf('id="informe"'))
+    expect(metodo.match(/<li style="--i:\d"><details class="paso-texto" data-desplegable="" open="">/g)).toHaveLength(PASOS.length)
+    for (const { texto, detalle } of PASOS) {
+      expect(metodo).toContain(`</summary><p>${texto}</p><p class="detalle">${detalle}</p></details>`)
+    }
   })
 
   it('apila las etapas como un mazo: la lista sabe cuántas son y cada tarjeta su lugar, de 0 a 7', () => {
@@ -426,10 +438,12 @@ describe('Inicio', () => {
     for (const { id } of FRICCIONES) expect(html).toContain(`<span class="friccion-id">${id}</span>`)
   })
 
-  it('deja cada respuesta a la vista, junto a su pregunta, sin nada que abrir', () => {
-    expect(html).not.toContain('<details')
-    expect(html).toContain('<dl class="preguntas">')
-    for (const [pregunta, respuesta] of preguntas.lista) expect(html).toContain(`<div><dt>${pregunta}</dt><dd>${respuesta}</dd></div>`)
+  it('cada pregunta es un desplegable que llega abierto, con su respuesta a la vista', () => {
+    const lista = html.slice(html.indexOf('<div class="preguntas">'), html.indexOf('</section>', html.indexOf('id="preguntas"')))
+    expect(lista.match(/<details data-desplegable="" open="">/g)).toHaveLength(preguntas.lista.length)
+    for (const [pregunta, respuesta] of preguntas.lista) {
+      expect(lista).toContain(`<details data-desplegable="" open=""><summary><h3>${pregunta}</h3></summary><p>${respuesta}</p></details>`)
+    }
   })
 
   it('enlaza cada sección del menú y la acción de instalar a un id que existe', () => {

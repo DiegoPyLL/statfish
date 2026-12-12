@@ -45,6 +45,14 @@ describe('main', () => {
     expect(writeText).toHaveBeenCalledWith('x')
   })
 
+  it('en producción cierra en el teléfono los desplegables que llegan abiertos', async () => {
+    vi.stubEnv('DEV', false)
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
+    document.body.innerHTML = '<details data-desplegable open><summary>Pregunta</summary><p>Respuesta</p></details>'
+    await import('../src/main.js')
+    expect(document.querySelector('details').open).toBe(false)
+  })
+
   it('en producción deja cada escena esperando a entrar en pantalla y activa el botón «siguiente»', async () => {
     vi.stubEnv('DEV', false)
     const observar = vi.fn()

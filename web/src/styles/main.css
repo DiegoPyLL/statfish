@@ -182,8 +182,7 @@ h3,
 .cifras strong,
 .paso-texto p,
 .fricciones p,
-.preguntas dt,
-.preguntas dd,
+.preguntas p,
 i {
   font-family: var(--fuente-serif);
   font-weight: 400;
@@ -481,8 +480,7 @@ pre {
 }
 
 /* El idioma actual no se marca solo con color: también con peso y un punto. */
-.idiomas [aria-current],
-.pie-idiomas [aria-current] {
+.idiomas [aria-current] {
   color: var(--color-acento);
   font-weight: 600;
 }
@@ -550,7 +548,7 @@ html:not([data-tema]) .tema,
 
 .pie-texto {
   margin: 0 var(--margen);
-  padding: 1.25rem 0;
+  padding: 1.25rem 0 calc(1.25rem + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-linea);
 }
 
@@ -568,23 +566,6 @@ html:not([data-tema]) .tema,
   margin-top: 0.75rem;
 }
 
-/* Los idiomas cierran el pie, siempre a la vista. */
-.pie-idiomas {
-  margin: 0 var(--margen);
-  padding: 0.5rem 0 calc(1rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--color-linea);
-}
-
-.pie-idiomas ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pie-idiomas a,
 .pie-fila a {
   display: inline-flex;
   align-items: center;
@@ -1006,9 +987,12 @@ main {
   line-height: 1.45;
 }
 
-/* Quién hace la etapa: tú, Claude Code, el render o el motor. */
+/* Quién hace la etapa: tú, Claude Code, el render o el motor. Va en el título
+ * del desplegable, que no admite párrafos: es un renglón en bloque. */
 .paso-texto .paso-quien {
+  display: block;
   margin: 0 0 0.5rem;
+  line-height: 1.45;
   color: var(--color-texto-secundario);
   font-family: var(--fuente-texto);
   font-size: var(--t-nota);
@@ -1444,29 +1428,45 @@ main {
   font-size: 0.8125rem;
 }
 
-/* Las preguntas, con su respuesta a la vista: nada que abrir para leer. */
+/* Los desplegables (lib/desplegar.js): las etapas y las preguntas. En una
+ * pantalla ancha vienen abiertos y su título se ve como el título que es, sin
+ * marcador. En el teléfono son un acordeón: ver el bloque de 47.99rem. Una
+ * etapa cerrada esconde también su viñeta, que va al lado y no adentro para no
+ * cambiar la grilla de la tarjeta. */
+summary {
+  display: block;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+.pasos > li:has(> details:not([open])) > .vineta {
+  display: none;
+}
+
+/* Las preguntas: en una pantalla ancha, con su respuesta a la vista; en el
+ * teléfono, un acordeón (ver el bloque de 47.99rem). */
 .preguntas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   column-gap: 3rem;
-  margin: 0;
 }
 
-.preguntas div {
+.preguntas details {
   padding: 1.5rem 0;
   border-top: 1px solid var(--color-linea);
 }
 
-.preguntas dt {
-  margin-bottom: 0.5rem;
+.seccion .preguntas h3 {
   font-size: 1.375rem;
   line-height: 1.25;
-  letter-spacing: -0.01em;
 }
 
-.preguntas dd {
+.preguntas p {
   max-width: 60ch;
-  margin: 0;
+  margin: 0.5rem 0 0;
   color: var(--color-texto-secundario);
   font-size: 1.125rem;
   line-height: 1.5;
@@ -1781,10 +1781,6 @@ main {
     margin: 0 0 0 calc(var(--t-pie) * -0.6);
   }
 
-  .pie-idiomas {
-    grid-column: 1 / -1;
-  }
-
   .pie-texto {
     grid-column: 1 / -1;
     display: flex;
@@ -1836,7 +1832,7 @@ main {
     padding: 0.875rem 0;
   }
 
-  .preguntas div {
+  .preguntas details {
     padding: 1.125rem 0;
   }
 }
@@ -1932,38 +1928,115 @@ main {
     object-fit: contain;
   }
 
-  .comparacion thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  /* La comparación en dos columnas, el enjambre y Statfish, con sus nombres una
+   * sola vez arriba: cada fila lleva el aspecto a todo el ancho y debajo las dos
+   * respuestas, lado a lado. El aspecto ya se lee en cada fila: su encabezado
+   * sobra. */
+  .comparacion {
+    font-size: var(--t-nota);
   }
 
   .comparacion tr {
     display: grid;
-    gap: 0.5rem;
-    padding: 1.25rem 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem 1rem;
+    padding: 1rem 0;
     border-bottom: 1px solid var(--color-tinta);
+  }
+
+  .comparacion thead tr {
+    padding-block: 0;
+  }
+
+  .comparacion thead th:first-child {
+    display: none;
   }
 
   .comparacion th,
   .comparacion td {
-    display: grid;
-    gap: 0.125rem;
     width: auto;
     padding: 0;
     border: 0;
   }
 
   .comparacion tbody th {
+    grid-column: 1 / -1;
     width: auto;
   }
 
-  .comparacion td::before {
-    content: attr(data-l);
-    font-size: var(--t-mini);
-    font-weight: 400;
+  /* Menos aire entre el número, el título y la entrada de cada sección. */
+  .seccion::before {
+    margin-bottom: 1.25rem;
+  }
+
+  .entrada {
+    margin-bottom: 2rem;
+  }
+
+  /* Los acordeones: cada título mide al menos un dedo y lleva a la derecha un
+   * «+» que pasa a «−» al abrir. Las etapas van juntas, con el número en una
+   * columna angosta para darle ancho al texto. */
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 1rem;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  summary > * {
+    grid-column: 1;
+  }
+
+  summary::after {
+    content: '+';
+    content: '+' / '';
+    grid-area: 1 / 2;
+    color: var(--color-acento);
+    font: 400 1.5rem / 1 var(--fuente-texto);
+    transition: transform 160ms var(--salida);
+  }
+
+  [open] > summary::after {
+    content: '−';
+    content: '−' / '';
+  }
+
+  summary:active::after {
+    transform: scale(0.85);
+  }
+
+  .pasos {
+    gap: 0.5rem;
+  }
+
+  /* El título de una etapa tiene dos renglones, quién y qué: el signo va al
+   * medio de los dos. */
+  .pasos summary::after {
+    grid-row: 1 / span 2;
+  }
+
+  .pasos > li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-block: 1rem;
+  }
+
+  .paso-texto .paso-quien {
+    margin-bottom: 0.25rem;
+  }
+
+  .seccion .preguntas h3 {
+    font-size: 1.1875rem;
+  }
+
+  .preguntas details {
+    padding: 0.75rem 0;
+  }
+
+  .preguntas p {
+    margin-bottom: 0.5rem;
   }
 }
 
@@ -2359,6 +2432,10 @@ html:has(.documentacion) {
     text-decoration: underline;
   }
 
+  summary:hover::after {
+    color: var(--color-texto);
+  }
+
   .navegacion .instalar:hover,
   .siguiente:hover,
   .al-indice:hover,
@@ -2508,7 +2585,7 @@ html:has(.documentacion) {
     .cifras li,
     .grafico,
     .fricciones li,
-    .preguntas div {
+    .preguntas details {
       animation: subir var(--salida) both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;

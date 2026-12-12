@@ -52,8 +52,7 @@ const variantesPie = (formato) =>
  * sitio se abre en otra pestaña (EnlaceExterno).
  *
  * La lista de idiomas de la cabecera es un `popover`: lo abre y lo cierra el
- * navegador, sin JavaScript. La del pie está siempre a la vista, también donde no
- * hay `popover`. El `main` lleva lo que dicen los botones de copiar.
+ * navegador, sin JavaScript. El `main` lleva lo que dicen los botones de copiar.
  */
 export default function Pagina({ children }) {
   const { codigo, t, ruta } = useIdioma()
@@ -148,9 +147,6 @@ export default function Pagina({ children }) {
             </EnlaceExterno>
           </div>
         </div>
-        <nav className="pie-idiomas" aria-label={t.navegacion.idioma}>
-          <Idiomas />
-        </nav>
       </footer>
     </>
   )
