@@ -62,6 +62,6 @@ The mass of a profile is the share of the population it represents. A profile wi
 
 - `salida/perfiles.csv` has one profile per row and `salida/usuarios.csv`, one person per row. They open in any spreadsheet.
 - In `usuarios.csv`, the rows of type `cobertura` are deliberately unusual people, to test uncommon combinations. Do not average them with the rest without using their `peso` column.
-- `salida/issues/` has one draft per finding, ready to become an issue. Nothing is published without your confirmation.
+- `salida/issues/` has one draft per finding, ready to become an issue. Next to them, `issues.json` gives the labels each issue is created with. Nothing is published without your confirmation.
 
 Each column and each marker are in [Report and markers](../../../plugins/statfish/referencias/informe.md).

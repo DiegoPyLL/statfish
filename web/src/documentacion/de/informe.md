@@ -134,6 +134,7 @@ cuerpo = '''
 
 - `resumen` steht in der Tabelle der Befunde im Bericht.
 - Hat der Befund ein `cuerpo`, schreibt `correr` die Datei `salida/issues/<id>.md` mit aufgelöstem Titel und Text. Das Issue wird mit dieser Datei angelegt, zum Beispiel mit `gh issue create --body-file`, **nur mit Bestätigung der Person, die das Werkzeug ausführt**.
+- **Jeder Entwurf hat Labels**, und das Issue wird immer mit ihnen angelegt, ein `--label` pro Label. `correr` trägt sie in `salida/issues/issues.json` ein, mit Titel und Datei jedes Entwurfs. Das erste ist immer `statfish`, ob der Befund UX, Daten oder etwas anderes betrifft: Es sagt, woher er kommt. Danach kommen die, die sagen, was er ist: die aus `etiquetas = [...]`, wenn der Befund welche hat, sonst die seiner Klasse: `falla` → `bug`, `confuso` → `ux`, `funcion_que_falta` → `enhancement`. Ein Entwurf, der nicht sagt, was er ist, ist ein Fehler von `validar`.
 - `clase` ist optional und sagt, was der Befund ist: ein Fehler, etwas Verwirrendes, eine fehlende Funktion oder etwas, das kein Fehler ist. Letzteres bleibt im Bericht, erzeugt aber keinen Entwurf.
 - Mit [Prüfung](comprobacion.md) endet der Entwurf mit der Klasse, „So lässt es sich nachstellen“, was passieren sollte, was passiert und „Fertig, wenn“. Die Engine schreibt sie aus dem Skript: Wiederhole sie nicht in `cuerpo`.
 - Beim Reproduzieren auf einem neuen Commit wird ein Befund mit abgelaufenem Beleg als „möglicherweise behoben, prüfen“ markiert.

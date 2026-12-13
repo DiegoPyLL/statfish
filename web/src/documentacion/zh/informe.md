@@ -134,6 +134,7 @@ cuerpo = '''
 
 - `resumen` 会放进报告的发现表中。
 - 如果发现带有 `cuerpo`，`correr` 会写出 `salida/issues/<id>.md`，其中的标题和正文都已解析。issue 用这个文件创建，例如 `gh issue create --body-file`，**且只有在运行工具的人确认后才创建**。
+- **每份草稿都带标签**（labels），创建 issue 时也总是带上它们，每个标签一个 `--label`。`correr` 把它们和每份草稿的标题、文件一起写进 `salida/issues/issues.json`。第一个标签总是 `statfish`，无论发现涉及 UX、数据还是别的：它说明发现的来源。之后是说明它是什么的标签：如果发现带有 `etiquetas = [...]`，就用这些，否则用它的类别对应的标签：`falla` → `bug`，`confuso` → `ux`，`funcion_que_falta` → `enhancement`。没有说明它是什么的草稿是 `validar` 的错误。
 - `clase` 是可选的，说明这个发现是什么：故障、令人困惑之处、缺少的功能，或不是故障的东西。最后一种会留在报告中，但不生成草稿。
 - 做了[验证](comprobacion.md)时，草稿结尾会列出类别、“如何复现”、应该发生什么、实际发生什么以及“完成标准”。这些由引擎根据脚本写出：不要在 `cuerpo` 中重复。
 - 在新的 commit 上复现时，证据已过期的发现会被标为“可能已修复，请核实”。

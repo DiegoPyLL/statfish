@@ -28,6 +28,26 @@ TEXTOS = {'comprobada': N('comprobada'), 'no_ocurre': N('no ocurre'), 'inestable
           'no_comprobable': N('no se puede comprobar'), None: N('sin comprobar')}
 CLASES = {'falla': N('Falla'), 'confuso': N('Confuso'), 'funcion_que_falta': N('Función que falta'),
           'no_es_falla': N('No es falla')}
+# Las etiquetas (labels) de un issue. `statfish` va en todos, sea de UX, de datos o de lo que sea: dice de dónde salió
+# el hallazgo. Junto a ella, las que dicen qué es: las de `etiquetas` si el hallazgo las trae, o las de su clase.
+# Todo borrador lleva las dos: `validar` rechaza el que no dice qué es.
+PROCEDENCIA = 'statfish'
+ETIQUETAS = {'falla': ['bug'], 'confuso': ['ux'], 'funcion_que_falta': ['enhancement']}
+
+
+def etiquetas_de_tipo(hallazgo):
+    """Las etiquetas que dicen qué es el hallazgo: las suyas, o las de su clase."""
+    return [e for e in hallazgo.get('etiquetas') or ETIQUETAS.get(hallazgo.get('clase'), []) if e != PROCEDENCIA]
+
+
+def etiquetas(hallazgo):
+    """Las etiquetas del issue de un hallazgo: `statfish` primero y después las de su tipo, sin repetir."""
+    return list(dict.fromkeys([PROCEDENCIA] + etiquetas_de_tipo(hallazgo)))
+
+
+def deja_borrador(hallazgo):
+    """Un hallazgo con `cuerpo` deja borrador de issue, salvo que sea `no_es_falla`."""
+    return bool(hallazgo.get('cuerpo')) and hallazgo.get('clase') != 'no_es_falla'
 
 
 def _json(corrida, nombre):

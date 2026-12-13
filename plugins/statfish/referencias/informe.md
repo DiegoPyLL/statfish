@@ -148,6 +148,11 @@ cuerpo = '''
 - Si el hallazgo tiene `cuerpo`, `correr` escribe `salida/issues/<id>.md` con el título y el cuerpo
   resueltos. El issue se crea con ese archivo, por ejemplo `gh issue create --body-file`, **solo con la
   confirmación de quien corre la herramienta**.
+- **Todo borrador sale con etiquetas** (labels), y el issue se crea siempre con ellas, un `--label` por etiqueta.
+  `correr` las anota en `salida/issues/issues.json`, con el título y el archivo de cada borrador. La primera es
+  siempre `statfish`, sea el hallazgo de UX, de datos o de lo que sea: dice de dónde salió. Después van las que dicen
+  qué es: las de `etiquetas = [...]` si el hallazgo las trae, o las de su clase: `falla` → `bug`, `confuso` → `ux`,
+  `funcion_que_falta` → `enhancement`. Un borrador que no dice qué es es un error de `validar`.
 - `clase` es opcional y dice qué es el hallazgo: una falla, algo confuso, una función que falta o algo que no es una
   falla. Lo último queda en el informe, pero no deja borrador.
 - Con [comprobación](comprobacion.md), el borrador cierra con la clase, «Cómo reproducirlo», qué debería pasar, qué pasa

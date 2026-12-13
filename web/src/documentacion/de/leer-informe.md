@@ -62,6 +62,6 @@ Die Masse eines Profils ist der Anteil der Population, den es vertritt. Ein Prof
 
 - `salida/perfiles.csv` enthält ein Profil pro Zeile und `salida/usuarios.csv` eine Person pro Zeile. Sie öffnen sich in jeder Tabellenkalkulation.
 - In `usuarios.csv` sind die Zeilen vom Typ `cobertura` absichtlich seltene Personen, um ungewöhnliche Kombinationen zu testen. Mittle sie nicht mit den anderen, ohne ihre Spalte `peso` zu nutzen.
-- `salida/issues/` enthält einen Entwurf pro Befund, bereit, ein Issue zu werden. Nichts wird ohne deine Bestätigung veröffentlicht.
+- `salida/issues/` enthält einen Entwurf pro Befund, bereit, ein Issue zu werden. Daneben steht in `issues.json`, mit welchen Labels jedes Issue angelegt wird. Nichts wird ohne deine Bestätigung veröffentlicht.
 
 Jede Spalte und jeder Marker stehen in [Bericht und Marker](../../../plugins/statfish/referencias/informe.md).

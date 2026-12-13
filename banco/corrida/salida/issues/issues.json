@@ -1,0 +1,20 @@
+[
+ {
+  "id": "H-R3",
+  "titulo": "Con un bloqueador, «Enviar solicitud» no hace nada",
+  "archivo": "salida/issues/H-R3.md",
+  "etiquetas": [
+   "statfish",
+   "bug"
+  ]
+ },
+ {
+  "id": "H-R9",
+  "titulo": "En el celular, «Agendar» de la cabecera queda dentro del menú",
+  "archivo": "salida/issues/H-R9.md",
+  "etiquetas": [
+   "statfish",
+   "ux"
+  ]
+ }
+]

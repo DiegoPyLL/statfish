@@ -62,6 +62,6 @@ A massa de um perfil é a parte da população que ele representa. Um perfil com
 
 - `salida/perfiles.csv` traz um perfil por linha e `salida/usuarios.csv`, uma pessoa por linha. Abrem em qualquer planilha eletrônica.
 - Em `usuarios.csv`, as linhas do tipo `cobertura` são pessoas raras de propósito, para testar combinações pouco comuns. Não faça a média delas com as demais sem usar a sua coluna `peso`.
-- `salida/issues/` traz um rascunho por achado, pronto para virar uma issue. Nada é publicado sem a sua confirmação.
+- `salida/issues/` traz um rascunho por achado, pronto para virar uma issue. Ao lado, `issues.json` traz as etiquetas com que cada issue é criada. Nada é publicado sem a sua confirmação.
 
 Cada coluna e cada marcador estão em [Relatório e marcadores](../../../plugins/statfish/referencias/informe.md).

@@ -698,16 +698,17 @@ def nota_comprobacion(comp):
 
 
 def issues(res, ctx, hallazgos, comprobacion=None):
-    """Borradores de issue: {id: texto} con los marcadores resueltos.
+    """Borradores de issue: ({id: texto}, [{id, titulo, archivo, etiquetas}], errores), con los marcadores resueltos.
 
     Con comprobación o `clase`, cada borrador cierra con la clase del hallazgo, cómo reproducirlo y cuándo está listo.
-    Lo clasificado como `no_es_falla` no deja borrador.
+    Cada borrador sale con sus etiquetas (ver comprobacion.etiquetas). Lo clasificado como `no_es_falla` no deja
+    borrador.
     """
     espacio = dict(res)
     espacio['contexto'] = ctx
-    salida, errores = {}, []
+    salida, indice, errores = {}, [], []
     for h in hallazgos:
-        if not h.get('cuerpo') or h.get('clase') == 'no_es_falla':
+        if not COM.deja_borrador(h):
             continue
         cuerpo, err = resolver(h['cuerpo'].strip(), espacio)
         errores += [f'hallazgo {h.get("id")}: {e}' for e in err]
@@ -716,4 +717,6 @@ def issues(res, ctx, hallazgos, comprobacion=None):
         cierre = COM.seccion_issue(comprobacion, h.get('regla'), h.get('clase')) \
             if comprobacion or h.get('clase') else ''
         salida[h['id']] = f'# {titulo}\n\n{cuerpo}\n' + (f'\n{cierre}\n' if cierre else '')
-    return salida, errores
+        indice.append({'id': h['id'], 'titulo': titulo, 'archivo': f'salida/issues/{h["id"]}.md',
+                       'etiquetas': COM.etiquetas(h)})
+    return salida, sorted(indice, key=lambda x: x['id']), errores

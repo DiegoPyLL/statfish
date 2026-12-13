@@ -480,7 +480,40 @@ class Comprobacion(unittest.TestCase):
         for trozo in ('## Clase\n\nFalla.', '## Cómo reproducirlo', "2. Escribe «O'Ryan» en `#nombre`.",
                       'con la condición, 0 de 3', '## Listo cuando', 'da `no_ocurre` para R1'):
             self.assertIn(trozo, issue)
+        indice = json.loads(M.leer_texto(os.path.join(d, 'salida', 'issues', 'issues.json')))
+        self.assertEqual(indice, [{'id': 'H1', 'titulo': 'T', 'archivo': 'salida/issues/H1.md', 'etiquetas': ['statfish', 'bug']}])
         self.assertEqual(correr('reproducir', d)[0], 0)
+
+    def test_las_etiquetas_del_hallazgo_reemplazan_las_de_su_clase(self):
+        hallazgo = ('[[hallazgos]]\nid = "H1"\nclase = "confuso"\netiquetas = ["accessibility", "ux"]\n'
+                    'titulo = "T"\ncuerpo = "X"\n')
+        d = apoyo.escribir_corrida(extra={'hallazgos.toml': hallazgo})
+        self.assertEqual(correr('correr', d, '--rapido')[0], 0)
+        indice = json.loads(M.leer_texto(os.path.join(d, 'salida', 'issues', 'issues.json')))
+        self.assertEqual(indice[0]['etiquetas'], ['statfish', 'accessibility', 'ux'])
+
+    def test_un_borrador_sin_etiquetas_no_se_escribe(self):
+        d = apoyo.escribir_corrida(extra={'hallazgos.toml': '[[hallazgos]]\nid = "H1"\ntitulo = "T"\ncuerpo = "X"\n'})
+        codigo, texto = correr('correr', d, '--rapido')
+        self.assertEqual(codigo, 1)
+        self.assertIn('hallazgo H1: su borrador de issue sale solo con la etiqueta statfish', texto)
+        self.assertFalse(os.path.exists(os.path.join(d, 'salida', 'issues')))
+
+    def test_statfish_va_siempre_y_una_sola_vez(self):
+        hallazgo = ('[[hallazgos]]\nid = "H1"\nclase = "falla"\netiquetas = ["base-de-datos", "statfish"]\n'
+                    'titulo = "T"\ncuerpo = "X"\n')
+        d = apoyo.escribir_corrida(extra={'hallazgos.toml': hallazgo})
+        self.assertEqual(correr('correr', d, '--rapido')[0], 0)
+        indice = json.loads(M.leer_texto(os.path.join(d, 'salida', 'issues', 'issues.json')))
+        self.assertEqual(indice[0]['etiquetas'], ['statfish', 'base-de-datos'])
+
+    def test_solo_statfish_no_basta(self):
+        d = apoyo.escribir_corrida(extra={'hallazgos.toml': '[[hallazgos]]\nid = "H1"\netiquetas = ["statfish"]\ncuerpo = "X"\n'})
+        self.assertIn('sin la que dice qué es', correr('validar', d)[1])
+
+    def test_etiquetas_mal_escritas(self):
+        d = apoyo.escribir_corrida(extra={'hallazgos.toml': '[[hallazgos]]\nid = "H1"\nclase = "falla"\netiquetas = "bug"\n'})
+        self.assertIn('`etiquetas` va como una lista de textos', correr('validar', d)[1])
 
     def test_lo_que_no_es_falla_no_deja_borrador(self):
         hallazgo = '[[hallazgos]]\nid = "H1"\nregla = "R1"\nclase = "no_es_falla"\ncuerpo = "X"\n'
