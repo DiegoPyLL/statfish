@@ -64,7 +64,7 @@ export default {
     epigrafe: 'Óscar ({especie}), investigator at Statfish · Photo: {autor}, Pexels',
   },
   cifras: [
-    ['You set the number of users', 'and the best part is that they all fit in your usage window'],
+    ['250,000 users', 'by default, adjustable, and the best part is that they all fit in your usage window'],
     ['1 agent', 'reads the code, assigns profiles and probabilities, and the engine draws'],
     ['Deterministic model', 'it will always reach the same result'],
   ],

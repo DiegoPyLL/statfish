@@ -64,7 +64,7 @@ export default {
     epigrafe: 'Óscar ({especie}), Ermittler bei Statfish · Foto: {autor}, Pexels',
   },
   cifras: [
-    ['Du bestimmst, wie viele Nutzer', 'und das Beste: Sie passen alle in dein Nutzungsfenster'],
+    ['250.000 Nutzer', 'als Basis, anpassbar, und das Beste: Sie passen alle in dein Nutzungsfenster'],
     ['1 Agent', 'liest den Code, vergibt Profile und Wahrscheinlichkeiten, und die Engine zieht'],
     ['Determi\u00ADnistisches Modell', 'es kommt immer zum selben Ergebnis'],
   ],
