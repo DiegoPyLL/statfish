@@ -325,9 +325,9 @@ Ofrece redactar los issues desde `salida/issues/`. Créalos solo si el usuario l
 las etiquetas que les da `salida/issues/issues.json`:
 
 1. Mira qué etiquetas tiene el repo de destino con `gh label list`. Si falta alguna, pide confirmación y créala con
-   `gh label create <etiqueta>`; `statfish`, con
-   `gh label create statfish --description "Hallazgo de una corrida de Statfish"`. Si el usuario no quiere crearla, no crees ese issue: un issue sin sus etiquetas no
-   se crea.
+   `gh label create <etiqueta>`; `statfish`, siempre con el color #f27c33:
+   `gh label create statfish --color f27c33 --description "Hallazgo de una corrida de Statfish"`. Si el usuario no
+   quiere crearla, no crees ese issue: un issue sin sus etiquetas no se crea.
 2. Crea cada issue con un `--label` por etiqueta, el título del índice y el borrador sin su primera línea, que repite
    el título: `gh issue create --title "<titulo>" --body-file <borrador sin título> --label statfish --label bug`.
 3. Anota en `hallazgos.toml` el número del issue en `estado = "issue #N"`.
