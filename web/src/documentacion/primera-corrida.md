@@ -30,7 +30,9 @@ El informe sale en el idioma de tu pregunta: español, inglés, portugués, fran
 
 ## Cuánto tarda y cuánto cuesta
 
-El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 250.000 personas, tarda menos de medio minuto.
+El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: por defecto son 250.000 personas, y la corrida de ejemplo tarda menos de medio minuto.
+
+Ese número se puede cambiar. Pide otra cantidad al simular, o edita `poblacion` en la sección `[corrida]` del modelo de la corrida y vuelve a correr `statfish correr`. Más personas dan cifras más estables y tardan más. El detalle está en [Formato del modelo](formato-modelo.md).
 
 El análisis de viabilidad del proyecto estima unos US$ 2,8 con Claude Sonnet 5.5 para un repositorio mediano, y unos US$ 5,6 con Claude Opus 5.5. Son estimaciones, no mediciones, y un repositorio más grande cuesta más.
 

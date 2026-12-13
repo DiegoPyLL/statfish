@@ -34,7 +34,7 @@ nota = "…"                     # apparaît dans le rapport, sous l’en-tête
 [corrida]
 semilla = 20261120
 uniformes = 26                 # facultatif : uniformes par utilisateur (par défaut, celles qu’utilise le réseau)
-poblacion = 250000             # utilisateurs avec dénouement exact, paramètres à p50
+poblacion = 250000             # par défaut : utilisateurs avec dénouement exact, paramètres à p50 ; modifiable
 representativos = 12           # utilisateurs tirés tels quels
 sorteos_parametros = 200       # tirages de l’incertitude (F9, F11)
 usuarios_incertidumbre = 3000  # même population à chaque tirage

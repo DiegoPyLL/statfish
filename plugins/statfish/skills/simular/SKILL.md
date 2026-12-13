@@ -166,7 +166,8 @@ guarda tú el JSON que pega.
 1. **Escribe el modelo por partes,** en `modelo/`: por ejemplo `1-cabecera.toml`, `2-red.toml`, `3-reglas.toml`,
    `4-cadena.toml` y `5-analisis.toml`. El motor las une por orden de nombre y deja de mirar `modelo.toml`, que es la
    plantilla. Después de cada parte corre `statfish validar <corrida> --parcial`: revisa lo escrito y lista lo que falta.
-   Un modelo chico también puede ir entero en `modelo.toml`.
+   Un modelo chico también puede ir entero en `modelo.toml`. La población es de 250.000 usuarios por defecto: si
+   el usuario pide otra cantidad, ponla en `poblacion`, en `[corrida]`.
 2. **Variables.** Declara cada variable con su soporte (`valores`, del código) y su evidencia.
    Marca `relato = true` en las que el código no usa: no pueden tocar el flujo.
 3. **`[personas]`.** Di qué variable cumple cada dimensión: `genero`, `edad`, `nivel_socioeconomico`,

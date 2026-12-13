@@ -30,7 +30,9 @@ The report comes out in the language of your question: Spanish, English, Portugu
 
 ## How long it takes and what it costs
 
-The cost lies in reading the code, not in the number of people. The engine computes the population on your machine without spending tokens: the sample run, with 250,000 people, takes less than half a minute.
+The cost lies in reading the code, not in the number of people. The engine computes the population on your machine without spending tokens: by default there are 250,000 people, and the sample run takes less than half a minute.
+
+That number can be changed. Ask for another amount when you simulate, or edit `poblacion` in the `[corrida]` section of the run’s model and run `statfish correr` again. More people give steadier figures and take longer. The details are in [Model format](formato-modelo.md).
 
 The project’s feasibility analysis estimates about US$2.8 with Claude Sonnet 5.5 for a medium repository, and about US$5.6 with Claude Opus 5.5. These are estimates, not measurements, and a larger repository costs more.
 

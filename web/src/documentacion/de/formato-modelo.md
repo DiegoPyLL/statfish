@@ -34,7 +34,7 @@ nota = "…"                     # erscheint im Bericht, unter dem Kopf
 [corrida]
 semilla = 20261120
 uniformes = 26                 # optional: Gleichverteilte pro Nutzer (standardmäßig die, die das Netz nutzt)
-poblacion = 250000             # Nutzer mit exaktem Ausgang, Parameter bei p50
+poblacion = 250000             # Standard: Nutzer mit exaktem Ausgang, Parameter bei p50; anpassbar
 representativos = 12           # unverändert gezogene Nutzer
 sorteos_parametros = 200       # Ziehungen der Unsicherheit (F9, F11)
 usuarios_incertidumbre = 3000  # dieselbe Population in jeder Ziehung
