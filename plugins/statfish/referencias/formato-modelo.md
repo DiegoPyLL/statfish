@@ -41,7 +41,7 @@ nota = "…"                     # aparece en el informe, debajo de la cabecera
 [corrida]
 semilla = 20261120
 uniformes = 26                 # opcional: uniformes por usuario (por defecto, los que usa la red)
-poblacion = 120000             # usuarios con desenlace exacto, parámetros en p50
+poblacion = 250000             # usuarios con desenlace exacto, parámetros en p50
 representativos = 12           # usuarios sorteados tal cual
 sorteos_parametros = 200       # sorteos de la incertidumbre (F9, F11)
 usuarios_incertidumbre = 3000  # misma población en cada sorteo

@@ -30,7 +30,7 @@ O relatório sai no idioma da sua pergunta: espanhol, inglês, português, franc
 
 ## Quanto demora e quanto custa
 
-O gasto está em ler o código, não na quantidade de pessoas. O motor calcula a população na sua máquina sem gastar tokens: a execução de exemplo, com 40.000 pessoas, leva poucos segundos.
+O gasto está em ler o código, não na quantidade de pessoas. O motor calcula a população na sua máquina sem gastar tokens: a execução de exemplo, com 250.000 pessoas, leva menos de meio minuto.
 
 A análise de viabilidade do projeto estima cerca de US$ 2,8 com o Claude Sonnet 5.5 para um repositório médio, e cerca de US$ 5,6 com o Claude Opus 5.5. São estimativas, não medições, e um repositório maior custa mais.
 

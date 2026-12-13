@@ -58,7 +58,7 @@ CLAVES = {
 }
 
 CORRIDA_POR_DEFECTO = {
-    'semilla': 20261120, 'uniformes': None, 'poblacion': 120_000, 'representativos': 12,
+    'semilla': 20261120, 'uniformes': None, 'poblacion': 250_000, 'representativos': 12,
     'sorteos_parametros': 200, 'usuarios_incertidumbre': 3000, 'usuarios_hipotesis': 20_000,
 }
 COBERTURA_POR_DEFECTO = {'candidatos_universo': 60_000, 'candidatos_por_vuelta': 3000, 'universo_arcos': 20_000}

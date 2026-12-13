@@ -34,7 +34,7 @@ nota = "…"                     # appears in the report, below the header
 [corrida]
 semilla = 20261120
 uniformes = 26                 # optional: uniforms per user (by default, the ones the network uses)
-poblacion = 120000             # users with an exact outcome, parameters at p50
+poblacion = 250000             # users with an exact outcome, parameters at p50
 representativos = 12           # users drawn as is
 sorteos_parametros = 200       # draws of the uncertainty (F9, F11)
 usuarios_incertidumbre = 3000  # same population in each draw

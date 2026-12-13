@@ -30,7 +30,7 @@ Le rapport sort dans la langue de votre question : espagnol, anglais, portugai
 
 ## Combien de temps et combien ça coûte
 
-La dépense est dans la lecture du code, pas dans le nombre de personnes. Le moteur calcule la population sur votre machine sans dépenser de tokens : l’exécution d’exemple, avec 40 000 personnes, prend quelques secondes.
+La dépense est dans la lecture du code, pas dans le nombre de personnes. Le moteur calcule la population sur votre machine sans dépenser de tokens : l’exécution d’exemple, avec 250 000 personnes, prend moins d’une demi-minute.
 
 L’étude de faisabilité du projet estime environ 2,8 US$ avec Claude Sonnet 5.5 pour un dépôt moyen, et environ 5,6 US$ avec Claude Opus 5.5. Ce sont des estimations, pas des mesures, et un dépôt plus grand coûte plus cher.
 

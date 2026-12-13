@@ -121,7 +121,7 @@ export default {
         quien: 'O motor sorteia, sem LLM',
         titulo: 'Simula milhares de pessoas',
         texto:
-          'A partir do seu código, o Claude Code traça o caminho de cada objetivo, e o motor sorteia com uma semente as pessoas que o percorrem. 40.000 pessoas custam 0 tokens.',
+          'A partir do seu código, o Claude Code traça o caminho de cada objetivo, e o motor sorteia com uma semente as pessoas que o percorrem. 250.000 pessoas custam 0 tokens.',
         detalle: 'Por dentro: uma rede bayesiana de perfis, P(perfil), e uma cadeia de Markov de uso, P(fluxo | perfil).',
       },
       {

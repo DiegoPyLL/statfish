@@ -34,7 +34,7 @@ nota = "…"                     # 显示在报告中，标题区下方
 [corrida]
 semilla = 20261120
 uniformes = 26                 # 可选：每个用户的均匀随机数个数（默认为网络所用的个数）
-poblacion = 120000             # 有精确结局的用户，参数取 p50
+poblacion = 250000             # 有精确结局的用户，参数取 p50
 representativos = 12           # 原样抽取的用户
 sorteos_parametros = 200       # 不确定性的抽样次数（F9、F11）
 usuarios_incertidumbre = 3000  # 每次抽样使用同一人群

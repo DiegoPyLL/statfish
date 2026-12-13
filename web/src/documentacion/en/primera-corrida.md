@@ -30,7 +30,7 @@ The report comes out in the language of your question: Spanish, English, Portugu
 
 ## How long it takes and what it costs
 
-The cost lies in reading the code, not in the number of people. The engine computes the population on your machine without spending tokens: the sample run, with 40,000 people, takes a few seconds.
+The cost lies in reading the code, not in the number of people. The engine computes the population on your machine without spending tokens: the sample run, with 250,000 people, takes less than half a minute.
 
 The project’s feasibility analysis estimates about US$2.8 with Claude Sonnet 5.5 for a medium repository, and about US$5.6 with Claude Opus 5.5. These are estimates, not measurements, and a larger repository costs more.
 

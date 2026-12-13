@@ -11,7 +11,7 @@ nombre = "PLANTILLA: reemplaza este modelo"
 
 [corrida]
 semilla = 20261120
-# poblacion = 120000
+# poblacion = 250000
 # representativos = 12
 # sorteos_parametros = 200
 # usuarios_incertidumbre = 3000

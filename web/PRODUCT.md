@@ -55,7 +55,7 @@ Fuente de la comparación: `docs/viabilidad.md` del repo statfish (tabla «MiroF
 
 ## Evidence on Hand
 
-- Cifras de ejemplo, permitidas y rotuladas como tales (decisión del usuario): las del demo Taller Brisa (47,2 de cada 100 logran su objetivo, de 29,8 a 67,8; 21,5 de cada 100 se pierden por el código, de 10,0 a 35,4; 40.000 usuarios con desenlace exacto; semilla 20261203).
+- Cifras de ejemplo, permitidas y rotuladas como tales (decisión del usuario): las del demo Taller Brisa (47,2 de cada 100 logran su objetivo, de 29,8 a 67,8; 21,5 de cada 100 se pierden por el código, de 10,0 a 35,4; 250.000 usuarios con desenlace exacto; semilla 20261203).
 - Estimaciones de costo del análisis de viabilidad (no medidas en producción).
 - No hay clientes, testimonios, casos publicados ni benchmarks externos. No inventarlos.
 - La foto de Óscar mide 554 × 554 px; su origen y derechos de uso están por confirmar.

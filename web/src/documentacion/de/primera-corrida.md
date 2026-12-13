@@ -30,7 +30,7 @@ Der Bericht erscheint in der Sprache deiner Frage: Spanisch, Englisch, Portugies
 
 ## Wie lange es dauert und was es kostet
 
-Die Kosten entstehen beim Lesen des Codes, nicht durch die Zahl der Personen. Die Engine berechnet die Population auf deinem Rechner, ohne Tokens zu verbrauchen: Der Beispiellauf mit 40.000 Personen dauert ein paar Sekunden.
+Die Kosten entstehen beim Lesen des Codes, nicht durch die Zahl der Personen. Die Engine berechnet die Population auf deinem Rechner, ohne Tokens zu verbrauchen: Der Beispiellauf mit 250.000 Personen dauert weniger als eine halbe Minute.
 
 Die Machbarkeitsanalyse des Projekts schätzt etwa 2,8 US$ mit Claude Sonnet 5.5 für ein mittelgroßes Repository und etwa 5,6 US$ mit Claude Opus 5.5. Das sind Schätzungen, keine Messungen, und ein größeres Repository kostet mehr.
 
