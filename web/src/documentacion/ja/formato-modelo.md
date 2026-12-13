@@ -34,7 +34,7 @@ nota = "…"                     # レポートのヘッダーの下に表示さ
 [corrida]
 semilla = 20261120
 uniformes = 26                 # 任意：ユーザーあたりの一様乱数の数（既定はネットワークが使う数）
-poblacion = 120000             # 厳密な帰結を持つユーザー、パラメーターは p50
+poblacion = 250000             # 厳密な帰結を持つユーザー、パラメーターは p50
 representativos = 12           # そのままサンプリングするユーザー
 sorteos_parametros = 200       # 不確実性のサンプリング回数（F9、F11）
 usuarios_incertidumbre = 3000  # 各サンプリングで同じ母集団

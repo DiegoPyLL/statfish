@@ -121,7 +121,7 @@ export default {
         quien: 'The engine draws, without an LLM',
         titulo: 'It simulates thousands of people',
         texto:
-          'From your code, Claude Code traces the path to each goal, and the engine uses a seed to draw the people who walk it. 40,000 people cost 0 tokens.',
+          'From your code, Claude Code traces the path to each goal, and the engine uses a seed to draw the people who walk it. 250,000 people cost 0 tokens.',
         detalle: 'Under the hood: a Bayesian network of profiles, P(profile), and a Markov chain of use, P(flow | profile).',
       },
       {

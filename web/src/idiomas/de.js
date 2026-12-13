@@ -121,7 +121,7 @@ export default {
         quien: 'Die Engine zieht, ohne LLM',
         titulo: 'Sie simuliert Tausende Menschen',
         texto:
-          'Aus deinem Code zeichnet Claude Code den Weg zu jedem Ziel nach, und die Engine zieht mit einem Seed die Menschen, die ihn gehen. 40.000 Menschen kosten 0 Token.',
+          'Aus deinem Code zeichnet Claude Code den Weg zu jedem Ziel nach, und die Engine zieht mit einem Seed die Menschen, die ihn gehen. 250.000 Menschen kosten 0 Token.',
         detalle: 'Unter der Haube: ein Bayes-Netz der Profile, P(Profil), und eine Markow-Kette der Nutzung, P(Ablauf | Profil).',
       },
       {

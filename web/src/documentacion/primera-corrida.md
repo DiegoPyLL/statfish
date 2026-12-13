@@ -30,7 +30,7 @@ El informe sale en el idioma de tu pregunta: español, inglés, portugués, fran
 
 ## Cuánto tarda y cuánto cuesta
 
-El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 40.000 personas, tarda unos segundos.
+El gasto está en leer el código, no en la cantidad de personas. El motor calcula la población en tu máquina sin gastar tokens: la corrida de ejemplo, con 250.000 personas, tarda menos de medio minuto.
 
 El análisis de viabilidad del proyecto estima unos US$ 2,8 con Claude Sonnet 5.5 para un repositorio mediano, y unos US$ 5,6 con Claude Opus 5.5. Son estimaciones, no mediciones, y un repositorio más grande cuesta más.
 

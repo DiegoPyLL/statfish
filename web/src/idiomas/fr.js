@@ -121,7 +121,7 @@ export default {
         quien: 'Le moteur tire au sort, sans LLM',
         titulo: 'Il simule des milliers de personnes',
         texto:
-          'À partir de votre code, Claude Code trace le chemin de chaque objectif, et le moteur tire au sort, avec une graine, les personnes qui le parcourent. 40 000 personnes coûtent 0 token.',
+          'À partir de votre code, Claude Code trace le chemin de chaque objectif, et le moteur tire au sort, avec une graine, les personnes qui le parcourent. 250 000 personnes coûtent 0 token.',
         detalle: 'Sous le capot : un réseau bayésien de profils, P(profil), et une chaîne de Markov d’usage, P(parcours | profil).',
       },
       {
