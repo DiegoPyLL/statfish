@@ -62,6 +62,6 @@
 
 - `salida/perfiles.csv` は 1 行に 1 プロファイル、`salida/usuarios.csv` は 1 行に 1 人です。どの表計算ソフトでも開けます。
 - `usuarios.csv` で種類が `cobertura` の行は、珍しい組み合わせを試すために意図的に選んだ珍しい人々です。`peso` の列を使わずに、ほかの行と平均しないでください。
-- `salida/issues/` には発見事項ごとに一つの下書きがあり、そのまま issue にできます。あなたの確認なしに公開されるものはありません。
+- `salida/issues/` には発見事項ごとに一つの下書きがあり、そのまま issue にできます。隣の `issues.json` には、各 issue を作るときのラベルがあります。あなたの確認なしに公開されるものはありません。
 
 各列と各マーカーの説明は[レポートとマーカー](../../../plugins/statfish/referencias/informe.md)にあります。

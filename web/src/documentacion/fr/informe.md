@@ -134,6 +134,7 @@ cuerpo = '''
 
 - `resumen` va dans le tableau des constats du rapport.
 - Si le constat a un `cuerpo`, `correr` écrit `salida/issues/<id>.md` avec le titre et le corps résolus. L’issue se crée avec ce fichier, par exemple `gh issue create --body-file`, **seulement avec la confirmation de la personne qui lance l’outil**.
+- **Chaque brouillon sort avec ses étiquettes** (labels), et l’issue se crée toujours avec elles, un `--label` par étiquette. `correr` les note dans `salida/issues/issues.json`, avec le titre et le fichier de chaque brouillon. La première est toujours `statfish`, que le constat concerne l’UX, les données ou autre chose : elle dit d’où il vient. Viennent ensuite celles qui disent ce que c’est : celles de `etiquetas = [...]` si le constat en a, sinon celles de sa classe : `falla` → `bug`, `confuso` → `ux`, `funcion_que_falta` → `enhancement`. Un brouillon qui ne dit pas ce que c’est est une erreur de `validar`.
 - `clase` est facultative et dit ce qu’est le constat : une défaillance, quelque chose de confus, une fonction manquante ou quelque chose qui n’est pas une défaillance. Le dernier cas reste dans le rapport, mais ne laisse pas de brouillon.
 - Avec une [vérification](comprobacion.md), le brouillon se termine par la classe, « Comment le reproduire », ce qui devrait se passer, ce qui se passe et « Terminé quand ». Le moteur les écrit à partir du scénario : ne les répétez pas dans `cuerpo`.
 - En reproduisant sur un nouveau commit, un constat dont la preuve a expiré est marqué « correctif possible, à vérifier ».

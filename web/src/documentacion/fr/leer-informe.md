@@ -62,6 +62,6 @@ La masse d’un profil est la part de la population qu’il représente. Un prof
 
 - `salida/perfiles.csv` contient un profil par ligne et `salida/usuarios.csv`, une personne par ligne. Ils s’ouvrent dans n’importe quel tableur.
 - Dans `usuarios.csv`, les lignes de type `cobertura` sont des personnes volontairement rares, pour tester des combinaisons peu courantes. Ne les moyennez pas avec les autres sans utiliser leur colonne `peso`.
-- `salida/issues/` contient un brouillon par constat, prêt à devenir une issue. Rien n’est publié sans votre confirmation.
+- `salida/issues/` contient un brouillon par constat, prêt à devenir une issue. À côté, `issues.json` donne les étiquettes avec lesquelles chaque issue est créée. Rien n’est publié sans votre confirmation.
 
 Chaque colonne et chaque marqueur sont décrits dans [Rapport et marqueurs](../../../plugins/statfish/referencias/informe.md).

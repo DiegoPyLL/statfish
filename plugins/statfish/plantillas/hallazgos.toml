@@ -1,5 +1,8 @@
 # Hallazgos de la corrida (etapa 7). Las cifras van con marcadores {{ruta|filtro}}: ver referencias/informe.md.
 # Un hallazgo con `cuerpo` genera el borrador salida/issues/<id>.md; el issue se crea solo con confirmación.
+# Todo borrador sale con etiquetas (labels), anotadas en salida/issues/issues.json: `statfish` siempre, que dice
+# de dónde salió el hallazgo, y las que dicen qué es: las de su clase o las de `etiquetas`. Sin estas últimas,
+# `validar` da error. El issue se crea siempre con todas.
 #
 # [[hallazgos]]
 # id = "H-R1"
@@ -7,6 +10,8 @@
 # patron = "P-NOMBRE-SOLO-LETRAS"
 # titulo = "…"
 # clase = "falla"                   # falla | confuso | funcion_que_falta | no_es_falla (esta no deja borrador)
+# etiquetas = ["bug"]               # opcional: reemplaza las de la clase (falla → bug, confuso → ux,
+#                                   # funcion_que_falta → enhancement); `statfish` va igual
 # estado = "nuevo"                  # nuevo | confirmado | issue #N | resuelto | descartado
 # perfiles = ["S1"]
 # commit = "abc1234"

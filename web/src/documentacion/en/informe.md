@@ -134,6 +134,7 @@ cuerpo = '''
 
 - `resumen` goes in the report’s table of findings.
 - If the finding has `cuerpo`, `correr` writes `salida/issues/<id>.md` with the title and the body resolved. The issue is created with that file, for example `gh issue create --body-file`, **only with the confirmation of whoever runs the tool**.
+- **Every draft comes out with labels**, and the issue is always created with them, one `--label` per label. `correr` lists them in `salida/issues/issues.json`, with the title and the file of each draft. The first one is always `statfish`, whether the finding is about UX, data or anything else: it says where it came from. Then come the ones that say what it is: those in `etiquetas = [...]` if the finding has them, or those of its class: `falla` → `bug`, `confuso` → `ux`, `funcion_que_falta` → `enhancement`. A draft that does not say what it is is a `validar` error.
 - `clase` is optional and says what the finding is: a failure, something confusing, a missing feature or something that is not a failure. The last one stays in the report, but leaves no draft.
 - With a [check](comprobacion.md), the draft ends with the class, “How to reproduce it”, what should happen, what happens and “Done when”. The engine writes them from the script: do not repeat them in `cuerpo`.
 - When reproducing on a new commit, a finding with expired evidence is marked as “possibly fixed, check it”.

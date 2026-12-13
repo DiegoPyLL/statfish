@@ -62,6 +62,6 @@
 
 - `salida/perfiles.csv` 每行一个画像，`salida/usuarios.csv` 每行一个人。任何电子表格软件都能打开。
 - 在 `usuarios.csv` 中，类型为 `cobertura` 的行是刻意选出的少见的人，用来测试不常见的组合。不使用它们的 `peso` 列，就不要把它们和其他行一起求平均。
-- `salida/issues/` 中每个发现有一份草稿，可以直接转成 issue。未经你确认，什么都不会发布。
+- `salida/issues/` 中每个发现有一份草稿，可以直接转成 issue。旁边的 `issues.json` 列出每个 issue 创建时带的标签。未经你确认，什么都不会发布。
 
 每一列和每个标记的说明见[报告与标记](../../../plugins/statfish/referencias/informe.md)。

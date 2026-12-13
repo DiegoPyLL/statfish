@@ -134,6 +134,7 @@ cuerpo = '''
 
 - `resumen` vai na tabela de achados do relatório.
 - Se o achado tem `cuerpo`, `correr` escreve `salida/issues/<id>.md` com o título e o corpo resolvidos. A issue é criada com esse arquivo, por exemplo `gh issue create --body-file`, **só com a confirmação de quem roda a ferramenta**.
+- **Todo rascunho sai com etiquetas** (labels), e a issue é sempre criada com elas, um `--label` por etiqueta. `correr` as anota em `salida/issues/issues.json`, com o título e o arquivo de cada rascunho. A primeira é sempre `statfish`, seja o achado de UX, de dados ou do que for: diz de onde ele veio. Depois vêm as que dizem o que ele é: as de `etiquetas = [...]` se o achado as tiver, ou as da sua classe: `falla` → `bug`, `confuso` → `ux`, `funcion_que_falta` → `enhancement`. Um rascunho que não diz o que é é um erro de `validar`.
 - `clase` é opcional e diz o que é o achado: uma falha, algo confuso, uma função que falta ou algo que não é uma falha. O último fica no relatório, mas não deixa rascunho.
 - Com [verificação](comprobacion.md), o rascunho termina com a classe, “Como reproduzir”, o que deveria acontecer, o que acontece e “Pronto quando”. O motor os escreve a partir do roteiro: não os repita em `cuerpo`.
 - Ao reproduzir em um commit novo, um achado com evidência vencida fica marcado como “possível correção, verificar”.

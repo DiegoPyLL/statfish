@@ -47,7 +47,8 @@ instalado: no lo busques junto a él.
 5. **Las cifras describen el modelo, no el mercado.** Preséntalas como prior con intervalo, nunca como
    pronóstico.
 6. **Nada hacia afuera sin confirmación.** No crees issues, commits ni PRs, ni consultes fuentes pagadas, sin que
-   el usuario lo confirme. Tampoco instales Playwright ni levantes un servidor sin preguntar antes.
+   el usuario lo confirme. Tampoco instales Playwright ni levantes un servidor sin preguntar antes. **Todo issue se
+   crea con sus etiquetas**, las de `salida/issues/issues.json`: nunca crees uno sin ellas.
 7. **Ahorra tokens.** No leas el repo entero en el contexto principal. Lee el inventario y los resúmenes que
    imprimen `statfish descubrimientos` y `statfish visual`. Cada subagente **guarda su propio archivo** y te responde una
    línea: no copies su JSON ni lo abras entero.
@@ -294,10 +295,14 @@ cambies una `exito` ni una `salida` para que calce con lo que esperabas.
    perfil, las fricciones con su evidencia, la robustez del orden, las hipótesis, la coherencia y, si hay render,
    P(encuentra) de los elementos clave. Un hallazgo que merece issue lleva `titulo`, `cuerpo` y `clase`: `falla`,
    `confuso`, `funcion_que_falta` o `no_es_falla` (esta última no deja borrador). «Cómo reproducirlo» y «Listo cuando»
-   los agrega el motor desde la comprobación: no los escribas tú.
+   los agrega el motor desde la comprobación: no los escribas tú. **Todo borrador sale con etiquetas:** `statfish`,
+   siempre, para que se sepa de dónde salió el hallazgo, sea de UX, de datos o de lo que sea; y las que dicen qué
+   es: las de su clase (`falla` → `bug`, `confuso` → `ux`, `funcion_que_falta` → `enhancement`) o las que pongas en
+   `etiquetas = [...]`, que reemplazan a las de la clase pero nunca a `statfish`. Un borrador que no dice qué es es
+   un error de `validar`.
 2. Corre `statfish correr <corrida>`, la corrida completa sin `--rapido`. Escribe `informe.md`, `informe.html`,
-   `salida/perfiles.csv`, `salida/usuarios.csv`, los mapas de `salida/visual/`, `salida/issues/*.md` y
-   `manifiesto.json`. Si un marcador no se resuelve, el comando lo dice.
+   `salida/perfiles.csv`, `salida/usuarios.csv`, los mapas de `salida/visual/`, `salida/issues/*.md`,
+   `salida/issues/issues.json` (título, archivo y etiquetas de cada borrador) y `manifiesto.json`. Si un marcador no se resuelve, el comando lo dice.
 3. Corre `statfish reproducir <corrida>`: debe decir «los mismos bytes».
 
 ### 7. Calibración
@@ -316,4 +321,13 @@ Responde con:
 - si hubo revisión de coherencia, con cuántos jueces y marcas, como lo dice el informe;
 - las rutas de `informe.html`, `informe.md`, los dos CSV y, si hay render, las imágenes de `salida/visual/`.
 
-Ofrece redactar los issues desde `salida/issues/`. Créalos solo si el usuario lo confirma, uno por uno.
+Ofrece redactar los issues desde `salida/issues/`. Créalos solo si el usuario lo confirma, uno por uno, y siempre con
+las etiquetas que les da `salida/issues/issues.json`:
+
+1. Mira qué etiquetas tiene el repo de destino con `gh label list`. Si falta alguna, pide confirmación y créala con
+   `gh label create <etiqueta>`; `statfish`, con
+   `gh label create statfish --description "Hallazgo de una corrida de Statfish"`. Si el usuario no quiere crearla, no crees ese issue: un issue sin sus etiquetas no
+   se crea.
+2. Crea cada issue con un `--label` por etiqueta, el título del índice y el borrador sin su primera línea, que repite
+   el título: `gh issue create --title "<titulo>" --body-file <borrador sin título> --label statfish --label bug`.
+3. Anota en `hallazgos.toml` el número del issue en `estado = "issue #N"`.

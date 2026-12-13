@@ -716,11 +716,18 @@ def validar(corrida, m, n=4000, sorteos=8):
         avisos.append(T('regla {0}: es fricción y toda su evidencia es un comentario. Cita el código que la aplica, '
                         'en este repo o en uno relacionado (statfish contexto --repo-relacionado), o déjala como '
                         'prior y di por qué en «Lo que el código no ve»', rid))
-    # Hallazgos: la clase, si la traen.
+    # Hallazgos: la clase, si la traen, y las etiquetas de todo borrador de issue.
     for h in (corrida.toml('hallazgos.toml') or {}).get('hallazgos', []):
         if 'clase' in h and h['clase'] not in COM.CLASES:
             errores.append(T('hallazgo {0}: clase «{1}» no válida ({2})', h.get("id"), h["clase"],
                              ", ".join(COM.CLASES)))
+        e = h.get('etiquetas')
+        if e is not None and (not isinstance(e, list) or not all(isinstance(x, str) and x.strip() for x in e)):
+            errores.append(T('hallazgo {0}: `etiquetas` va como una lista de textos, por ejemplo ["bug"]', h.get("id")))
+        elif COM.deja_borrador(h) and not COM.etiquetas_de_tipo(h):
+            errores.append(T('hallazgo {0}: su borrador de issue sale solo con la etiqueta {1}, sin la que dice qué '
+                             'es. Ponle `clase` ({2}) o `etiquetas`', h.get("id"), COM.PROCEDENCIA,
+                             ", ".join(COM.ETIQUETAS)))
     # Lectura: cifras a mano.
     if corrida.existe('lectura.md'):
         avisos += INF.cifras_a_mano(M.leer_texto(corrida.ruta('lectura.md')))
@@ -866,7 +873,7 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
     revision = REV.leer_resumen(corrida)
     texto, err = INF.generar(m, res, ctx, lectura, ev, hallazgos, relatos, anclas, elic, out['usuarios'],
                              out['trazas'], comprobacion=comp, revision=revision)
-    borradores, err2 = INF.issues(res, ctx, hallazgos, comprobacion=comp)
+    borradores, indice_issues, err2 = INF.issues(res, ctx, hallazgos, comprobacion=comp)
     inv = M.leer_json(corrida.ruta('descubrimientos', 'inventario.json')) \
         if corrida.existe(os.path.join('descubrimientos', 'inventario.json')) else None
     mapas = {(d['pantalla'], d['ventana_id']): d for d in out['visual'].values()}
@@ -910,6 +917,10 @@ def correr(corrida, semilla=None, rapido=False, repo=None, reusar_evidencia=Fals
     for hid, cuerpo in sorted(borradores.items()):
         CR.escribir(os.path.join(dir_issues, f'{hid}.md'), cuerpo)
         salidas.append(f'salida/issues/{hid}.md')
+    # El índice de los borradores: con qué título y con qué etiquetas se crea cada issue.
+    if indice_issues:
+        CR.escribir(os.path.join(dir_issues, 'issues.json'), M.json_estable(indice_issues))
+        salidas.append('salida/issues/issues.json')
     man = CR.manifiesto(corrida, res['semilla'], rapido, salidas)
     CR.escribir(corrida.ruta('manifiesto.json'), M.json_estable(man))
     if not silencioso:
